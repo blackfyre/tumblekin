@@ -1,6 +1,6 @@
 # The wind-up Shibas
 
-Status: 22 December 2026. **Confirmed** by the boss: the Shiba is the walker in every world for now. Also **confirmed**, by "Yes to all" on the same day: who they are, the gentler loss, the longer landing picture, the new picture for a loss in the water in every walker set, and a softer symbol for the counter. Still a **Proposal**: the word for the counter.
+Status: 22 December 2026. **Confirmed** by the boss: the Shiba is the walker in every world for now. Also **confirmed**, by "Yes to all" on the same day: who they are, the gentler loss, the longer landing picture, the new picture for a loss in the water in every walker set, and a softer symbol for the counter. The word for the counter, "Stopped", is **confirmed** too, by "yes to all five".
 
 ## Who they are
 
@@ -50,13 +50,6 @@ Two moments, which must look different:
 
 ## The counter
 
-The rule and the count do not change: the walker dies under the rules, and is counted as lost.
-
-| Proposal | For | Against |
-|---|---|---|
-| **Stopped** (recommended) | True for a spring, clear, gentle, easy to translate | Could be read as "standing still", as a blocking Shiba does |
-| Waiting | The warmest, and it points to the ending | Could be read as "not yet in the level" |
-| Lost | The clearest | Could mean that it lost its way. The story says that nobody is lost |
-
-- The strip shows symbols, not words, and the symbol for this count is a red cross. A cross says "dead". The boss approved a softer one. A resting shape would fit the story, but the symbol is shared by all walker sets and later ones have no key. The artist decides its form.
-- Labels in the interface belong to the gameplay programmer, so the word is only a suggestion.
+- The word is **Stopped**. It stands beside a crescent moon, the symbol of this count. It is true for a spring, clear, gentle and easy to translate.
+- The rule and the count do not change: the walker dies under the rules, and is counted as lost. Names inside the code and the files, such as `lost`, stay.
+- `add-sandbox-level` says how the tool strip shows it.
