@@ -1,6 +1,6 @@
 # Tumblekin
 
-A 2D puzzle game in Rust about guiding a crowd of small walkers to safety through terrain that can be destroyed, machines that throw things and liquids that flow. "Tumblekin" is a working title, not the product name.
+A 2D puzzle game in Rust about guiding a crowd of small walkers to safety through terrain that can be destroyed, machines that throw things and liquids that flow. The title is "Tumblekin: Back by Morning". It still needs a proper name check before anything is published.
 
 No game code exists yet. The art of the first level theme and the tool that packs it exist:
 

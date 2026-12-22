@@ -39,6 +39,14 @@ After seeing the finished first theme, on the same day, the boss approved it wit
 
 > art approved, but give the catapult more character first and we're sticking to the shiba walkers for now! But let's develop the other walkers for when we expand the lore
 
+Choosing between four story directions, on the same day, the boss said:
+
+> Back by Morning, let's go with that one
+
+Asked about the recommended options for the story, its props, texts and pictures, the loss of a Shiba, the title and the catapult, on the same day, the boss answered:
+
+> Yes to all
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -61,8 +69,14 @@ Given on 22 December 2026:
 11. The art of Lantern Falls is approved. The catapult gets more character first.
 12. The wind-up Shiba Inu is the walker of the game for now, in every theme, starting with the first playable. This widens decision 10.
 13. The other walkers are developed for later, when the lore grows: hooded travellers, horned hoppers and glow newts. Until the boss brings them in, the game does not use them.
+14. The story is "Back by Morning", as written in `docs/story/` for all four worlds.
+15. Lantern Falls gets four new props: a steaming mug, the toymaker's shadow in the cottage window, teal ribbons and an open work bag.
+16. The game shows level names, short texts, three opening pictures and four ending pictures.
+17. A lost Shiba winds down gently. The landing picture gets longer, every walker set gets a picture for a loss in the water, and the counter gets a softer symbol than the cross.
+18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed.
+19. Lantern Falls uses catapult A, the lantern tower.
 
-Still open: the licence and the final name.
+Still open: the licence.
 
 ## Which game is meant
 
@@ -136,6 +150,21 @@ The options pages showed each world with walkers of its own. Since decision 12 t
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
 
 `docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.
+
+## Story
+
+**Confirmed** by the boss: the story is "Back by Morning". The toymaker has gone out for the night on a round of repairs and left a note. The Shibas cannot read it, so they follow the trail through the worlds, always one door behind. A Shiba that is lost has a spring that stopped. At the end the toymaker walks the round again and fetches every one of them.
+
+**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 above.
+
+**Proposal**, because the boss was not asked:
+
+- the new props of the other three worlds;
+- the word "Stopped" for the count of lost walkers;
+- three points from the game designer's check that would change something approved: no ribbon on the boat, and the boat out of the water; two picture variants for a player who lost nobody; and the pose of the waiting Shiba in ending picture 3. `docs/story/lantern-falls.md` and `docs/story/pictures.md` explain them;
+- how and when names, texts and pictures appear. The OpenSpec change `add-story-presentation` describes this and waits for the boss's approval.
+
+The first playable stays as it is. Names, texts and pictures come after it, in that later change.
 
 ## First playable
 

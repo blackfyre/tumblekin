@@ -48,3 +48,14 @@ The game SHALL give the art two values from 0 to 1 that the simulation owns: the
 #### Scenario: Fire
 - **WHEN** a fully wound catapult is fired
 - **THEN** the arm rises with the simulated angle, the tension falls to 0, and the lamps, winch and counterweight show it
+
+### Requirement: Scenery goes with its ground
+Scenery SHALL NOT hang in the air after digging. The ground that carries a piece is, for each column of its base, the first ground cell at or up to 4 cells below the base when the level starts. When more than half of these cells are gone, the piece SHALL disappear in the next picture and stay away until the level is reset. It SHALL NOT fall or move. A piece without such ground, such as a hanging lantern or a boat afloat, stays. The hatch, the exit and the catapult are not scenery.
+
+#### Scenario: Lantern post undermined
+- **WHEN** digging removes more than half of the ground cells that carry a lantern post
+- **THEN** the post is not in the next picture, the state hashes equal those of a run without scenery, and the post is back after a reset
+
+#### Scenario: Ground partly dug
+- **WHEN** exactly half of the ground cells that carry a cottage are gone
+- **THEN** the whole cottage is still shown at its place

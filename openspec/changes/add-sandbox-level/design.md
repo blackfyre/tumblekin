@@ -63,6 +63,10 @@ The spike fires the catapult without winding it. Whether the player winds it, or
 
 `crates/sim` takes its collision outlines from `assets/collision/`, so that there is one definition.
 
+### Scenery on ground that is dug away
+
+The producer decided on 22 December 2026 that such a piece disappears. It needs no new art, and no physics. `crates/game` finds the ground that carries each piece from the dressing file and the terrain at the start, and compares it with the current terrain. The simulation never learns about scenery. Half is the limit because a cottage over a narrow shaft is still carried, and one with less than half of its ground looks as if it hangs. The number is a proposal.
+
 ## Risks / Trade-offs
 
 - [Drawing from palette numbers does not work in Bevy as planned] → It is tried first, with one of each kind. If it fails, surface it before drawing anything else.
