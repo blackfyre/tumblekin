@@ -59,3 +59,10 @@ Scenery SHALL NOT hang in the air after digging. The ground that carries a piece
 #### Scenario: Ground partly dug
 - **WHEN** exactly half of the ground cells that carry a cottage are gone
 - **THEN** the whole cottage is still shown at its place
+
+### Requirement: Lost walker leaves the view
+The simulation SHALL remove a lost walker at once and count it as lost. Only its picture SHALL stay, at the place of the loss, until the last frame ends: 75 ticks for `walker.impact` after a hard landing and 75 ticks for `walker.lost-in-water`. The game SHALL then fade the picture out and take it away. The picture SHALL NOT affect the simulation.
+
+#### Scenario: Picture of a loss ends
+- **WHEN** a walker is lost in a hard landing or in liquid
+- **THEN** the lost count rises at that tick, its picture is shown for 75 ticks and then fades, and afterwards nothing of that walker is in the view
