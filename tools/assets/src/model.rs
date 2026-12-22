@@ -30,6 +30,8 @@ pub enum Kind {
 #[serde(rename_all = "kebab-case")]
 pub enum Set {
     Shared,
+    /// Drawn by every walker set, and by no theme.
+    Walker,
     Core,
     Scenery,
 }
@@ -46,6 +48,8 @@ pub enum Play {
     Variants,
     /// One frame for each state in `states`.
     States,
+    /// The simulation value in `value` picks the frame: 0 the first, 1 the last.
+    Driven,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -66,6 +70,9 @@ pub struct Asset {
     /// What several frames are. A single frame has none.
     pub play: Option<Play>,
     pub states: Option<Vec<String>>,
+    pub value: Option<String>,
+    /// Radians that the outline has turned in the last frame, clockwise.
+    pub turn: Option<f32>,
     /// Simulation ticks for each frame.
     pub ticks: Option<u32>,
     /// Can be placed beside itself without a seam.
@@ -101,7 +108,7 @@ fn one() -> usize {
 #[serde(deny_unknown_fields)]
 pub struct Contract {
     pub version: u32,
-    /// Art pixels for each cell in shared art and the tool strip.
+    /// Art pixels for each cell in shared art, walkers and the tool strip.
     pub interface_scale: usize,
     /// Width and height of a level in cells. Every background layer covers it.
     pub level: [usize; 2],
@@ -109,6 +116,12 @@ pub struct Contract {
     pub max_cycle_speed: f32,
     pub min_free_entries: usize,
     pub min_state_difference: f32,
+    /// Between the outline and the light role of every walker set.
+    pub min_rim_contrast: f32,
+    /// Walker sets have colours for each of these. A colourway names one.
+    pub lights: Vec<String>,
+    /// Simulation values from 0 to 1 that frames can follow.
+    pub values: Vec<String>,
     pub reserved: Vec<String>,
     pub cycles: Vec<String>,
     /// Ranges that a simulation value moves, and the name of that value.
@@ -271,6 +284,8 @@ pub struct ThemeFile {
     pub complete: bool,
     pub colourways: Vec<String>,
     pub reference: String,
+    /// The light of each colourway.
+    pub lights: BTreeMap<String, String>,
     pub ground: Ground,
     pub liquid: Liquid,
     #[serde(rename = "layer")]
@@ -301,6 +316,14 @@ pub struct Dressing {
     pub places: Vec<Place>,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WalkerFile {
+    pub title: String,
+    /// The game loads exactly one set.
+    pub used_by_game: bool,
+}
+
 /// A collision shape in cells. The simulation owns the numbers.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -319,15 +342,16 @@ pub struct Source {
     pub paths: Vec<PathBuf>,
 }
 
-/// The shared art, or one theme.
+/// The shared art, one theme, or one walker set.
 pub struct Collection {
     pub name: String,
     pub scale: usize,
     pub palette: PaletteFile,
-    /// Colours by colourway. The first is the reference.
+    /// Colours by colourway, or by light for a walker set. The first is the reference.
     pub colourways: Vec<(String, Vec<Colour>)>,
     pub sources: Vec<Source>,
     pub theme: Option<ThemeFile>,
+    pub walkers: Option<WalkerFile>,
     pub dressings: BTreeMap<String, Dressing>,
 }
 
@@ -360,6 +384,20 @@ pub struct Library {
     pub outlines: BTreeMap<String, Outline>,
     pub shared: Collection,
     pub themes: Vec<Collection>,
+    pub walkers: Vec<Collection>,
+}
+
+impl Library {
+    pub fn collections(&self) -> impl Iterator<Item = &Collection> {
+        std::iter::once(&self.shared)
+            .chain(&self.themes)
+            .chain(&self.walkers)
+    }
+}
+
+/// Entries that only walker sets draw with and give colours to.
+pub fn is_walker_role(name: &str) -> bool {
+    name.starts_with("walker-")
 }
 
 pub fn read_toml<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
@@ -394,14 +432,32 @@ fn colour(text: &str) -> Option<Colour> {
     Some([part(0)?, part(2)?, part(4)?])
 }
 
+/// Reads the colours of the roles that `own` accepts. The others come from `rest`.
 fn read_colourway(
     path: &Path,
     palette: &PaletteFile,
+    own: impl Fn(&str) -> bool,
+    rest: &[Colour],
     problems: &mut Vec<String>,
 ) -> Result<Vec<Colour>, String> {
     let file: ColourwayFile = read_toml(path)?;
     let mut out = vec![[0; 3]; palette.len()];
     for role in &palette.roles {
+        if !own(&role.name) {
+            if file.colours.contains_key(&role.name) {
+                problems.push(format!(
+                    "{}: role {} gets its colours elsewhere",
+                    path.display(),
+                    role.name
+                ));
+            }
+            for n in role.first..=role.last {
+                if let Some(c) = rest.get(usize::from(n)) {
+                    out[usize::from(n)] = *c;
+                }
+            }
+            continue;
+        }
         let given = file
             .colours
             .get(&role.name)
@@ -532,15 +588,18 @@ pub fn load(root: &Path, problems: &mut Vec<String>) -> Result<Library, String> 
     let reference = read_colourway(
         &shared_dir.join("reference.toml"),
         &shared_palette,
+        |_| true,
+        &[],
         problems,
     )?;
     let shared = Collection {
         name: "shared".into(),
         scale: contract.interface_scale,
         sources: read_sources(&shared_dir, &of(Set::Shared), problems)?,
-        colourways: vec![("reference".into(), reference)],
-        palette: shared_palette,
+        colourways: vec![("reference".into(), reference.clone())],
+        palette: shared_palette.clone(),
         theme: None,
+        walkers: None,
         dressings: BTreeMap::new(),
     };
 
@@ -556,7 +615,9 @@ pub fn load(root: &Path, problems: &mut Vec<String>) -> Result<Library, String> 
         let mut colourways = Vec::new();
         for name in names {
             let path = dir.join("colourways").join(&name).with_extension("toml");
-            colourways.push((name, read_colourway(&path, &palette, problems)?));
+            let own = |role: &str| !is_walker_role(role);
+            let colours = read_colourway(&path, &palette, own, &reference, problems)?;
+            colourways.push((name, colours));
         }
         let mut dressings = BTreeMap::new();
         for path in list(&dir.join("dressing")) {
@@ -570,7 +631,31 @@ pub fn load(root: &Path, problems: &mut Vec<String>) -> Result<Library, String> 
             colourways,
             palette,
             theme: Some(theme),
+            walkers: None,
             dressings,
+        });
+    }
+    let mut walkers = Vec::new();
+    for dir in list(&root.join("walkers"))
+        .into_iter()
+        .filter(|p| p.is_dir())
+    {
+        let mut colourways = Vec::new();
+        for light in &contract.lights {
+            let path = dir.join("colours").join(light).with_extension("toml");
+            let colours =
+                read_colourway(&path, &shared_palette, is_walker_role, &reference, problems)?;
+            colourways.push((light.clone(), colours));
+        }
+        walkers.push(Collection {
+            name: stem(&dir),
+            scale: contract.interface_scale,
+            sources: read_sources(&dir.join("sources"), &of(Set::Walker), problems)?,
+            colourways,
+            palette: shared_palette.clone(),
+            theme: None,
+            walkers: Some(read_toml(&dir.join("set.toml"))?),
+            dressings: BTreeMap::new(),
         });
     }
     Ok(Library {
@@ -579,5 +664,6 @@ pub fn load(root: &Path, problems: &mut Vec<String>) -> Result<Library, String> 
         outlines,
         shared,
         themes,
+        walkers,
     })
 }

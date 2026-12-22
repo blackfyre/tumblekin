@@ -3,6 +3,8 @@ scale = 2
 complete = true
 colourways = ["dusk", "moonlight"]
 reference = "dusk"
+# Which colours of a walker set belong to a colourway.
+lights = { dusk = "warm", moonlight = "cool" }
 
 [ground]
 # Cells below the surface for each darker step.

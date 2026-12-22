@@ -5,7 +5,7 @@ use crate::{
     draw::{self, Grid, GroundArt, LiquidArt, Particle},
     image::{self, Image},
     model::{self, CycleEntry, Set},
-    pack::{Atlas, Cycles, Frame, Runtime, VERSION},
+    pack::{Atlas, Cycles, Entry, Frame, Runtime, VERSION, WALKERS, WalkerSet},
 };
 use palette::{Colour, Cycle, evaluate};
 use serde::{Deserialize, de::DeserializeOwned};
@@ -21,7 +21,9 @@ const STRIP: usize = 48;
 
 const DARK: u8 = 13;
 const PANEL: u8 = 14;
+const DIM: u8 = 15;
 const TEXT: u8 = 16;
+const LIGHT: u8 = 17;
 const ACCENT: u8 = 18;
 
 // ── Packed files ────────────────────────────────────────────────────────
@@ -39,6 +41,41 @@ pub struct Theme {
     ranges: Vec<Cycle>,
     pub runtime: Runtime,
     colourways: Vec<(String, Vec<Colour>)>,
+}
+
+pub struct WalkerArt {
+    pub packed: Packed,
+    pub set: WalkerSet,
+    /// Colours for the walker entries, by light.
+    lights: Vec<(String, Vec<Colour>)>,
+}
+
+impl WalkerArt {
+    pub fn open(dir: &Path) -> Result<WalkerArt, String> {
+        let set: WalkerSet = read_json(&dir.join("set.json"))?;
+        let mut lights = Vec::new();
+        for name in &set.lights {
+            let file = image::read_indexed(&dir.join(format!("colours-{name}.png")))?;
+            lights.push((name.clone(), file.palette));
+        }
+        Ok(WalkerArt {
+            packed: Packed::open(dir)?,
+            set,
+            lights,
+        })
+    }
+
+    /// Puts the set's colours for one light into a palette.
+    fn fill(&self, colours: &mut [Colour], light: &str) -> Result<(), String> {
+        let (_, own) = self
+            .lights
+            .iter()
+            .find(|(n, _)| n == light)
+            .ok_or_else(|| format!("{} has no colours for {light} light", self.set.title))?;
+        let entries = usize::from(self.set.entries.first)..=usize::from(self.set.entries.last);
+        colours[entries].copy_from_slice(own);
+        Ok(())
+    }
 }
 
 /// Reads metadata, and refuses versions that this tool does not know.
@@ -257,6 +294,8 @@ struct Scene {
     /// Left top corner of the screen picture.
     camera: [i32; 2],
     tension: f32,
+    /// How far the catapult's arm is raised, from 0 to 1.
+    angle: f32,
     counts: [u32; 3],
     /// Left, top, right and bottom of the pool.
     pool: [f32; 4],
@@ -456,9 +495,21 @@ fn write(
     Ok(at)
 }
 
+/// The frame that a simulation value picks. Other assets show their first one.
+fn driven(entry: &Entry, tension: f32, angle: f32) -> usize {
+    let value = match entry.value.as_deref() {
+        Some("catapult-tension") => tension,
+        Some("catapult-angle") => angle,
+        _ => return 0,
+    };
+    let last = entry.frames.len().saturating_sub(1);
+    (value.clamp(0.0, 1.0) * last as f32).round() as usize
+}
+
 struct Kit<'a> {
     shared: &'a Packed,
     theme: &'a Theme,
+    walkers: &'a WalkerArt,
     ground: GroundArt,
     liquid: LiquidArt,
 }
@@ -470,6 +521,64 @@ impl Kit<'_> {
 
     fn px(&self, at: [f32; 2]) -> [i32; 2] {
         at.map(|v| (v * self.scale() as f32).round() as i32)
+    }
+
+    /// Art pixels for each cell in the finished picture. Walkers have the finest
+    /// pixels, so a theme with coarser ones is enlarged to match.
+    fn fine(&self) -> i32 {
+        self.walkers.packed.atlas.scale as i32
+    }
+
+    fn up(&self, art: Image) -> Image {
+        match (self.fine() / self.scale()) as usize {
+            1 => art,
+            n => art.enlarged(n),
+        }
+    }
+
+    fn colours(&self, colourway: usize, ms: u64, tension: f32) -> Result<Vec<Colour>, String> {
+        let mut colours = self.theme.colours(colourway, ms, tension);
+        let name = &self.theme.colourways[colourway].0;
+        let light = self
+            .theme
+            .runtime
+            .lights
+            .get(name)
+            .ok_or_else(|| format!("runtime.json names no light for {name}"))?;
+        self.walkers.fill(&mut colours, light)?;
+        Ok(colours)
+    }
+
+    /// The background layers for one camera position, in pixels of the picture.
+    fn layers(&self, out: &mut Image, camera: [i32; 2], follow: bool) -> Result<(), String> {
+        for layer in &self.theme.runtime.layers {
+            let art = self.up(self.theme.packed.picture(&layer.id.replace('.', "-"))?);
+            let [x, y] = [0, 1].map(|i| {
+                let share = if follow { layer.parallax[i] } else { 1.0 };
+                (camera[i] as f32 * share).round() as i32
+            });
+            out.draw(&art, -x, -y);
+        }
+        Ok(())
+    }
+
+    /// Things of the level, with the frames that the catapult's values pick.
+    fn things(
+        &self,
+        to: &mut Image,
+        things: &[Thing],
+        shift: [f32; 2],
+        tension: f32,
+        angle: f32,
+    ) -> Result<(), String> {
+        let packed = &self.theme.packed;
+        for t in things {
+            let entry = packed.atlas.assets.get(&t.asset);
+            let frame = entry.map_or(0, |e| driven(e, tension, angle));
+            let at = self.px([t.at[0] + shift[0], t.at[1] + shift[1]]);
+            put(to, packed, &t.asset, frame, at, false)?;
+        }
+        Ok(())
     }
 
     /// A part of the level, with its layers placed for that camera position.
@@ -496,9 +605,8 @@ impl Kit<'_> {
                 p.mirror,
             )?;
         }
-        for t in &scene.behind {
-            put(&mut level, packed, &t.asset, 0, self.px(t.at), false)?;
-        }
+        let (tension, angle) = (scene.tension, scene.angle);
+        self.things(&mut level, &scene.behind, [0.0; 2], tension, angle)?;
         self.ground.paint(&mut level, grid, 0, 0);
         let drops = scene.drops(grid);
         self.liquid.paint(&mut level, &drops, |x, y| {
@@ -506,12 +614,12 @@ impl Kit<'_> {
             grid.now(x.div_euclid(k), y.div_euclid(k)) != draw::AIR
                 || scene.in_body(at[0], at[1], 0.0)
         });
-        for t in &scene.before {
-            put(&mut level, packed, &t.asset, 0, self.px(t.at), false)?;
-        }
+        self.things(&mut level, &scene.before, [0.0; 2], tension, angle)?;
+        let mut level = self.up(level);
+        let (fine, art) = (self.fine() as f32, &self.walkers.packed);
         for group in &scene.walkers {
             let id = format!("walker.{}", group.state);
-            let frames = packed.atlas.assets.get(&id).map_or(1, |e| e.frames.len());
+            let frames = art.atlas.assets.get(&id).map_or(1, |e| e.frames.len());
             for i in 0..group.count {
                 let x = group.at[0] + group.step * i as f32;
                 let mut y = group.at[1];
@@ -521,19 +629,14 @@ impl Kit<'_> {
                 {
                     y += 1.0;
                 }
-                put(
-                    &mut level,
-                    packed,
-                    &id,
-                    i % frames,
-                    self.px([x, y]),
-                    group.mirror,
-                )?;
+                let at = [x, y].map(|v| (v * fine).round() as i32);
+                put(&mut level, art, &id, i % frames, at, group.mirror)?;
             }
         }
+        let mut front = Image::new((grid.w * k) as usize, (grid.h * k) as usize);
         for p in places.iter().filter(|p| p.front) {
             put(
-                &mut level,
+                &mut front,
                 packed,
                 &p.asset,
                 p.frame,
@@ -541,12 +644,9 @@ impl Kit<'_> {
                 p.mirror,
             )?;
         }
+        level.draw(&self.up(front), 0, 0);
         let mut out = Image::new(w, h);
-        for layer in &self.theme.runtime.layers {
-            let art = packed.picture(&layer.id.replace('.', "-"))?;
-            let [x, y] = [0, 1].map(|i| (camera[i] as f32 * layer.parallax[i]).round() as i32);
-            out.draw(&art, -x, -y);
-        }
+        self.layers(&mut out, camera, true)?;
         out.draw(&level, -camera[0], -camera[1]);
         Ok(out)
     }
@@ -610,7 +710,10 @@ impl Kit<'_> {
             let (mut art, pivot) = shared.frame(icon, 0)?;
             if state == 3 {
                 // Unavailable: the whole icon takes the dim entry.
-                art.px.iter_mut().filter(|n| **n != 0).for_each(|n| *n = 15);
+                art.px
+                    .iter_mut()
+                    .filter(|n| **n != 0)
+                    .for_each(|n| *n = DIM);
             }
             to.draw(&art, x - pivot[0], mid - pivot[1]);
             x += 42;
@@ -632,8 +735,8 @@ impl Kit<'_> {
 
     /// 100 walkers on three terraces, in every state.
     fn crowd(&self) -> Result<(Image, Vec<String>), String> {
-        let k = self.scale();
-        let packed = &self.theme.packed;
+        let k = self.fine();
+        let packed = &self.walkers.packed;
         let (w, h) = (430, 180);
         let mut grid = Grid::new(w, h);
         let terrace = |x: i32| [52, 108, 164].map(|y| y + (noise(x as f32 / 40.0, y) * 6.0) as i32);
@@ -653,11 +756,11 @@ impl Kit<'_> {
         }
         grid.settle();
         let mut out = Image::new((w * k) as usize, (h * k) as usize);
-        for layer in &self.theme.runtime.layers {
-            let art = packed.picture(&layer.id.replace('.', "-"))?;
-            out.draw(&art, -520, -170);
-        }
-        self.ground.paint(&mut out, &grid, 0, 0);
+        self.layers(&mut out, [520, 170], false)?;
+        let theme = self.scale();
+        let mut ground = Image::new((w * theme) as usize, (h * theme) as usize);
+        self.ground.paint(&mut ground, &grid, 0, 0);
+        out.draw(&self.up(ground), 0, 0);
         let states: Vec<&String> = packed
             .atlas
             .assets
@@ -705,8 +808,9 @@ impl Kit<'_> {
         Ok((out, drawn))
     }
 
-    fn states(&self) -> Result<Image, String> {
-        let packed = &self.theme.packed;
+    /// Every frame of every state, in front of the theme or of three plain greys.
+    fn states(&self, plain: bool) -> Result<Image, String> {
+        let packed = &self.walkers.packed;
         let states: Vec<_> = packed
             .atlas
             .assets
@@ -717,8 +821,13 @@ impl Kit<'_> {
         let half = states.len().div_ceil(2);
         let wide = label + cell * 8 + 12;
         let mut out = Image::new(wide * 2, half * cell + 12);
-        for layer in &self.theme.runtime.layers {
-            out.draw(&packed.picture(&layer.id.replace('.', "-"))?, -560, -150);
+        if plain {
+            for (i, n) in [DARK, DIM, LIGHT].into_iter().enumerate() {
+                let third = (half * cell + 12) as i32 / 3 + 1;
+                out.fill(0, i as i32 * third, wide as i32 * 2, third, n);
+            }
+        } else {
+            self.layers(&mut out, [560, 150], false)?;
         }
         for (i, (id, entry)) in states.iter().enumerate() {
             let (x, y) = ((i / half * wide) as i32, (i % half * cell) as i32 + 6);
@@ -761,6 +870,7 @@ impl Kit<'_> {
         let (mut x, mut y, mut row) = (6, 6, 0);
         for (packed, sets) in [
             (self.shared, vec![Set::Shared]),
+            (&self.walkers.packed, vec![Set::Walker]),
             (&self.theme.packed, vec![Set::Core, Set::Scenery]),
         ] {
             for set in sets {
@@ -908,24 +1018,101 @@ impl Kit<'_> {
             }
         }
         g.settle();
-        let mut out = Image::new((g.w * k) as usize, (g.h * k) as usize);
-        for layer in &self.theme.runtime.layers {
-            out.draw(
-                &self.theme.packed.picture(&layer.id.replace('.', "-"))?,
-                -700,
-                -330,
-            );
-        }
-        self.ground.paint(&mut out, &g, 0, 0);
+        let fine = self.fine();
+        let mut out = Image::new((g.w * fine) as usize, (g.h * fine) as usize);
+        self.layers(&mut out, [700, 330], false)?;
+        let mut ground = Image::new((g.w * k) as usize, (g.h * k) as usize);
+        self.ground.paint(&mut ground, &g, 0, 0);
+        out.draw(&self.up(ground), 0, 0);
         let floor = (40..g.h).find(|y| g.now(45, *y) != draw::AIR).unwrap_or(0);
         put(
             &mut out,
-            &self.theme.packed,
+            &self.walkers.packed,
             "walker.dig",
             3,
-            [45 * k, floor * k],
+            [45 * fine, floor * fine],
             false,
         )?;
+        Ok(out)
+    }
+
+    /// The catapult at rest, half wound, loaded and released. Each pose has its
+    /// own tension, so its lamps take the entries that show those colours at
+    /// tension 0.
+    fn catapult(&self, scene: &Scene, colourway: usize) -> Result<Image, String> {
+        const POSES: [(&str, f32, f32); 4] = [
+            ("At rest", 0.0, 0.0),
+            ("Winding", 0.5, 0.0),
+            ("Loaded", 1.0, 0.0),
+            ("Released", 0.0, 1.0),
+        ];
+        const SIZE: [i32; 2] = [152, 112];
+        const HINGE: [f32; 2] = [96.0, 94.0];
+        let (k, fine) = (self.scale(), self.fine());
+        let part = |t: &&Thing| t.asset.starts_with("catapult.");
+        let behind: Vec<Thing> = scene.behind.iter().filter(part).cloned().collect();
+        let before: Vec<Thing> = scene.before.iter().filter(part).cloned().collect();
+        let hinge = before
+            .iter()
+            .find(|t| t.asset == "catapult.arm")
+            .ok_or("proof: no catapult.arm")?
+            .at;
+        let shift = [HINGE[0] - hinge[0], HINGE[1] - hinge[1]];
+        let mut grid = Grid::new(SIZE[0], SIZE[1]);
+        let floor = HINGE[1] as i32 + 8;
+        for i in (floor * SIZE[0]) as usize..grid.now.len() {
+            grid.now[i] = draw::DIGGABLE;
+            grid.start[i] = draw::DIGGABLE;
+        }
+        grid.settle();
+        let base = &self.theme.colourways[colourway].1;
+        let [w, h] = SIZE.map(|v| (v * fine) as usize);
+        let mut out = Image::new(w * 2, h * 2);
+        for (i, (name, tension, angle)) in POSES.into_iter().enumerate() {
+            let mut art = Image::new((SIZE[0] * k) as usize, (SIZE[1] * k) as usize);
+            self.things(&mut art, &behind, shift, tension, angle)?;
+            self.ground.paint(&mut art, &grid, 0, 0);
+            self.things(&mut art, &before, shift, tension, angle)?;
+            let now = self.theme.colours(colourway, 0, tension);
+            for c in &self.theme.cycles.cycles {
+                if c.clock == "display" {
+                    continue;
+                }
+                let own = c.first as usize..=c.last as usize;
+                for n in art
+                    .px
+                    .iter_mut()
+                    .filter(|n| own.contains(&usize::from(**n)))
+                {
+                    let shown = now[usize::from(*n)];
+                    *n = own
+                        .clone()
+                        .find(|m| base[*m] == shown)
+                        .ok_or("a driven range shows a colour that it does not have")?
+                        as u8;
+                }
+            }
+            let mut pose = Image::new(w, h);
+            self.layers(&mut pose, [640, 300], false)?;
+            pose.draw(&self.up(art), 0, 0);
+            if name == "Loaded" {
+                for q in 0..5 {
+                    let at = [HINGE[0] - 62.0 + q as f32 * 5.4, HINGE[1] - 2.0]
+                        .map(|v| (v * fine as f32).round() as i32);
+                    put(
+                        &mut pose,
+                        &self.walkers.packed,
+                        "walker.stand",
+                        0,
+                        at,
+                        false,
+                    )?;
+                }
+            }
+            pose.fill(4, 4, name.len() as i32 * 6 + 8, 16, DARK);
+            write(&mut pose, self.shared, "hud.typeface", name, 8, 7, TEXT)?;
+            out.draw(&pose, (i % 2 * w) as i32, (i / 2 * h) as i32);
+        }
         Ok(out)
     }
 }
@@ -949,12 +1136,19 @@ fn base64(bytes: &[u8]) -> String {
 }
 
 /// One file without outside parts. The numbers travel as a greyscale PNG.
-fn page(theme: &Theme, screen: &Image, tension: f32, at: &Path) -> Result<(), String> {
+fn page(kit: &Kit, screen: &Image, tension: f32, at: &Path) -> Result<(), String> {
+    let theme = kit.theme;
     let raw = at.with_extension("tmp");
     image::write(&raw, screen, None)?;
     let bytes = fs::read(&raw).map_err(|e| format!("{}: {e}", raw.display()))?;
     fs::remove_file(&raw).map_err(|e| format!("{}: {e}", raw.display()))?;
-    let palettes: Vec<_> = theme.colourways.iter().map(|(name, c)| (name, c)).collect();
+    let mut palettes = Vec::new();
+    for (name, c) in &theme.colourways {
+        let mut c = c.clone();
+        let light = theme.runtime.lights.get(name).map_or("", String::as_str);
+        kit.walkers.fill(&mut c, light)?;
+        palettes.push((name, c));
+    }
     let data = serde_json::json!({
         "title": theme.runtime.title,
         "size": [screen.w, screen.h],
@@ -975,49 +1169,78 @@ fn page(theme: &Theme, screen: &Image, tension: f32, at: &Path) -> Result<(), St
 pub fn crowd_states(build: &Path) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let shared = Packed::open(&build.join("shared"))?;
+    let sets = walker_sets(build)?;
     for name in theme_names(build)? {
         let theme = Theme::open(&build.join(name))?;
-        out = kit(&shared, &theme)?.crowd()?.1;
+        out = kit(&shared, &theme, used(&sets)?)?.crowd()?.1;
     }
     Ok(out)
 }
 
-fn kit<'a>(shared: &'a Packed, theme: &'a Theme) -> Result<Kit<'a>, String> {
+fn kit<'a>(
+    shared: &'a Packed,
+    theme: &'a Theme,
+    walkers: &'a WalkerArt,
+) -> Result<Kit<'a>, String> {
     Ok(Kit {
         shared,
         theme,
+        walkers,
         ground: theme.ground()?,
         liquid: theme.liquid(shared)?,
     })
 }
 
-fn theme_names(build: &Path) -> Result<Vec<String>, String> {
-    let list = fs::read_dir(build).map_err(|e| {
+/// Folders inside `dir` in name order.
+fn folders(dir: &Path) -> Result<Vec<String>, String> {
+    let list = fs::read_dir(dir).map_err(|e| {
         format!(
             "{}: {e}. Run `assets build` to make the packed files",
-            build.display()
+            dir.display()
         )
     })?;
     let mut names: Vec<String> = list
         .filter_map(|e| Some(e.ok()?.file_name().to_string_lossy().into_owned()))
-        .filter(|n| n != "shared")
         .collect();
     names.sort();
     Ok(names)
+}
+
+fn theme_names(build: &Path) -> Result<Vec<String>, String> {
+    let mut names = folders(build)?;
+    names.retain(|n| n != "shared" && n != WALKERS);
+    Ok(names)
+}
+
+fn walker_sets(build: &Path) -> Result<Vec<(String, WalkerArt)>, String> {
+    let dir = build.join(WALKERS);
+    folders(&dir)?
+        .into_iter()
+        .map(|n| Ok((n.clone(), WalkerArt::open(&dir.join(n))?)))
+        .collect()
+}
+
+/// The set that the game loads.
+fn used(sets: &[(String, WalkerArt)]) -> Result<&WalkerArt, String> {
+    sets.iter()
+        .find(|(_, w)| w.set.used_by_game)
+        .map(|(_, w)| w)
+        .ok_or_else(|| "no walker set is used by the game".into())
 }
 
 pub fn write_all(root: &Path) -> Result<PathBuf, String> {
     let (build, out) = (root.join("build"), root.join("preview"));
     let names = theme_names(&build)?;
     let shared = Packed::open(&build.join("shared"))?;
+    let sets = walker_sets(&build)?;
     let scene: Scene = model::read_toml(&root.join("proof/sandbox.toml"))?;
     let grid = scene.grid()?;
     for name in names {
         let theme = Theme::open(&build.join(&name))?;
-        let kit = kit(&shared, &theme)?;
+        let kit = kit(&shared, &theme, used(&sets)?)?;
         let dir = out.join(&name);
         fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let k = kit.scale();
+        let k = kit.fine();
         let level = kit.level(
             &scene,
             &grid,
@@ -1039,20 +1262,25 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
         let pictures = [
             ("level", level, 1),
             ("screen", screen.clone(), 2),
-            ("states", kit.states()?, 2),
+            ("states", kit.states(false)?, 2),
             ("dug", kit.dug()?, 4),
             ("sheet", kit.sheet()?, 1),
             ("palette", kit.palette()?, 2),
         ];
         for (c, (colourway, _)) in theme.colourways.iter().enumerate() {
-            let colours = theme.colours(c, still, scene.tension);
-            for (what, art, zoom) in &pictures {
+            let colours = kit.colours(c, still, scene.tension)?;
+            let save = |what: &str, art: &Image, zoom: usize, colours: &[Colour]| {
                 image::write_colours(
                     &dir.join(format!("{what}-{colourway}.png")),
-                    &art.enlarged(*zoom),
-                    &colours,
-                )?;
+                    &art.enlarged(zoom),
+                    colours,
+                )
+            };
+            for (what, art, zoom) in &pictures {
+                save(what, art, *zoom, &colours)?;
             }
+            let poses = kit.catapult(&scene, c)?;
+            save("catapult", &poses, 2, &kit.colours(c, still, 0.0)?)?;
             let crowd = crowd.enlarged(2);
             image::write_colours(
                 &dir.join(format!("crowd-{colourway}-still.png")),
@@ -1060,7 +1288,7 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
                 &colours,
             )?;
             for ms in TIMES_MS {
-                let colours = theme.colours(c, ms, scene.tension);
+                let colours = kit.colours(c, ms, scene.tension)?;
                 image::write_colours(
                     &dir.join(format!("crowd-{colourway}-{ms}ms.png")),
                     &crowd,
@@ -1068,7 +1296,40 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
                 )?;
             }
         }
-        page(&theme, &screen, scene.tension, &dir.join("cycling.html"))?;
+        page(&kit, &screen, scene.tension, &dir.join("cycling.html"))?;
+        for (set, walkers) in &sets {
+            set_pictures(
+                &shared,
+                (&name, &theme),
+                walkers,
+                &out.join(WALKERS).join(set),
+            )?;
+        }
     }
     Ok(out)
+}
+
+/// One walker set in one theme, and on plain ground.
+fn set_pictures(
+    shared: &Packed,
+    (name, theme): (&str, &Theme),
+    walkers: &WalkerArt,
+    dir: &Path,
+) -> Result<(), String> {
+    fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let kit = kit(shared, theme, walkers)?;
+    let still = u64::from(theme.cycles.still_ms);
+    let pictures = [
+        ("states", kit.states(false)?),
+        ("crowd", kit.crowd()?.0),
+        ("plain", kit.states(true)?),
+    ];
+    for (c, (colourway, _)) in theme.colourways.iter().enumerate() {
+        let colours = kit.colours(c, still, 0.0)?;
+        for (what, art) in &pictures {
+            let file = dir.join(format!("{what}-{name}-{colourway}.png"));
+            image::write_colours(&file, &art.enlarged(2), &colours)?;
+        }
+    }
+    Ok(())
 }

@@ -19,43 +19,43 @@ purpose = "Outline round a walker and its tools"
 name = "walker-main"
 first = 2
 last = 2
-purpose = "Hood and cloak"
+purpose = "Body"
 
 [[role]]
 name = "walker-shade"
 first = 3
 last = 3
-purpose = "Cloak in shadow"
+purpose = "Body in shadow"
 
 [[role]]
 name = "walker-light"
 first = 4
 last = 4
-purpose = "Cloak lit from above"
+purpose = "Rim light on edges that face up"
 
 [[role]]
 name = "walker-face"
 first = 5
 last = 5
-purpose = "Face and hands"
+purpose = "Second colour of the body: face, belly, hands"
 
 [[role]]
 name = "walker-face-shade"
 first = 6
 last = 6
-purpose = "Face under the hood"
+purpose = "Second colour in shadow"
 
 [[role]]
 name = "walker-accent"
 first = 7
 last = 7
-purpose = "Clasp and trim"
+purpose = "Collar, clasp or trim"
 
 [[role]]
 name = "walker-accent-shade"
 first = 8
 last = 8
-purpose = "Tool shafts and belt"
+purpose = "Accent in shadow"
 
 [[role]]
 name = "walker-eye"
@@ -70,10 +70,10 @@ last = 10
 purpose = "Bubbles, sparks and blade edges"
 
 [[role]]
-name = "walker-boots"
+name = "walker-extra"
 first = 11
 last = 11
-purpose = "Boots"
+purpose = "Whatever the set needs: boots, horns, tool shafts"
 
 [[role]]
 name = "walker-tool"

@@ -1,4 +1,5 @@
 # Colours of the reserved numbers while shared art is edited. In the game, each theme supplies its own.
+# The walker entries are stand-ins. Each walker set brings its own colours.
 [colours]
 transparent = ["#000000"]
 walker-outline = ["#1a0f22"]
@@ -11,7 +12,7 @@ walker-accent = ["#ffd35a"]
 walker-accent-shade = ["#8a4a38"]
 walker-eye = ["#2a1530"]
 walker-white = ["#fffbe8"]
-walker-boots = ["#4c2a50"]
+walker-extra = ["#4c2a50"]
 walker-tool = ["#f2c069"]
 ui-dark = ["#0c0a18"]
 ui-panel = ["#2c2a50"]

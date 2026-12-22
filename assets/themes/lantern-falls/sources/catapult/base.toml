@@ -2,5 +2,5 @@ origin = "original"
 author = "Tumblekin project"
 method = "Painted by an AI agent, first with a script. The PNG is the source"
 licence = "project-decision-pending"
-roles = ["stone", "timber", "iron", "gold", "tension"]
+roles = ["mountain", "timber", "iron", "gold", "tension"]
 originality_reviewed = "2026-12-22"

@@ -1,0 +1,3 @@
+title = "Hooded travellers"
+# The game loads exactly one set. The others wait for the lore.
+used_by_game = false

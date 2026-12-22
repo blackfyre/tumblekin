@@ -4,7 +4,9 @@
 use crate::{
     draw::{self, Grid, GroundArt, LiquidArt, Particle, Side},
     image::Image,
-    model::{Asset, Collection, Contract, Kind, Library, Outline, Play, Set, Source},
+    model::{
+        Asset, Collection, Contract, Kind, Library, Outline, Play, Set, Source, is_walker_role,
+    },
     pack,
 };
 use palette::{Clock, Colour, contrast, evaluate, luminance};
@@ -35,7 +37,8 @@ pub fn sources(lib: &Library) -> Vec<String> {
     let mut p = Vec::new();
     contract(lib, &mut p);
     inventory(lib, &mut p);
-    for c in std::iter::once(&lib.shared).chain(&lib.themes) {
+    walker_sets(lib, &mut p);
+    for c in lib.collections() {
         palette_file(c, &lib.contract, &mut p);
         for s in &c.sources {
             record(lib, c, s, &mut p);
@@ -45,13 +48,35 @@ pub fn sources(lib: &Library) -> Vec<String> {
             theme_file(c, theme, lib, &mut p);
         }
     }
-    for c in lib.themes.iter().filter(|c| c.name == lib.shared.name) {
+    let taken = [lib.shared.name.as_str(), "walkers"];
+    for c in lib
+        .themes
+        .iter()
+        .filter(|c| taken.contains(&c.name.as_str()))
+    {
         p.push(format!(
-            "{}: this name belongs to the shared assets, a theme cannot have it",
+            "{}: this name belongs to another part of the library, a theme cannot have it",
             c.name
         ));
     }
     p
+}
+
+/// The game uses exactly one walker set.
+fn walker_sets(lib: &Library, p: &mut Vec<String>) {
+    let used: Vec<&str> = lib
+        .walkers
+        .iter()
+        .filter(|c| c.walkers.as_ref().is_some_and(|w| w.used_by_game))
+        .map(|c| c.name.as_str())
+        .collect();
+    if used.len() != 1 {
+        p.push(format!(
+            "walkers: exactly one set must have used_by_game = true, found {} ({})",
+            used.len(),
+            used.join(", ")
+        ));
+    }
 }
 
 fn contract(lib: &Library, p: &mut Vec<String>) {
@@ -108,6 +133,18 @@ fn asset(a: &Asset, place: &str, lib: &Library, p: &mut Vec<String>) {
                 "{place}: {} must state what its {} frames are, and ticks only when they play",
                 a.id, a.frames
             ));
+        }
+        let driven = a.play == Some(Play::Driven);
+        match &a.value {
+            Some(v) if driven && !lib.contract.values.contains(v) => p.push(format!(
+                "{place}: {} follows the value {v}, which the contract does not list",
+                a.id
+            )),
+            v if v.is_some() != driven || (a.turn.is_some() && !driven) => p.push(format!(
+                "{place}: {} must name a value, and may state a turn, only when its frames are driven",
+                a.id
+            )),
+            _ => {}
         }
         let states = a.states.as_ref().map(Vec::len);
         if states != (a.play == Some(Play::States)).then_some(a.frames) {
@@ -256,6 +293,15 @@ fn theme_file(c: &Collection, theme: &crate::model::ThemeFile, lib: &Library, p:
             "{name}: the reference colourway {} is not in the list",
             theme.reference
         ));
+    }
+    for way in &theme.colourways {
+        match theme.lights.get(way) {
+            Some(light) if lib.contract.lights.contains(light) => {}
+            Some(light) => p.push(format!(
+                "{name}: colourway {way} names the unknown light {light}"
+            )),
+            None => p.push(format!("{name}: colourway {way} names no light")),
+        }
     }
     let free = 256usize.saturating_sub(c.palette.len());
     let wanted = lib.contract.min_free_entries;
@@ -478,16 +524,9 @@ fn frames(c: &Collection, s: &Source, contract: &Contract, p: &mut Vec<String>) 
                     role.map_or("no role", |r| &r.name)
                 ));
             }
-            if s.asset.id.starts_with("walker.")
-                && let Some(r) = c
-                    .palette
-                    .cycles
-                    .iter()
-                    .find(|r| (r.first..=r.last).contains(&u16::from(n)))
-            {
+            if role.is_some_and(|r| is_walker_role(&r.name) != (s.asset.set == Set::Walker)) {
                 p.push(format!(
-                    "{path}: uses entry {n}, which range {} moves",
-                    r.name
+                    "{path}: uses entry {n}. Only walker sets use walker entries, and they use no others"
                 ));
             }
         }
@@ -515,13 +554,17 @@ pub struct Report {
 /// Measures the art. Call it only when `sources` found nothing.
 pub fn art(lib: &Library) -> Report {
     let mut r = Report::default();
-    for c in std::iter::once(&lib.shared).chain(&lib.themes) {
+    for c in lib.collections() {
         for s in &c.sources {
             pivots(c, s, &lib.contract, &mut r);
             if let Some(outline) = s.asset.outline.as_ref().and_then(|o| lib.outlines.get(o)) {
                 agreement(c, s, outline, &lib.contract, &mut r);
             }
         }
+    }
+    for set in &lib.walkers {
+        rim(set, &lib.contract, &mut r);
+        states(set, &lib.contract, &mut r);
     }
     for c in &lib.themes {
         r.notes.push(format!(
@@ -532,10 +575,11 @@ pub fn art(lib: &Library) -> Report {
             c.sources.len(),
             lib.shared.sources.len()
         ));
-        walker_contrast(c, &mut r);
+        for set in &lib.walkers {
+            walker_contrast(c, set, &mut r);
+        }
         interface(c, lib, &mut r);
         flashes(c, &lib.contract, &mut r);
-        states(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
         match ground_art(c) {
             Ok(ground) => edges(c, &ground, &mut r),
@@ -586,17 +630,23 @@ fn distance(points: &[[f32; 2]], x: f32, y: f32) -> f32 {
 fn agreement(c: &Collection, s: &Source, outline: &Outline, contract: &Contract, r: &mut Report) {
     let scale = c.scale_of(&s.asset, contract) as f32;
     let pivot = s.asset.pivot.unwrap_or_default();
-    let points: Vec<[f32; 2]> = outline
-        .points
-        .iter()
-        .map(|q| [(q[0] + pivot[0]) * scale, (q[1] + pivot[1]) * scale])
-        .collect();
     let id = format!("{}: {}", c.name, s.asset.id);
     let walker = s.asset.id.starts_with("walker.");
     if walker && !["walker.stand", "walker.walk"].contains(&s.asset.id.as_str()) {
         return;
     }
     for (i, art) in s.frames.iter().enumerate() {
+        // Driven frames can turn about the pivot.
+        let share = i as f32 / (s.asset.frames.max(2) - 1) as f32;
+        let (sin, cos) = (s.asset.turn.unwrap_or(0.0) * share).sin_cos();
+        let points: Vec<[f32; 2]> = outline
+            .points
+            .iter()
+            .map(|q| {
+                let (x, y) = (q[0] * cos - q[1] * sin, q[0] * sin + q[1] * cos);
+                [(x + pivot[0]) * scale, (y + pivot[1]) * scale]
+            })
+            .collect();
         let (mut out, mut gap, mut inside, mut covered) = (0.0f32, 0.0f32, 0, 0);
         for y in 0..art.h {
             for x in 0..art.w {
@@ -653,17 +703,24 @@ fn shown(c: &Collection, colours: &[Colour]) -> Vec<BTreeSet<Colour>> {
     out
 }
 
-/// Outline, or one of the body's parts, stands out from everything behind it.
-fn walker_contrast(c: &Collection, r: &mut Report) {
-    // Outline, main and light. The face is too small to count.
-    const PARTS: [usize; 3] = [1, 2, 4];
+/// Outline, main and light. The other parts are too small to count.
+const OUTLINE: usize = 1;
+const MAIN: usize = 2;
+const LIGHT: usize = 4;
+
+/// Outline, body or rim stands out from everything behind a walker.
+fn walker_contrast(c: &Collection, set: &Collection, r: &mut Report) {
     let mut least = (f32::MAX, String::new());
     for (name, colours) in &c.colourways {
-        for (n, set) in shown(c, colours).iter().enumerate().skip(RESERVED) {
-            for &behind in set {
-                let best = PARTS
+        let light = c.theme.as_ref().and_then(|t| t.lights.get(name));
+        let Some((_, own)) = set.colourways.iter().find(|(n, _)| Some(n) == light) else {
+            continue;
+        };
+        for (n, all) in shown(c, colours).iter().enumerate().skip(RESERVED) {
+            for &behind in all {
+                let best = [OUTLINE, MAIN, LIGHT]
                     .iter()
-                    .map(|&q| contrast(colours[q], behind))
+                    .map(|&q| contrast(own[q], behind))
                     .fold(0.0, f32::max);
                 let role = c.palette.role_of(n as u8).map_or("", |q| &q.name);
                 if best < least.0 {
@@ -671,17 +728,47 @@ fn walker_contrast(c: &Collection, r: &mut Report) {
                 }
                 if best < 3.0 {
                     r.problems.push(format!(
-                        "{}: walkers reach only {best:.1}:1 against entry {n} ({role}) in {name}",
-                        c.name
+                        "{}: walkers of {} reach only {best:.1}:1 against entry {n} ({role}) in {name}",
+                        c.name, set.name
                     ));
                 }
             }
         }
     }
     r.notes.push(format!(
-        "{}: walkers have at least {:.1}:1, lowest against {}",
-        c.name, least.0, least.1
+        "{}: walkers of {} have at least {:.1}:1, lowest against {}",
+        c.name, set.name, least.0, least.1
     ));
+}
+
+/// A dark outline and a light rim far enough apart, in every frame. One of two
+/// colours that are 9:1 apart has 3:1 against any third colour.
+fn rim(set: &Collection, contract: &Contract, r: &mut Report) {
+    for (light, colours) in &set.colourways {
+        let ratio = contrast(colours[OUTLINE], colours[LIGHT]);
+        if ratio < contract.min_rim_contrast {
+            r.problems.push(format!(
+                "{}: the rim reaches {ratio:.1}:1 against the outline in {light} light, {}:1 is required",
+                set.name, contract.min_rim_contrast
+            ));
+        }
+        r.notes.push(format!(
+            "{}: rim against outline {ratio:.1}:1 in {light} light",
+            set.name
+        ));
+    }
+    for s in &set.sources {
+        for (i, art) in s.frames.iter().enumerate() {
+            for (what, n) in [("outline", OUTLINE), ("rim", LIGHT)] {
+                if !art.px.iter().any(|p| usize::from(*p) == n) {
+                    r.problems.push(format!(
+                        "{}: {} frame {i} has no {what}",
+                        set.name, s.asset.id
+                    ));
+                }
+            }
+        }
+    }
 }
 
 fn interface(c: &Collection, lib: &Library, r: &mut Report) {

@@ -2,7 +2,9 @@
 # level belongs to `add-sandbox-level`. Everything is in cells, and y grows downwards.
 size = [1024, 512]
 camera = [62, 118]
-tension = 0.5
+tension = 1.0
+# How far the catapult's arm is raised, from 0 to 1.
+angle = 0.0
 counts = [61, 24, 3]
 # Left, top, right and bottom of the liquid at rest.
 pool = [430.0, 324.0, 640.0, 420.0]
@@ -107,8 +109,16 @@ at = [441, 283]
 asset = "catapult.base"
 at = [366, 302]
 
+[[behind]]
+asset = "catapult.winding"
+at = [366, 302]
+
 [[before]]
 asset = "catapult.arm"
+at = [366, 294]
+
+[[before]]
+asset = "catapult.sling"
 at = [366, 294]
 
 [[before]]

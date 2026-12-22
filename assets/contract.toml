@@ -1,7 +1,7 @@
-# What every theme supplies, and what all themes share.
+# What every theme and every walker set supplies, and what all of them share.
 # Sizes, pivots and outlines are in terrain cells. A pivot counts from the left top corner of the drawing area.
 version = 1
-# Art pixels for each cell in shared art and the tool strip.
+# Art pixels for each cell in shared art, walkers and the tool strip.
 interface_scale = 2
 # Width and height of a level. Every background layer covers it.
 level = [1024, 512]
@@ -9,8 +9,14 @@ level = [1024, 512]
 max_cycle_speed = 2.0
 min_free_entries = 40
 min_state_difference = 0.15
+# Between a walker's outline and its light role, which draws the rim.
+min_rim_contrast = 9.0
+# A walker set has colours for each light. A colourway of a theme names one.
+lights = ["warm", "cool"]
+# Simulation values from 0 to 1 that frames can follow.
+values = ["catapult-tension", "catapult-angle"]
 
-# Palette numbers 0 to 23, the same in every theme.
+# Palette numbers 0 to 23, the same in every theme. 1 to 12 belong to walker sets.
 reserved = [
   "transparent",
   "walker-outline",
@@ -23,7 +29,7 @@ reserved = [
   "walker-accent-shade",
   "walker-eye",
   "walker-white",
-  "walker-boots",
+  "walker-extra",
   "walker-tool",
   "ui-dark",
   "ui-panel",
@@ -211,11 +217,11 @@ kind = "amount"
 size = [4.0, 4.0]
 pivot = [2.0, 2.0]
 
-# --- Core: each theme draws its own ---
+# --- Walkers: each walker set draws its own ---
 
 [[asset]]
 id = "walker.stand"
-set = "core"
+set = "walker"
 frames = 1
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -225,7 +231,7 @@ stands = true
 
 [[asset]]
 id = "walker.walk"
-set = "core"
+set = "walker"
 frames = 8
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -237,7 +243,7 @@ stands = true
 
 [[asset]]
 id = "walker.fall"
-set = "core"
+set = "walker"
 frames = 2
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -249,7 +255,7 @@ stands = true
 
 [[asset]]
 id = "walker.thrown"
-set = "core"
+set = "walker"
 frames = 2
 size = [24.0, 24.0]
 pivot = [12.0, 15.0]
@@ -260,7 +266,7 @@ mirror = true
 
 [[asset]]
 id = "walker.recover"
-set = "core"
+set = "walker"
 frames = 3
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -272,7 +278,7 @@ stands = true
 
 [[asset]]
 id = "walker.dig"
-set = "core"
+set = "walker"
 frames = 6
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -285,7 +291,7 @@ below = 4
 
 [[asset]]
 id = "walker.bridge"
-set = "core"
+set = "walker"
 frames = 6
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -297,7 +303,7 @@ stands = true
 
 [[asset]]
 id = "walker.block"
-set = "core"
+set = "walker"
 frames = 2
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -309,7 +315,7 @@ stands = true
 
 [[asset]]
 id = "walker.float"
-set = "core"
+set = "walker"
 frames = 4
 size = [24.0, 24.0]
 pivot = [12.0, 15.0]
@@ -320,7 +326,7 @@ mirror = true
 
 [[asset]]
 id = "walker.drown"
-set = "core"
+set = "walker"
 frames = 4
 size = [24.0, 24.0]
 pivot = [12.0, 15.0]
@@ -331,7 +337,7 @@ mirror = true
 
 [[asset]]
 id = "walker.rescued"
-set = "core"
+set = "walker"
 frames = 6
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -342,7 +348,7 @@ mirror = true
 
 [[asset]]
 id = "walker.impact"
-set = "core"
+set = "walker"
 frames = 5
 size = [24.0, 24.0]
 pivot = [12.0, 20.0]
@@ -352,25 +358,51 @@ ticks = 5
 mirror = true
 stands = true
 
+# --- Core: each theme draws its own ---
+
 [[asset]]
 id = "catapult.base"
 set = "core"
-size = [72.0, 30.0]
-pivot = [42.0, 30.0]
+size = [140.0, 98.0]
+pivot = [84.0, 98.0]
 stands = true
 
 [[asset]]
+id = "catapult.winding"
+set = "core"
+frames = 9
+play = "driven"
+value = "catapult-tension"
+size = [46.0, 72.0]
+pivot = [2.0, 70.0]
+
+# From level to fully raised: 0.05 radians from one frame to the next.
+[[asset]]
 id = "catapult.arm"
 set = "core"
-size = [76.0, 10.0]
-pivot = [74.0, 7.0]
+frames = 18
+play = "driven"
+value = "catapult-angle"
+turn = 0.85
+size = [112.0, 78.0]
+pivot = [82.0, 68.0]
 outline = "catapult-arm"
+
+# Bucket and rope. They do not collide, and leave the arm's surface free.
+[[asset]]
+id = "catapult.sling"
+set = "core"
+frames = 18
+play = "driven"
+value = "catapult-angle"
+size = [112.0, 78.0]
+pivot = [82.0, 68.0]
 
 [[asset]]
 id = "catapult.hinge"
 set = "core"
-size = [10.0, 10.0]
-pivot = [5.0, 5.0]
+size = [12.0, 12.0]
+pivot = [6.0, 6.0]
 
 [[asset]]
 id = "body.crate-light"
