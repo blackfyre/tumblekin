@@ -1,6 +1,6 @@
 # Tasks
 
-Do not start before the boss has approved this change and `add-sandbox-level` is complete. Tasks 3.4 and 3.5 also wait for the two answers listed under "Decisions for the boss" in the proposal. If the boss approves variants 2b and 3b, revise the specs first.
+The boss approved this change on 22 December 2026. Do not start before `add-sandbox-level` is complete.
 
 ## 1. Content in the asset library
 
@@ -24,8 +24,9 @@ Do not start before the boss has approved this change and `add-sandbox-level` is
 - [ ] 3.1 Draw the three shared icons for going on, leaving and showing pictures, and add them to `docs/asset-inventory.md`; verify that `check` passes. The icon for going on is mirrored for going back
 - [ ] 3.2 Draw opening picture 1 and show it to the boss; verify that the answer and its date are recorded in `docs/game-brief.md`
 - [ ] 3.3 Draw opening pictures 2 and 3 and ending pictures 1 and 4; verify that `check` passes and that each record states its originality review and that it contains no words
-- [ ] 3.4 Draw ending picture 3 with the pose that the boss chose; verify that `check` passes and that the preview shows the lost Shiba beside its last frame from play
-- [ ] 3.5 Draw ending picture 2, and the variants if the boss approved them; verify that `check` passes
+- [ ] 3.4 Draw ending picture 2, and ending picture 3 with the waiting Shiba lying down, chin on paws; verify that `check` passes and that the preview shows this Shiba beside the last frame of `walker.impact`
+- [ ] 3.5 Draw variant 2b from picture 2, with a full row and the empty mug hooks; verify that `check` passes and that the row has no gap
+- [ ] 3.6 Draw variant 3b from picture 3, with the toymaker lifting a mug from the stump; verify that `check` passes and that no Shiba waits or is wound in it
 
 ## 4. Completion
 

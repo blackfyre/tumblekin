@@ -2,7 +2,7 @@
 
 ## Why
 
-On 22 December 2026 the boss chose the story "Back by Morning" and approved that the game shows level names, short texts, three opening pictures and four ending pictures. No specification says when they appear, how the player closes them, or what keeps them from getting in the way of play.
+On 22 December 2026 the boss chose the story "Back by Morning" and approved that the game shows level names, short texts, three opening pictures and four ending pictures. On the same day the boss approved this plan, with two more pictures for a player who lost nobody. No other specification says when they appear, how the player closes them, or what keeps them from getting in the way of play.
 
 **Depends on** `add-sandbox-level`, which must be complete first, and through it on `add-asset-library`. It does not change or enlarge either of them.
 
@@ -12,14 +12,12 @@ On 22 December 2026 the boss chose the story "Back by Morning" and approved that
 
 - A card with the level's name, and for some levels a short text, before a story level starts.
 - The same name and text at the top of the view while the game is paused.
-- Three opening pictures before the first story level, and up to four ending pictures after the last.
+- Three opening pictures before the first story level, and four ending pictures after the last.
 - Controls to go on, go back and skip, and a way to see the pictures again.
-- A rule for a player who brought everyone home: no picture claims that somebody was lost.
+- Two variants of ending pictures, 2b and 3b, for a player who brought everyone home, so that no picture claims that somebody was lost.
 - A place for names, texts and the order of the story in the asset library, with checks for length, characters and the props that a text mentions.
-- Seven original pictures, drawn as indexed pixel art, and three shared icons.
+- Nine original pictures, drawn as indexed pixel art, and three shared icons.
 - A start option that shows each card and picture, so that the boss can judge them.
-
-How and when these things appear is a proposal until the boss accepts this change.
 
 Out of scope: story levels and their rules for winning, saving the player's results, menus and a title screen, the four new props of Lantern Falls, the new pictures of a lost walker, the counter's symbol, languages other than English, a reader for blind players, sound, the texts of the other three worlds, and any change to the sandbox level.
 
@@ -42,7 +40,10 @@ None. The capabilities of `add-sandbox-level` and `add-asset-library` keep their
 - No new dependency is expected.
 - The later change that adds story levels must supply the results that the ending reads. See the design.
 
-## Decisions for the boss
+## Decisions by the boss
 
-1. **The ending for a player who lost nobody.** Pictures 2 and 3 are not true for this player. This change shows only 1 and 4. Two variants, 2b and 3b in `docs/story/pictures.md`, would complete the set. They are more art than was approved. Recommended: approve them. The spec would then change before group 3 starts.
-2. **The pose in ending picture 3.** Approved: the waiting Shiba sits. Recommended: it lies as it does in play.
+Given on 22 December 2026:
+
+1. This change is approved as planned.
+2. A player who lost nobody sees ending pictures 1, 2b, 3b and 4.
+3. In ending picture 3 the waiting Shiba lies with its chin on its paws, as in play.

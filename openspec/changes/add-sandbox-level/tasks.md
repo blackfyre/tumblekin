@@ -29,6 +29,7 @@ Do not start before `docs/physics-spike/decision.md` states a pass and records t
 - [ ] 4.6 Load the packed Lantern Falls library and the walker set that the game uses, show the catapult's angle and tension, name the build command when it is missing, and take the collision outlines from `assets/collision/`; verify with a test for the missing library, with pictures of the four catapult poses, and with the library's own `check`
 - [ ] 4.7 Remove a piece of scenery from the picture when the ground that carries it is dug away; verify with tests for both scenarios of "Scenery goes with its ground", and for a hanging lantern and a boat afloat, which stay
 - [ ] 4.8 Keep the picture of a lost walker for its 75 ticks, fade it out and take it away; verify with a test for "Picture of a loss ends" for each of the two losses, and by looking at both fades on the boss's machine
+- [ ] 4.9 Show the word "Stopped" on the plate of the lost count; verify with tests for both scenarios of "Word for the lost count", and with a screenshot of the strip at real size in both colourways
 
 ## 5. Completion
 

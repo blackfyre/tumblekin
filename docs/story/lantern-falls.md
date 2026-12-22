@@ -56,7 +56,7 @@ New props are ranked. The first two are needed. **The boss approved all four** o
 |---|---|---|---|---|
 | 1 | Steaming mug on a tree stump | Beside a lantern post, in level 3 and once later | Somebody sat here a few minutes ago, and forgot their tea | Needed |
 | 2 | The toymaker's shadow in the cottage window: coat, bag, spectacles on the forehead, mug in hand | On `scenery.cottage`, only in level 5 | They are well, busy, and one pane of glass away | Needed |
-| 3 | Teal ribbon tied in a bow, the colour of the Shibas' collars | On a lantern post, the boat and the catapult | The toymaker mended this. Dogs and lamps belong to the same person | Optional |
+| 3 | Teal ribbon tied in a bow, the colour of the Shibas' collars | On a lantern post and the catapult | The toymaker mended this. Dogs and lamps belong to the same person | Optional |
 | 4 | Open work bag with a spanner and an oil can | By the jetty, in level 6 | They mean to come back for it, and will not remember | Optional |
 
 The drawn note is not a prop, because the opening pictures are approved and show it.
@@ -72,7 +72,7 @@ From the game designer's check on 22 December 2026. Sizes are proposals, in cell
 | Ribbon | On a lantern post: about 4 × 3, at least 14 above the ground. On the catapult: only on the pole above the roof, never on a part that shows its state. A static colour of the theme, not a palette number of the walkers. Ribbons appear on at least three posts before, or in the same level as, the first catapult with one, so that they do not mean "usable" |
 | Work bag | At most 7 × 5, slumped and dull. The spanner and the oil can stay inside, with only their ends showing. No gold, no sparkle and no shape like a spade. At least 20 from the hatch, the exit and the catapult |
 
-**Not placed yet: the ribbon on the boat.** The designer found that it invites the player to send Shibas to a boat that cannot carry them. For the same reason the designer advises that in levels 6 and 7 the boat lies on the bank, at least 12 cells from the water, and that the jetty stands on solid ground. The boss approved the ribbon and the boat at the water, so the boss decides.
+**The boat and the jetty.** Confirmed by the boss: the boat has no ribbon. It lies on the bank, at least 12 cells from the water, and the jetty stands on solid ground. A boat with a ribbon at the water would invite the player to send Shibas to it, and it cannot carry them.
 
 If the coat, bag and spectacles cannot be recognised in the round window at real size, the artist says so. A cottage with a larger window would be a new prop.
 
@@ -81,7 +81,7 @@ If the coat, bag and spectacles cannot be recognised in the round window at real
 | Prop | Where it stands | The story it tells | |
 |---|---|---|---|
 | `scenery.lantern-post`, `scenery.lantern-hanging` | In a row along the trail, all lit | Somebody has just made this valley bright again | Needed |
-| `scenery.boat`, `scenery.jetty` | At the water in levels 6 and 7 | Somebody rowed, tied up and hurried on | Needed |
+| `scenery.boat`, `scenery.jetty` | Near the water in levels 6 and 7, both on solid ground | Somebody rowed, pulled the boat ashore and hurried on | Needed |
 | `scenery.cottage` | Levels 1 and 5 | Warm windows, and nobody looks out | Needed |
 | `scenery.signpost` | Before the round door | It points the right way. Nobody looks at it | Optional |
 | `scenery.tree` with its door and window | Levels 1 to 3 | Somebody small lives here and has gone to bed | Optional |

@@ -37,6 +37,10 @@ Scenery is listed in the theme's `theme.toml` and placed by a dressing file. It 
 
 The collars use walker numbers, and those change with the walker set. The ribbon needs one static entry of the theme. An existing teal is used if one fits. Otherwise the palette gets one new entry at its end. It has 47 free, and 40 must stay free.
 
+### The boat stays on land
+
+The boss decided on 22 December 2026 that the boat has no ribbon and lies on the bank, and that the jetty stands on solid ground. A boat at the water looks usable, and it cannot carry walkers. The existing pictures serve: the hull is drawn down to its keel, and the posts of the jetty reach down to the ground.
+
 ### A proof scene of its own
 
 The sandbox scene stays as it is. A second scene shows the props, so that the boss can judge them before a story level exists.

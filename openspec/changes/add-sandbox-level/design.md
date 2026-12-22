@@ -67,6 +67,12 @@ The spike fires the catapult without winding it. Whether the player winds it, or
 
 The producer decided on 22 December 2026 that such a piece disappears. It needs no new art, and no physics. `crates/game` finds the ground that carries each piece from the dressing file and the terrain at the start, and compares it with the current terrain. The simulation never learns about scenery. Half is the limit because a cottage over a narrow shaft is still carried, and one with less than half of its ground looks as if it hangs. The number is a proposal.
 
+### The word "Stopped"
+
+The boss chose this word on 22 December 2026. It is only what the player reads. Names in code, files and replays keep `lost`.
+
+The plate has 28 rows of art pixels inside its frame. The word needs 10 and the number 14. A trial on the approved strip had no overlap: the word starts in the first inner row, 30 art pixels from the plate's left edge, and the number stands 5 art pixels lower than on the other two plates. The contrast was 11.7:1 at dusk and 14.9:1 by moonlight. Placing the word beside the plate was rejected, because the gap to the first control is only 26 art pixels wide and the word needs 42.
+
 ## Risks / Trade-offs
 
 - [Drawing from palette numbers does not work in Bevy as planned] → It is tried first, with one of each kind. If it fails, surface it before drawing anything else.

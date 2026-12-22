@@ -76,15 +76,15 @@ A story level counts as "everyone home" when one completed attempt rescued every
 - **THEN** the level does not count as everyone home
 
 ### Requirement: The ending is true for the player
-A player for whom at least one story level does not count as everyone home SHALL see ending pictures 1, 2, 3 and 4. A player who lost nobody SHALL see only 1 and 4. The choice SHALL be made each time the ending is shown.
+A player for whom at least one story level does not count as everyone home SHALL see ending pictures 1, 2, 3 and 4. A player who lost nobody SHALL see 1, 2b, 3b and 4. The choice SHALL be made each time the ending is shown.
 
 #### Scenario: Lost nobody
 - **WHEN** the ending is shown and every story level counts as everyone home
-- **THEN** picture 1 is followed by picture 4
+- **THEN** pictures 1, 2b, 3b and 4 are shown in this order
 
 #### Scenario: Lost one
 - **WHEN** the ending is shown and one walker was not rescued in the best attempt of one level
-- **THEN** all four pictures are shown in order
+- **THEN** pictures 1, 2, 3 and 4 are shown in this order
 
 ### Requirement: Picture controls
 Enter, Space, the right arrow or a click SHALL show the next picture, the left arrow the previous one, and Escape SHALL leave the sequence. A picture SHALL NOT change by itself. Each command SHALL also have a control for the pointer, shown as a symbol without words, with at least 3:1 contrast against what lies behind it. One press SHALL have one effect, even when the key is held.
@@ -153,7 +153,7 @@ A start option SHALL show the opening, either form of the ending, or one level's
 
 #### Scenario: Judge the ending
 - **WHEN** the game is started with the option for the ending of a player who lost nobody
-- **THEN** pictures 1 and 4 are shown and the file of what was seen does not change
+- **THEN** pictures 1, 2b, 3b and 4 are shown and the file of what was seen does not change
 
 #### Scenario: Unknown level
 - **WHEN** the option names a level without a card

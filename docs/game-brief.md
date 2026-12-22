@@ -47,6 +47,10 @@ Asked about the recommended options for the story, its props, texts and pictures
 
 > Yes to all
 
+Asked about the plan for names, texts and pictures, the boat on the bank without a ribbon, two more ending pictures, the lying Shiba in ending picture 3 and the word "Stopped", on the same day, the boss answered:
+
+> yes to all five
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -75,6 +79,11 @@ Given on 22 December 2026:
 17. A lost Shiba winds down gently. The landing picture gets longer, every walker set gets a picture for a loss in the water, and the counter gets a softer symbol than the cross.
 18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed.
 19. Lantern Falls uses catapult A, the lantern tower.
+20. Names, texts and pictures appear as the OpenSpec change `add-story-presentation` plans it.
+21. The boat of Lantern Falls lies on the bank, at least 12 cells from the water, without a ribbon. The jetty stands on solid ground.
+22. A player who lost nobody sees two pictures of their own in the ending, 2b and 3b, in place of 2 and 3.
+23. In ending picture 3 the waiting Shiba lies with its chin on its paws, as in play.
+24. The word for lost Shibas is "Stopped", beside the moon. The count and its rule do not change.
 
 Still open: the licence.
 
@@ -155,16 +164,11 @@ The options pages showed each world with walkers of its own. Since decision 12 t
 
 **Confirmed** by the boss: the story is "Back by Morning". The toymaker has gone out for the night on a round of repairs and left a note. The Shibas cannot read it, so they follow the trail through the worlds, always one door behind. A Shiba that is lost has a spring that stopped. At the end the toymaker walks the round again and fetches every one of them.
 
-**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 above.
+**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 and 20 to 24 above.
 
-**Proposal**, because the boss was not asked:
+**Proposal**, because the boss was not asked: the new props of the other three worlds.
 
-- the new props of the other three worlds;
-- the word "Stopped" for the count of lost walkers;
-- three points from the game designer's check that would change something approved: no ribbon on the boat, and the boat out of the water; two picture variants for a player who lost nobody; and the pose of the waiting Shiba in ending picture 3. `docs/story/lantern-falls.md` and `docs/story/pictures.md` explain them;
-- how and when names, texts and pictures appear. The OpenSpec change `add-story-presentation` describes this and waits for the boss's approval.
-
-The first playable stays as it is. Names, texts and pictures come after it, in that later change.
+The first playable gets only the word "Stopped" and the pictures of a lost Shiba. Names, texts and story pictures come after it, in `add-story-presentation`.
 
 ## First playable
 

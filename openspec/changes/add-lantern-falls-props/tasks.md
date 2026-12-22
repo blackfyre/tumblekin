@@ -26,4 +26,4 @@ Do not start before the boss has approved this change and `add-asset-library` is
 
 ## Workflow follow-up
 
-- The change that adds story levels places these props. It verifies the scenarios about distance, story order and the catapult's ribbon in real levels.
+- The change that adds story levels places these props. It verifies the scenarios about distance, story order, the catapult's ribbon, the boat and the jetty in real levels.

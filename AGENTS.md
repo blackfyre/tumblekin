@@ -20,7 +20,7 @@ No game code or CI exists. The asset library and its tool exist in `assets/` and
 - `add-sandbox-level`: it has not started.
 - `add-asset-library`: it is implemented for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
 - `add-lantern-falls-props`: the boss approved the four props on 22 December 2026. Its tasks show what is drawn.
-- `add-story-presentation`: a proposal that waits for the boss and has not started. It needs `add-sandbox-level` first.
+- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It needs `add-sandbox-level` first.
 
 Build order:
 

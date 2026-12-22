@@ -75,3 +75,14 @@ The work bag SHALL be at most 7 cells wide and 5 cells high, slumped and dull. T
 #### Scenario: Too close to the exit
 - **WHEN** a level places the bag 19 cells from the exit
 - **THEN** the placement is not accepted
+
+### Requirement: Boat on the bank
+In every story level of Lantern Falls, `scenery.boat` SHALL have no ribbon and SHALL lie on the bank, with its nearest edge at least 12 cells from the water. `scenery.jetty` SHALL stand on solid ground with every post. Both hold for the liquid at the start of the level.
+
+#### Scenario: Boat too close
+- **WHEN** a story level places the boat 11 cells from the water
+- **THEN** the placement is not accepted
+
+#### Scenario: Ribbon on the boat
+- **WHEN** a story level places a ribbon on or beside the boat, so that it seems to belong to it
+- **THEN** the placement is not accepted
