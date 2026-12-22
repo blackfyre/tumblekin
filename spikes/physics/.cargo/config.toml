@@ -1,0 +1,6 @@
+[registry]
+# ADR 0061 (Proposed, adopted here): do not adopt versions younger than 7 days.
+global-min-publish-age = "7 days"
+
+[resolver]
+incompatible-publish-age = "deny"
