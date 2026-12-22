@@ -16,9 +16,11 @@ Do not start before the boss has approved this change and `add-asset-library` is
 - [ ] 2.4 Add the five pieces to `docs/asset-inventory.md` and correct its totals; verify that every scenery entry of `theme.toml` is listed there once
   Four pieces are listed. The fifth is the shadow of 1.1.
 
+- [x] 2.5 Lay the boat of the sandbox on land and stand the jetty on the bank, in `dressing/sandbox.toml`; verify in the preview that the boat is at least 12 cells from the water, that every post of the jetty ends in the ground, and that no ribbon is near the boat
+
 ## 3. Proof
 
-- [ ] 3.1 Add a proof scene with all five pieces, walkers in front of the mug and the bag, and a catapult with a ribbon, and draw it with `preview` in both colourways, with and without cycling; verify that the sandbox preview is unchanged and that the ribbon covers no part that shows the catapult's state in any of its four poses
+- [ ] 3.1 Add a proof scene with all five pieces, walkers in front of the mug and the bag, and a catapult with a ribbon, and draw it with `preview` in both colourways, with and without cycling; verify that the props change nothing in the sandbox preview and that the ribbon covers no part that shows the catapult's state in any of its four poses
   Drawn with four pieces: `assets/proof/lantern-falls.toml`. The shadow of 1.1 is missing.
 - [ ] 3.2 Get the game designer's judgement of the proof scene against the spec; verify that each finding is resolved or listed for the boss
 - [ ] 3.3 Run the four commands under "Checks" in `AGENTS.md` in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass

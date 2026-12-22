@@ -39,7 +39,7 @@ The collars use walker numbers, and those change with the walker set. The ribbon
 
 ### The boat stays on land
 
-The boss decided on 22 December 2026 that the boat has no ribbon and lies on the bank, and that the jetty stands on solid ground. A boat at the water looks usable, and it cannot carry walkers. The existing pictures serve: the hull is drawn down to its keel, and the posts of the jetty reach down to the ground.
+The boss decided on 22 December 2026 that the boat has no ribbon and lies on the bank, and that the jetty stands on solid ground. A boat at the water looks usable, and it cannot carry walkers. The existing pictures serve: the hull is drawn down to its keel, and the posts of the jetty reach down to the ground. The rule includes the sandbox, where the boat had been afloat.
 
 ### A proof scene of its own
 
