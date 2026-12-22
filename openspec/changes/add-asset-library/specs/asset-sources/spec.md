@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines what the art sources, colourways, collision outlines and asset records contain, so that every asset is original, traceable and usable in every colourway.
+Defines what the art sources, palette, colourways, collision outlines and asset records contain, so that every asset is original, traceable and usable in every colourway.
 
 ## ADDED Requirements
 
@@ -17,30 +17,52 @@ Every asset SHALL have one unique identifier of the form `group.name`, in lower 
 - **WHEN** the completeness check runs and an inventory entry has no source
 - **THEN** the check fails and names the entry
 
-### Requirement: Self-contained vector sources
-Every drawn asset SHALL have a text-based vector source for each frame. A source SHALL NOT contain a script, live text, an embedded bitmap or a reference to another file or address.
+### Requirement: Indexed pixel sources
+Every drawn asset SHALL have one indexed PNG (colour type 3) for each frame, at one image pixel per art pixel. Palette number 0 SHALL be transparent. The PNG SHALL NOT contain an embedded colour profile or an animation.
 
-#### Scenario: External reference
-- **WHEN** a source refers to another file or a network address
-- **THEN** the check fails, names the source, and nothing is fetched
+#### Scenario: Full-colour image
+- **WHEN** a source stores colours instead of palette numbers
+- **THEN** the check fails and names the source, and nothing is converted
 
-#### Scenario: Live text
-- **WHEN** a source contains text that would need an installed typeface
-- **THEN** the check fails and names the source
+#### Scenario: Enlarged source
+- **WHEN** a frame is larger than its stated drawing area in art pixels
+- **THEN** the check fails and states both sizes
 
-### Requirement: Colours by role
-A source SHALL name a colour role for every fill and stroke and SHALL NOT contain a colour value. Every colourway SHALL give exactly one value to every role.
+### Requirement: One shared palette
+All sources SHALL use one palette of at most 256 entries, in which every entry belongs to exactly one role. The palette inside each source SHALL equal the reference colourway, in the same order. An asset SHALL use only entries of the roles that its record allows.
 
-#### Scenario: Direct colour
-- **WHEN** a source contains a colour value
-- **THEN** the check fails and names the source and the value
+#### Scenario: Palette too large
+- **WHEN** the roles need 257 entries
+- **THEN** the check fails and states the number of entries
+
+#### Scenario: Stray colour
+- **WHEN** a pixel uses an entry that has no role, or a role that the record does not allow
+- **THEN** the check fails and names the source, the pixel and the entry
+
+#### Scenario: Reordered palette
+- **WHEN** a drawing program has changed the order of the palette in a source
+- **THEN** the check fails and names the source and the first entry that differs
+
+### Requirement: Cycle ranges
+The palette file SHALL state for each cycle its first and last entry, step time from 16 to 60,000 ms, direction, interpolation, and whether time or a named simulation value moves it. A range SHALL have at least 2 entries, all inside the palette and opaque. Ranges SHALL NOT overlap.
+
+#### Scenario: Overlapping ranges
+- **WHEN** two ranges share one entry
+- **THEN** the check fails and names both ranges and the entry
+
+#### Scenario: Range outside the palette
+- **WHEN** a range ends after the last palette entry, or its first entry is not before its last
+- **THEN** the check fails and names the range
+
+### Requirement: Colourways swap the palette
+A colourway SHALL give one colour to every palette entry. It SHALL NOT change roles, palette numbers, ranges or pixels.
 
 #### Scenario: Incomplete colourway
-- **WHEN** a colourway has no value for one role
-- **THEN** the check fails and names the colourway and the role
+- **WHEN** a colourway has no colour for one entry
+- **THEN** the check fails and names the colourway, the entry and its role
 
 ### Requirement: Origin of colour roles
-Every colour role SHALL state either the design-system token that it uses or that it is an extension for this game. An extension SHALL state why the design system does not cover the need.
+Every colour role SHALL state either the design-system tokens that it uses or that it is an extension for this game. An extension SHALL state why the design system does not cover the need. The palette file SHALL state the version of the design system that was read.
 
 #### Scenario: Role without an origin
 - **WHEN** a role names neither a token nor a reason for an extension

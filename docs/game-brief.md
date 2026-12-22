@@ -19,6 +19,10 @@ On 22 December 2026 the boss added, about the look:
 
 > I'd like the game to be less lemmings 2 in it's looks and more inspired by the Blackfyre design system, so an asset library creation seems to be in order
 
+Later on the same day the boss settled the art form:
+
+> I'd like to see pixel color cycling animations in the game, so the visuals will have to in that direction
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -29,6 +33,7 @@ Given on 22 December 2026:
 2. The physics spike is approved with the recommended stack (`rapier2d`, grid terrain, an in-house particle liquid, and Bevy as a replaceable shell) and its limits (8 ms per tick, 5,000 particles, 100 walkers).
 3. Commits stay local. There is no remote, no push and no GitHub repository.
 4. The game looks less like *Lemmings 2* and takes its inspiration from the Blackfyre design system. An asset library is to be created.
+5. The game is drawn as pixel art with colour cycling: pixels keep their palette number while the palette's colours rotate.
 
 Still open: the visual direction, the licence and the final name.
 
@@ -81,13 +86,15 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 ## Look and feel
 
-**Confirmed** by the boss: the look is inspired by the Blackfyre design system, and it moves away from the look of *Lemmings 2*. The older game remains the inspiration for how the game plays, not for how it looks.
+**Confirmed** by the boss: the look is inspired by the Blackfyre design system, and it moves away from the look of *Lemmings 2*. The older game remains the inspiration for how the game plays, not for how it looks. The art is pixel art with colour cycling.
 
-**Open:** the visual direction. The boss chooses it from an options page with at least three directions. No asset for the library is drawn before that.
+**Open:** the visual direction. The boss chooses it from an options page with three directions, all in pixel art with colour cycling. No asset for the library is drawn before that.
 
 **Proposal** for what "inspired by" means here:
 
 - The design system's tokens are used where they fit. Where the game needs something that the system lacks, it gets an extension that is marked as belonging to this game. The design system itself is not changed.
+- Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the direction. Walkers never cycle.
+- Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
 
 `docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.

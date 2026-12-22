@@ -21,7 +21,7 @@ Build order:
 1. `prove-physics-feasibility`: a spike with numeric gates F1 to F8 on the boss's machine.
 2. `add-sandbox-level`: the first playable. It is blocked until the spike's decision record states a pass and the boss accepts it.
 
-`add-asset-library` is separate from this order. The boss asked for an asset library on 22 December 2026, and its art waits until the boss chooses a visual direction.
+`add-asset-library` is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. Its art waits until the boss chooses a visual direction. Options pages live in `tmp/design-options/`, which Git ignores.
 
 Do not plan beyond these three changes without the boss's request.
 

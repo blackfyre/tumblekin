@@ -28,37 +28,37 @@ When a source is faulty, the build SHALL stop with a non-zero exit status, repor
 - **THEN** the build names the source and the earlier output is unchanged
 
 ### Requirement: Atlas pages
-Sprites, icons and cursors SHALL be packed into pages of at most 4,096 × 4,096 pixels, with at least 2 empty or repeated-edge pixels around each frame. Each density SHALL use at most 2 pages per colourway.
-
-#### Scenario: Neighbouring frames
-- **WHEN** a frame is drawn at 0.7 times its stored size with smooth filtering
-- **THEN** no pixel of another frame is visible at its border
+Sprites, icons and cursors SHALL be packed into at most 2 index pages of at most 4,096 × 4,096 pixels, with at least 1 transparent pixel around each frame.
 
 #### Scenario: Too much art
 - **WHEN** the frames do not fit in 2 pages
-- **THEN** the build fails and states the density and the space required
+- **THEN** the build fails and states the space required
 
-### Requirement: Same layout for every colourway
-For one density, every colourway SHALL place every frame at the same position, so that one metadata file serves all colourways.
+### Requirement: Palette numbers survive the build
+Every packed pixel SHALL keep the palette number of its source pixel. The build SHALL NOT scale, filter, sort or recolour. It SHALL write index images once and one palette of 256 × 1 pixels for each colourway.
+
+#### Scenario: Round trip
+- **WHEN** a frame is read back from its atlas page
+- **THEN** every palette number equals the one in the source
 
 #### Scenario: Change of colourway
-- **WHEN** the game replaces the pages of one colourway with those of another
-- **THEN** every frame position in the metadata stays valid
+- **WHEN** only a colour in one colourway changes, and it is not the reference colourway
+- **THEN** only that colourway's palette and previews differ in the output
 
 ### Requirement: Metadata
-The build SHALL write one versioned metadata file per density. For each frame it SHALL state the asset, page, rectangle in pixels, size in cells and pivot in cells. For each asset it SHALL state the ticks per frame, whether it repeats, and whether it may be mirrored.
+The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state the ticks per frame, whether it repeats, and whether it may be mirrored. It SHALL also state the art scale, every cycle range and the cycle time of the still frame.
 
 #### Scenario: Reader finds a frame
 - **WHEN** a reader looks up an asset identifier and a frame number that exist
-- **THEN** it obtains the page, rectangle, size and pivot without reading a source file
+- **THEN** it obtains the page, rectangle and pivot without reading a source file
 
 #### Scenario: Unknown version
 - **WHEN** a reader meets a metadata version that it does not support
 - **THEN** it refuses the file with a message that states both versions
 
 ### Requirement: Previews
-The tool SHALL draw, for each colourway, a sheet of every asset and a crowd of 100 walkers in mixed states at 2.8 pixels per cell, so that the art can be judged without the game.
+The tool SHALL draw, for each colourway, a sheet of every asset, a palette sheet with the ranges marked, and a crowd of 100 walkers in mixed states at the game's scale, so that the art can be judged without the game. The crowd SHALL be drawn at the still frame and at 3 other cycle times.
 
 #### Scenario: Crowd preview
 - **WHEN** the preview command runs
-- **THEN** it writes one crowd image per colourway with exactly 100 walkers and every walker state at least once
+- **THEN** it writes 4 crowd images per colourway, each with exactly 100 walkers and every walker state at least once

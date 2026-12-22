@@ -2,33 +2,37 @@
 
 ## Purpose
 
-Defines the scale, pivots and readability of the art, and what the game needs to draw terrain and liquid at run time, so that the picture always matches the simulation.
+Defines the scale, pivots, readability and colour cycling of the art, and what the game needs to draw terrain and liquid at run time, so that the picture always matches the simulation.
 
 ## ADDED Requirements
 
 ### Requirement: Scale
-Art SHALL be drawn at 16 drawing units per terrain cell and built at 4 and at 8 pixels per cell. Interface icons SHALL be drawn on a square of 24 × 24 units and built at 24, 48 and 96 pixels.
+The library SHALL use one art scale of 1 or 2 art pixels per terrain cell, for the scene and the interface. The picture SHALL be enlarged for the screen only by a whole number from 1 to 6, without smoothing.
 
-#### Scenario: Walker at both densities
-- **WHEN** a walker of 6 × 10 cells is built
-- **THEN** its collision outline covers 24 × 40 pixels at the lower density and 48 × 80 pixels at the higher density
+#### Scenario: Walker at each art scale
+- **WHEN** a walker of 6 × 10 cells is drawn
+- **THEN** its collision outline covers 6 × 10 art pixels at scale 1 and 12 × 20 at scale 2
+
+#### Scenario: Even pixels
+- **WHEN** the picture is enlarged by 3
+- **THEN** every art pixel covers exactly 3 × 3 screen pixels of one colour
 
 ### Requirement: Pivots
-Every sprite SHALL state its pivot in cells. The pivot SHALL be the bottom centre for things that stand on ground, the centre of the outline for walkers that are physics bodies and for crates, and the hinge for the catapult's arm.
+Every sprite SHALL state its pivot in art pixels. The pivot SHALL be the bottom centre for things that stand on ground, the centre of the outline for walkers that are physics bodies and for crates, and the hinge for the catapult's arm.
 
 #### Scenario: Standing walker
 - **WHEN** any frame of a walker state that stands on ground is drawn
-- **THEN** its lowest visible pixel is within 0.25 cells of the pivot's height
+- **THEN** its lowest visible pixel is in the row directly above the pivot's height
 
 #### Scenario: Change of walker state
 - **WHEN** a walker changes to a physics body or back
-- **THEN** the drawn outline moves by no more than the change in the simulation's position
+- **THEN** the drawn outline moves by no more than the change in the simulation's position plus 1 art pixel
 
 ### Requirement: Art agrees with collision
-For crates and the catapult's arm, the visible shape SHALL stay within 0.5 cells of the collision outline, inside and outside. For walkers, the body SHALL be within 1 cell of it. Tools and limbs MAY extend further.
+For crates and the catapult's arm, the visible shape SHALL stay within 1 art pixel of the collision outline, inside and outside. For walkers, the body SHALL be within 1 cell of it. Tools and limbs MAY extend further.
 
 #### Scenario: Oversized crate
-- **WHEN** a crate is drawn 1 cell wider than its outline on one side
+- **WHEN** a crate is drawn 2 art pixels wider than its outline on one side
 - **THEN** the check fails and states the asset and the distance
 
 ### Requirement: Mirroring
@@ -39,25 +43,61 @@ Walkers SHALL be drawn facing right and mirrored for the other direction. Their 
 - **THEN** neither shows a light direction that contradicts the other
 
 ### Requirement: Animation follows the simulation
-The frame of an animated walker SHALL depend only on its state, the tick at which the state began and the current tick.
+The frame of an animated walker SHALL depend only on its state, the tick at which the state began and the current tick. It SHALL NOT depend on the cycle clock.
 
 #### Scenario: Pause
 - **WHEN** the simulation is paused for 10 seconds
 - **THEN** every walker keeps the same frame
 
+### Requirement: Cycling moves colours, not pixels
+Colour cycling SHALL change only the palette. At cycle time `t`, each entry of a range SHALL show the original colour that lies `floor(t / step)` places before it, or after it for a reverse range, counted round the range. The result SHALL be calculated from the original palette and `t` alone. Smooth ranges blend towards the next colour.
+
+#### Scenario: One full turn
+- **WHEN** a range of 8 entries with a step of 250 ms has run for 2,000 ms
+- **THEN** every entry shows its original colour, and no pixel has changed its palette number
+
+#### Scenario: Long session
+- **WHEN** the cycle time is 30 days
+- **THEN** the palette equals the one at the same time reduced by whole turns
+
+### Requirement: Cycle clock is separate
+Cycling SHALL use a clock that is not simulation time and that the simulation never reads. A range that a simulation value moves SHALL only read that value. Replays and state hashes SHALL NOT contain the cycle clock.
+
+#### Scenario: Different cycle speeds
+- **WHEN** the same inputs run for 3,600 ticks with cycling off, at normal speed and at three times normal speed
+- **THEN** the state hashes are equal at every tick
+
+#### Scenario: Catapult tension
+- **WHEN** the simulation is paused with the catapult half wound
+- **THEN** the tension range keeps its position while ranges that time moves continue
+
+### Requirement: Flash limit
+No palette entry SHALL flash more than three times in any second, in any colourway and at any cycling speed that the game offers. A flash is a pair of opposing changes in relative luminance of at least 0.1 where the darker value is below 0.8.
+
+#### Scenario: Range too fast
+- **WHEN** a range with one bright entry among four has a step of 50 ms
+- **THEN** the check fails and states the range and its 5 flashes a second
+
+### Requirement: Reduced motion
+When the system asks for reduced motion, or the player turns cycling off, the palette SHALL hold the still frame that the palette file names. Every requirement for contrast and readability SHALL also hold for that frame. Meaning SHALL NOT depend on cycling alone.
+
+#### Scenario: Reduced motion at start
+- **WHEN** the game starts on a system that asks for reduced motion
+- **THEN** ranges that time moves show the still frame and do not move, and the exit, liquid and catapult tension can still be recognised
+
 ### Requirement: Contrast
-In every colourway, at least one of a walker's outline and body roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid role. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
+In every colourway and at every position of every range, at least one of a walker's outline and body roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
 
 #### Scenario: Weak colourway
-- **WHEN** neither walker role reaches 3:1 against one terrain role
-- **THEN** the check fails and names the colourway, the roles and the ratio
+- **WHEN** neither walker role reaches 3:1 against one entry of a liquid range
+- **THEN** the check fails and names the colourway, the entries and the ratio
 
-#### Scenario: Walker under liquid
-- **WHEN** a walker and the background are both covered by liquid at the colourway's opacity
-- **THEN** at least one walker role still has 3:1 against the covered background
+#### Scenario: Walker colour in a range
+- **WHEN** a walker source uses an entry that lies in a range
+- **THEN** the check fails and names the source and the range
 
 ### Requirement: States differ by shape
-Walker states SHALL be distinguishable without colour. At 2.8 pixels per cell, the silhouettes of any two states SHALL differ in at least 15% of their combined area in at least one frame.
+Walker states SHALL be distinguishable without colour. At the library's art scale, the silhouettes of any two states SHALL differ in at least 15% of their combined area in at least one frame.
 
 #### Scenario: Two similar states
 - **WHEN** two states differ in less than 15% of their combined area in every pair of frames
@@ -68,29 +108,33 @@ Walker states SHALL be distinguishable without colour. At 2.8 pixels per cell, t
 - **THEN** the boss's answer states which walkers, if any, could not be told apart, and the affected states are redrawn
 
 ### Requirement: Terrain inputs
-The library SHALL supply one greyscale texture per terrain material, each covering 64 × 64 cells and repeating without a visible seam, plus edge settings in cells and colours by role. The texture SHALL be placed by level position, so that removing ground does not move the pattern.
+The library SHALL supply one index image per terrain material, each covering 64 × 64 cells and repeating without a visible seam, plus the edge width in art pixels and the edge entries. The pattern SHALL be placed by level position, so that removing ground does not move it.
 
 #### Scenario: Seam
-- **WHEN** a terrain texture is placed beside itself in both directions
-- **THEN** the mean difference across the joint is no greater than the largest mean difference between neighbouring rows or columns inside the texture
+- **WHEN** a terrain pattern is placed beside itself in both directions
+- **THEN** the mean luminance difference across the joint is no greater than the largest mean difference between neighbouring rows or columns inside the pattern
 
 #### Scenario: Ground that cannot be removed
 - **WHEN** both ground materials are shown in greyscale
 - **THEN** their patterns differ, so the player can tell them apart without colour
 
 ### Requirement: Liquid inputs
-The library SHALL supply a particle disc, surface settings and colours by role that draw liquid from only the particle positions, radius and speed. The liquid SHALL have a visible surface line that does not depend on colour alone.
+The library SHALL supply a particle disc, surface settings and palette ranges that turn particle positions, radius and speed into palette numbers. The number of a liquid pixel SHALL depend on depth, level position and speed, and never on a particle's identity. The surface line SHALL use a static entry.
 
 #### Scenario: Particles at rest
 - **WHEN** particles of radius 1 cell rest at 2-cell spacing
 - **THEN** the disc and threshold give one continuous area without holes
+
+#### Scenario: Still pool cycles
+- **WHEN** no particle moves for 1 second and cycling is on
+- **THEN** no liquid pixel changes its palette number, and the colours of the liquid ranges move
 
 #### Scenario: Greyscale
 - **WHEN** a pool is shown in greyscale
 - **THEN** its surface line has at least 3:1 contrast against the background
 
 ### Requirement: Presentation does not affect the simulation
-No art file, colourway, metadata file or run-time input SHALL be read by the simulation. Changing any of them SHALL leave every simulation state hash unchanged.
+No art file, palette, colourway, metadata file or run-time input SHALL be read by the simulation. Changing any of them SHALL leave every simulation state hash unchanged.
 
 #### Scenario: Different colourway
 - **WHEN** the same inputs run with two different colourways
