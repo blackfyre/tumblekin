@@ -14,7 +14,7 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-Planning only. No code, Cargo workspace or CI exists. Two OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started.
+The physics spike is built and measured in `spikes/physics/`. Six of its eight gates pass. F3 (smooth display) and F4 (small crates hang in calm liquid) miss. The boss has not decided yet: see `docs/physics-spike/decision.md`. The second OpenSpec change has not started.
 
 Build order:
 

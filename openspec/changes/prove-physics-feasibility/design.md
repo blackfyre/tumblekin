@@ -85,7 +85,7 @@ Walkers are positions on the grid until thrown. A thrown walker becomes a capsul
 
 ### Dependencies
 
-`rapier2d` 0.36.1 and `bevy` 0.20.1 with only its 2D and Wayland features. The toolchain is Rust 1.100.1. Cargo's `global-min-publish-age` is set to 7 days (ADR 0061, Proposed, adopted as a project choice). Each direct dependency is justified in the spike's README (ADR 0044, Accepted).
+`rapier2d` 0.36.1, `rayon` 1 for the liquid's threads, and `bevy` 0.20.1 with only its 2D and Wayland features. The toolchain is Rust 1.100.1. Cargo's `global-min-publish-age` is set to 7 days (ADR 0061, Proposed, adopted as a project choice). Each direct dependency is justified in the spike's README (ADR 0044, Accepted).
 
 ## Risks / Trade-offs
 
