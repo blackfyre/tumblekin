@@ -15,6 +15,10 @@ What this states:
 - a proper 2D physics engine;
 - fluid dynamics.
 
+On 22 December 2026 the boss added, about the look:
+
+> I'd like the game to be less lemmings 2 in it's looks and more inspired by the Blackfyre design system, so an asset library creation seems to be in order
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -24,8 +28,9 @@ Given on 22 December 2026:
 1. The game meant is *Lemmings 2: The Tribes*. "Sandbox catapult" means its practice mode plus the catapult. Pourable sand is not part of the first playable.
 2. The physics spike is approved with the recommended stack (`rapier2d`, grid terrain, an in-house particle liquid, and Bevy as a replaceable shell) and its limits (8 ms per tick, 5,000 particles, 100 walkers).
 3. Commits stay local. There is no remote, no push and no GitHub repository.
+4. The game looks less like *Lemmings 2* and takes its inspiration from the Blackfyre design system. An asset library is to be created.
 
-Still open: the licence and the final name.
+Still open: the visual direction, the licence and the final name.
 
 ## Which game is meant
 
@@ -74,16 +79,30 @@ The intended appeal is that these interact: drain a lake into a pit, float a cra
 
 It comes first because the boss asked for it, and because it exercises every physical system without needing level design.
 
+## Look and feel
+
+**Confirmed** by the boss: the look is inspired by the Blackfyre design system, and it moves away from the look of *Lemmings 2*. The older game remains the inspiration for how the game plays, not for how it looks.
+
+**Open:** the visual direction. The boss chooses it from an options page with at least three directions. No asset for the library is drawn before that.
+
+**Proposal** for what "inspired by" means here:
+
+- The design system's tokens are used where they fit. Where the game needs something that the system lacks, it gets an extension that is marked as belonging to this game. The design system itself is not changed.
+- Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
+
+`docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.
+
 ## First playable
 
-**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. Placeholder art made of simple original shapes.
+**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. Placeholder art made of simple original shapes. Whether the first playable shows the asset library instead is an open decision for the boss.
 
 Out of scope for the first playable:
 
 - a campaign, level progression, scoring, tribes or themes;
 - a level editor;
 - more than one liquid, and pourable sand, glue or cement;
-- final art, music and sound;
+- final art, unless the boss decides that the first playable shows the asset library;
+- music and sound;
 - multiplayer, online features and accounts;
 - controller and touch input;
 - platforms other than the boss's Linux machine;
