@@ -50,14 +50,14 @@ The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over
 
 | | Shared by all themes | In every walker set | In every theme, with its own art | Only in one theme |
 |---|---|---|---|---|
-| Art | icons, count symbols, lettering, cursors, marker, liquid disc, debug art | 12 walker states | catapult, terrain, crates, hatch, exit, spout, background, tool strip | scenery |
+| Art | icons, count symbols, lettering, cursors, marker, liquid disc, debug art | 13 walker states | catapult, terrain, crates, hatch, exit, spout, background, tool strip | scenery |
 | Data | contract, collision outlines, reserved numbers | walker colours for two lights, and whether the game uses the set | palette, colourways, surface settings | extra cycle ranges, dressing |
 
 A level names materials, positions and contract assets. It never names scenery. Where scenery stands is written in the theme's **dressing** file for that level. Letting levels name scenery was rejected, because each level would then belong to one theme.
 
 ### Walker sets are separate from themes
 
-The boss chose the Shibas for every world and wants the other characters ready for later. A set is a folder under `assets/walkers/`, with the same 12 states, frames and pivots as every other set. `used_by_game` marks the one that the game loads. The tool refuses a library in which that is not exactly one.
+The boss chose the Shibas for every world and wants the other characters ready for later. A set is a folder under `assets/walkers/`, with the same 13 states, frames and pivots as every other set. `used_by_game` marks the one that the game loads. The tool refuses a library in which that is not exactly one.
 
 | Question | Choice | Rejected |
 |---|---|---|
@@ -65,9 +65,19 @@ The boss chose the Shibas for every world and wants the other characters ready f
 | How does a set stay readable in a theme that does not exist yet? | The light role, which draws the rim, has at least 9:1 against the outline. For any colour behind them, one of the two then has at least 3:1, because 3 × 3 = 9 | Testing each pair of set and theme only: a new theme could break a finished set |
 | How many entries? | The 12 that were already reserved, numbers 1 to 12. They lie outside every ramp and every cycle, so no finished picture changes | More entries: they would move the interface numbers in every file, or split the walker entries in two places |
 | What fills them inside the theme's own files? | Stand-in colours from `shared/reference.toml`. No theme draws with them | The colours of the set in use: every PNG of every theme would go out of date when the boss picks another set |
-| Which scale? | 2 art pixels per cell in every theme, as the tool strip | A second drawing of all 49 frames for a theme with scale 1 |
+| Which scale? | 2 art pixels per cell in every theme, as the tool strip | A second drawing of all 52 frames for a theme with scale 1 |
 
 The last choice has a cost: in Copper Coast, which has scale 1, walkers have finer pixels than the scenery. The change that builds that theme must show this to the boss.
+
+### A lost walker falls asleep
+
+The boss approved the story's gentler loss on 22 December 2026. No walker is drawn flattened, broken or limp, in any set. A Shiba's key stands still.
+
+- After a hard landing (`walker.impact`) it lands on its bottom, sits up, lets its ears sink, lies down and closes its eyes. That needs 15 ticks for each of the 5 frames, 75 in all, instead of 5. At 25 ticks in all it could not be read.
+- In liquid, `walker.drown` now means "still in time": it paddles upwards. The new state `walker.lost-in-water` shows it curled up with one last bubble.
+- `walker.impact` and `walker.recover` run in opposite directions, from high to low and from low to high, so that nobody expects a lost walker to get up.
+
+The simulation removes the walker at once and counts it as lost. Only the picture stays, until its last frame ends. The fade at the end is the game's work, because an indexed picture has no half-transparent pixels. The symbol of that count is a crescent moon, because a cross says "dead" and not every set has a key.
 
 ### The catapult is more than its arm
 
@@ -91,7 +101,7 @@ Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 
 
 ### Walkers are lit from above
 
-Mirroring turns a walker round, so light from one side would jump to the other side when it turns. The options page did this: its walkers have a lighter edge on one side. Two drawings for each frame would avoid it, but would double 49 frames in each set. The choice is to keep mirroring and to light walkers from above only, in every set. The scene itself may still have its light on one side.
+Mirroring turns a walker round, so light from one side would jump to the other side when it turns. The options page did this: its walkers have a lighter edge on one side. Two drawings for each frame would avoid it, but would double 52 frames in each set. The choice is to keep mirroring and to light walkers from above only, in every set. The scene itself may still have its light on one side.
 
 ### Source format: indexed PNG with one palette for each theme
 

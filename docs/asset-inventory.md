@@ -20,10 +20,10 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Set | Assets |
 |---|---:|
 | Shared by all themes | 27 |
-| Walkers, for each walker set | 12 |
+| Walkers, for each walker set | 13 |
 | Core, for each theme | 24 |
 | Scenery of Lantern Falls | 15 |
-| **First playable: shared, one walker set, core and scenery** | **78** |
+| **First playable: shared, one walker set, core and scenery** | **79** |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
@@ -34,12 +34,12 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 
 | Walker set | Assets | Used by the game |
 |---|---:|---|
-| Wind-up Shibas (`shiba`) | 12 | yes |
-| Hooded travellers (`travellers`) | 12 | not yet |
-| Horned hoppers (`hoppers`) | 12 | not yet |
-| Glow newts (`newts`) | 12 | not yet |
+| Wind-up Shibas (`shiba`) | 13 | yes |
+| Hooded travellers (`travellers`) | 13 | not yet |
+| Horned hoppers (`hoppers`) | 13 | not yet |
+| Glow newts (`newts`) | 13 | not yet |
 
-With the 27 shared assets, all four themes and all four walker sets together need 202. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 27 shared assets, all four themes and all four walker sets together need 206. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -79,11 +79,12 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.bridge` | Laying one step | 6 |
 | `walker.block` | Standing and turning others round | 2 |
 | `walker.float` | Carried by liquid, head above it | 4 |
-| `walker.drown` | Head under liquid | 4 |
+| `walker.drown` | Head under liquid, still in time: paddling upwards | 4 |
+| `walker.lost-in-water` | Lost in liquid: curled up asleep, with one last bubble | 3 |
 | `walker.rescued` | Leaving through the exit | 6 |
-| `walker.impact` | Death on a hard landing | 5 |
+| `walker.impact` | Lost on a hard landing: sits, lies down and falls asleep | 5 |
 
-12 assets, 49 frames.
+13 assets, 52 frames.
 
 ## Core assets of a theme
 

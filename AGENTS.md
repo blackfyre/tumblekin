@@ -14,7 +14,7 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-No game code or CI exists. The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. Three OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started. The third is implemented for Lantern Falls and waits for the boss's judgement of the art.
+No game code or CI exists. The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. Three OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started. The third is implemented for Lantern Falls, and the boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
 
 Build order:
 

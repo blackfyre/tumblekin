@@ -787,6 +787,7 @@ impl Kit<'_> {
                 "walker.thrown",
                 "walker.float",
                 "walker.drown",
+                "walker.lost-in-water",
                 "walker.fall",
             ]
             .contains(&id.as_str());
@@ -822,9 +823,10 @@ impl Kit<'_> {
         let wide = label + cell * 8 + 12;
         let mut out = Image::new(wide * 2, half * cell + 12);
         if plain {
-            for (i, n) in [DARK, DIM, LIGHT].into_iter().enumerate() {
-                let third = (half * cell + 12) as i32 / 3 + 1;
-                out.fill(0, i as i32 * third, wide as i32 * 2, third, n);
+            for row in 0..half {
+                let n = [DARK, DIM, LIGHT][row * 3 / half];
+                let y = (row * cell) as i32;
+                out.fill(0, y, wide as i32 * 2, cell as i32 + 12, n);
             }
         } else {
             self.layers(&mut out, [560, 150], false)?;

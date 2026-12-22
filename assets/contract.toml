@@ -335,6 +335,19 @@ play = "loop"
 ticks = 10
 mirror = true
 
+# After walker.drown: the walker is lost and sinks. The game takes the picture away
+# after its last frame, as it does with walker.impact.
+[[asset]]
+id = "walker.lost-in-water"
+set = "walker"
+frames = 3
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "once"
+ticks = 25
+mirror = true
+
 [[asset]]
 id = "walker.rescued"
 set = "walker"
@@ -354,7 +367,7 @@ size = [24.0, 24.0]
 pivot = [12.0, 20.0]
 outline = "walker"
 play = "once"
-ticks = 5
+ticks = 15
 mirror = true
 stands = true
 

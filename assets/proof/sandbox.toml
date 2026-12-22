@@ -207,6 +207,10 @@ state = "drown"
 at = [532, 352]
 
 [[walker]]
+state = "lost-in-water"
+at = [575, 378]
+
+[[walker]]
 state = "recover"
 at = [648, 280]
 grounded = true

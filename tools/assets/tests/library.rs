@@ -960,7 +960,7 @@ fn the_crowd_has_100_walkers_in_every_state() {
     let build = pack::build(&c.good()).unwrap();
     let crowd = preview::crowd_states(&build).unwrap();
     assert_eq!(crowd.len(), 100);
-    assert_eq!(crowd.iter().collect::<BTreeSet<_>>().len(), 12);
+    assert_eq!(crowd.iter().collect::<BTreeSet<_>>().len(), 13);
     let out = preview::write_all(&c.root()).unwrap();
     for way in ["dusk", "moonlight"] {
         let n = files(&out.join("lantern-falls"))

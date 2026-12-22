@@ -80,6 +80,42 @@ Licence "project-decision-pending" means that the project's licence decision app
 | `terrain.edge-solid` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `terrain.solid` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 
+## Walkers: Horned hoppers, not used by the game yet
+
+| Asset | Frames | Origin | Author | Method | Licence | Originality compared |
+|---|---:|---|---|---|---|---|
+| `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.float` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.impact` | 5 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+
+## Walkers: Glow newts, not used by the game yet
+
+| Asset | Frames | Origin | Author | Method | Licence | Originality compared |
+|---|---:|---|---|---|---|---|
+| `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.float` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.impact` | 5 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+
 ## Walkers: Wind-up Shibas, used by the game
 
 | Asset | Frames | Origin | Author | Method | Licence | Originality compared |
@@ -91,6 +127,7 @@ Licence "project-decision-pending" means that the project's licence decision app
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.float` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.impact` | 5 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
@@ -108,6 +145,7 @@ Licence "project-decision-pending" means that the project's licence decision app
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.float` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.impact` | 5 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |

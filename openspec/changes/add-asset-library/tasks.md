@@ -40,11 +40,13 @@
 ## 6. Walker sets and the catapult
 
 - [x] 6.1 Record the boss's answer, take walkers out of the theme contract and keep their 12 reserved entries for walker sets; verify with `openspec validate --all --strict --no-interactive`
-- [ ] 6.2 Read, check, pack and preview walker sets, and frames that follow a value; verify with one passing and one failing sample for each new scenario
-- [ ] 6.3 Redraw the catapult in five parts with the collision outline unchanged; verify that `check` passes and that the preview shows the four poses
-- [ ] 6.4 Draw the 12 states of the wind-up Shiba and mark the set as used by the game; verify that `check` passes and that the previews show it in a tunnel, on grass, in front of the sunset, in water and in a crowd of 100, in both colourways
+- [x] 6.2 Read, check, pack and preview walker sets, and frames that follow a value; verify with one passing and one failing sample for each new scenario
+- [x] 6.3 Redraw the catapult in five parts with the collision outline unchanged; verify that `check` passes and that the preview shows the four poses
+- [x] 6.4 Draw the 13 states of the wind-up Shiba and mark the set as used by the game; verify that `check` passes and that the previews show it in a tunnel, on grass, in front of the sunset, in water and in a crowd of 100, in both colourways
 - [ ] 6.5 (boss) Judge the catapult and the Shibas; verify that the answer and its date are recorded in `docs/game-brief.md`
-- [ ] 6.6 Draw the hooded travellers, the horned hoppers and the glow newts as walker sets that the game does not use; verify that `check` passes and that each is shown in Lantern Falls and on plain ground
-- [ ] 6.7 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
+  The boss approved the lantern tower, the Shibas and the gentler loss on 22 December 2026. The brief still has to record it.
+- [x] 6.6 Draw the hooded travellers, the horned hoppers and the glow newts as walker sets that the game does not use; verify that `check` passes and that each is shown in Lantern Falls and on plain ground
+- [x] 6.7 Draw the gentler loss in every walker set, with the new state `walker.lost-in-water`, and replace the cross of the lost count; verify that `check` passes and that the previews show both losses
+- [ ] 6.8 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
 
 The scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game. `add-sandbox-level` verifies them.

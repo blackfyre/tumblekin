@@ -1,6 +1,6 @@
 # Asset library
 
-Pixel art with colour cycling. Every PNG here is a source: open it, repaint it, save it. No command writes to a source.
+Pixel art with colour cycling. Every PNG here is a source: open it, repaint it, save it. The asset tool never writes to a source.
 
 ## Repaint a frame
 
@@ -20,17 +20,25 @@ The check names the file, the pixel and the entry when something is wrong. If a 
 | `contract.toml` | What every theme supplies, with sizes, pivots and timing. Shared assets. Reserved palette numbers |
 | `collision/` | Outlines in cells, written by hand. They belong to the simulation, not to the art |
 | `shared/` | Icons, symbols, lettering, cursors, the liquid disc and debug art |
+| `walkers/<set>/set.toml` | The set's title, and whether the game uses it. Exactly one set does |
+| `walkers/<set>/colours/` | The 12 colours of the set in warm and in cool light |
+| `walkers/<set>/sources/walker/` | Every state of the contract |
 | `themes/<theme>/palette.toml` | Roles, their purpose, and the ranges that cycle |
-| `themes/<theme>/colourways/` | One colour for each entry |
+| `themes/<theme>/theme.toml` | Scale, layers, and which light of a walker set belongs to each colourway |
+| `themes/<theme>/colourways/` | One colour for each entry, except the walker entries |
 | `themes/<theme>/sources/` | The theme's own art |
 | `themes/<theme>/dressing/` | Where scenery stands in a level |
 | `proof/` | The scene that the previews draw |
+| `options/` | Finished art that nothing uses. The tool does not read it |
 | `build/`, `preview/` | Made by the tool, not committed |
 
 ## Rules for drawing
 
 - A walker faces right and is mirrored for the other direction. Light it from above only.
-- Walkers and icons use no entry that cycles.
+- Walkers use only numbers 1 to 12, and nothing else uses those. Icons use no entry that cycles.
+- Give every walker frame a dark outline (1) and a rim of light (4) on edges that face up. The two are at least 9:1 apart, so a set stays readable in any theme.
+- A lost walker falls asleep. Do not draw it flattened, broken or limp.
+- The catapult has five parts. `arm` fills its collision outline exactly in all 18 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle.
 - `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
 - Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette.
@@ -42,9 +50,11 @@ The check names the file, the pixel and the entry when something is wrong. If a 
 |---|---:|---:|
 | Palette entries used | 209 | 216 |
 | Palette entries free | 47 | at least 40 |
-| Lowest contrast of a walker's outline or cloak against any other entry | 3.0:1 | 3:1 |
+| Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
+| The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
+| Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |
+| Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
-| Closest two walker states, `walker.stand` and `walker.walk` | 21% apart | 15% |
 | Ground repeats after | 3,328 × 1,280 cells | 1,024 × 512 |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

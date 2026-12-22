@@ -121,6 +121,20 @@ In every colourway and at every position of every range, at least one of a walke
 - **WHEN** a walker source uses an entry that lies in a range
 - **THEN** the check fails and names the source and the range
 
+### Requirement: Gentle loss of a walker
+
+In every walker set, a lost walker SHALL be drawn as falling asleep. It SHALL NOT be drawn flattened, broken or in parts. The landing SHALL start upright and end lying with closed eyes, over at least 60 ticks. Loss in liquid SHALL have its own state, which differs from the state of a walker that can still be saved. The symbol of the lost count SHALL NOT be a cross.
+
+#### Scenario: Walker under liquid
+
+- **WHEN** a walker's head is under liquid and it can still be saved
+- **THEN** it paddles upwards, and it curls up only when it is lost
+
+#### Scenario: Hard landing and getting up
+
+- **WHEN** `walker.impact` and `walker.recover` are shown side by side
+- **THEN** the first ends lying down and the second ends standing
+
 ### Requirement: Rim light of walkers
 In every walker set and both lights, the light role SHALL have at least 9:1 against the outline role. One of two colours that far apart reaches 3:1 against any third colour, so the set stays readable in a theme that does not exist yet. Every walker frame SHALL have an outline, and a rim of the light role on edges that face up.
 

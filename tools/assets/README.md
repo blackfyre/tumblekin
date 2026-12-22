@@ -14,6 +14,8 @@ cargo +1.100.1 run --locked --release --manifest-path tools/assets/Cargo.toml --
 
 `build` writes `assets/build/` and `docs/assets.md`. `check` changes nothing. `preview` reads only `assets/build/` and the scene in `assets/proof/`, and writes `assets/preview/`.
 
+The level, the screen, the crowd and the cycling page show the walker set that the game uses. `assets/preview/walkers/<set>/` shows each set in every theme and on plain ground, and `catapult-<colourway>.png` shows the catapult's four poses.
+
 The toolchain is named in the command because `rust-toolchain.toml` and `.cargo/config.toml` apply only inside `tools/assets/`. Resolve or update dependencies from that folder, so that the 7-day release age is enforced.
 
 ## Parts
