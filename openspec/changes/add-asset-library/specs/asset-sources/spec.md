@@ -7,7 +7,7 @@ Defines what the art sources, palette, colourways, collision outlines and asset 
 ## ADDED Requirements
 
 ### Requirement: Asset identity
-Every asset SHALL have one unique identifier of the form `group.name`, in lower case with hyphens between words. Its files SHALL be stored under the same group and name, in the shared folder or in its theme's folder. Every asset in the library SHALL be listed in the asset inventory, and every inventory entry SHALL have an asset before the library is called complete.
+Every asset SHALL have one unique identifier of the form `group.name`, in lower case with hyphens between words. Its files SHALL be stored under the same group and name, in the shared folder, in its theme's folder or in its walker set's folder. Every walker set uses the same identifiers for its states. Every asset in the library SHALL be listed in the asset inventory, and every inventory entry SHALL have an asset before the library is called complete.
 
 #### Scenario: Unlisted asset
 - **WHEN** a source exists for an identifier that the inventory does not list
@@ -33,7 +33,7 @@ Every drawn asset except lettering SHALL have one indexed PNG (colour type 3) fo
 - **THEN** the check fails and states both sizes
 
 ### Requirement: One palette for each theme
-All sources of a theme SHALL use that theme's palette, in which every entry belongs to exactly one role. The palette inside each source SHALL equal the theme's reference colourway, in the same order. Shared sources SHALL use a reference palette of the reserved numbers only. An asset SHALL use only entries of the roles that its record allows.
+All sources of a theme SHALL use that theme's palette, in which every entry belongs to exactly one role. The palette inside each source SHALL equal the theme's reference colourway, in the same order. Shared sources and walker sets SHALL use a reference palette of the reserved numbers only. An asset SHALL use only entries of the roles that its record allows.
 
 #### Scenario: Palette too large
 - **WHEN** the roles need 257 entries
@@ -102,5 +102,5 @@ The collision outline of every solid asset SHALL be a separate data file in cell
 - **THEN** every collision outline file is unchanged
 
 #### Scenario: Missing outline
-- **WHEN** a crate, a catapult part that collides or a walker state has no named outline
+- **WHEN** a crate, the catapult's arm or a walker state has no named outline
 - **THEN** the check fails and names the asset

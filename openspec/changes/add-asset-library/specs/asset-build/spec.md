@@ -28,14 +28,14 @@ When a source is faulty, the build SHALL stop with a non-zero exit status, repor
 - **THEN** the build names the source and the earlier output is unchanged
 
 ### Requirement: Atlas pages
-The shared assets and each theme SHALL each be packed into at most 2 index pages of at most 4,096 × 4,096 pixels, with at least 1 transparent pixel around each frame.
+The shared assets, each theme and each walker set SHALL each be packed into at most 2 index pages of at most 4,096 × 4,096 pixels, with at least 1 transparent pixel around each frame.
 
 #### Scenario: Too much art
 - **WHEN** the frames do not fit in 2 pages
 - **THEN** the build fails and states the space required
 
 ### Requirement: Palette numbers survive the build
-Every packed pixel SHALL keep the palette number of its source pixel. The build SHALL NOT scale, filter, sort or recolour. It SHALL write index images once and one palette of 256 × 1 pixels for each colourway.
+Every packed pixel SHALL keep the palette number of its source pixel. The build SHALL NOT scale, filter, sort or recolour. It SHALL write index images once and one palette of 256 × 1 pixels for each colourway. For each walker set it SHALL write one palette of 16 × 1 pixels for each light, which the reader puts in numbers 1 to 16.
 
 #### Scenario: Round trip
 - **WHEN** a frame is read back from its atlas page
@@ -46,7 +46,7 @@ Every packed pixel SHALL keep the palette number of its source pixel. The build 
 - **THEN** only that colourway's palette and previews differ in the output
 
 ### Requirement: Metadata
-The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state its art scale, the ticks per frame, whether its frames play in a loop, play once, are variants or are named states, whether it can be placed beside itself, and whether it may be mirrored. It SHALL also state the theme, the art scale, the cells that each edge strip covers, every cycle range and the cycle time of the still frame.
+The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state its art scale, the ticks per frame, what its frames are, whether it can be placed beside itself, and whether it may be mirrored. It SHALL also state every cycle range and the cycle time of the still frame, and for a theme the cells that each edge strip covers.
 
 #### Scenario: Reader finds a frame
 - **WHEN** a reader looks up an asset identifier and a frame number that exist
@@ -66,3 +66,10 @@ The tool SHALL draw, for each colourway, a sheet of every asset, a palette sheet
 #### Scenario: Previews need the packed files
 - **WHEN** the preview command runs and the packed files do not exist
 - **THEN** it fails with a message that names the build command
+
+### Requirement: Previews of walker sets and the catapult
+The level, the screen and the crowd SHALL show the walker set that the game uses. For each walker set the tool SHALL also draw every state and a crowd in every theme, and every state on plain ground. For each theme it SHALL draw the catapult at rest, half wound, loaded and released.
+
+#### Scenario: Set that the game does not use
+- **WHEN** the preview command runs and a set is marked as not used by the game
+- **THEN** that set has its own pictures, and no walker of it is in the level, the screen or the page

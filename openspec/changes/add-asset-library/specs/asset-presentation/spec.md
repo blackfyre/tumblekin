@@ -7,11 +7,11 @@ Defines the scale, pivots, readability and colour cycling of the art, and what t
 ## ADDED Requirements
 
 ### Requirement: Scale
-Each theme SHALL use one art scale of 1 or 2 art pixels per terrain cell for its scene. Shared art and the tool strip SHALL use 2 in every theme. Sizes in the contract and in level data SHALL be in cells. The picture SHALL be enlarged for the screen only by a whole number from 1 to 6, without smoothing.
+Each theme SHALL use one art scale of 1 or 2 art pixels per terrain cell for its scene. Shared art, walkers and the tool strip SHALL use 2 in every theme. When a theme's scale is 1, its art pixels SHALL be doubled when it is drawn with walkers. Sizes in the contract and in level data SHALL be in cells. The picture SHALL be enlarged for the screen only by a whole number from 1 to 6, without smoothing.
 
 #### Scenario: Walker at each art scale
 - **WHEN** a walker of 6 × 10 cells is drawn
-- **THEN** its collision outline covers 6 × 10 art pixels at scale 1 and 12 × 20 at scale 2
+- **THEN** its collision outline covers 12 × 20 art pixels of the walker, in a theme of either scale
 
 #### Scenario: Even pixels
 - **WHEN** the picture is enlarged by 3
@@ -29,14 +29,39 @@ Every sprite SHALL state its pivot in art pixels. The pivot SHALL be the bottom 
 - **THEN** the drawn outline moves by no more than the change in the simulation's position plus 1 art pixel
 
 ### Requirement: Art agrees with collision
-For crates and the catapult's arm, the visible shape SHALL stay within 1 art pixel of the collision outline, inside and outside. For a walker that stands or walks, the highest pixel SHALL be within 1 cell of the outline's top, and at least 75% of the outline SHALL be covered. Tools and limbs MAY extend further.
+For crates and the catapult's arm, the visible shape SHALL stay within 1 art pixel of the collision outline, inside and outside. For a walker that stands or walks, the highest pixel SHALL be within 1 cell of the outline's top, and at least 75% of the outline SHALL be covered. Tools and limbs MAY extend further. The catapult's arm SHALL agree in every frame, with the outline turned to that frame's angle.
 
 #### Scenario: Oversized crate
 - **WHEN** a crate is drawn 2 art pixels wider than its outline on one side
 - **THEN** the check fails and states the asset and the distance
 
+### Requirement: Catapult parts that do not collide
+The catapult's bucket, rope, wheels, tower and winding gear SHALL be separate assets without a collision outline. They MAY extend past the arm. They SHALL NOT hide its surface where walkers stand.
+
+#### Scenario: Bucket over the arm
+- **WHEN** the arm at rest is drawn with the bucket over it
+- **THEN** the row of pixels that walkers stand on is still the arm's own
+
+### Requirement: Frames that follow a value
+An asset MAY have frames that follow a named value of the simulation from 0 to 1. The game SHALL show the frame at `round(value × (frames − 1))`. The catapult's arm and what turns with it SHALL follow `catapult-angle`, where 0 is level and 1 is fully raised, and SHALL be drawn in advance for each angle, not turned at run time. Its winding gear SHALL follow `catapult-tension`.
+
+#### Scenario: Unknown value
+- **WHEN** an asset follows a value that the contract does not list
+- **THEN** the check fails and names the asset and the value
+
+#### Scenario: Paused while it rises
+- **WHEN** the simulation is paused with the arm half raised
+- **THEN** the arm, its bucket and its rope keep the same frame, and the drawn arm lies within 0.03 radians of the simulated one
+
+### Requirement: Catapult poses
+The catapult SHALL show at rest, winding, loaded and released as poses that can be told apart without colour cycling and without passengers, except that loaded differs from fully wound only by its passengers. Its lamps SHALL show the tension in four steps.
+
+#### Scenario: Four poses
+- **WHEN** the catapult preview is drawn
+- **THEN** it shows the arm level with the gear at rest, the gear half wound, the gear fully wound with walkers in the bucket, and the arm raised with the gear at rest
+
 ### Requirement: Mirroring
-Walkers SHALL be drawn facing right and mirrored for the other direction. In every theme they SHALL be lit from above only: highlights on top, shadow below, and no side of the body lighter because of a light source. They SHALL NOT contain letters or digits.
+Walkers SHALL be drawn facing right and mirrored for the other direction. In every set they SHALL be lit from above only: highlights on top, shadow below, and no side of the body lighter because of a light source. They SHALL NOT contain letters or digits.
 
 #### Scenario: Two directions side by side
 - **WHEN** a walker and its mirror image are shown together
@@ -86,18 +111,29 @@ When the system asks for reduced motion, or the player turns cycling off, the pa
 - **THEN** ranges that time moves show the still frame and do not move, and the exit, liquid and catapult tension can still be recognised
 
 ### Requirement: Contrast
-In every colourway and at every position of every range, at least one of a walker's outline, main and light roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
+In every colourway and at every position of every range, at least one of a walker's outline, main and rim roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
 
 #### Scenario: Weak colourway
-- **WHEN** neither walker role reaches 3:1 against one entry of a liquid range
+- **WHEN** no walker role reaches 3:1 against one entry of a liquid range
 - **THEN** the check fails and names the colourway, the entries and the ratio
 
 #### Scenario: Walker colour in a range
 - **WHEN** a walker source uses an entry that lies in a range
 - **THEN** the check fails and names the source and the range
 
+### Requirement: Rim light of walkers
+In every walker set and both lights, the rim SHALL have at least 9:1 against the outline. One of two colours that far apart reaches 3:1 against any third colour, so the set stays readable in a theme that does not exist yet. Every walker frame SHALL have an outline, and a rim on edges that face up.
+
+#### Scenario: Weak rim
+- **WHEN** a walker set's rim reaches 8:1 against its outline
+- **THEN** the check fails and names the set, the light and the ratio
+
+#### Scenario: Frame without a rim
+- **WHEN** a walker frame has no rim pixel
+- **THEN** the check fails and names the set, the state and the frame
+
 ### Requirement: States differ by shape
-Walker states SHALL be distinguishable without colour. At the library's art scale, the silhouettes of any two states SHALL differ in at least 15% of their combined area in at least one frame.
+In every walker set, the states SHALL be distinguishable without colour. At the library's art scale, the silhouettes of any two states SHALL differ in at least 15% of their combined area in at least one frame.
 
 #### Scenario: Two similar states
 - **WHEN** two states differ in less than 15% of their combined area in every pair of frames

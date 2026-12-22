@@ -34,6 +34,17 @@
 - [x] 5.2 Run the completeness check and time `build` and `check` on the boss's machine; verify that all inventory entries exist and that each command takes at most 10 seconds
 - [x] 5.3 Get one independent review of the format, the checks and the proof pictures, and resolve its valid findings; verify that `check` and all tests pass afterwards
 - [x] 5.4 Update `README.md` and `AGENTS.md` with the library, its commands and its status; verify that each documented command runs
-- [ ] 5.5 (boss) Judge the level, the crowd at real size and the cycling page; verify that the answer, its date and any art to redraw are recorded in `docs/game-brief.md`
+- [x] 5.5 (boss) Judge the level, the crowd at real size and the cycling page; verify that the answer, its date and any art to redraw are recorded in `docs/game-brief.md`
+  The boss approved the art on 22 December 2026 and asked for a catapult with more character. Section 6 follows from that answer.
+
+## 6. Walker sets and the catapult
+
+- [x] 6.1 Record the boss's answer, take walkers out of the theme contract and reserve 16 entries for them; verify with `openspec validate --all --strict --no-interactive`
+- [ ] 6.2 Read, check, pack and preview walker sets, and frames that follow a value; verify with one passing and one failing sample for each new scenario
+- [ ] 6.3 Redraw the catapult in five parts with the collision outline unchanged; verify that `check` passes and that the preview shows the four poses
+- [ ] 6.4 Draw the 12 states of the wind-up Shiba and mark the set as used by the game; verify that `check` passes and that the previews show it in a tunnel, on grass, in front of the sunset, in water and in a crowd of 100, in both colourways
+- [ ] 6.5 (boss) Judge the catapult and the Shibas; verify that the answer and its date are recorded in `docs/game-brief.md`
+- [ ] 6.6 Draw the hooded travellers, the horned hoppers and the glow newts as walker sets that the game does not use; verify that `check` passes and that each is shown in Lantern Falls and on plain ground
+- [ ] 6.7 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
 
 The scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game. `add-sandbox-level` verifies them.

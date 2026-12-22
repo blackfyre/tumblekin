@@ -24,7 +24,7 @@ There are two options pages, in the working copy only: `tmp/design-options/tumbl
 
 D to G use 4 screen pixels per cell. The screen then shows 84% of a level's width and, above the tool strip, 66% of its height, so the camera scrolls. `add-sandbox-level` specifies it.
 
-The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over the bears on 22 December 2026 and asked for better arm proportions: forelegs that are short and thick, of the same length in every state, with a cream paw. The change that builds that theme starts from this version.
+The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over the bears on 22 December 2026 and asked for better arm proportions: forelegs that are short and thick, of the same length in every state, with a cream paw. Later that day the boss made them the walkers of the whole game for now.
 
 ## Goals / Non-Goals
 
@@ -38,7 +38,7 @@ The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over
 **Non-Goals:**
 
 - A general asset tool. It serves this contract only.
-- Art for the other three themes.
+- Art for the other three themes. Their walkers are drawn here, their worlds are not.
 - Converting full-colour pictures to a palette.
 - Support for a second engine. The output is plain PNG, JSON and bytes, which does not prevent one.
 
@@ -46,22 +46,53 @@ The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over
 
 ### A theme is a complete set behind one contract
 
-`assets/contract.toml` lists the core assets with frame counts, timing, drawing areas in cells, pivots and outlines, the shared assets, the reserved palette numbers and the required cycle ranges. Code reads names from the contract, never from a theme. A theme adds its art scale, palette, colourways, sources, layer movement and scenery.
+`assets/contract.toml` lists the core assets with frame counts, timing, drawing areas in cells, pivots and outlines, the shared assets, the reserved palette numbers and the required cycle ranges. The contract also lists the walker states. Code reads names from the contract, never from a theme or a walker set. A theme adds its art scale, palette, colourways, sources, layer movement and scenery.
 
-| | Shared by all themes | In every theme, with its own art | Only in one theme |
-|---|---|---|---|
-| Art | icons, count symbols, lettering, cursors, marker, liquid disc, debug art | walkers, catapult, terrain, crates, hatch, exit, spout, background, tool strip | scenery |
-| Data | contract, collision outlines, reserved numbers | palette, colourways, surface settings | extra cycle ranges, dressing |
+| | Shared by all themes | In every walker set | In every theme, with its own art | Only in one theme |
+|---|---|---|---|---|
+| Art | icons, count symbols, lettering, cursors, marker, liquid disc, debug art | 12 walker states | catapult, terrain, crates, hatch, exit, spout, background, tool strip | scenery |
+| Data | contract, collision outlines, reserved numbers | walker colours for two lights, and whether the game uses the set | palette, colourways, surface settings | extra cycle ranges, dressing |
 
 A level names materials, positions and contract assets. It never names scenery. Where scenery stands is written in the theme's **dressing** file for that level. Letting levels name scenery was rejected, because each level would then belong to one theme.
 
+### Walker sets are separate from themes
+
+The boss chose the Shibas for every world and wants the other characters ready for later. A set is a folder under `assets/walkers/`, with the same 12 states, frames and pivots as every other set. `used_by_game` marks the one that the game loads. The tool refuses a library in which that is not exactly one.
+
+| Question | Choice | Rejected |
+|---|---|---|
+| Whose colours fill the walker entries? | The set's own, once for warm light and once for cool light. Each colourway of a theme names its light | Colours from each theme: every new set would have to be tuned in every theme, and every theme in every set |
+| How does a set stay readable in a theme that does not exist yet? | The rim has at least 9:1 against the outline. For any colour behind them, one of the two then has at least 3:1, because 3 × 3 = 9 | Testing each pair of set and theme only: a new theme could break a finished set |
+| How many entries? | 16, numbers 1 to 16. The Shiba needs a rim, a deep shadow and two brass tones for its key in addition to the 12 parts | 12 shared by all parts: the key would look like the tool |
+| Which scale? | 2 art pixels per cell in every theme, as the tool strip | A second drawing of all 49 frames for a theme with scale 1 |
+
+The last choice has a cost: in Copper Coast, which has scale 1, walkers have finer pixels than the scenery. The change that builds that theme must show this to the boss.
+
+The numbers of the interface and debug roles moved by 4 to keep the walker entries together. Nothing had loaded the library yet.
+
+### The catapult is more than its arm
+
+The physics needs only the arm: 72 × 4 cells with two lips, turning by 0.85 radians about a hinge 8 cells above the ground. Drawn alone it looks like a low beam. The art therefore has five parts:
+
+| Asset | Collides | Moves with |
+|---|---|---|
+| `catapult.base` | no | nothing. Its four lamps cycle with the tension |
+| `catapult.winding` | no | `catapult-tension`: the counterweight rises, the winch turns |
+| `catapult.arm` | yes, exactly its outline | `catapult-angle` |
+| `catapult.sling` | no | `catapult-angle`: bucket and rope |
+| `catapult.hinge` | no | nothing. It covers the pivot |
+
+The arm and the sling have 18 frames, one for each 0.05 radians. The earlier plan turned one picture to the nearest 1/16 of a turn. That moves the arm's end by up to 14 cells from the walkers that stand on it, and turned pixel art looks ragged. With 18 frames the end is at most 2 cells away, and exact at rest.
+
+The spike has no winding action. The art only needs a tension value from 0 to 1, which `add-sandbox-level` must supply.
+
 ### Palette budget
 
-Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 209 and leaves 47. `docs/palette-merge.png` shows the options page's scene with both palettes.
+Each theme has up to 256 entries. Numbers 0 to 27 are reserved: transparent, 16 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 213 and leaves 43. `docs/palette-merge.png` shows the options page's scene with both palettes.
 
 ### Walkers are lit from above
 
-Mirroring turns a walker round, so light from one side would jump to the other side when it turns. The options page did this: its walkers have a lighter edge on one side. Two drawings for each frame would avoid it, but would double 49 frames in each theme. The choice is to keep mirroring and to light walkers from above only, in every theme. The scene itself may still have its light on one side.
+Mirroring turns a walker round, so light from one side would jump to the other side when it turns. The options page did this: its walkers have a lighter edge on one side. Two drawings for each frame would avoid it, but would double 49 frames in each set. The choice is to keep mirroring and to light walkers from above only, in every set. The scene itself may still have its light on one side.
 
 ### Source format: indexed PNG with one palette for each theme
 
@@ -121,7 +152,7 @@ The scene is drawn into a small image at the internal size and then enlarged by 
 
 A single index picture that is resolved once at the end was considered. It is closer to the options page, but needs an integer render target, which an ordinary Bevy 2D camera is not known to offer.
 
-Things that turn, such as a thrown walker and the catapult's arm, are drawn at angles rounded to 1/16 of a turn, for display only. This keeps pixel clusters steady.
+Bodies that turn freely, such as a thrown walker or a crate, are drawn at angles rounded to 1/16 of a turn, for display only. This keeps pixel clusters steady. The catapult has a frame for each angle instead.
 
 ### Liquid: from particles to pixels that cycle
 
@@ -130,7 +161,7 @@ Things that turn, such as a thrown walker and the catapult's arm, are drawn at a
 3. The topmost liquid pixels below air take the static surface entry. A gap of up to 2 cells under ground is not air, because particles do not fill it. Liquid below ground or below a body has no surface of its own: it takes the surface of the liquid beside it in the same rows. An overhang inside a pool would otherwise show a bright line and shallow colours. The game must therefore know the surface for each column before it draws, as `surfaces` in `tools/assets/src/draw.rs` does. Pixels where the liquid is faster than the foam speed take the foam range.
 4. The palette turns numbers into colours. Rotating it makes still water shimmer, and particle movement makes it flow.
 
-Phase uses level position and never a particle's identity, so neighbouring pixels do not flicker when particles change places. Liquid is opaque. **Order of drawing**, from back to front: background layers, scenery behind the ground, hatch, exit, spout and catapult base, ground, liquid, crates and the catapult's arm and hinge, walkers, scenery in front.
+Phase uses level position and never a particle's identity, so neighbouring pixels do not flicker when particles change places. Liquid is opaque. **Order of drawing**, from back to front: background layers, scenery behind the ground, hatch, exit, spout, the catapult's base and winding gear, ground, liquid, crates and the catapult's arm, sling and hinge, walkers, scenery in front.
 
 ### What the game draws at run time
 
@@ -175,6 +206,9 @@ assets/
   themes/<theme>/colourways/<name>.toml
   themes/<theme>/dressing/<level>.toml
   themes/<theme>/sources/<group>/<name>.toml and <name>/00.png
+  walkers/<set>/set.toml            title, and whether the game uses the set
+  walkers/<set>/colours/<light>.toml
+  walkers/<set>/sources/walker/<state>.toml and <state>/00.png
   proof/sandbox.toml                the scene that the previews draw
   build/                            generated, not committed
   preview/                          generated, not committed
@@ -202,6 +236,8 @@ assets/build/
   shared/atlas-<page>.png           index images, colour type 3
   shared/atlas.json                 frames, pivots and timing
   shared/liquid-kernel.png          greyscale
+  walkers/<set>/atlas-<page>.png, atlas.json, set.json
+  walkers/<set>/colours-<light>.png  16 × 1, for the numbers 1 to 16
   <theme>/atlas-<page>.png, atlas.json
   <theme>/palette-<colourway>.png   256 × 1, opaque except entry 0
   <theme>/cycles.json               ranges, and still_ms
@@ -219,7 +255,7 @@ Pages are packed by a short in-house routine that places frames in rows, sorted 
 
 ### What the frames of an asset are
 
-The contract states `play` for each asset with several frames, and the metadata repeats it: `loop`, `once` (the last frame stays), `variants` (different drawings of one thing) or `states` (one frame for each name in `states`). `tiles` says that an asset can be placed beside itself. The metadata also states the art scale of each asset, because the tool strip keeps 2 in a theme with scale 1.
+The contract states `play` for each asset with several frames, and the metadata repeats it: `loop`, `once` (the last frame stays), `variants` (different drawings of one thing), `states` (one frame for each name in `states`) or `driven` (the frames follow the simulation value named in `value`). `tiles` says that an asset can be placed beside itself. The metadata also states the art scale of each asset, because the tool strip keeps 2 in a theme with scale 1.
 
 ### Background layers
 
