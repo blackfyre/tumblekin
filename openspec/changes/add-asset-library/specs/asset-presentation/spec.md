@@ -111,7 +111,7 @@ When the system asks for reduced motion, or the player turns cycling off, the pa
 - **THEN** ranges that time moves show the still frame and do not move, and the exit, liquid and catapult tension can still be recognised
 
 ### Requirement: Contrast
-In every colourway and at every position of every range, at least one of a walker's outline, main and rim roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
+In every colourway and at every position of every range, at least one of a walker's outline, main and light roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
 
 #### Scenario: Weak colourway
 - **WHEN** no walker role reaches 3:1 against one entry of a liquid range
@@ -122,14 +122,14 @@ In every colourway and at every position of every range, at least one of a walke
 - **THEN** the check fails and names the source and the range
 
 ### Requirement: Rim light of walkers
-In every walker set and both lights, the rim SHALL have at least 9:1 against the outline. One of two colours that far apart reaches 3:1 against any third colour, so the set stays readable in a theme that does not exist yet. Every walker frame SHALL have an outline, and a rim on edges that face up.
+In every walker set and both lights, the light role SHALL have at least 9:1 against the outline role. One of two colours that far apart reaches 3:1 against any third colour, so the set stays readable in a theme that does not exist yet. Every walker frame SHALL have an outline, and a rim of the light role on edges that face up.
 
 #### Scenario: Weak rim
-- **WHEN** a walker set's rim reaches 8:1 against its outline
+- **WHEN** a walker set's light role reaches 8:1 against its outline
 - **THEN** the check fails and names the set, the light and the ratio
 
 #### Scenario: Frame without a rim
-- **WHEN** a walker frame has no rim pixel
+- **WHEN** a walker frame has no pixel of the light role
 - **THEN** the check fails and names the set, the state and the frame
 
 ### Requirement: States differ by shape

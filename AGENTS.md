@@ -49,7 +49,7 @@ cargo build --locked --release --workspace
 
 An exported `RUSTUP_TOOLCHAIN` overrides `rust-toolchain.toml`, so unset that variable.
 
-For changes in `assets/`, also run the asset tool from the repository's root, as `tools/assets/README.md` describes: `build`, then `check`, then `preview`. The PNG files under `assets/` are the sources. Do not overwrite them with a script.
+For changes in `assets/`, also run the asset tool from the repository's root, as `tools/assets/README.md` describes: `build`, then `check`, then `preview`. The PNG files under `assets/` are the sources. An agent may edit one with a command if the edit starts from the current file and changes only the named frames or areas. Regenerating a source from an old paint script is not allowed.
 
 ## Constraints
 

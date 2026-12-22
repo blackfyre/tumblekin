@@ -15,7 +15,7 @@ After seeing the finished theme the boss approved it, asked for a catapult with 
 - A theme contract: the same frame counts, timing, sizes in cells, pivots, collision outlines, terrain roles, tool strip slots, icon meanings and named cycle ranges for every theme.
 - Four walker sets of 12 states each, which work in every theme: the wind-up Shibas, which the game uses, and the hooded travellers, horned hoppers and glow newts, which it does not use yet.
 - 27 shared assets, and the complete Lantern Falls theme with 39 assets, as original indexed pixel art. `docs/asset-inventory.md` lists them.
-- One palette of at most 256 entries for each theme, with 28 reserved numbers that mean the same in every theme, and a file that names the ranges whose colours rotate. Pixels keep their palette number.
+- One palette of at most 256 entries for each theme, with 24 reserved numbers that mean the same in every theme, and a file that names the ranges whose colours rotate. Pixels keep their palette number.
 - Colours by role. A colourway gives every palette entry a colour, so changing it swaps the palette and redraws nothing. Each role states what it is for.
 - A cycle clock that is separate from simulation time, so that cycling can never affect a replay.
 - A record for every asset with its origin, method and licence state.

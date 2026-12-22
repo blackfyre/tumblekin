@@ -62,13 +62,12 @@ The boss chose the Shibas for every world and wants the other characters ready f
 | Question | Choice | Rejected |
 |---|---|---|
 | Whose colours fill the walker entries? | The set's own, once for warm light and once for cool light. Each colourway of a theme names its light | Colours from each theme: every new set would have to be tuned in every theme, and every theme in every set |
-| How does a set stay readable in a theme that does not exist yet? | The rim has at least 9:1 against the outline. For any colour behind them, one of the two then has at least 3:1, because 3 × 3 = 9 | Testing each pair of set and theme only: a new theme could break a finished set |
-| How many entries? | 16, numbers 1 to 16. The Shiba needs a rim, a deep shadow and two brass tones for its key in addition to the 12 parts | 12 shared by all parts: the key would look like the tool |
+| How does a set stay readable in a theme that does not exist yet? | The light role, which draws the rim, has at least 9:1 against the outline. For any colour behind them, one of the two then has at least 3:1, because 3 × 3 = 9 | Testing each pair of set and theme only: a new theme could break a finished set |
+| How many entries? | The 12 that were already reserved, numbers 1 to 12. They lie outside every ramp and every cycle, so no finished picture changes | More entries: they would move the interface numbers in every file, or split the walker entries in two places |
+| What fills them inside the theme's own files? | Stand-in colours from `shared/reference.toml`. No theme draws with them | The colours of the set in use: every PNG of every theme would go out of date when the boss picks another set |
 | Which scale? | 2 art pixels per cell in every theme, as the tool strip | A second drawing of all 49 frames for a theme with scale 1 |
 
 The last choice has a cost: in Copper Coast, which has scale 1, walkers have finer pixels than the scenery. The change that builds that theme must show this to the boss.
-
-The numbers of the interface and debug roles moved by 4 to keep the walker entries together. Nothing had loaded the library yet.
 
 ### The catapult is more than its arm
 
@@ -88,7 +87,7 @@ The spike has no winding action. The art only needs a tension value from 0 to 1,
 
 ### Palette budget
 
-Each theme has up to 256 entries. Numbers 0 to 27 are reserved: transparent, 16 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 213 and leaves 43. `docs/palette-merge.png` shows the options page's scene with both palettes.
+Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 209 and leaves 47. `docs/palette-merge.png` shows the options page's scene with both palettes.
 
 ### Walkers are lit from above
 
@@ -96,7 +95,7 @@ Mirroring turns a walker round, so light from one side would jump to the other s
 
 ### Source format: indexed PNG with one palette for each theme
 
-One PNG per frame, colour type 3, drawn at one image pixel per art pixel. All sources of a theme use the same palette numbers, so that one palette texture serves the whole picture. The PNG is the source. The first version of the art was painted by scripts, which are not part of the library, and no command writes to a source. A person can open any file and repaint it. Number 0 is transparent and every other entry is opaque. The palette inside each PNG must equal the reference colourway. An artist therefore sees true colours, and a program that reorders the palette is caught.
+One PNG per frame, colour type 3, drawn at one image pixel per art pixel. All sources of a theme use the same palette numbers, so that one palette texture serves the whole picture. The PNG is the source. The first version of the art was painted by scripts, which are not part of the library, and no command of the library writes to a source. An agent may edit a source with a command of its own when the edit starts from the current file and changes only the named frames or areas. Painting a source again from an old script is not allowed, because a person may have repainted it. A person can open any file and repaint it. Number 0 is transparent and every other entry is opaque. The palette inside each PNG must equal the reference colourway. An artist therefore sees true colours, and a program that reorders the palette is caught.
 
 A strip of frames in one file was rejected, because one changed frame would make the whole file differ. PNG changes cannot be read in a text diff. The preview sheet is the way to review them.
 
@@ -237,7 +236,7 @@ assets/build/
   shared/atlas.json                 frames, pivots and timing
   shared/liquid-kernel.png          greyscale
   walkers/<set>/atlas-<page>.png, atlas.json, set.json
-  walkers/<set>/colours-<light>.png  16 × 1, for the numbers 1 to 16
+  walkers/<set>/colours-<light>.png  12 × 1, for the numbers 1 to 12
   <theme>/atlas-<page>.png, atlas.json
   <theme>/palette-<colourway>.png   256 × 1, opaque except entry 0
   <theme>/cycles.json               ranges, and still_ms

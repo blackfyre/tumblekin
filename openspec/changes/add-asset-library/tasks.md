@@ -39,7 +39,7 @@
 
 ## 6. Walker sets and the catapult
 
-- [x] 6.1 Record the boss's answer, take walkers out of the theme contract and reserve 16 entries for them; verify with `openspec validate --all --strict --no-interactive`
+- [x] 6.1 Record the boss's answer, take walkers out of the theme contract and keep their 12 reserved entries for walker sets; verify with `openspec validate --all --strict --no-interactive`
 - [ ] 6.2 Read, check, pack and preview walker sets, and frames that follow a value; verify with one passing and one failing sample for each new scenario
 - [ ] 6.3 Redraw the catapult in five parts with the collision outline unchanged; verify that `check` passes and that the preview shows the four poses
 - [ ] 6.4 Draw the 12 states of the wind-up Shiba and mark the set as used by the game; verify that `check` passes and that the previews show it in a tunnel, on grass, in front of the sunset, in water and in a crowd of 100, in both colourways

@@ -35,7 +35,7 @@ The shared assets, each theme and each walker set SHALL each be packed into at m
 - **THEN** the build fails and states the space required
 
 ### Requirement: Palette numbers survive the build
-Every packed pixel SHALL keep the palette number of its source pixel. The build SHALL NOT scale, filter, sort or recolour. It SHALL write index images once and one palette of 256 × 1 pixels for each colourway. For each walker set it SHALL write one palette of 16 × 1 pixels for each light, which the reader puts in numbers 1 to 16.
+Every packed pixel SHALL keep the palette number of its source pixel. The build SHALL NOT scale, filter, sort or recolour. It SHALL write index images once and one palette of 256 × 1 pixels for each colourway. For each walker set it SHALL write one palette of 12 × 1 pixels for each light, which the reader puts in numbers 1 to 12.
 
 #### Scenario: Round trip
 - **WHEN** a frame is read back from its atlas page

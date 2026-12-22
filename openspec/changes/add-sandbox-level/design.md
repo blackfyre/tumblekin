@@ -57,7 +57,7 @@ The camera belongs to `crates/game`. It moves by keys and when the pointer rests
 
 The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in the design of `add-asset-library`. The proof pictures of that change are the reference for how the result must look.
 
-The game loads one walker set, puts its 16 colours into numbers 1 to 16 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
+The game loads one walker set, puts its 12 colours into numbers 1 to 12 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
 
 The spike fires the catapult without winding it. Whether the player winds it, or it winds itself after each shot, is open. The art needs only the tension value.
 

@@ -58,10 +58,10 @@ Level data and game code SHALL name only assets, materials and roles that the co
 - **THEN** the state hashes are equal at every tick and the level data is byte-identical
 
 ### Requirement: Reserved palette numbers
-Numbers 0 to 27 SHALL have the same role in every theme: 0 is transparent, 1 to 16 are the walker's parts, 17 to 24 belong to the interface and 25 to 27 to debug art. A theme SHALL choose the colours of 17 to 27 but SHALL NOT change their roles or put them in a cycle. Only walker sets SHALL use 1 to 16, and they SHALL use no number outside the reserved ones. The scenery's ramps SHALL lie outside the reserved numbers.
+Numbers 0 to 23 SHALL have the same role in every theme: 0 is transparent, 1 to 12 are the walker's parts, 13 to 20 belong to the interface and 21 to 23 to debug art. A theme SHALL choose the colours of 13 to 23 but SHALL NOT change their roles or put them in a cycle. Only walker sets SHALL use 1 to 12, and they SHALL use no other number. The scenery's ramps SHALL lie outside the reserved numbers.
 
 #### Scenario: Changed reserved role
-- **WHEN** a theme's palette gives number 18 to another role
+- **WHEN** a theme's palette gives number 14 to another role
 - **THEN** the check fails and names the number and both roles
 
 ### Requirement: Palette budget
