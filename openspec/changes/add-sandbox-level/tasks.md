@@ -1,0 +1,34 @@
+# Tasks
+
+Do not start before `docs/physics-spike/decision.md` states a pass and records the boss's acceptance.
+
+## 1. Workspace
+
+- [ ] 1.1 Create the root Cargo workspace with `crates/sim` and `crates/game`, the toolchain pin, a committed lockfile and the 7-day release-age setting; verify that the four commands under "Checks" in `AGENTS.md` pass and that `cargo tree -p sim` lists no engine crate
+- [ ] 1.2 Add `deny.toml` and `docs/dependency-inventory.md`; verify that `cargo deny --locked check` passes and that every direct dependency is listed
+- [ ] 1.3 Answer the ADR 0140 checklist in `docs/assumptions.md`; verify that each item has evidence or a reason why it does not apply
+
+## 2. Simulation base
+
+- [ ] 2.1 Implement the tick, actions, terrain, bodies, liquid and catapult in `crates/sim`; verify that tests for every scenario in the four specs of `prove-physics-feasibility` pass, except the display scenario
+- [ ] 2.2 Implement recording, exact playback and refusal of unsuitable files; verify with tests for every `input-replay` scenario except the automated level check
+
+## 3. Walkers and skills
+
+- [ ] 3.1 Implement walking, turning, falling, impact death and rescue; verify with tests for those `walker-behaviour` scenarios, including the count at every tick
+- [ ] 3.2 Implement floating and drowning, with separate thresholds for entering and leaving the water; verify with the remaining `walker-behaviour` tests and a test at the waterline
+- [ ] 3.3 Implement dig, bridge and block; verify with tests for every `walker-skills` scenario that does not need a display
+
+## 4. Sandbox level
+
+- [ ] 4.1 Build the level, population limits and reset in `crates/sim`; verify with tests for contents, limits and the reset hash
+- [ ] 4.2 Implement display, pointer and keyboard input, tools and time controls in `crates/game`; verify by using each command once with the mouse and once with the keyboard
+- [ ] 4.3 Show walker highlighting, refusals, limits and counts without relying on colour alone; verify with a greyscale screenshot of each state
+- [ ] 4.4 Record the origin and licence state of each asset in `docs/assets.md`; verify that every asset file is listed
+
+## 5. Completion
+
+- [ ] 5.1 Record a solution and add the automated level check; verify that it rescues at least 10 walkers and fails when the exit is enclosed
+- [ ] 5.2 Rerun the repeatability, tick cost and display gates on the boss's machine with 100 active walkers, 20 of them digging; verify that `docs/sandbox-results.md` records each limit and result
+- [ ] 5.3 Update `README.md` and `AGENTS.md` with the status and how to start the game; verify that the documented command starts it
+- [ ] 5.4 (boss) Play the sandbox and state whether to continue, change direction or stop; verify that the answer and its date are recorded in `docs/sandbox-results.md`

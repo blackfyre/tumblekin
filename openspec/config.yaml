@@ -1,0 +1,27 @@
+schema: spec-driven
+
+# Project context
+context: |
+  A 2D puzzle game in Rust: autonomous walkers, player-assigned skills and a rescue goal, with rigid
+  bodies, catapults, destructible terrain and two-way coupled liquids. "Tumblekin" is a working title.
+  Target: Fedora 44, COSMIC on Wayland, Intel Arc Pro B50, Ryzen 7 7800X3D, 3440 x 1440 at 60 Hz.
+  Simulation: fixed timestep, deterministic, headless-capable and independent of the engine.
+  No wall clock, unseeded randomness or randomised iteration order in simulation code.
+  Each workspace has a committed Cargo.lock and a pinned rust-toolchain.toml. Spike code lives in
+  spikes/<name>/ and is never shipped.
+  Original names, art, sound and levels only. Never copy Lemmings assets, levels or code, and never
+  use that name in the title, branding or player-facing text.
+  Local-only: no telemetry, no network listener, no automatic network traffic.
+  Follows the VeryCreatives architecture framework (VeryADR); cite ADRs by number and status.
+  Sources: docs/game-brief.md (choices marked "Proposal" are not confirmed by the boss) and
+  docs/technical-comparison.md. The licence is an open decision.
+  Call the person "the boss". Write artefacts in British English.
+
+# Per-artifact rules
+rules:
+  proposal:
+    - State what is out of scope
+  specs:
+    - Give numeric limits for performance, determinism and physics behaviour
+  tasks:
+    - End each task with the check that proves it

@@ -1,0 +1,53 @@
+# Spec Delta
+
+## Purpose
+
+Defines the first playable level: a place to try every skill and physical system freely, without a win or loss.
+
+## ADDED Requirements
+
+### Requirement: Sandbox contents
+The sandbox level SHALL contain a hatch, an exit, removable ground, ground that cannot be removed, a pool, a catapult and crates. It SHALL NOT end by itself.
+
+#### Scenario: All walkers gone
+- **WHEN** every walker has been rescued or lost
+- **THEN** the level keeps running and the player can spawn more
+
+### Requirement: Sandbox tools
+The player SHALL be able to spawn walkers, place crates, pour liquid, remove ground and fire the catapult at any time, without a limit on uses except the population limits.
+
+#### Scenario: Use while paused
+- **WHEN** the player uses a tool while the game is paused
+- **THEN** its effect is applied on the next tick that is simulated
+
+### Requirement: Population limits
+The level SHALL allow at most 100 active walkers, 30 crates and 5,000 liquid particles, and SHALL show when a tool is refused because a limit is reached.
+
+#### Scenario: Walker limit
+- **WHEN** 100 walkers are active and the player spawns another
+- **THEN** no walker is added and the game shows that the limit is reached
+
+### Requirement: Time controls
+The player SHALL be able to pause, resume, advance by one tick and reset the level to its starting state.
+
+#### Scenario: Single step
+- **WHEN** the player advances by one tick while paused
+- **THEN** exactly one tick is simulated and the game remains paused
+
+#### Scenario: Reset
+- **WHEN** the player resets the level
+- **THEN** the simulation state hash equals the hash of a newly started level
+
+### Requirement: Accessible controls
+Every command SHALL have a keyboard control. Skill selection, refusals and counts SHALL NOT be shown by colour alone.
+
+#### Scenario: Assign without a mouse
+- **WHEN** the player uses only the keyboard
+- **THEN** they can choose a walker, assign each skill and use each tool
+
+### Requirement: Original content
+All names, art, sound and level layouts in the game SHALL be original work or carry a recorded licence that permits their use.
+
+#### Scenario: Asset record
+- **WHEN** an asset file is present in the repository
+- **THEN** the asset record states its author or origin and its licence, or that the project's licence decision applies

@@ -1,0 +1,55 @@
+# Tumblekin
+
+A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. "Tumblekin" is a working title, not the product name.
+
+This project follows the VeryCreatives architecture framework.
+
+The licence is an open decision. Do not add a `LICENSE` file or a `license` field until the boss decides.
+
+## Source of truth
+
+- **The boss's request**, quoted in `docs/game-brief.md`. Everything else in the brief is marked as a proposal until the boss confirms it.
+- **OpenSpec** specifications and changes in `openspec/`. Where an OpenSpec artefact and the brief disagree, surface the conflict.
+- `docs/technical-comparison.md` records why the stack was recommended, with dated evidence. Check versions again before relying on them.
+
+## Status
+
+Planning only. No code, Cargo workspace or CI exists. Two OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started.
+
+Build order:
+
+1. `prove-physics-feasibility`: a spike with numeric gates F1 to F8 on the boss's machine.
+2. `add-sandbox-level`: the first playable. It is blocked until the spike's decision record states a pass and the boss accepts it.
+
+Do not plan beyond these two changes without the boss's request.
+
+## Workflow
+
+- The project uses **OpenSpec**. Specifications live in `openspec/specs/`, changes in `openspec/changes/`. Propose new behaviour as an OpenSpec change before implementing it.
+- Validate with `openspec validate --all --strict --no-interactive`.
+- Rust, with a committed `Cargo.lock` and a pinned `rust-toolchain.toml` in each workspace. Spike code lives in `spikes/<name>/`, a separate workspace that is never shipped.
+- Commit locally only (the boss, 22 December 2026). The repository has no remote. Do not push, add a remote or create a hosted repository.
+
+## Checks
+
+These apply from the first Cargo workspace onwards, run from that workspace's directory:
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --workspace
+```
+
+An exported `RUSTUP_TOOLCHAIN` overrides `rust-toolchain.toml`, so unset that variable.
+
+## Constraints
+
+- **Original work only.** Names, art, sound and levels are original. Do not copy or download assets, level data or code from the Lemmings games. Do not use that name in the title, branding, identifiers or player-facing text. Documents may name it as the inspiration.
+- **Determinism.** Simulation code uses a fixed timestep. It does not read the clock, use unseeded randomness, or iterate over a container with a randomised order, such as a default `HashMap` or `HashSet`.
+- **The simulation does not depend on the engine.** Windowing, rendering, audio and input depend on the simulation, never the reverse.
+- **Dependencies.** Justify each direct dependency under ADR 0044 (Accepted). ADR 0061 (Proposed, adopted here as a project choice) sets the lockfile, scanning and update rules. Its 7-day minimum release age is enforced by Cargo 1.100 or later through `registry.global-min-publish-age = "7 days"` in `.cargo/config.toml`.
+- **Local-only.** No telemetry, no network listener, no automatic network traffic.
+- Do not install system packages without the boss's permission.
+- Call the person "the boss". Do not put personal details in files.
+- Write in British English.
