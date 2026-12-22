@@ -3,7 +3,9 @@ schema: spec-driven
 # Project context
 context: |
   A 2D puzzle game in Rust: autonomous walkers, player-assigned skills and a rescue goal, with rigid
-  bodies, catapults, destructible terrain and two-way coupled liquids. "Tumblekin" is a working title.
+  bodies, catapults, destructible terrain and two-way coupled liquids.
+  The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. It still needs a
+  proper name check before publishing. Folders, crates and the repository keep their names.
   Target: Fedora 44, COSMIC on Wayland, Intel Arc Pro B50, Ryzen 7 7800X3D, 3440 x 1440 at 60 Hz.
   Simulation: fixed timestep, deterministic, headless-capable and independent of the engine.
   No wall clock, unseeded randomness or randomised iteration order in simulation code.
