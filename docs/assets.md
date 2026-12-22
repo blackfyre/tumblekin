@@ -68,10 +68,14 @@ Licence "project-decision-pending" means that the project's licence decision app
 | `scenery.jetty` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.lantern-hanging` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.lantern-post` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `scenery.lantern-post-ribbon` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `scenery.mug` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.mushrooms` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.reeds` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `scenery.ribbon` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.signpost` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.tree` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `scenery.work-bag` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `terrain.bridge` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `terrain.detail` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `terrain.diggable` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |

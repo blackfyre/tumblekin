@@ -113,3 +113,25 @@ pivot = [0.0, 6.0]
 id = "scenery.boat"
 size = [44.0, 20.0]
 pivot = [22.0, 15.0]
+
+[[scenery]]
+id = "scenery.mug"
+size = [12.0, 18.0]
+pivot = [6.0, 18.0]
+
+[[scenery]]
+id = "scenery.lantern-post-ribbon"
+size = [14.0, 36.0]
+pivot = [5.0, 36.0]
+
+# The bow alone. It stands on the pole above the catapult's roof, 6 cells right
+# of the pivot of `catapult.base` and 91 above it. The pole hides its knot.
+[[scenery]]
+id = "scenery.ribbon"
+size = [5.0, 3.0]
+pivot = [2.0, 1.0]
+
+[[scenery]]
+id = "scenery.work-bag"
+size = [7.0, 5.0]
+pivot = [3.5, 5.0]

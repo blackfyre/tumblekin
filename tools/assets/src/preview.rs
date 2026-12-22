@@ -291,6 +291,8 @@ struct Pour {
 #[serde(deny_unknown_fields)]
 struct Scene {
     size: [i32; 2],
+    /// The dressing file that places scenery in it.
+    dressing: Option<String>,
     /// Left top corner of the screen picture.
     camera: [i32; 2],
     tension: f32,
@@ -298,8 +300,8 @@ struct Scene {
     angle: f32,
     counts: [u32; 3],
     /// Left, top, right and bottom of the pool.
-    pool: [f32; 4],
-    pour: Pour,
+    pool: Option<[f32; 4]>,
+    pour: Option<Pour>,
     #[serde(rename = "shape")]
     shapes: Vec<Shape>,
     #[serde(rename = "behind", default)]
@@ -388,8 +390,8 @@ impl Scene {
     }
 
     fn drops(&self, g: &Grid) -> Vec<Particle> {
-        let [left, top, right, bottom] = self.pool;
         let mut out = Vec::new();
+        let [left, top, right, bottom] = self.pool.unwrap_or_default();
         let mut y = bottom;
         while y > top {
             let mut x = left;
@@ -402,28 +404,31 @@ impl Scene {
             }
             y -= 2.0;
         }
+        let Some(pour) = &self.pour else {
+            return out;
+        };
         // The stream leaves the spout sideways and falls.
-        let (x0, y0) = (self.pour.from[0], self.pour.from[1]);
+        let (x0, y0) = (pour.from[0], pour.from[1]);
         let pull = 0.012;
-        let end = ((self.pour.to - y0) * 2.0 / pull).sqrt();
+        let end = ((pour.to - y0) * 2.0 / pull).sqrt();
         for i in 0..(end * 1.6) as i32 {
             let t = i as f32 / 1.6;
-            let speed = self.pour.speed.hypot(pull * t);
+            let speed = pour.speed.hypot(pull * t);
             let wide = 1.4 - 0.5 * t / end;
             out.push(Particle {
-                x: x0 + self.pour.speed * t + (hash(i, 1) - 0.5) * wide,
+                x: x0 + pour.speed * t + (hash(i, 1) - 0.5) * wide,
                 y: y0 + pull * t * t / 2.0 + (hash(i, 2) - 0.5) * wide,
                 speed: speed * (0.75 + 0.5 * hash(i, 3)),
             });
         }
         // It throws up foam where it lands.
-        let hit = x0 + self.pour.speed * end;
+        let hit = x0 + pour.speed * end;
         for i in 0..90 {
             let away = (hash(i, 4) - 0.5) * 26.0;
             let deep = hash(i, 5) * (9.0 - away.abs() * 0.5);
             out.push(Particle {
                 x: hit + away,
-                y: self.pour.to + deep,
+                y: pour.to + deep,
                 speed: 0.9 - away.abs() * 0.05,
             });
         }
@@ -431,7 +436,7 @@ impl Scene {
             let away = (hash(i, 6) - 0.5) * 30.0;
             out.push(Particle {
                 x: hit + away,
-                y: self.pour.to - 2.0 - hash(i, 7) * (12.0 - away.abs() * 0.5),
+                y: pour.to - 2.0 - hash(i, 7) * (12.0 - away.abs() * 0.5),
                 speed: 0.8,
             });
         }
@@ -593,7 +598,8 @@ impl Kit<'_> {
         let k = self.scale();
         let packed = &self.theme.packed;
         let mut level = Image::new((grid.w * k) as usize, (grid.h * k) as usize);
-        let dressing = self.theme.runtime.dressing.get("sandbox");
+        let dressing = scene.dressing.as_ref();
+        let dressing = dressing.and_then(|name| self.theme.runtime.dressing.get(name));
         let places = dressing.map(|d| d.places.as_slice()).unwrap_or_default();
         for p in places.iter().filter(|p| !p.front) {
             put(
@@ -1056,7 +1062,7 @@ impl Kit<'_> {
         const SIZE: [i32; 2] = [152, 112];
         const HINGE: [f32; 2] = [96.0, 94.0];
         let (k, fine) = (self.scale(), self.fine());
-        let part = |t: &&Thing| t.asset.starts_with("catapult.");
+        let part = |t: &&Thing| t.asset.starts_with("catapult.") || t.asset == "scenery.ribbon";
         let behind: Vec<Thing> = scene.behind.iter().filter(part).cloned().collect();
         let before: Vec<Thing> = scene.before.iter().filter(part).cloned().collect();
         let hinge = before
@@ -1303,6 +1309,7 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
                 )?;
             }
         }
+        props(&kit, &root.join(format!("proof/{name}.toml")), still, &dir)?;
         page(&kit, &screen, scene.tension, &dir.join("cycling.html"))?;
         for (set, walkers) in &sets {
             set_pictures(
@@ -1314,6 +1321,43 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
         }
     }
     Ok(out)
+}
+
+/// The scene of a theme's own props, if it has one: at rest, as it cycles, and
+/// with the catapult in its four poses.
+fn props(kit: &Kit, scene: &Path, still: u64, dir: &Path) -> Result<(), String> {
+    if !scene.exists() {
+        return Ok(());
+    }
+    let scene: Scene = model::read_toml(scene)?;
+    let grid = scene.grid()?;
+    let k = kit.fine();
+    let [w, h] = scene.size.map(|v| (v * k) as usize);
+    let art = kit.level(&scene, &grid, scene.camera.map(|c| c * k), w, h)?;
+    let art = art.enlarged(2);
+    for (c, (colourway, _)) in kit.theme.colourways.iter().enumerate() {
+        let save = |what: &str, art: &Image, ms: u64, tension: f32| {
+            let colours = kit.colours(c, ms, tension)?;
+            image::write_colours(&dir.join(format!("{what}.png")), art, &colours)
+        };
+        save(
+            &format!("props-{colourway}-still"),
+            &art,
+            still,
+            scene.tension,
+        )?;
+        for ms in TIMES_MS {
+            save(
+                &format!("props-{colourway}-{ms}ms"),
+                &art,
+                ms,
+                scene.tension,
+            )?;
+        }
+        let poses = kit.catapult(&scene, c)?.enlarged(2);
+        save(&format!("props-catapult-{colourway}"), &poses, still, 0.0)?;
+    }
+    Ok(())
 }
 
 /// One walker set in one theme, and on plain ground.

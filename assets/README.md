@@ -28,7 +28,7 @@ The check names the file, the pixel and the entry when something is wrong. If a 
 | `themes/<theme>/colourways/` | One colour for each entry, except the walker entries |
 | `themes/<theme>/sources/` | The theme's own art |
 | `themes/<theme>/dressing/` | Where scenery stands in a level |
-| `proof/` | The scene that the previews draw |
+| `proof/` | The scenes that the previews draw: `sandbox.toml` in every theme, and `<theme>.toml` for the props of one theme |
 | `options/` | Finished art that nothing uses. The tool does not read it |
 | `build/`, `preview/` | Made by the tool, not committed |
 
@@ -48,8 +48,8 @@ The check names the file, the pixel and the entry when something is wrong. If a 
 
 | Measure | Value | Limit |
 |---|---:|---:|
-| Palette entries used | 209 | 216 |
-| Palette entries free | 47 | at least 40 |
+| Palette entries used | 210 | 216 |
+| Palette entries free | 46 | at least 40 |
 | Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
 | The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |

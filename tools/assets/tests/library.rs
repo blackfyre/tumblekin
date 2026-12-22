@@ -498,7 +498,7 @@ fn theme_contract() {
                 "min_free_entries = 48",
             )
         },
-        &["47 palette entries are free and 48 are required"],
+        &["46 palette entries are free and 48 are required"],
     );
     broken(
         |c| {
@@ -707,6 +707,37 @@ fn driven_frames() {
         // A plank of the bucket over the place where walkers stand.
         |l| source(l, "catapult.sling").frames[0].fill(60, 132, 5, 1, 107),
         &["catapult.sling frame 0", "hides 5 pixels"],
+    );
+}
+
+#[test]
+fn ribbons() {
+    let post = "scenery.lantern-post-ribbon";
+    // Another bow in the same place is the artist's choice.
+    let c = Copy::new();
+    let mut lib = c.good();
+    source(&mut lib, post).frames[0].fill(5, 31, 9, 8, 209);
+    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 6, 209);
+    let problems = check::art(&lib).problems;
+    assert!(problems.is_empty(), "{problems:?}");
+    // One pixel beside the bow, in either picture.
+    for id in [post, "scenery.lantern-post"] {
+        ugly(
+            |l| source(l, id).frames[0].fill(9, 39, 1, 1, 100),
+            &[post, "scenery.lantern-post in 1 pixels"],
+        );
+    }
+    ugly(
+        |l| source(l, post).frames[0].fill(9, 33, 1, 1, 190),
+        &[post, "the range lamp"],
+    );
+    ugly(
+        |l| source(l, "scenery.ribbon").frames[0].fill(4, 2, 1, 1, 190),
+        &["scenery.ribbon", "the range lamp"],
+    );
+    ugly(
+        |l| source(l, "scenery.lantern-post").asset.id = "scenery.gone".into(),
+        &[post, "scenery.lantern-post, which is missing"],
     );
 }
 

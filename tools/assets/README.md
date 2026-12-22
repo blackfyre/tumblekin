@@ -16,6 +16,8 @@ cargo +1.100.1 run --locked --release --manifest-path tools/assets/Cargo.toml --
 
 The level, the screen, the crowd and the cycling page show the walker set that the game uses. `assets/preview/walkers/<set>/` shows each set in every theme and on plain ground, and `catapult-<colourway>.png` shows the catapult's four poses.
 
+A theme with a scene `assets/proof/<theme>.toml` also gets `props-<colourway>-*.png`, at rest and at three moments of its cycles, and `props-catapult-<colourway>.png`. For Lantern Falls they show the story props.
+
 The toolchain is named in the command because `rust-toolchain.toml` and `.cargo/config.toml` apply only inside `tools/assets/`. Resolve or update dependencies from that folder, so that the 7-day release age is enforced.
 
 ## Parts

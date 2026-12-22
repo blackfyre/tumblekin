@@ -18,6 +18,28 @@ use std::{
 
 const RESERVED: usize = 24;
 
+/// A piece of scenery that repeats another and adds a bow to it.
+struct Ribboned {
+    id: &'static str,
+    /// The piece that it repeats. A bow alone repeats nothing.
+    of: Option<&'static str>,
+    /// Left, top, right and bottom of the bow, in cells.
+    bow: [f32; 4],
+}
+
+const RIBBONS: [Ribboned; 2] = [
+    Ribboned {
+        id: "scenery.lantern-post-ribbon",
+        of: Some("scenery.lantern-post"),
+        bow: [2.5, 15.5, 7.0, 19.5],
+    },
+    Ribboned {
+        id: "scenery.ribbon",
+        of: None,
+        bow: [0.0, 0.0, 5.0, 3.0],
+    },
+];
+
 fn hyphenated(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('-')
@@ -581,6 +603,7 @@ pub fn art(lib: &Library) -> Report {
         }
         interface(c, lib, &mut r);
         catapult(c, &mut r);
+        ribbons(c, &mut r);
         flashes(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
         match ground_art(c) {
@@ -972,6 +995,59 @@ fn landing(c: &Collection, contract: &Contract, r: &mut Report) {
 }
 
 /// Driven frames move, and the bucket leaves the arm's surface free.
+/// A ribbon keeps its colour, and the piece that carries it stays the same as
+/// the piece without one.
+fn ribbons(c: &Collection, r: &mut Report) {
+    for Ribboned { id, of, bow } in RIBBONS {
+        let Some(s) = c.source(id) else { continue };
+        let scale = c.scale as f32;
+        let [left, top] = [bow[0], bow[1]].map(|v| (v * scale).floor() as i32);
+        let [right, bottom] = [bow[2], bow[3]].map(|v| (v * scale).ceil() as i32);
+        let inside = |x: i32, y: i32| (left..right).contains(&x) && (top..bottom).contains(&y);
+        for art in &s.frames {
+            for range in &c.palette.cycles {
+                let moves = (top..bottom)
+                    .flat_map(|y| (left..right).map(move |x| (x, y)))
+                    .any(|(x, y)| (range.first..=range.last).contains(&art.get(x, y).into()));
+                if moves {
+                    r.problems.push(format!(
+                        "{}: the ribbon of {id} uses the range {}, but it must not cycle",
+                        c.name, range.name
+                    ));
+                }
+            }
+        }
+        let Some(of) = of else { continue };
+        let Some(plain) = c.source(of) else {
+            r.problems
+                .push(format!("{}: {id} repeats {of}, which is missing", c.name));
+            continue;
+        };
+        let same_size = |(a, b): (&Image, &Image)| (a.w, a.h) == (b.w, b.h);
+        if s.frames.len() != plain.frames.len()
+            || !s.frames.iter().zip(&plain.frames).all(same_size)
+        {
+            r.problems.push(format!(
+                "{}: {id} and {of} differ in size or number of frames",
+                c.name
+            ));
+            continue;
+        }
+        for (a, b) in s.frames.iter().zip(&plain.frames) {
+            let differs = (0..a.h as i32)
+                .flat_map(|y| (0..a.w as i32).map(move |x| (x, y)))
+                .filter(|&(x, y)| !inside(x, y) && a.get(x, y) != b.get(x, y))
+                .count();
+            if differs > 0 {
+                r.problems.push(format!(
+                    "{}: {id} differs from {of} in {differs} pixels outside the ribbon. Repaint both",
+                    c.name
+                ));
+            }
+        }
+    }
+}
+
 fn catapult(c: &Collection, r: &mut Report) {
     for s in &c.sources {
         if s.asset.play != Some(Play::Driven) {

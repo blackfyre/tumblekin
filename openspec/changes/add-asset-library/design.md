@@ -97,7 +97,7 @@ The spike has no winding action. The art only needs a tension value from 0 to 1,
 
 ### Palette budget
 
-Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 209 and leaves 47. `docs/palette-merge.png` shows the options page's scene with both palettes.
+Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 210 and leaves 46. `docs/palette-merge.png` shows the options page's scene with both palettes.
 
 ### Walkers are lit from above
 
