@@ -32,6 +32,10 @@ Do not plan beyond these three changes without the boss's request.
 - Rust, with a committed `Cargo.lock` and a pinned `rust-toolchain.toml` in each workspace. Spike code lives in `spikes/<name>/`, a separate workspace that is never shipped.
 - Commit locally only (the boss, 22 December 2026). The repository has no remote. Do not push, add a remote or create a hosted repository.
 
+## Studio
+
+`docs/studio.md` says who decides what and how work moves from an OpenSpec change to done. The six agent roles are in `.claude/agents/`.
+
 ## Checks
 
 These apply from the first Cargo workspace onwards, run from that workspace's directory:
