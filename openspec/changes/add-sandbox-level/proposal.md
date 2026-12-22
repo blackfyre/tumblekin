@@ -21,7 +21,7 @@ The boss decided on 22 December 2026 that the first playable uses the Lantern Fa
 
 Every design choice here is a proposal that follows `docs/game-brief.md`.
 
-Out of scope: a campaign, progression, scoring, a level editor, pourable sand, glue or cement, more than one liquid, any theme other than Lantern Falls, music and sound, multiplayer, controller and touch input, other machines, packaging and publishing.
+Out of scope: a campaign, progression, scoring, a level editor, pourable sand, glue or cement, more than one liquid, any theme other than Lantern Falls, any walkers other than the wind-up Shibas, music and sound, multiplayer, controller and touch input, other machines, packaging and publishing.
 
 ## Capabilities
 

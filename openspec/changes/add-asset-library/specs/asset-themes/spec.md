@@ -2,20 +2,53 @@
 
 ## Purpose
 
-Defines what makes a set of art a level theme, so that themes can be swapped without changing the game's code, its rules or any level.
+Defines what makes a set of art a level theme, and what makes a set of characters a walker set, so that both can be swapped on their own without changing the game's code, its rules or any level.
 
 ## ADDED Requirements
 
 ### Requirement: Theme contract
-One contract file SHALL list every core asset with its frame count, timing, drawing area in cells, pivot and collision outline. Every theme SHALL supply every core asset exactly as the contract states, and SHALL NOT override a contract value.
+One contract file SHALL list every core asset with its frame count, timing, drawing area in cells, pivot and collision outline. Every theme SHALL supply every core asset exactly as the contract states, and SHALL NOT override a contract value. Walkers SHALL NOT be part of a theme.
 
-#### Scenario: Missing walker state
-- **WHEN** a theme has no source for one walker state
-- **THEN** the check fails and names the theme and the state
+#### Scenario: Missing core asset
+- **WHEN** a theme has no source for one core asset
+- **THEN** the check fails and names the theme and the asset
+
+#### Scenario: Walkers in a theme
+- **WHEN** a theme contains a source for `walker.walk`
+- **THEN** the check fails and names the theme and the asset
 
 #### Scenario: Different frame count
-- **WHEN** a theme supplies 6 frames for a state for which the contract states 8
+- **WHEN** a theme or a walker set supplies 6 frames for an asset for which the contract states 8
 - **THEN** the check fails and states both numbers
+
+### Requirement: Walker sets
+A walker set SHALL supply every walker state exactly as the contract states: frame count, timing, drawing area, pivot and collision outline. It SHALL work in every theme without any change to the set or to the theme, and SHALL use the same art scale in every theme.
+
+#### Scenario: Missing walker state
+- **WHEN** a walker set has no source for one walker state
+- **THEN** the check fails and names the set and the state
+
+#### Scenario: Another set in the same theme
+- **WHEN** the previews are drawn for each walker set in one theme
+- **THEN** no file of the theme and no file of the set differs between them
+
+### Requirement: Walker colours belong to the walker set
+A walker set SHALL state a colour for each walker entry in a warm and in a cool light. Each colourway of a theme SHALL name one of the two lights. A theme SHALL NOT state colours for walker entries.
+
+#### Scenario: Colourway without a light
+- **WHEN** a colourway names no light, or one that the contract does not list
+- **THEN** the check fails and names the theme and the colourway
+
+#### Scenario: Missing light
+- **WHEN** a walker set has no colours for the cool light
+- **THEN** the load fails and names the set and the file
+
+### Requirement: One walker set in the game
+Every walker set SHALL state whether the game uses it. Exactly one SHALL be used. The metadata and the asset list SHALL show which.
+
+#### Scenario: Two sets in use
+- **WHEN** two walker sets say that the game uses them
+- **THEN** the check fails and names both
 
 ### Requirement: Levels do not depend on the theme
 Level data and game code SHALL name only assets, materials and roles that the contract lists. Changing the theme SHALL change neither the level data nor any simulation state hash.
@@ -25,7 +58,7 @@ Level data and game code SHALL name only assets, materials and roles that the co
 - **THEN** the state hashes are equal at every tick and the level data is byte-identical
 
 ### Requirement: Reserved palette numbers
-Numbers 0 to 23 SHALL have the same role in every theme: 0 is transparent, 1 to 12 are the walker's parts, 13 to 20 belong to the interface and 21 to 23 to debug art. A theme SHALL choose their colours but SHALL NOT change their roles or put them in a cycle.
+Numbers 0 to 23 SHALL have the same role in every theme: 0 is transparent, 1 to 12 are the walker's parts, 13 to 20 belong to the interface and 21 to 23 to debug art. A theme SHALL choose the colours of 13 to 23 but SHALL NOT change their roles or put them in a cycle. Only walker sets SHALL use 1 to 12, and they SHALL use no other number. The scenery's ramps SHALL lie outside the reserved numbers.
 
 #### Scenario: Changed reserved role
 - **WHEN** a theme's palette gives number 14 to another role

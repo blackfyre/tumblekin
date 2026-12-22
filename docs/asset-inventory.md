@@ -1,6 +1,6 @@
 # Asset inventory
 
-Status: 22 December 2026. This lists every drawn asset that the first playable sandbox level needs in its first theme, Lantern Falls, and what each later theme must supply. The boss accepted four level themes and chose Lantern Falls as the first.
+Status: 22 December 2026. This lists every drawn asset that the first playable sandbox level needs in its first theme, Lantern Falls, and what each later theme must supply. The boss accepted four level themes, chose Lantern Falls as the first, and chose the wind-up Shiba Inu as the walker in every theme for now.
 
 `assets/contract.toml` and `assets/themes/lantern-falls/theme.toml` hold the same lists for the tool. Its `check` command compares them with this document in both directions.
 
@@ -8,6 +8,7 @@ Status: 22 December 2026. This lists every drawn asset that the first playable s
 
 - **Shared** assets are drawn once and used by every theme.
 - **Core** assets are drawn once for each theme, with the same identifiers, frame counts, sizes and pivots.
+- **Walker** assets are drawn once for each walker set. A set works in every theme.
 - **Scenery** belongs to one theme. No rule and no level data depends on it.
 - An asset is a drawn file or a set of frames. Palettes, cycle ranges, collision outlines, surface settings and level dressing are data and are not counted.
 - A thing that moves only by colour cycling needs no extra frame.
@@ -19,18 +20,26 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Set | Assets |
 |---|---:|
 | Shared by all themes | 27 |
-| Core, for each theme | 34 |
+| Walkers, for each walker set | 12 |
+| Core, for each theme | 24 |
 | Scenery of Lantern Falls | 15 |
-| **First theme: shared, core and scenery** | **76** |
+| **First playable: shared, one walker set, core and scenery** | **78** |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls | 34 | 15 | 49 |
-| Copper Coast | 34 | 3 | 37 |
-| Toymaker's Bench | 34 | 7 | 41 |
-| Glow Deep | 34 | 6 | 40 |
+| Lantern Falls | 24 | 15 | 39 |
+| Copper Coast | 24 | 3 | 27 |
+| Toymaker's Bench | 24 | 7 | 31 |
+| Glow Deep | 24 | 6 | 30 |
 
-With the 27 shared assets, all four themes together need 194. The scenery of the last three is what the options page shows. Each theme's own OpenSpec change can revise it.
+| Walker set | Assets | Used by the game |
+|---|---:|---|
+| Wind-up Shibas (`shiba`) | 12 | yes |
+| Hooded travellers (`travellers`) | 12 | not yet |
+| Horned hoppers (`hoppers`) | 12 | not yet |
+| Glow newts (`newts`) | 12 | not yet |
+
+With the 27 shared assets, all four themes and all four walker sets together need 202. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -55,11 +64,9 @@ Shared art uses only the palette numbers that mean the same in every theme.
 
 Releasing a blocking walker is in the specification, but which control does it is not. It would add one icon if it becomes a tool.
 
-## Core assets of a theme
+## Walkers
 
-### Walkers
-
-A walker is drawn facing right and mirrored for the other direction, so turning needs no asset.
+Each walker set draws these. A walker is drawn facing right and mirrored for the other direction, so turning needs no asset.
 
 | Asset | Shows | Frames |
 |---|---|---:|
@@ -78,11 +85,15 @@ A walker is drawn facing right and mirrored for the other direction, so turning 
 
 12 assets, 49 frames.
 
-### Everything else
+## Core assets of a theme
 
 | Assets | Use | Frames |
 |---|---|---:|
-| `catapult.base`, `catapult.arm`, `catapult.hinge` | The frame, the arm that walkers stand on, and the cover over its pivot. The simulation supplies the arm's angle | 1 each |
+| `catapult.base` | The tower, the carriage on its wheels, and four lamps for the tension | 1 |
+| `catapult.winding` | The counterweight and the winch, from rest to fully wound | 9 |
+| `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised | 18 |
+| `catapult.sling` | The bucket and the rope that move with the arm. They do not collide | 18 |
+| `catapult.hinge` | The cover over the pivot | 1 |
 | `terrain.diggable` | Repeating pattern of ground that can be removed | 1 |
 | `terrain.detail` | Stones, roots and finds over that pattern. It repeats at a different distance, which hides the repeat | 1 |
 | `terrain.solid` | Repeating pattern of ground that cannot be removed. It must differ in pattern, not only in colour | 1 |
@@ -98,7 +109,7 @@ A walker is drawn facing right and mirrored for the other direction, so turning 
 | `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |
 | `effect.fragment` | Pieces of ground thrown up by digging. The game draws them without simulating them | 4 |
 
-22 assets.
+24 assets.
 
 ## Scenery
 
@@ -119,7 +130,7 @@ The balloon and castle, the music box and doll's house, and the bell-flower and 
 |---|---|
 | Liquid | Flow and shimmer, with a faster range for foam |
 | `portal.exit` | Light that runs through the frame: this is the way out |
-| `catapult.base` | Tension lamps. The catapult's tension moves this range, not time |
+| `catapult.base`, `catapult.winding` | Tension lamps. The catapult's tension moves this range, not time |
 | `portal.hatch`, lanterns, windows | A slow glow |
 | Backgrounds | Falls, lake, clouds, stars and mist in Lantern Falls |
 

@@ -35,6 +35,10 @@ Asked which one comes first, whether the view may scroll, and whether the first 
 
 > Lantern Falls first, scrolling is fine, use this art
 
+After seeing the finished first theme, on the same day, the boss approved it with one change, and settled the walkers:
+
+> art approved, but give the catapult more character first and we're sticking to the shiba walkers for now! But let's develop the other walkers for when we expand the lore
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -53,6 +57,10 @@ Given on 22 December 2026:
 9. The first playable uses this art, not placeholder shapes.
 
 10. The walkers of Toymaker's Bench are wind-up Shiba Inus, as drawn on the comparison page, with better arm proportions. They replace the bears.
+
+11. The art of Lantern Falls is approved. The catapult gets more character first.
+12. The wind-up Shiba Inu is the walker of the game for now, in every theme, starting with the first playable. This widens decision 10.
+13. The other walkers are developed for later, when the lore grows: hooded travellers, horned hoppers and glow newts. Until the boss brings them in, the game does not use them.
 
 Still open: the licence and the final name.
 
@@ -111,14 +119,17 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 | Theme | World |
 |---|---|
-| Lantern Falls | A painted river valley at dusk, with hooded travellers |
-| Copper Coast | A loud, chunky island in 32 colours under a copper sky, with horned hoppers |
-| Toymaker's Bench | A lamp-lit bench of wood, brass and cloth, with wind-up Shiba Inus |
-| Glow Deep | A cavern lit by fungi, crystals and lava, with glow newts |
+| Lantern Falls | A painted river valley at dusk |
+| Copper Coast | A loud, chunky island in 32 colours under a copper sky |
+| Toymaker's Bench | A lamp-lit bench of wood, brass and cloth |
+| Glow Deep | A cavern lit by fungi, crystals and lava |
+
+The options pages showed each world with walkers of its own. Since decision 12 the walkers no longer belong to a world.
 
 **Proposal** for the look:
 
-- A theme is a complete, swappable set of art: walkers, terrain, scenery, background, palettes and the look of the tool strip. Changing the theme changes neither the rules nor the level.
+- A theme is a complete, swappable set of art without the walkers: terrain, scenery, background, palettes and the look of the tool strip. Changing the theme changes neither the rules nor the level.
+- A walker set is art of its own and works in every theme. Changing it changes neither the rules nor the level.
 - What a control means never changes with the theme. Icons, cursors and lettering are shared.
 - Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the theme. Walkers never cycle.
 - Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
@@ -128,12 +139,12 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 ## First playable
 
-**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. **Confirmed:** it uses the Lantern Falls art from the asset library, and the camera scrolls, because a level is larger than the screen.
+**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. **Confirmed:** it uses the Lantern Falls art and the Shiba walkers from the asset library, and the camera scrolls, because a level is larger than the screen.
 
 Out of scope for the first playable:
 
 - a campaign, level progression, scoring or tribes;
-- the three themes after Lantern Falls;
+- the three themes after Lantern Falls, and any walkers other than the Shibas;
 - a level editor;
 - more than one liquid, and pourable sand, glue or cement;
 - music and sound;

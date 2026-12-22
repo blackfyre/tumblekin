@@ -32,8 +32,19 @@ The simulation SHALL NOT read the camera. An action SHALL store a position in th
 - **THEN** the state hashes are equal at every tick
 
 ### Requirement: Theme art
-The level SHALL be shown with the packed art of the Lantern Falls theme. When the packed files are missing or have an unsupported version, the game SHALL stop with a message that names the command that builds them.
+The level SHALL be shown with the packed art of the Lantern Falls theme and of the one walker set that is marked as used by the game, the wind-up Shibas. When the packed files are missing or have an unsupported version, the game SHALL stop with a message that names the command that builds them.
 
 #### Scenario: Library not built
 - **WHEN** the game starts and the packed files do not exist
 - **THEN** it exits with a message that names the build command, and shows no level
+
+#### Scenario: Another walker set
+- **WHEN** the same inputs run with another walker set
+- **THEN** the state hashes are equal at every tick and only the walkers look different
+
+### Requirement: Catapult shows its state
+The game SHALL give the art two values from 0 to 1 that the simulation owns: the catapult's tension and the share of its full angle by which the arm is raised. The player SHALL be able to tell from the picture whether the catapult is at rest, being wound, loaded or released.
+
+#### Scenario: Fire
+- **WHEN** a fully wound catapult is fired
+- **THEN** the arm rises with the simulated angle, the tension falls to 0, and the lamps, winch and counterweight show it
