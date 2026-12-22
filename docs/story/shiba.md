@@ -1,6 +1,6 @@
 # The wind-up Shibas
 
-Status: 22 December 2026. **Confirmed** by the boss: the Shiba is the walker in every world for now. Everything else here is a **Proposal**.
+Status: 22 December 2026. **Confirmed** by the boss: the Shiba is the walker in every world for now. Also **confirmed**, by "Yes to all" on the same day: who they are, the gentler loss, the longer landing picture, the new picture for a loss in the water in every walker set, and a softer symbol for the counter. Still a **Proposal**: the word for the counter.
 
 ## Who they are
 
@@ -32,7 +32,7 @@ This replaces the flattened traveller of `walker.impact`, in the same five frame
 
 - **Difference from getting up:** `walker.recover` starts lying and ends standing. This starts high and ends low. The two must not share a pose.
 - **Difference from blocking:** a blocking Shiba stands wide and faces the player. This one is low, from the side, chin on its paws.
-- **Timing.** The contract gives each of the five frames 5 ticks. That is 25 in all, less than half a second. That suits a flattening, but is too quick for sitting and lying down to be read. A longer time needs a change to the contract, and applies to every walker set. The simulation has already removed the walker, so only the picture gets longer.
+- **Timing.** The contract gives each of the five frames 5 ticks. That is 25 in all, less than half a second. That suits a flattening, but is too quick for sitting and lying down to be read. The boss approved a longer time. It needs a change to the contract, and applies to every walker set. The simulation has already removed the walker, so only the picture gets longer.
 
 ### In the water
 
@@ -41,7 +41,7 @@ Two moments, which must look different:
 - **Still in time** (`walker.drown`, four frames in a loop): it paddles upwards with all four paws, cheeks full, eyes on the surface, and bubbles rise. Busy and stubborn, not in panic. It says: this one can still be saved.
 - **Lost:** the paddling stops. It curls up, nose under tail, as a dog sleeps. The key stands still, one last bubble rises and it fades out.
 
-**There is no picture for the second moment.** The contract has none, and `walker.impact` stands on ground, so it would look wrong in the middle of a lake. The proposal is one new walker picture, in every set. Without it, the loop could simply fade out with one last bubble. That is cheaper, but the loss is easier to miss.
+**There is no picture for the second moment.** The contract has none, and `walker.impact` stands on ground, so it would look wrong in the middle of a lake. The boss approved one new walker picture, in every set. It needs a change to the asset contract.
 
 ### Afterwards
 
@@ -58,5 +58,5 @@ The rule and the count do not change: the walker dies under the rules, and is co
 | Waiting | The warmest, and it points to the ending | Could be read as "not yet in the level" |
 | Lost | The clearest | Could mean that it lost its way. The story says that nobody is lost |
 
-- The strip shows symbols, not words, and the symbol for this count is a red cross. A cross says "dead". A resting shape would fit the story better, but the symbol is shared by all walker sets and later ones have no key. This is for the artist and the gameplay programmer.
-- Labels in the interface belong to the gameplay programmer, so this is only a suggestion.
+- The strip shows symbols, not words, and the symbol for this count is a red cross. A cross says "dead". The boss approved a softer one. A resting shape would fit the story, but the symbol is shared by all walker sets and later ones have no key. The artist decides its form.
+- Labels in the interface belong to the gameplay programmer, so the word is only a suggestion.

@@ -1,6 +1,6 @@
 # Glow Deep
 
-Status: 22 December 2026. **Proposal, outline only.** Third world of the story. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
+Status: 22 December 2026. **Confirmed** by the boss as an outline. The new props are still a **Proposal**: the boss approved only those of Lantern Falls. Third world of the story. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
 
 - **The place.** A cavern far below everything, where all that lives gives a little light. It looks frightening and is not.
 - **The repair: the lamp in the skull's eye.** The great skull is older than anyone's stories. Somebody once hung a lamp in its eye, so that nobody would be afraid of it in the dark. The lamp had gone out. Now it glows again.

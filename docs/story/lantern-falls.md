@@ -1,6 +1,6 @@
 # Lantern Falls
 
-Status: 22 December 2026. **Proposal**, within the confirmed story. First world of the story, and the first to be built. `story.md` holds what is true everywhere.
+Status: 22 December 2026. **Confirmed** by the boss as written, with all four new props and with level names and texts shown in the game. First world of the story, and the first to be built. `story.md` holds what is true everywhere.
 
 ## The place
 
@@ -43,11 +43,12 @@ The arc: they set out, find signs, miss the toymaker by one window, meet the wat
 
 - Five texts for nine levels. The longest has 56 characters.
 - No text mentions a rule. Whether the levels suit these places is the game designer's decision, and names can move.
+- The game designer attached two conditions to names: level 8 has no time limit, because its name suggests one. In level 7 floating across fails, and the current is not the solution.
 - The sandbox level is a place to practise. It has no story and needs no name from this list.
 
 ## Props
 
-New props are ranked. Only the first two are needed. **None is approved.** Props have no collision and no level depends on them.
+New props are ranked. The first two are needed. **The boss approved all four** on 22 December 2026. Props have no collision and no level depends on them.
 
 ### New
 
@@ -58,9 +59,22 @@ New props are ranked. Only the first two are needed. **None is approved.** Props
 | 3 | Teal ribbon tied in a bow, the colour of the Shibas' collars | On a lantern post, the boat and the catapult | The toymaker mended this. Dogs and lamps belong to the same person | Optional |
 | 4 | Open work bag with a spanner and an oil can | By the jetty, in level 6 | They mean to come back for it, and will not remember | Optional |
 
-If the opening pictures are not approved, the drawn note becomes a **fifth prop, and a needed one**: pinned to the hanging house in level 1.
+The drawn note is not a prop, because the opening pictures are approved and show it.
 
-Notes for the check: the mug and the ribbon must be readable beside a walker at real size. The mug must not look like something to collect, and the shadow must not look like a second exit. The steam and the window must also work as still pictures. Ribbon on the catapult must not hide its state.
+### Conditions for drawing and placing the new props
+
+From the game designer's check on 22 December 2026. Sizes are proposals, in cells, and a walker is 6 × 10 cells. All props stand behind the walkers. Each must also work as a still picture.
+
+| Prop | Conditions |
+|---|---|
+| Mug | About 5 × 5, in a dull glaze, neither gold nor the teal of the collars. It never bobs or shines. Stump at most 4 high, overlapped by grass, so that it does not look like an obstacle. Steam in two or three broad curls up to about 18 above the ground, so that it shows over a crowd. No separate dots, which mean drowning |
+| Shadow | In the round window in the roof, which passing walkers do not cover. Head and shoulders at least 8 high, with no window bar across the figure. Coat, bag, spectacles and mug each at least 2 art pixels thick. The window does not cycle, because the round glow that cycles is the exit |
+| Ribbon | On a lantern post: about 4 × 3, at least 14 above the ground. On the catapult: only on the pole above the roof, never on a part that shows its state. A static colour of the theme, not a palette number of the walkers. Ribbons appear on at least three posts before, or in the same level as, the first catapult with one, so that they do not mean "usable" |
+| Work bag | At most 7 × 5, slumped and dull. The spanner and the oil can stay inside, with only their ends showing. No gold, no sparkle and no shape like a spade. At least 20 from the hatch, the exit and the catapult |
+
+**Not placed yet: the ribbon on the boat.** The designer found that it invites the player to send Shibas to a boat that cannot carry them. For the same reason the designer advises that in levels 6 and 7 the boat lies on the bank, at least 12 cells from the water, and that the jetty stands on solid ground. The boss approved the ribbon and the boat at the water, so the boss decides.
+
+If the coat, bag and spectacles cannot be recognised in the round window at real size, the artist says so. A cottage with a larger window would be a new prop.
 
 ### Existing
 

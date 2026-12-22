@@ -1,6 +1,6 @@
 # Back by Morning: the spine
 
-Status: 22 December 2026. The boss **confirmed** the direction: "Back by Morning, let's go with that one". The details below are a **Proposal** until the boss confirms them.
+**Confirmed** by the boss on 22 December 2026: first the direction, "Back by Morning, let's go with that one", then this page as written, "Yes to all".
 
 **In one sentence:** the toymaker has gone out for the night and left a note, but the Shibas cannot read, so they follow.
 
@@ -70,7 +70,7 @@ So the story works without text, as long as the opening and ending pictures exis
 | 3 | Glow Deep | No sky | The furthest and strangest stop |
 | 4 | Toymaker's Bench | Lamplight, then winter morning | Home |
 
-The boss has confirmed only that Lantern Falls is built first. This is the order of the story, not of the work.
+This is the order of the story, not of the work. For the work, the boss has decided only that Lantern Falls is built first.
 
 ## Two difficulties, and how the story handles them
 

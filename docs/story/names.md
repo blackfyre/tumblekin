@@ -4,7 +4,7 @@ Status: 22 December 2026. Results of web searches made on this day. They show wh
 
 ## Would "Back by Morning" work as the title of the game?
 
-**It works, but better as a subtitle than alone.** The boss decides. "Tumblekin" stays the working title until then.
+**Confirmed** by the boss on 22 December 2026: the title is **"Tumblekin: Back by Morning"**. It still needs a proper name check before anything is published. The repository, folders and crates keep their names. The rest of this section is the reasoning before the decision.
 
 No game, book, film or song called exactly "Back by Morning" was found. These come near:
 
@@ -27,7 +27,7 @@ No game, book, film or song called exactly "Back by Morning" was found. These co
 
 ## Level names
 
-"None" means that no game or level with exactly this name was found.
+The boss confirmed these names together with the story. "None" means that no game or level with exactly this name was found.
 
 | World | Name | Found |
 |---|---|---|

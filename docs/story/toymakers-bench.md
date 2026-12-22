@@ -1,6 +1,6 @@
 # Toymaker's Bench
 
-Status: 22 December 2026. **Proposal, outline only.** Last world of the story, and the Shibas' home. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
+Status: 22 December 2026. **Confirmed** by the boss as an outline. The new props are still a **Proposal**: the boss approved only those of Lantern Falls. Last world of the story, and the Shibas' home. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
 
 - **The place.** The bench where the Shibas were made, late on a snowy night. The lamp has been left on. They know every stitch of it, and still walk off the edge.
 - **The repair: the clock.** It is the one thing that was never mended. It says four o'clock, as it has for years. That may be why the toymaker is so often late.
