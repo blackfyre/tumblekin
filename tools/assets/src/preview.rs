@@ -291,8 +291,9 @@ struct Pour {
 #[serde(deny_unknown_fields)]
 struct Scene {
     size: [i32; 2],
-    /// The dressing file that places scenery in it.
-    dressing: Option<String>,
+    /// Its file name. The dressing file of the same name places its scenery.
+    #[serde(skip)]
+    name: String,
     /// Left top corner of the screen picture.
     camera: [i32; 2],
     tension: f32,
@@ -340,6 +341,13 @@ fn inside(points: &[[f32; 2]], x: f32, y: f32) -> bool {
 }
 
 impl Scene {
+    fn open(path: &Path) -> Result<Scene, String> {
+        let mut scene: Scene = model::read_toml(path)?;
+        let name = path.file_stem().and_then(|s| s.to_str());
+        scene.name = name.unwrap_or_default().into();
+        Ok(scene)
+    }
+
     fn grid(&self) -> Result<Grid, String> {
         let mut g = Grid::new(self.size[0], self.size[1]);
         for s in &self.shapes {
@@ -598,8 +606,7 @@ impl Kit<'_> {
         let k = self.scale();
         let packed = &self.theme.packed;
         let mut level = Image::new((grid.w * k) as usize, (grid.h * k) as usize);
-        let dressing = scene.dressing.as_ref();
-        let dressing = dressing.and_then(|name| self.theme.runtime.dressing.get(name));
+        let dressing = self.theme.runtime.dressing.get(&scene.name);
         let places = dressing.map(|d| d.places.as_slice()).unwrap_or_default();
         for p in places.iter().filter(|p| !p.front) {
             put(
@@ -1246,7 +1253,7 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
     let names = theme_names(&build)?;
     let shared = Packed::open(&build.join("shared"))?;
     let sets = walker_sets(&build)?;
-    let scene: Scene = model::read_toml(&root.join("proof/sandbox.toml"))?;
+    let scene = Scene::open(&root.join("proof/sandbox.toml"))?;
     let grid = scene.grid()?;
     for name in names {
         let theme = Theme::open(&build.join(&name))?;
@@ -1329,7 +1336,7 @@ fn props(kit: &Kit, scene: &Path, still: u64, dir: &Path) -> Result<(), String> 
     if !scene.exists() {
         return Ok(());
     }
-    let scene: Scene = model::read_toml(scene)?;
+    let scene = Scene::open(scene)?;
     let grid = scene.grid()?;
     let k = kit.fine();
     let [w, h] = scene.size.map(|v| (v * k) as usize);
@@ -1354,8 +1361,10 @@ fn props(kit: &Kit, scene: &Path, still: u64, dir: &Path) -> Result<(), String> 
                 scene.tension,
             )?;
         }
-        let poses = kit.catapult(&scene, c)?.enlarged(2);
-        save(&format!("props-catapult-{colourway}"), &poses, still, 0.0)?;
+        if scene.before.iter().any(|t| t.asset == "catapult.arm") {
+            let poses = kit.catapult(&scene, c)?.enlarged(2);
+            save(&format!("props-catapult-{colourway}"), &poses, still, 0.0)?;
+        }
     }
     Ok(())
 }

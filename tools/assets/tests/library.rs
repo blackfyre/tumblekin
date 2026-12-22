@@ -742,6 +742,23 @@ fn ribbons() {
 }
 
 #[test]
+fn a_props_scene_needs_no_catapult() {
+    let c = Copy::new();
+    let scene = c.path("proof/lantern-falls.toml");
+    let text = fs::read_to_string(&scene).unwrap();
+    let kept: Vec<&str> = text
+        .split("\n\n")
+        .filter(|part| !part.contains("\"catapult."))
+        .collect();
+    fs::write(&scene, kept.join("\n\n")).unwrap();
+    pack::build(&c.good()).unwrap();
+    preview::write_all(&c.root()).unwrap();
+    let picture = |name: &str| c.path("preview/lantern-falls").join(name).exists();
+    assert!(picture("props-moonlight-still.png"));
+    assert!(!picture("props-catapult-dusk.png"));
+}
+
+#[test]
 fn a_lost_walker_falls_asleep() {
     ugly(
         |l| source(l, "walker.impact").frames.reverse(),

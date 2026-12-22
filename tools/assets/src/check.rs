@@ -994,7 +994,6 @@ fn landing(c: &Collection, contract: &Contract, r: &mut Report) {
     }
 }
 
-/// Driven frames move, and the bucket leaves the arm's surface free.
 /// A ribbon keeps its colour, and the piece that carries it stays the same as
 /// the piece without one.
 fn ribbons(c: &Collection, r: &mut Report) {
@@ -1048,6 +1047,7 @@ fn ribbons(c: &Collection, r: &mut Report) {
     }
 }
 
+/// Driven frames move, and the bucket leaves the arm's surface free.
 fn catapult(c: &Collection, r: &mut Report) {
     for s in &c.sources {
         if s.asset.play != Some(Play::Driven) {
