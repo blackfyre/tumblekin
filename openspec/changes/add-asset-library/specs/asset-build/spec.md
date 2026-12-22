@@ -46,7 +46,7 @@ Every packed pixel SHALL keep the palette number of its source pixel. The build 
 - **THEN** only that colourway's palette and previews differ in the output
 
 ### Requirement: Metadata
-The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state the ticks per frame, whether it repeats, and whether it may be mirrored. It SHALL also state the theme, the art scale, every cycle range and the cycle time of the still frame.
+The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state its art scale, the ticks per frame, whether its frames play in a loop, play once, are variants or are named states, whether it can be placed beside itself, and whether it may be mirrored. It SHALL also state the theme, the art scale, the cells that each edge strip covers, every cycle range and the cycle time of the still frame.
 
 #### Scenario: Reader finds a frame
 - **WHEN** a reader looks up an asset identifier and a frame number that exist

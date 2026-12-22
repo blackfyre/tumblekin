@@ -64,7 +64,7 @@ Colour cycling SHALL change only the palette. At cycle time `t`, each entry of a
 Cycling SHALL use a clock that is not simulation time and that the simulation never reads. A range that a simulation value moves SHALL only read that value. Replays and state hashes SHALL NOT contain the cycle clock.
 
 #### Scenario: Different cycle speeds
-- **WHEN** the same inputs run for 3,600 ticks with cycling off, at normal speed and at three times normal speed
+- **WHEN** the same inputs run for 3,600 ticks with cycling off, at normal speed and at the fastest speed that the game offers
 - **THEN** the state hashes are equal at every tick
 
 #### Scenario: Catapult tension
@@ -75,7 +75,7 @@ Cycling SHALL use a clock that is not simulation time and that the simulation ne
 No palette entry SHALL flash more than three times in any second, in any colourway and at any cycling speed that the game offers. A flash is a pair of opposing changes in relative luminance of at least 0.1 where the darker value is below 0.8.
 
 #### Scenario: Range too fast
-- **WHEN** a range with one bright entry among four has a step of 50 ms
+- **WHEN** a range with one bright entry among four has a step of 50 ms at the fastest cycling
 - **THEN** the check fails and states the range and its 5 flashes a second
 
 ### Requirement: Reduced motion
@@ -86,7 +86,7 @@ When the system asks for reduced motion, or the player turns cycling off, the pa
 - **THEN** ranges that time moves show the still frame and do not move, and the exit, liquid and catapult tension can still be recognised
 
 ### Requirement: Contrast
-In every colourway and at every position of every range, at least one of a walker's outline and body roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
+In every colourway and at every position of every range, at least one of a walker's outline, main and light roles SHALL have a contrast ratio of at least 3:1 against each background, terrain and liquid entry. Walker roles SHALL lie outside every range. Icons SHALL have at least 3:1 against their slot, and HUD text at least 4.5:1 against its panel.
 
 #### Scenario: Weak colourway
 - **WHEN** neither walker role reaches 3:1 against one entry of a liquid range
@@ -123,10 +123,10 @@ A theme SHALL supply one repeating index image for each terrain material and one
 - **THEN** their patterns differ, so the player can tell them apart without colour
 
 ### Requirement: Terrain edges
-Every cell of ground that touches air SHALL show an edge on that side, whatever shape the hole has. An edge that existed when the level started SHALL use the grown edge, and one that play has made SHALL use the cut edge. Edges SHALL be found from the terrain grid when drawing, so a new hole has its edge in the next picture.
+Ground that touches air SHALL show an edge on that side, whatever shape the hole has. A step of 1 cell belongs to the surface above it and needs no side edge. An edge that existed when the level started SHALL use the grown edge, and one that play has made SHALL use the cut edge. Ground that cannot be removed SHALL follow the same rule when digging uncovers it. Edges SHALL be found from the terrain grid when drawing, so a new hole has its edge in the next picture.
 
 #### Scenario: Hole of any shape
-- **WHEN** every one of the 16 combinations of air above, below, left and right of a cell is drawn
+- **WHEN** every one of the 16 combinations of air above, below, left and right of a block of 8 × 8 cells is drawn
 - **THEN** each side that touches air shows an edge pixel
 
 #### Scenario: Freshly dug hole
@@ -134,11 +134,15 @@ Every cell of ground that touches air SHALL show an edge on that side, whatever 
 - **THEN** the sides and floor of the hole show the cut edge without grass, and the old surface beside it keeps its grass
 
 ### Requirement: Liquid inputs
-The library SHALL supply a particle disc, surface settings and palette ranges that turn particle positions, radius and speed into palette numbers. The number of a liquid pixel SHALL depend on depth, level position and speed, and never on a particle's identity. The surface line SHALL use a static entry.
+The library SHALL supply a particle disc, a phase pattern, surface settings and palette ranges that turn particle positions, radius and speed into palette numbers. The number of a liquid pixel SHALL depend on depth, level position and speed, and never on a particle's identity. The surface line SHALL use a static entry and SHALL appear only below air. Liquid below ground or below a body SHALL continue the depth of the liquid beside it.
 
 #### Scenario: Particles at rest
 - **WHEN** particles of radius 1 cell rest at 2-cell spacing
 - **THEN** the disc and threshold give one continuous area without holes
+
+#### Scenario: Overhang inside a pool
+- **WHEN** ground or a body lies inside a pool, below its surface
+- **THEN** the liquid under it shows no surface line and no shallow colours
 
 #### Scenario: Still pool cycles
 - **WHEN** no particle moves for 1 second and cycling is on
@@ -146,7 +150,7 @@ The library SHALL supply a particle disc, surface settings and palette ranges th
 
 #### Scenario: Greyscale
 - **WHEN** a pool is shown in greyscale
-- **THEN** its surface line has at least 3:1 contrast against the background
+- **THEN** its surface line has at least 3:1 contrast against the mean of the `liquid-middle` range
 
 ### Requirement: Presentation does not affect the simulation
 No art file, palette, colourway, metadata file or run-time input SHALL be read by the simulation. Changing any of them SHALL leave every simulation state hash unchanged.

@@ -57,7 +57,7 @@ A level names materials, positions and contract assets. It never names scenery. 
 
 ### Palette budget
 
-Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. The proof pictures compare both.
+Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. Lantern Falls now uses 209 and leaves 47. `docs/palette-merge.png` shows the options page's scene with both palettes.
 
 ### Walkers are lit from above
 
@@ -126,11 +126,11 @@ Things that turn, such as a thrown walker and the catapult's arm, are drawn at a
 ### Liquid: from particles to pixels that cycle
 
 1. Each particle adds a soft disc to a density image at the internal size. This image holds amounts, not palette numbers, so blending is correct here.
-2. An art pixel above the threshold becomes liquid. Its number is `first + (phase mod length)` of one liquid range. Depth below the surface picks the range. Depth and level position give the phase.
-3. The topmost liquid pixels take the static surface entry. Pixels where the liquid is faster than the foam speed take the foam range.
+2. An art pixel above the threshold becomes liquid. Its number is `first + (phase mod length)` of one liquid range. Depth below the surface picks the range. A repeating phase pattern, `liquid.phase`, gives the phase for each level position. It holds long flat ripples.
+3. The topmost liquid pixels below air take the static surface entry. A gap of up to 2 cells under ground is not air, because particles do not fill it. Liquid below ground or below a body has no surface of its own: it takes the surface of the liquid beside it in the same rows. An overhang inside a pool would otherwise show a bright line and shallow colours. The game must therefore know the surface for each column before it draws, as `surfaces` in `tools/assets/src/draw.rs` does. Pixels where the liquid is faster than the foam speed take the foam range.
 4. The palette turns numbers into colours. Rotating it makes still water shimmer, and particle movement makes it flow.
 
-Phase uses level position and never a particle's identity, so neighbouring pixels do not flicker when particles change places. Liquid is opaque and walkers are drawn in front of it.
+Phase uses level position and never a particle's identity, so neighbouring pixels do not flicker when particles change places. Liquid is opaque. **Order of drawing**, from back to front: background layers, scenery behind the ground, hatch, exit, spout and catapult base, ground, liquid, crates and the catapult's arm and hinge, walkers, scenery in front.
 
 ### What the game draws at run time
 
@@ -139,6 +139,7 @@ Phase uses level position and never a particle's identity, so neighbouring pixel
 | Material of each cell | simulation, read only | one byte per cell. Only changed chunks are uploaded |
 | Material of each cell at the start of the level | simulation, once | one byte per cell. It separates grown edges from cut ones |
 | Terrain patterns, detail and edges | library | index images, repeating, placed by level position |
+| Distance from open air at the start | game, once | one byte per cell |
 | Shade table | library | 256 bytes: for each number, the next darker number of its ramp |
 | Particle position, radius and speed | simulation, read only | blended between two ticks |
 | Particle disc | library | greyscale image |
@@ -147,17 +148,17 @@ Phase uses level position and never a particle's identity, so neighbouring pixel
 The shader finds edges from neighbouring cells, so a new hole gets its edge at once and no tile variants are drawn. For each art pixel it does the following:
 
 1. Take the number from the material's pattern at the level position. For diggable ground, a detail pixel that is not transparent replaces it.
-2. Darken it with the shade table, by one step for each stated depth below the surface, with ordered dither between steps.
+2. Darken it with the shade table, by one step for each stated distance from open air, with ordered dither between steps. The distance is measured once, when the level starts, and stored as one byte per cell. Digging does not change it, so distant ground keeps its shade. Measuring straight up instead was tried and rejected: it left upright bands of light and dark below tunnels and pillars.
 3. If the pixel is within an edge strip's depth of air, take the number from the strip for that side. The top strip wins over the sides, and the sides win over the underside.
-4. In air, grass above a surface and roots below an underside come from the same strips, which reach a few pixels past the ground.
+4. In air, grass above a surface and roots below an underside come from the same strips, which reach a few pixels past the ground. Elsewhere, air that was diggable ground at the start shows the ground pattern, darkened by a fixed number of steps, as a back wall.
 
-An edge is grown when the ground cell and the air cell beside it both have the material that they had at the start of the level. Every other edge is cut. Growing grass on every edge, as the options page did, was rejected, because a hole that a walker has just dug would be green at once.
+An edge is grown when the ground cell and the air cell beside it both have the material that they had at the start of the level. Every other edge is cut. Masonry has both kinds too: its second four strips are the same stones without moss, for masonry that digging uncovers. Growing grass on every edge, as the options page did, was rejected, because a hole that a walker has just dug would be green at once.
 
 **Repeats.** One pattern shows its repeat when a screen holds several copies. The diggable pattern covers 256 × 256 cells, and the detail covers a different distance, so the combination does not repeat within a level. Prominent things such as stones and finds are only in the detail.
 
 ### Flashing and reduced motion
 
-A flash is a pair of opposing changes in relative luminance of at least 0.1, where the darker value is below 0.8. This is the WCAG definition. The limit is three flashes in any second for every entry, whatever its area, which is stricter than WCAG. The check evaluates the palette over time, so it needs no picture. On the options pages the highest measured value was 2.56 a second, with every range cycling at three times normal speed.
+A flash is a pair of opposing changes in relative luminance of at least 0.1, where the darker value is below 0.8. This is the WCAG definition. The limit is three flashes in any second for every entry, whatever its area, which is stricter than WCAG. The check evaluates the palette over time, so it needs no picture. On the options pages the highest measured value was 2.56 a second, with every range cycling at three times normal speed. In Lantern Falls the limit holds up to twice the normal speed, which the contract states as `max_cycle_speed`. The game must not offer faster cycling.
 
 ### Folder layout
 
@@ -176,12 +177,13 @@ assets/
   themes/<theme>/sources/<group>/<name>.toml and <name>/00.png
   proof/sandbox.toml                the scene that the previews draw
   build/                            generated, not committed
+  preview/                          generated, not committed
 docs/assets.md                      generated from the records, committed
 tools/assets/                       the tool, a separate Cargo workspace
   palette/                          palette evaluation, no dependencies
 ```
 
-`hud.typeface` and `hud.digits` are original pixel alphabets, so no font licence is involved. Each is one PNG with equal cells, because a hundred files of one letter each would be hard to repaint.
+`hud.typeface` and `hud.digits` are original pixel alphabets, so no font licence is involved. Each is one PNG with equal cells, because a hundred files of one letter each would be hard to repaint. The contract states the size of a cell and the order of the characters.
 
 ### Names
 
@@ -204,22 +206,32 @@ assets/build/
   <theme>/palette-<colourway>.png   256 × 1, opaque except entry 0
   <theme>/cycles.json               ranges, and still_ms
   <theme>/shade.png                 256 × 1, the shade table
-  <theme>/terrain-<name>.png        patterns, detail and edges
+  <theme>/terrain-<name>.png        patterns and detail
+  <theme>/terrain-edge-<name>-<side>.png   0 top, 1 underside, 2 left, 3 right. For solid, 4 to 7: the same, uncovered by play
+  <theme>/liquid-phase.png          greyscale
   <theme>/background-<name>.png     layers
-  <theme>/runtime.json              depth, threshold, foam, layers and dressing
+  <theme>/runtime.json              strip sizes in cells, depth, threshold, foam, layers and dressing
 ```
 
 Output is not committed. It can be rebuilt with one command, and committed copies could go stale. The cost is one extra command after a checkout, and the game must name that command when the files are missing. The framework has no decision on this for game art.
 
 Pages are packed by a short in-house routine that places frames in rows, sorted by height and then by identifier. The amount of art is small, so tight packing is not worth a dependency.
 
+### What the frames of an asset are
+
+The contract states `play` for each asset with several frames, and the metadata repeats it: `loop`, `once` (the last frame stays), `variants` (different drawings of one thing) or `states` (one frame for each name in `states`). `tiles` says that an asset can be placed beside itself. The metadata also states the art scale of each asset, because the tool strip keeps 2 in a theme with scale 1.
+
+### Background layers
+
+Each layer is as large as a level at the theme's scale and does not repeat. `theme.toml` states how much of the camera's movement it follows, across and down. Both layers of Lantern Falls follow the same share downwards, because the island and the cliffs of the front layer stand in the lake of the back one.
+
 ### Collision outlines belong to the simulation
 
-Outlines are hand-written data in cells: a capsule for walkers and convex shapes for the crates and the catapult. The simulation includes them when it is compiled, so a change alters the build identity and old replays are refused, as `input-replay` requires. The tool only reads them, to compare the art and to draw them in previews.
+Outlines are hand-written data in cells: a capsule for walkers and one or more boxes for the crates and the catapult's arm. The simulation includes them when it is compiled, so a change alters the build identity and old replays are refused, as `input-replay` requires. The tool only reads them, to compare the art.
 
 Deriving outlines from the art was rejected. A small drawing change would alter physics and break replays.
 
-Until `crates/sim` exists, the outline files copy sizes that the two existing changes state. `add-sandbox-level` must then take its sizes from these files or be checked against them, so that there is one definition. A task there says so.
+Until `crates/sim` exists, the outline files copy sizes that the two existing changes state. Neither change states the arm of the catapult, so its size, 72 × 4 cells with two lips of 2 × 3 cells and a hinge 8 cells above the ground, was read from the spike's branch on 22 December 2026. `add-sandbox-level` must then take its sizes from these files or be checked against them, so that there is one definition. A task there says so.
 
 ### Colour comes from the theme
 

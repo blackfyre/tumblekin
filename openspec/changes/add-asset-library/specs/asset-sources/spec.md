@@ -18,7 +18,7 @@ Every asset SHALL have one unique identifier of the form `group.name`, in lower 
 - **THEN** the check fails and names the entry
 
 ### Requirement: Indexed pixel sources
-Every drawn asset except lettering SHALL have one indexed PNG (colour type 3) for each frame, at one image pixel per art pixel. Lettering SHALL have one PNG with equal cells. The PNG SHALL be the source: no command of the library SHALL overwrite it. Palette number 0 SHALL be transparent. The PNG SHALL NOT contain an embedded colour profile or an animation.
+Every drawn asset except lettering SHALL have one indexed PNG (colour type 3) for each frame, at one image pixel per art pixel. Lettering SHALL have one PNG with equal cells. The PNG SHALL be the source: no command of the library SHALL overwrite it. Palette number 0 SHALL be transparent. The PNG SHALL NOT contain an embedded colour profile or an animation. The liquid disc and the liquid phase hold amounts, so they SHALL be greyscale PNGs with 8 bits per pixel.
 
 #### Scenario: Full-colour image
 - **WHEN** a source stores colours instead of palette numbers

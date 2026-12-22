@@ -19,18 +19,18 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Set | Assets |
 |---|---:|
 | Shared by all themes | 27 |
-| Core, for each theme | 33 |
+| Core, for each theme | 34 |
 | Scenery of Lantern Falls | 15 |
-| **First theme: shared, core and scenery** | **75** |
+| **First theme: shared, core and scenery** | **76** |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls | 33 | 15 | 48 |
-| Copper Coast | 33 | 3 | 36 |
-| Toymaker's Bench | 33 | 7 | 40 |
-| Glow Deep | 33 | 6 | 39 |
+| Lantern Falls | 34 | 15 | 49 |
+| Copper Coast | 34 | 3 | 37 |
+| Toymaker's Bench | 34 | 7 | 41 |
+| Glow Deep | 34 | 6 | 40 |
 
-With the 27 shared assets, all four themes together need 190. The scenery of the last three is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 27 shared assets, all four themes together need 194. The scenery of the last three is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -89,15 +89,16 @@ A walker is drawn facing right and mirrored for the other direction, so turning 
 | `terrain.bridge` | Repeating pattern of bridge steps | 1 |
 | `terrain.edge-grown` | Edges of diggable ground that were there when the level started: top, underside, left and right | 4 |
 | `terrain.edge-cut` | Edges of diggable ground that play has made: top, underside, left and right | 4 |
-| `terrain.edge-solid` | Edges of ground that cannot be removed: top, underside, left and right | 4 |
+| `terrain.edge-solid` | Edges of ground that cannot be removed: top, underside, left and right, first as they were when the level started and then as play uncovers them, without moss | 8 |
 | `portal.hatch`, `portal.exit` | Where walkers enter and leave | 1 each |
 | `liquid.spout` | Where liquid enters the level | 1 |
 | `body.crate-light`, `body.crate-heavy` | A crate that floats and one that sinks. They differ in shape | 1 each |
 | `hud.strip`, `hud.slot`, `hud.counter` | The panel, one control's frame in four states (idle, focused, selected, unavailable), and the plate behind a count | 1, 4, 1 |
 | `background.backdrop`, `background.distant` | Behind everything, and one quieter layer in front of it | 1 each |
+| `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |
 | `effect.fragment` | Pieces of ground thrown up by digging. The game draws them without simulating them | 4 |
 
-21 assets.
+22 assets.
 
 ## Scenery
 
