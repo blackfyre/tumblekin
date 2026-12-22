@@ -14,7 +14,13 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-No game code or CI exists. The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. Three OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started. The third is implemented for Lantern Falls, and the boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
+No game code or CI exists. The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. Five OpenSpec changes exist:
+
+- `prove-physics-feasibility`: the boss approved it on 22 December 2026.
+- `add-sandbox-level`: it has not started.
+- `add-asset-library`: it is implemented for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
+- `add-lantern-falls-props`: the boss approved the four props on 22 December 2026. Its tasks show what is drawn.
+- `add-story-presentation`: a proposal that waits for the boss and has not started. It needs `add-sandbox-level` first.
 
 Build order:
 
@@ -23,7 +29,7 @@ Build order:
 
 `add-asset-library` is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It builds a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. Options pages live in `tmp/design-options/`, which Git ignores.
 
-Do not plan beyond these three changes without the boss's request.
+Do not plan beyond these five changes without the boss's request.
 
 ## Workflow
 

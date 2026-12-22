@@ -43,8 +43,8 @@
 - [x] 6.2 Read, check, pack and preview walker sets, and frames that follow a value; verify with one passing and one failing sample for each new scenario
 - [x] 6.3 Redraw the catapult in five parts with the collision outline unchanged; verify that `check` passes and that the preview shows the four poses
 - [x] 6.4 Draw the 13 states of the wind-up Shiba and mark the set as used by the game; verify that `check` passes and that the previews show it in a tunnel, on grass, in front of the sunset, in water and in a crowd of 100, in both colourways
-- [ ] 6.5 (boss) Judge the catapult and the Shibas; verify that the answer and its date are recorded in `docs/game-brief.md`
-  The boss approved the lantern tower, the Shibas and the gentler loss on 22 December 2026. The brief still has to record it.
+- [x] 6.5 (boss) Judge the catapult and the Shibas; verify that the answer and its date are recorded in `docs/game-brief.md`
+  The boss approved the lantern tower, the Shibas and the gentler loss on 22 December 2026. Decisions 12, 17 and 19 of the brief record it.
 - [x] 6.6 Draw the hooded travellers, the horned hoppers and the glow newts as walker sets that the game does not use; verify that `check` passes and that each is shown in Lantern Falls and on plain ground
 - [x] 6.7 Draw the gentler loss in every walker set, with the new state `walker.lost-in-water`, and replace the cross of the lost count; verify that `check` passes and that the previews show both losses
 - [x] 6.8 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
