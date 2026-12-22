@@ -61,11 +61,11 @@ A colourway SHALL give one colour to every palette entry. It SHALL NOT change ro
 - **WHEN** a colourway has no colour for one entry
 - **THEN** the check fails and names the colourway, the entry and its role
 
-### Requirement: Origin of colour roles
-Every colour role SHALL state either the design-system tokens that it uses or that it is an extension for this game. An extension SHALL state why the design system does not cover the need. The palette file SHALL state the version of the design system that was read.
+### Requirement: Purpose of colour roles
+Every colour role SHALL state in words what it colours. Colours SHALL be chosen for this game. No outside colour system SHALL be required.
 
-#### Scenario: Role without an origin
-- **WHEN** a role names neither a token nor a reason for an extension
+#### Scenario: Role without a purpose
+- **WHEN** a role has no stated purpose
 - **THEN** the check fails and names the role
 
 ### Requirement: Asset record

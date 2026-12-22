@@ -2,15 +2,17 @@
 
 ## Why
 
-The boss asked on 22 December 2026 for a look that is less like *Lemmings 2* and "more inspired by the Blackfyre design system", and named an asset library as the way there. The boss then settled the art form: "I'd like to see pixel color cycling animations in the game". Without agreed formats, palettes and origin records, art would be drawn in forms that cannot cycle, or that nobody can prove to be original.
+The boss asked on 22 December 2026 for a look that is less like *Lemmings 2*, and named an asset library as the way there. The boss then settled the art form: "I'd like to see pixel color cycling animations in the game". Without agreed formats, palettes and origin records, art would be drawn in forms that cannot cycle, or that nobody can prove to be original.
 
-**Partly blocked:** the visual direction is open. The boss chooses it from the options page. Only the tool in task groups 2 and 3 can be built before that choice.
+The first request also named the Blackfyre design system as inspiration. After seeing the first options page the boss withdrew that: "Maybe the application of the design system wasn't the best of my ideas." The design system no longer constrains the game art.
+
+**Partly blocked:** the visual direction is open. The boss chooses it from the two options pages. Only the tool in task groups 2 and 3 can be built before that choice.
 
 ## What Changes
 
 - A library of original indexed pixel art for the 56 assets in `docs/asset-inventory.md`, with one art scale and fixed pivot and naming rules.
 - One shared palette of at most 256 entries, and a file that names the ranges whose colours rotate. Pixels keep their palette number.
-- Colours by role. A colourway gives every palette entry a colour, so changing it swaps the palette and redraws nothing. Each role states whether it comes from the design system or is an extension for this game.
+- Colours by role. A colourway gives every palette entry a colour, so changing it swaps the palette and redraws nothing. Each role states what it is for.
 - A cycle clock that is separate from simulation time, so that cycling can never affect a replay.
 - A record for every asset with its origin, method and licence state.
 - A local tool that turns the sources into index images, palettes, metadata and run-time inputs, checks them, and draws previews.
@@ -19,7 +21,7 @@ The boss asked on 22 December 2026 for a look that is less like *Lemmings 2* and
 
 Every number here is a proposal until the boss accepts it.
 
-Out of scope: choosing the visual direction, sound and music, changes to the design system, loading the library in the game, the game's shaders themselves, art for other levels, menus, a logo, third-party asset packs, and publishing.
+Out of scope: choosing the visual direction, sound and music, loading the library in the game, the game's shaders themselves, art for other levels, menus, a logo, third-party asset packs, and publishing.
 
 ## Capabilities
 

@@ -8,17 +8,21 @@ See proposal.md for the motivation and `docs/asset-inventory.md` for the assets.
 - Terrain is a grid of 1,024 × 512 cells that changes during play, in chunks of 64 × 64 cells. Liquid is up to 5,000 particles.
 - The display is 3440 × 1440.
 
-The boss settled the art form on 22 December 2026: pixel art with colour cycling. The visual direction is open. The options page offers three, in the working copy at `tmp/design-options/tumblekin-look/`, which is not committed.
+The boss settled the art form on 22 December 2026: pixel art with colour cycling. The visual direction is open. On the same day the boss withdrew the design system as a guide for the game art, after seeing the first options page.
 
-| Direction | Art pixels per cell | Screen pixels per art pixel | Internal picture | Level in view | Palette entries |
-|---|---:|---:|---|---|---:|
-| A · Bench | 2 | 2 | 1720 × 720 | 84% × 70% | 102 |
-| B · Scope | 1 | 3 | 1146 × 480 | 100% × 94% | 76 |
-| C · Night lake | 1 | 4 | 860 × 360 | 84% × 70% | 222 |
+There are two options pages, in the working copy only: `tmp/design-options/tumblekin-look/` with A to C, and `tmp/design-options/tumblekin-look-2/` with D to G. The boss asked for the second set after seeing the first.
 
-No camera is specified yet. At 4 screen pixels per cell the game must scroll. Whichever direction is chosen, the decisions below stay. Only the two scales, the ranges, the roles and the art change.
+| Direction | Art pixels per cell | Screen pixels per art pixel | Internal picture | Palette entries | Of which cycle |
+|---|---:|---:|---|---:|---:|
+| A · Bench | 2 | 2 | 1720 × 720 | 102 | 66 |
+| B · Scope | 1 | 3 | 1146 × 480 | 76 | 46 |
+| C · Night lake | 1 | 4 | 860 × 360 | 222 | 184 |
+| D · Lantern Falls | 2 | 2 | 1720 × 720 | 242 | 144 |
+| E · Copper Coast | 1 | 4 | 860 × 360 | 167 | 122 |
+| F · Toymaker's Bench | 2 | 2 | 1720 × 720 | 161 | 81 |
+| G · Glow Deep | 2 | 2 | 1720 × 720 | 198 | 116 |
 
-Design-system facts come from version `1797969088-d250`, read on 22 December 2026.
+No camera is specified yet. D to G use 4 screen pixels per cell. The screen then shows 84% of a level's width and, above the tool strip, 66% of its height, so the game must scroll. Whichever direction is chosen, the decisions below stay. Only the two scales, the ranges, the roles and the art change.
 
 ## Goals / Non-Goals
 
@@ -51,7 +55,7 @@ A strip of frames in one file was rejected, because one changed frame would make
 name = "liquid-deep"
 first = 35
 last = 46
-extension = "The design system has no liquid colour"
+purpose = "Deep water"
 
 [[cycle]]
 name = "liquid-deep"
@@ -78,7 +82,7 @@ Walkers use only entries outside every range, so they hold still while the backg
 | **Follow its format and copy its evaluation rule** | Chosen. The code needed is about 120 lines, which fits ADR 0044 (Accepted). The copy keeps the MIT notice and names the commit |
 | Follow its format only | Possible, but it would mean writing and testing the same rule again |
 
-`HeroColorCycle` in the design system supplies the method, not the picture: one index image, hard pixels, slow ranges and a still frame for reduced motion. Its image is not copied.
+`HeroColorCycle`, a component of the Blackfyre design system, was read as an example of the method: one index image, hard pixels, slow ranges and a still frame for reduced motion. Nothing is copied from it.
 
 ### Cycle clock
 
@@ -120,14 +124,14 @@ The shader finds edges from neighbouring cells, so a new hole gets its edge at o
 
 ### Flashing and reduced motion
 
-A flash is a pair of opposing changes in relative luminance of at least 0.1, where the darker value is below 0.8. This is the WCAG definition. The limit is three flashes in any second for every entry, whatever its area, which is stricter than WCAG. The check evaluates the palette over time, so it needs no picture. On the options page the highest measured value was 2.25 a second, with every range cycling at three times normal speed.
+A flash is a pair of opposing changes in relative luminance of at least 0.1, where the darker value is below 0.8. This is the WCAG definition. The limit is three flashes in any second for every entry, whatever its area, which is stricter than WCAG. The check evaluates the palette over time, so it needs no picture. On the options pages the highest measured value was 2.56 a second, with every range cycling at three times normal speed.
 
 ### Folder layout
 
 ```text
 assets/
   README.md                       rules for artists, short
-  palette.toml                    roles, their token or reason, and cycles
+  palette.toml                    roles, their purpose, and cycles
   colourways/<name>.toml          one colour per entry
   collision/<name>.toml           outlines in cells, written by hand
   sources/<group>/<name>.toml     record: origin, method, licence, pivot, timing, outline
@@ -176,26 +180,11 @@ Deriving outlines from the art was rejected. A small drawing change would alter 
 
 Until `crates/sim` exists, the outline files copy sizes that the two existing changes state. `add-sandbox-level` must then take its sizes from these files or be checked against them, so that there is one definition. That is part of the revision named in the proposal.
 
-### Colourways and the design system
+### Colour comes from the chosen direction
 
-A colourway is one palette. All colourways share roles, numbers and ranges, so swapping one is a single 1,024-byte upload. The options page offers the system's four themes: Paper, Dark, Normandy and Samurai.
+A colourway is one palette. All colourways share roles, numbers and ranges, so swapping one is a single 1,024-byte upload. Directions D to G each show two, such as dusk and moonlight.
 
-| Used for | From the design system |
-|---|---|
-| Walkers, outlines, HUD, crates | `bf-ink`, `bf-paper` and their neighbours in each theme |
-| Accent: exit, catapult arm, selected control | `bf-accent` family |
-| Liquid base colour | `bf-info`, `bf-ok` or `bf-ink-subtle`, depending on the direction |
-
-Proposed extensions, for this game only:
-
-| Extension | Why the system does not cover it |
-|---|---|
-| `tk-liquid-*`, `tk-foam`, `tk-surface` | It has no liquid colour. They are mixed from the liquid base colour |
-| `tk-*-cycle` | It names cycle times per component and has no general set |
-| `tk-dither` | It has no rule for ordered dither. Needed for direction C |
-| Mixtures of two tokens for ground and ramps | A ramp needs steps between two tokens |
-
-Normandy and Samurai have no `bf-info` of their own, so the options page uses Paper's value there. The library never writes to the design system. `tk-` is a prefix for these notes. Role names in the library carry no prefix.
+No outside colour system is prescribed. Ramps are built from key colours chosen by hand, with the hue shifting from shadow to light, and the steps between them blended in a perceptual colour space. The direction that the boss chooses supplies the first key colours. This replaces an earlier plan that took every role from the Blackfyre design system.
 
 ### Records and licences
 
@@ -223,8 +212,8 @@ Python with an image library was rejected, because it adds a second language and
 
 - [Index and palette materials were not tried in Bevy 0.20.1] → The first task of the change that loads the library must draw one sprite, one terrain chunk and the liquid this way on the boss's machine, before anything depends on it.
 - [Small walkers are unreadable in a crowd whatever the style] → Draw four walker states first and let the boss judge the crowd preview before the rest is drawn.
-- [The 15% silhouette limit is loose] → The closest pair on the options page differed by 29% to 35%. Measure the first four states, then propose a tighter limit with its evidence.
-- [256 entries run out] → Direction C already uses 222. The check reports the number left. Shorter ramps free entries.
+- [The 15% silhouette limit is loose] → The closest pair on the options page differed by 29% to 41%, depending on the direction. Measure the first four states, then propose a tighter limit with its evidence.
+- [256 entries run out] → Direction D already uses 242. The check reports the number left. Shorter ramps free entries.
 - [A shared palette means that one new range can move every number] → Leave gaps between groups. The tool refuses sources whose palette is out of date, instead of recolouring them silently.
 - [Art and collision sizes drift from the game] → One outline file per shape, compared by `check`.
 - [A drawing program reorders or merges palette entries] → The check compares each PNG's palette with the reference colourway.

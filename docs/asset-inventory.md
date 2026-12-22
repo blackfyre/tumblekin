@@ -37,7 +37,7 @@ A dash means that frames do not apply. One nine-part panel or one palette counts
 
 ## What cycles
 
-The options page shows these uses. The chosen direction decides which of them stay.
+The options pages show these uses. The chosen direction decides which of them stay.
 
 | Asset | What the moving colours show |
 |---|---|
@@ -159,6 +159,8 @@ Releasing a blocking walker is also in the specification, but which control does
 
 `background.backdrop` (behind everything) and `background.distant` (one quiet layer in front of it). Source: L, B. Both must stay calmer than the walkers.
 
+Directions D to G on the second options page also show scenery that tells a story, such as a cottage, a paddle steamer, a toy shelf or a giant skeleton. It is not counted here, because it depends on the direction. If the boss chooses one of them, its scenery is added to this list first.
+
 ## 12. Effects
 
 `effect.fragment`: pieces of ground thrown up by digging, 4 frames. Source: B, as part of the dig state. The game draws them without simulating them.
@@ -173,9 +175,9 @@ The Blackfyre portrait icon pack was read on 22 December 2026 and not changed. I
 | `DEVICE-right.svg` (circular arrow) | `icon.time-reset` | Outline of a font glyph |
 | `WEATHER-right.svg` (drop) | `icon.tool-pour` | Drawn for the icon pack |
 
-These are models at most. They are vector outlines on a 24 × 24 drawing area, so each would have to be redrawn as pixels. The icons on the options page are original and use none of them. The first two come from JetBrains Mono, whose licence (SIL Open Font License 1.1) must be recorded before use. The icon pack states no licence for its own drawings.
+These are models at most. They are vector outlines on a 24 × 24 drawing area, so each would have to be redrawn as pixels. The icons on the options pages are original and use none of them. The first two come from JetBrains Mono, whose licence (SIL Open Font License 1.1) must be recorded before use. The icon pack states no licence for its own drawings.
 
-`frame/frame.svg` is the icon pack's own frame and is not a source for the HUD. The design system is.
+`frame/frame.svg` is the icon pack's own frame and is not a source for the HUD.
 
 ## Out of scope
 

@@ -23,6 +23,10 @@ Later on the same day the boss settled the art form:
 
 > I'd like to see pixel color cycling animations in the game, so the visuals will have to in that direction
 
+After seeing the first options page, still on 22 December 2026, the boss withdrew the design system as a guide:
+
+> Maybe the application of the design system wasn't the best of my ideas. I'd like to see a couple additional visual options.
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -32,7 +36,7 @@ Given on 22 December 2026:
 1. The game meant is *Lemmings 2: The Tribes*. "Sandbox catapult" means its practice mode plus the catapult. Pourable sand is not part of the first playable.
 2. The physics spike is approved with the recommended stack (`rapier2d`, grid terrain, an in-house particle liquid, and Bevy as a replaceable shell) and its limits (8 ms per tick, 5,000 particles, 100 walkers).
 3. Commits stay local. There is no remote, no push and no GitHub repository.
-4. The game looks less like *Lemmings 2* and takes its inspiration from the Blackfyre design system. An asset library is to be created.
+4. The game looks less like *Lemmings 2*. An asset library is to be created. The Blackfyre design system was named as inspiration at first and no longer constrains the game art.
 5. The game is drawn as pixel art with colour cycling: pixels keep their palette number while the palette's colours rotate.
 
 Still open: the visual direction, the licence and the final name.
@@ -86,13 +90,13 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 ## Look and feel
 
-**Confirmed** by the boss: the look is inspired by the Blackfyre design system, and it moves away from the look of *Lemmings 2*. The older game remains the inspiration for how the game plays, not for how it looks. The art is pixel art with colour cycling.
+**Confirmed** by the boss: the look moves away from the look of *Lemmings 2*. It does not have to follow the Blackfyre design system. The older game remains the inspiration for how the game plays, not for how it looks. The art is pixel art with colour cycling.
 
-**Open:** the visual direction. The boss chooses it from an options page with three directions, all in pixel art with colour cycling. No asset for the library is drawn before that.
+**Open:** the visual direction. The boss chooses it from two options pages, with directions A to C and D to G, all in pixel art with colour cycling. No asset for the library is drawn before that.
 
-**Proposal** for what "inspired by" means here:
+**Proposal** for the look:
 
-- The design system's tokens are used where they fit. Where the game needs something that the system lacks, it gets an extension that is marked as belonging to this game. The design system itself is not changed.
+- Each direction has its own world, palette, light, walker character and tool strip.
 - Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the direction. Walkers never cycle.
 - Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.

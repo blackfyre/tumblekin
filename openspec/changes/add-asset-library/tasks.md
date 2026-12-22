@@ -4,7 +4,7 @@ Groups 2 and 3 do not depend on the visual direction. Do not start group 4 or 5 
 
 ## 1. Direction
 
-- [x] 1.1 Read the design system and build the options page with at least three directions in indexed pixel art; verify that every control works in Chrome and Firefox without a console error
+- [x] 1.1 Build options pages with at least three directions in indexed pixel art; verify that every control works in Chrome and Firefox without a console error
 - [ ] 1.2 (boss) Choose a direction, its settings and the first colourways; verify that the choice and its date are recorded in `docs/game-brief.md`
 - [ ] 1.3 Revise this change to match the choice, including the art scale, roles and ranges; verify with `openspec validate --all --strict --no-interactive`
 
@@ -23,7 +23,7 @@ Groups 2 and 3 do not depend on the visual direction. Do not start group 4 or 5 
 
 ## 4. First assets
 
-- [ ] 4.1 Fill `palette.toml` and the chosen colourways from the design system, and mark each extension with its reason; verify that `check` passes and that every token named exists in the design system version that the file cites
+- [ ] 4.1 Fill `palette.toml` and the chosen colourways from the chosen direction, and state the purpose of each role; verify that `check` passes
 - [ ] 4.2 Draw `walker.walk`, `walker.dig`, `walker.block` and `walker.thrown`, the three terrain patterns and the liquid inputs; verify that `check` passes for these assets
 - [ ] 4.3 Compare the measured silhouette differences with the 15% limit; verify that the values are recorded in `assets/README.md`
 - [ ] 4.4 (boss) Judge the crowd preview at real size; verify that the answer, its date and any states to redraw are recorded in `docs/game-brief.md`
