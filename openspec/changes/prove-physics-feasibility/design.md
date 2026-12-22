@@ -85,7 +85,13 @@ Walkers are positions on the grid until thrown. A thrown walker becomes a capsul
 
 ### Dependencies
 
-`rapier2d` 0.36.1, `rayon` 1 for the liquid's threads, and `bevy` 0.20.1 with only its 2D and Wayland features. The toolchain is Rust 1.100.1. Cargo's `global-min-publish-age` is set to 7 days (ADR 0061, Proposed, adopted as a project choice). Each direct dependency is justified in the spike's README (ADR 0044, Accepted).
+`rapier2d` 0.36.1, `rayon` 1 for the liquid's threads (added after the approval, because one thread cannot meet F2), and `bevy` 0.20.1 with only its 2D and Wayland features. The toolchain is Rust 1.100.1. Cargo's `global-min-publish-age` is set to 7 days (ADR 0061, Proposed, adopted as a project choice). Each direct dependency is justified in the spike's README (ADR 0044, Accepted).
+
+### Answers from the boss, 22 December 2026
+
+- **F3:** the boss watched the scene and saw no stutter. The miss is accepted for now. The requirement and its limit stay as they are, the result stays a miss, and F3 is measured again after the next COSMIC or Mesa update.
+- **F8:** a walker's position means its feet.
+- **F4:** up to six more rounds after the two in the stop rule. All six were used without a pass. They are recorded in `docs/physics-spike/results.md`.
 
 ## Risks / Trade-offs
 

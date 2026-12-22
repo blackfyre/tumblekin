@@ -14,7 +14,7 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-The physics spike is built and measured in `spikes/physics/`. Six of its eight gates pass. F3 (smooth display) and F4 (small crates hang in calm liquid) miss. The boss has not decided yet: see `docs/physics-spike/decision.md`. The second OpenSpec change has not started.
+The physics spike is built and measured in `spikes/physics/`. Six of its eight gates pass. F3 (smooth display) misses, and the boss has accepted that for now. F4 (small crates hang in calm liquid) misses after six more rounds. The boss has not decided on F4 yet: see `docs/physics-spike/decision.md`. The branch `spike/liquid-round-6` holds a failed experiment. Do not merge it. The second OpenSpec change has not started.
 
 Build order:
 
