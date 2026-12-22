@@ -77,3 +77,19 @@ fn a_trapped_particle_does_not_blow_up_the_liquid() {
         "a particle reached {fastest} cells per second"
     );
 }
+
+#[test]
+fn small_differences_between_frames_do_not_bunch_ticks() {
+    // One minute at 59.973 Hz, where frames differ by up to 0.3 ms either way.
+    let mut pacer = Pacer::default();
+    let ticks: Vec<u32> = (0..3600)
+        .map(|frame| pacer.ticks(1.0 / 59.973 + [0.0, 0.0003, -0.0003, 0.0001, -0.0001][frame % 5]))
+        .collect();
+    let uneven = ticks.iter().filter(|t| **t != 1).count();
+    assert!(uneven <= 3, "{uneven} frames did not run exactly one tick");
+    let total: u32 = ticks.iter().sum();
+    assert!(
+        (3600..=3602).contains(&total),
+        "{total} ticks in 3,600 frames"
+    );
+}

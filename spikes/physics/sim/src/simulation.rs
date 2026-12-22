@@ -12,6 +12,9 @@ const GRAVITY: Vector = Vector::new(0.0, -156.96);
 
 pub const WALKER_WIDTH: f32 = 6.0;
 pub const WALKER_HEIGHT: f32 = 10.0;
+/// Width of the ground that carries a standing walker. Narrower than its body, so that it can
+/// stand on a slope. Its sides then reach into the slope.
+const FOOT_WIDTH: f32 = 2.0;
 const CAPSULE_RADIUS: f32 = 3.0;
 const CAPSULE_HALF: f32 = 2.0;
 /// Below this speed, for this many ticks on supporting ground, a thrown walker recovers.
@@ -94,6 +97,8 @@ pub struct Simulation {
     pub tick: u32,
     /// Largest position change caused by a walker changing state, for gate F8. Not simulated state.
     pub largest_handover: f32,
+    /// The same for the middle of the walker, which rises when a lying walker stands up.
+    pub largest_rise: f32,
     pool: rayon::ThreadPool,
 }
 
@@ -125,6 +130,7 @@ impl Simulation {
             catapult: None,
             tick: 0,
             largest_handover: 0.0,
+            largest_rise: 0.0,
             pool: pool.expect("starting worker threads"),
         }
     }
@@ -372,10 +378,10 @@ impl Simulation {
         }
     }
 
-    /// Whether any cell of the row is solid, over the width of a walker.
+    /// Whether any cell of the row is solid, over the width of a walker's feet.
     fn row_solid(&self, feet: Vector, row: i32) -> bool {
-        let left = (feet.x - WALKER_WIDTH / 2.0).floor() as i32;
-        let right = (feet.x + WALKER_WIDTH / 2.0).ceil() as i32;
+        let left = (feet.x - FOOT_WIDTH / 2.0).floor() as i32;
+        let right = (feet.x + FOOT_WIDTH / 2.0).ceil() as i32;
         (left..right).any(|x| self.terrain.solid(x, row))
     }
 
@@ -417,6 +423,9 @@ impl Simulation {
                     match footing {
                         Some(footing) if calm >= CALM_TICKS => {
                             let before = self.feet(&self.walkers[i]).unwrap_or(footing);
+                            let lying = self.world.bodies[body].translation();
+                            let middle = footing + Vector::new(0.0, WALKER_HEIGHT / 2.0);
+                            self.largest_rise = self.largest_rise.max((middle - lying).length());
                             self.world.remove_body(body);
                             self.walkers[i] = Walker::Standing { feet: footing };
                             self.note_handover(i, before);

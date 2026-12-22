@@ -20,7 +20,9 @@ fn main() -> ExitCode {
         Some("f2") => f2(number(1, 3), number(2, THREADS)),
         Some("f4") => {
             let mut checks = gates::floating(THREADS).0;
-            checks.extend([gates::sinking(THREADS), gates::current(THREADS)]);
+            checks.extend([gates::sinking(40.0, THREADS), gates::sinking(12.0, THREADS)]);
+            checks.extend(gates::slight_differences(THREADS));
+            checks.push(gates::current(THREADS));
             report("F4", checks)
         }
         Some("f5") => report("F5", gates::floating(THREADS).1),
@@ -32,7 +34,8 @@ fn main() -> ExitCode {
         Some("f7") => report("F7", gates::terrain(THREADS)),
         Some("f8") => {
             let mut checks = gates::group_throw();
-            checks.push(gates::impacts());
+            checks.extend([gates::crater_recovery(), gates::impacts()]);
+            checks.extend(gates::walker_collisions());
             report("F8", checks)
         }
         // trace <file> <threads> <ticks> [late]: writes the state hash of every tick.

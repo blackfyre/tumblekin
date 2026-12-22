@@ -19,7 +19,15 @@ fn f4_f5_light_crate_floats_and_raises_the_level() {
 
 #[test]
 fn f4_heavy_crate_rests_on_the_floor() {
-    assert_all(vec![gates::sinking(THREADS)]);
+    assert_all(vec![gates::sinking(40.0, THREADS)]);
+}
+
+#[test]
+#[ignore = "known miss of gate F4: small crates hang in calm liquid, see docs/physics-spike/results.md"]
+fn f4_small_crates_sink_and_float_by_density() {
+    let mut checks = vec![gates::sinking(12.0, THREADS)];
+    checks.extend(gates::slight_differences(THREADS));
+    assert_all(checks);
 }
 
 #[test]
@@ -45,6 +53,16 @@ fn f7_terrain_removal() {
 #[test]
 fn f8_group_throw_and_recovery() {
     assert_all(gates::group_throw());
+}
+
+#[test]
+fn f8_recovery_on_uneven_ground() {
+    assert_all(vec![gates::crater_recovery()]);
+}
+
+#[test]
+fn f8_thrown_walkers_collide_with_crates_and_liquid() {
+    assert_all(gates::walker_collisions());
 }
 
 #[test]

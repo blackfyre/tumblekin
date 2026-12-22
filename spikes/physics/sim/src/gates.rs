@@ -129,12 +129,13 @@ pub fn floating(threads: usize) -> (Vec<Check>, Vec<Check>) {
 }
 
 /// F4: a crate at twice the liquid's density reaches the floor and stays there.
-pub fn sinking(threads: usize) -> Check {
+pub fn sinking(size: f32, threads: usize) -> Check {
     let mut sim = scenes::pool(16, threads);
     let depth = resting_depth(&mut sim, 300);
+    let half = size / 2.0;
     sim.add_crate(
-        Vector::new(160.0, POOL_FLOOR as f32 + depth + 20.0),
-        40.0,
+        Vector::new(160.0, POOL_FLOOR as f32 + depth + half),
+        size,
         2.0,
     );
     // At rest on the floor: slow for a whole second, with its lowest corner at most one particle
@@ -146,7 +147,7 @@ pub fn sinking(threads: usize) -> Check {
         sim.step(&[]);
         let body = &sim.world.bodies[sim.crates[0].body];
         let turn = body.position().rotation;
-        let low = body.translation().y - 20.0 * (turn.re.abs() + turn.im.abs());
+        let low = body.translation().y - half * (turn.re.abs() + turn.im.abs());
         gap = low - POOL_FLOOR as f32;
         let still = gap <= 2.0 && body.linvel().length() < 2.0;
         calm = if still { calm + 1 } else { 0 };
@@ -155,16 +156,48 @@ pub fn sinking(threads: usize) -> Check {
         }
     }
     check(
-        "heavy crate: at rest on the floor",
-        rested.map_or("never".into(), |t| {
-            format!(
-                "after {:.1} s, {gap:.2} cells above the floor",
-                t as f32 / 60.0
-            )
-        }),
+        if size < 20.0 {
+            "small heavy crate: rests on the floor"
+        } else {
+            "heavy crate: rests on the floor"
+        },
+        match rested {
+            Some(t) => format!("after {:.1} s, {gap:.2} cells above it", t as f32 / 60.0),
+            None => format!("never, {gap:.2} cells above it after 10 s"),
+        },
         "within 10 s and still there at 10 s, gap at most 2 cells",
         rested.is_some() && calm >= 60,
     )
+}
+
+/// F4: small crates that differ less from the liquid must also go where their density sends them.
+pub fn slight_differences(threads: usize) -> Vec<Check> {
+    let floor = POOL_FLOOR as f32;
+    let mut sim = scenes::pool(16, threads);
+    let depth = resting_depth(&mut sim, 300);
+    sim.add_crate(Vector::new(160.0, floor + depth + 6.0), 12.0, 1.2);
+    run(&mut sim, 1800);
+    let gap = body_position(&sim, 0).y - 6.0 - floor;
+
+    let mut sim = scenes::pool(16, threads);
+    sim.add_crate(Vector::new(160.0, floor + 6.5), 12.0, 0.8);
+    run(&mut sim, 1800);
+    let top = body_position(&sim, 0).y + 6.0 - floor;
+    let surface = level(&sim, Some(extent(&sim, 0)));
+    vec![
+        check(
+            "small crate, density 1.2, released at the surface",
+            format!("{gap:.1} cells above the floor after 30 s"),
+            "at most 2 cells",
+            gap <= 2.0,
+        ),
+        check(
+            "small crate, density 0.8, released on the floor",
+            format!("top at {top:.1} cells after 30 s, surface at {surface:.1}"),
+            "top above the surface",
+            top > surface,
+        ),
+    ]
 }
 
 /// F4: the current of a breached pool carries a floating 12 × 12 crate.
@@ -390,9 +423,73 @@ pub fn group_throw() -> Vec<Check> {
         ),
         check(
             "handover: largest position change",
-            format!("{:.3} cells", sim.largest_handover),
+            format!(
+                "feet {:.3} cells (not limited: the middle rises {:.2} cells on standing up)",
+                sim.largest_handover, sim.largest_rise
+            ),
             "at most 1 cell",
             sim.largest_handover <= 1.0,
+        ),
+    ]
+}
+
+/// F8: walkers that come to rest on uneven ground recover as well.
+pub fn crater_recovery() -> Check {
+    let mut sim = ground(256, 256, 128);
+    sim.step(&[Action::Carve {
+        centre: Vector::new(128.0, 128.0),
+        radius: 32.0,
+    }]);
+    sim.add_walkers((0..10).map(|i| Vector::new(104.0 + 5.0 * i as f32, 140.0)));
+    run(&mut sim, 600);
+    let standing = sim
+        .walkers
+        .iter()
+        .filter(|w| matches!(w, Walker::Standing { .. }))
+        .count();
+    check(
+        "recovery in a crater of radius 32",
+        format!("{standing} of 10 standing after 10 s"),
+        "10",
+        standing == 10,
+    )
+}
+
+/// F8: a thrown walker is stopped by a crate and slowed by liquid.
+pub fn walker_collisions() -> Vec<Check> {
+    let mut sim = ground(512, 256, 64);
+    sim.add_crate(Vector::new(300.0, 84.0), 40.0, 2.0);
+    sim.add_walkers([Vector::new(200.0, 80.0)]);
+    sim.launch(0, Vector::new(500.0, 0.0));
+    let mut furthest = f32::MIN;
+    for _ in 0..60 {
+        sim.step(&[]);
+        let crate_x = body_position(&sim, 0).x;
+        let walker = sim.feet(&sim.walkers[0]).unwrap_or(Vector::ZERO);
+        furthest = furthest.max(walker.x - crate_x);
+    }
+
+    let mut pool = scenes::pool(16, 4);
+    run(&mut pool, 120);
+    pool.add_walkers([Vector::new(160.0, 150.0)]);
+    pool.launch(0, Vector::new(0.0, -400.0));
+    run(&mut pool, 15);
+    let speed = match pool.walkers[0] {
+        Walker::Thrown { body, .. } => pool.world.bodies[body].linvel().length(),
+        _ => 0.0,
+    };
+    vec![
+        check(
+            "thrown walker against a crate",
+            format!("stays {:.1} cells before the crate's middle", -furthest),
+            "stays on its side of the crate",
+            furthest < 0.0,
+        ),
+        check(
+            "thrown walker at 400 cells per second into liquid",
+            format!("{speed:.0} cells per second after 15 ticks"),
+            "at most 200",
+            speed <= 200.0,
         ),
     ]
 }
