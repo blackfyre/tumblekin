@@ -37,6 +37,8 @@ pub struct Entry {
     pub states: Option<Vec<String>>,
     /// The simulation value that picks the frame: `round(value * (frames - 1))`.
     pub value: Option<String>,
+    /// Radians that the last frame has turned, clockwise.
+    pub turn: Option<f32>,
     pub ticks: Option<u32>,
     pub tiles: bool,
     pub mirror: bool,
@@ -216,6 +218,7 @@ fn pack(c: &Collection, lib: &Library, dir: &Path) -> Result<(), String> {
                 play: source.asset.play,
                 states: source.asset.states.clone(),
                 value: source.asset.value.clone(),
+                turn: source.asset.turn,
                 ticks: source.asset.ticks,
                 tiles: source.asset.tiles,
                 mirror: source.asset.mirror,

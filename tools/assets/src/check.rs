@@ -565,6 +565,7 @@ pub fn art(lib: &Library) -> Report {
     for set in &lib.walkers {
         rim(set, &lib.contract, &mut r);
         states(set, &lib.contract, &mut r);
+        landing(set, &lib.contract, &mut r);
     }
     for c in &lib.themes {
         r.notes.push(format!(
@@ -579,6 +580,7 @@ pub fn art(lib: &Library) -> Report {
             walker_contrast(c, set, &mut r);
         }
         interface(c, lib, &mut r);
+        catapult(c, &mut r);
         flashes(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
         match ground_art(c) {
@@ -940,6 +942,75 @@ fn states(c: &Collection, contract: &Contract, r: &mut Report) {
             least.1,
             least.0 * 100.0
         ));
+    }
+}
+
+/// A lost walker goes from upright to lying, slowly enough to be read.
+fn landing(c: &Collection, contract: &Contract, r: &mut Report) {
+    let Some(s) = c.sources.iter().find(|s| s.asset.id == "walker.impact") else {
+        return;
+    };
+    let ticks = s.frames.len() as u32 * s.asset.ticks.unwrap_or(0);
+    if ticks < contract.min_landing_ticks {
+        r.problems.push(format!(
+            "{}: walker.impact takes {ticks} ticks, at least {} are required",
+            c.name, contract.min_landing_ticks
+        ));
+    }
+    // The outline draws no dust, so its highest pixel is the walker's.
+    let height = |art: &Image| {
+        let top = art.px.iter().position(|n| usize::from(*n) == OUTLINE);
+        art.h - top.map_or(art.h, |i| i / art.w)
+    };
+    let (first, last) = (s.frames.first().map(height), s.frames.last().map(height));
+    if last >= first {
+        r.problems.push(format!(
+            "{}: walker.impact must end lower than it starts",
+            c.name
+        ));
+    }
+}
+
+/// Driven frames move, and the bucket leaves the arm's surface free.
+fn catapult(c: &Collection, r: &mut Report) {
+    for s in &c.sources {
+        if s.asset.play != Some(Play::Driven) {
+            continue;
+        }
+        for (i, pair) in s.frames.windows(2).enumerate() {
+            if pair[0] == pair[1] {
+                r.problems.push(format!(
+                    "{}: {} shows the same picture in frames {i} and {}",
+                    c.name,
+                    s.asset.id,
+                    i + 1
+                ));
+            }
+        }
+    }
+    let find = |id: &str| c.sources.iter().find(|s| s.asset.id == id);
+    let (Some(arm), Some(sling)) = (find("catapult.arm"), find("catapult.sling")) else {
+        return;
+    };
+    let pivot = |s: &Source| {
+        s.asset
+            .pivot
+            .unwrap_or_default()
+            .map(|v| v * c.scale as f32)
+    };
+    let (a, b) = (pivot(arm), pivot(sling));
+    let move_by = [0, 1].map(|i| (b[i] - a[i]).round() as i32);
+    for (i, (arm, sling)) in arm.frames.iter().zip(&sling.frames).enumerate() {
+        let hidden = (0..arm.h as i32)
+            .flat_map(|y| (0..arm.w as i32).map(move |x| (x, y)))
+            .filter(|&(x, y)| arm.get(x, y) != 0 && sling.get(x + move_by[0], y + move_by[1]) != 0)
+            .count();
+        if hidden > 0 {
+            r.problems.push(format!(
+                "{}: catapult.sling frame {i} hides {hidden} pixels of the arm",
+                c.name
+            ));
+        }
     }
 }
 

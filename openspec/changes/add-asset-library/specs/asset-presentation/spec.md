@@ -36,7 +36,7 @@ For crates and the catapult's arm, the visible shape SHALL stay within 1 art pix
 - **THEN** the check fails and states the asset and the distance
 
 ### Requirement: Catapult parts that do not collide
-The catapult's bucket, rope, wheels, tower and winding gear SHALL be separate assets without a collision outline. They MAY extend past the arm. They SHALL NOT hide its surface where walkers stand.
+The catapult's bucket, rope, wheels, tower and winding gear SHALL be separate assets without a collision outline. They MAY extend past the arm. The bucket and the rope SHALL NOT cover any pixel of the arm. In every asset that follows a value, neighbouring frames SHALL differ.
 
 #### Scenario: Bucket over the arm
 - **WHEN** the arm at rest is drawn with the bucket over it

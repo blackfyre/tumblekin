@@ -71,7 +71,7 @@ The last choice has a cost: in Copper Coast, which has scale 1, walkers have fin
 
 ### A lost walker falls asleep
 
-The boss approved the story's gentler loss on 22 December 2026. No walker is drawn flattened, broken or limp, in any set. A Shiba's key stands still.
+The boss approved the story's gentler loss on 22 December 2026. No walker is drawn flattened, broken or limp, in any set. A Shiba's key stands still from the moment it lies down.
 
 - After a hard landing (`walker.impact`) it lands on its bottom, sits up, lets its ears sink, lies down and closes its eyes. That needs 15 ticks for each of the 5 frames, 75 in all, instead of 5. At 25 ticks in all it could not be read.
 - In liquid, `walker.drown` now means "still in time": it paddles upwards. The new state `walker.lost-in-water` shows it curled up with one last bubble.

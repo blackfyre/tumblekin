@@ -818,7 +818,7 @@ impl Kit<'_> {
             .iter()
             .filter(|(id, _)| id.starts_with("walker."))
             .collect();
-        let (cell, label) = (52, 100);
+        let (cell, label) = (52, 136);
         let half = states.len().div_ceil(2);
         let wide = label + cell * 8 + 12;
         let mut out = Image::new(wide * 2, half * cell + 12);
@@ -903,7 +903,12 @@ impl Kit<'_> {
             .filter(|(id, e)| e.frames.is_empty() && !id.starts_with("liquid."));
         for (id, _) in entries {
             let name = id.replace('.', "-");
-            let frames = if name.contains("edge") { 4 } else { 1 };
+            let frames = match id.as_str() {
+                // The second four have no moss.
+                "terrain.edge-solid" => 8,
+                _ if id.starts_with("terrain.edge-") => 4,
+                _ => 1,
+            };
             for i in 0..frames {
                 let file = if frames > 1 {
                     format!("{name}-{i}")

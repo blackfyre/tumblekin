@@ -696,6 +696,30 @@ fn driven_frames() {
         |l| source(l, "catapult.arm").asset.turn = Some(0.6),
         &["catapult.arm", "frame 17", "outside"],
     );
+    ugly(
+        |l| {
+            let winding = source(l, "catapult.winding");
+            winding.frames[4] = winding.frames[3].clone();
+        },
+        &["catapult.winding", "same picture in frames 3 and 4"],
+    );
+    ugly(
+        // A plank of the bucket over the place where walkers stand.
+        |l| source(l, "catapult.sling").frames[0].fill(60, 132, 5, 1, 107),
+        &["catapult.sling frame 0", "hides 5 pixels"],
+    );
+}
+
+#[test]
+fn a_lost_walker_falls_asleep() {
+    ugly(
+        |l| source(l, "walker.impact").frames.reverse(),
+        &["shiba", "must end lower"],
+    );
+    ugly(
+        |l| source(l, "walker.impact").asset.ticks = Some(5),
+        &["shiba", "25 ticks", "at least 60"],
+    );
 }
 
 #[test]
@@ -842,6 +866,11 @@ fn metadata_says_how_frames_are_used() {
     assert_eq!(play("catapult.arm"), Some(Play::Driven));
     let value = theme.assets["catapult.arm"].value.as_deref();
     assert_eq!(value, Some("catapult-angle"));
+    // The bucket must follow the arm, and the gear the tension.
+    let value = |id: &str| theme.assets[id].value.as_deref();
+    assert_eq!(value("catapult.sling"), Some("catapult-angle"));
+    assert_eq!(value("catapult.winding"), Some("catapult-tension"));
+    assert_eq!(theme.assets["catapult.arm"].turn, Some(0.85));
     assert_eq!(play("scenery.boulder"), Some(Play::Variants));
     assert_eq!(play("hud.slot"), Some(Play::States));
     assert_eq!(theme.assets["hud.slot"].states.as_ref().unwrap().len(), 4);

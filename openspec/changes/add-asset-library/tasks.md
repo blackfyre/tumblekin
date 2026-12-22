@@ -47,6 +47,6 @@
   The boss approved the lantern tower, the Shibas and the gentler loss on 22 December 2026. The brief still has to record it.
 - [x] 6.6 Draw the hooded travellers, the horned hoppers and the glow newts as walker sets that the game does not use; verify that `check` passes and that each is shown in Lantern Falls and on plain ground
 - [x] 6.7 Draw the gentler loss in every walker set, with the new state `walker.lost-in-water`, and replace the cross of the lost count; verify that `check` passes and that the previews show both losses
-- [ ] 6.8 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
+- [x] 6.8 Get one independent review of this section and resolve its valid findings; verify that `check` and all tests pass afterwards
 
 The scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game. `add-sandbox-level` verifies them.

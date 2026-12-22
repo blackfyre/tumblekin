@@ -11,6 +11,8 @@ min_free_entries = 40
 min_state_difference = 0.15
 # Between a walker's outline and its light role, which draws the rim.
 min_rim_contrast = 9.0
+# All frames of walker.impact together. Less cannot be read.
+min_landing_ticks = 60
 # A walker set has colours for each light. A colourway of a theme names one.
 lights = ["warm", "cool"]
 # Simulation values from 0 to 1 that frames can follow.

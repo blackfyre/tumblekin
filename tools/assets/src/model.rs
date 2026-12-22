@@ -118,6 +118,8 @@ pub struct Contract {
     pub min_state_difference: f32,
     /// Between the outline and the light role of every walker set.
     pub min_rim_contrast: f32,
+    /// Shortest time in which a walker falls asleep after a hard landing.
+    pub min_landing_ticks: u32,
     /// Walker sets have colours for each of these. A colourway names one.
     pub lights: Vec<String>,
     /// Simulation values from 0 to 1 that frames can follow.
