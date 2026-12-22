@@ -39,6 +39,10 @@ After seeing the finished first theme, on the same day, the boss approved it wit
 
 > art approved, but give the catapult more character first and we're sticking to the shiba walkers for now! But let's develop the other walkers for when we expand the lore
 
+Choosing between four story directions, on the same day, the boss said:
+
+> Back by Morning, let's go with that one
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -61,6 +65,7 @@ Given on 22 December 2026:
 11. The art of Lantern Falls is approved. The catapult gets more character first.
 12. The wind-up Shiba Inu is the walker of the game for now, in every theme, starting with the first playable. This widens decision 10.
 13. The other walkers are developed for later, when the lore grows: hooded travellers, horned hoppers and glow newts. Until the boss brings them in, the game does not use them.
+14. The story is "Back by Morning".
 
 Still open: the licence and the final name.
 
@@ -136,6 +141,22 @@ The options pages showed each world with walkers of its own. Since decision 12 t
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
 
 `docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.
+
+## Story
+
+**Confirmed** by the boss: the story is "Back by Morning". The toymaker has gone out for the night on a round of repairs and left a note. The Shibas cannot read it, so they follow the trail through the worlds, always one door behind. A Shiba that is lost has a spring that stopped. At the end the toymaker walks the round again and fetches every one of them.
+
+**Proposal:** the details in `docs/story/`, of which `story.md` is the spine. They include the order of the worlds, the level names and the texts.
+
+Still needs the boss's yes:
+
+- new props. Lantern Falls needs two, a steaming mug and the toymaker's shadow in the cottage window, and has two optional ones. `docs/story/lantern-falls.md` ranks them;
+- level names and short texts shown in the game;
+- opening and ending pictures. Without them the story needs the note as a fifth prop, and another form of ending;
+- one new walker picture for the moment when a Shiba is lost in the water, and more time for the one after a hard landing;
+- the word "Stopped" for the count of lost walkers, and a symbol other than a cross.
+
+None of this is part of the first playable unless the boss adds it.
 
 ## First playable
 

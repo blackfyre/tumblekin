@@ -1,6 +1,6 @@
 # Story directions
 
-Status: 22 December 2026. **Proposal.** The boss chooses one direction, or parts of several. Nothing here is lore yet, and no new prop here is approved.
+Status: 22 December 2026. **Decided.** The boss chose direction 1: "Back by Morning, let's go with that one". `story.md` continues it and replaces its details here. Directions 2, 3 and 4 were not chosen and are kept for reference. The rest of this page is the proposal as the boss saw it.
 
 **Recommendation: direction 1, Back by Morning.** The reason and its weakest point are under [Recommendation](#recommendation).
 
