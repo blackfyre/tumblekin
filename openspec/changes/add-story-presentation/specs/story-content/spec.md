@@ -51,7 +51,7 @@ One file SHALL list the story levels in order and SHALL state whether the story 
 - **THEN** the check passes
 
 ### Requirement: Story pictures
-There SHALL be 3 opening and 4 ending pictures. Each SHALL be one indexed PNG of 1,720 × 720 art pixels with a palette of its own of at most 256 entries. The numbers 0 to 23 SHALL keep their reserved roles, and a picture SHALL NOT use 1 to 12. A picture SHALL contain no letters, digits or words.
+There SHALL be 3 opening pictures, 4 ending pictures and 2 variants, 2b and 3b, of the ending pictures 2 and 3. Each SHALL be one indexed PNG of 1,720 × 720 art pixels with a palette of its own of at most 256 entries. The numbers 0 to 23 SHALL keep their reserved roles, and a picture SHALL NOT use 1 to 12. A picture SHALL contain no letters, digits or words.
 
 #### Scenario: Wrong size
 - **WHEN** a picture is 1,720 × 719 pixels
@@ -64,6 +64,17 @@ There SHALL be 3 opening and 4 ending pictures. Each SHALL be one indexed PNG of
 #### Scenario: Review of words
 - **WHEN** a picture is reviewed for originality
 - **THEN** its record also states that it contains no letters, digits or words
+
+### Requirement: Ending pictures agree with play
+In ending picture 3 the waiting Shiba SHALL lie with its chin on its paws and its eyes closed, as in the last frame of `walker.impact`. Pictures 2b and 3b SHALL show the same places in the same light as 2 and 3. They SHALL NOT show a gap in the row, a waiting Shiba or any other sign that somebody was lost.
+
+#### Scenario: The player recognises the Shiba
+- **WHEN** picture 3 is shown beside the last frame of `walker.impact` of the Shibas
+- **THEN** both show a Shiba that lies with its chin on its paws
+
+#### Scenario: Nobody is missing
+- **WHEN** pictures 2b and 3b are reviewed
+- **THEN** the row of Shibas is full in 2b, and the toymaker lifts a mug in 3b and winds nobody
 
 ### Requirement: Story pictures follow the library's rules
 Story pictures SHALL have an asset record and an inventory entry. Colour cycling in them SHALL obey the library's rules for ranges, flashes and the still frame. The build SHALL keep their palette numbers, SHALL give the same bytes for the same sources, and SHALL stay within the library's time limit of 10 seconds for each command.

@@ -68,9 +68,9 @@ The card is drawn in the middle of the view, not in the strip's message plate. A
 
 It is a versioned text file in the user's state directory, with two flags. It is written to a temporary file and renamed, as replays are. It is not part of a replay, which may come from another person.
 
-### Drawing waits for two answers
+### Variants are whole pictures
 
-Ending pictures 2 and 3 are drawn last, because the boss decides about variants and a pose first. The opening and pictures 1 and 4 do not depend on the answers.
+Pictures 2b and 3b are complete pictures with their own palettes, drawn from copies of 2 and 3. Drawing only the changed parts over the first picture was rejected, because it needs a second drawing rule for two pictures. 2 and 3 are therefore drawn first.
 
 ## Risks / Trade-offs
 
@@ -78,5 +78,5 @@ Ending pictures 2 and 3 are drawn last, because the boss decides about variants 
 - [Drawing a room at Toymaker's Bench before that theme exists sets its look] → Use the approved options page as the reference, and show the first picture to the boss before the others are drawn.
 - [A card before each level feels slow] → One key closes it and a reset skips it. Only a playtest can settle this.
 - [Players close the card without reading] → The text is shown again while paused, and the story does not depend on it.
-- [Seven large pictures make the build slower than 10 seconds] → Measure with the first picture. If the limit is at risk, surface it.
+- [Nine large pictures make the build slower than 10 seconds] → Measure with the first picture. If the limit is at risk, surface it.
 - [Pictures of Shibas do not change with the walker set] → Accepted. The story is about the Shibas.
