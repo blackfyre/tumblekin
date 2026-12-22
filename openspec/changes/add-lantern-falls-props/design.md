@@ -1,0 +1,48 @@
+# Design
+
+## Context
+
+The source of the conditions is "Conditions for drawing and placing the new props" in `docs/story/lantern-falls.md`. Names and sizes here were compared with branch `asset-library` at `f896acb`. A walker is 6 × 10 cells, and 1 cell is 2 art pixels.
+
+Scenery is listed in the theme's `theme.toml` and placed by a dressing file. It has no collision, and no rule depends on it.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Each prop is recognised at real size and is not mistaken for something that the player can use.
+- The rules for placing them exist before the first story level does.
+
+**Non-Goals:**
+
+- Choosing the positions in a level. The change that adds story levels does this.
+
+## Decisions
+
+### Five pieces of scenery
+
+| Prop | Asset | Size of what is new, in cells |
+|---|---|---|
+| Mug | `scenery.mug`, with its stump and steam | Mug about 5 × 5, stump at most 4 high, steam up to about 18 above the ground |
+| Shadow | `scenery.cottage-shadow`, the whole cottage | Head and shoulders at least 8 high |
+| Ribbon on a post | `scenery.lantern-post-ribbon`, the whole post | About 4 × 3 |
+| Ribbon on the catapult | `scenery.ribbon`, the ribbon alone | About 4 × 3 |
+| Work bag | `scenery.work-bag` | At most 7 × 5 |
+
+- **The shadow and the ribboned post are whole pieces.** A loose shadow or ribbon would stay behind when the ground under its cottage or post is dug away and that piece disappears. Making them variants of the existing pieces was rejected, because a card in `add-story-presentation` names the scenery that it needs, and it cannot name a variant.
+- **The two copies must stay the same.** Whoever repaints `scenery.cottage` or `scenery.lantern-post` also repaints the copy. A check compares them outside the changed area.
+- **The catapult's ribbon is loose.** The catapult is contract art and stands in every level, while the ribbon belongs to one theme and to some levels. It is drawn behind the catapult, as other scenery is, so the pole crosses the middle of the bow.
+
+### The ribbon has the collar's hue, not its palette number
+
+The collars use walker numbers, and those change with the walker set. The ribbon needs one static entry of the theme. An existing teal is used if one fits. Otherwise the palette gets one new entry at its end. It has 47 free, and 40 must stay free.
+
+### A proof scene of its own
+
+The sandbox scene stays as it is. A second scene shows the props, so that the boss can judge them before a story level exists.
+
+## Risks / Trade-offs
+
+- [The round window is only about 9 cells wide inside, so coat, bag, spectacles and mug may not be recognisable in it] → Draw this prop first. If it fails at real size, stop and tell the boss. A cottage with a larger window is new scope.
+- [The bow cannot be read behind the pole] → Show it to the game designer. Drawing it in front would also cover walkers that fly past.
+- [A prop looks useful, and the player clicks it] → The designer judges the proof scene, and the boss sees it in play later.
