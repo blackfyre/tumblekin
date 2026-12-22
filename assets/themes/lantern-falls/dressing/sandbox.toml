@@ -87,13 +87,14 @@ asset = "scenery.reeds"
 at = [424, 306]
 front = true
 
+# Its feet stand in the bank, so nobody expects it to carry walkers over water.
 [[place]]
 asset = "scenery.jetty"
-at = [582, 316]
+at = [637, 287]
 
 [[place]]
 asset = "scenery.reeds"
-at = [648, 297]
+at = [640, 298]
 frame = 1
 front = true
 
@@ -104,7 +105,7 @@ front = true
 
 [[place]]
 asset = "scenery.mushrooms"
-at = [784, 291]
+at = [771, 291]
 front = true
 
 [[place]]
@@ -150,7 +151,7 @@ frame = 1
 asset = "scenery.canopy"
 at = [900, -14]
 
+# On land, at least 12 cells from the water: it is not a way across.
 [[place]]
 asset = "scenery.boat"
-at = [532, 325]
-front = true
+at = [730, 291]

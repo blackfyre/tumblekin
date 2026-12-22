@@ -1,7 +1,6 @@
 # The scene that the previews draw. It is not the level of the game: the sandbox
 # level belongs to `add-sandbox-level`. Everything is in cells, and y grows downwards.
 size = [1024, 512]
-dressing = "sandbox"
 camera = [62, 118]
 tension = 1.0
 # How far the catapult's arm is raised, from 0 to 1.
@@ -81,7 +80,7 @@ disc = [112, 366, 13]
 material = "air"
 played = true
 rough = 4.0
-disc = [728, 296, 13]
+disc = [787, 291, 8]
 
 [[shape]]
 material = "air"
