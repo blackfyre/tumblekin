@@ -11,5 +11,5 @@ pub mod scenes;
 pub mod simulation;
 pub mod terrain;
 
-pub use rapier2d::prelude::Vector;
+pub use rapier2d::prelude::{RigidBodyHandle, Vector};
 pub use simulation::{Action, Simulation};
