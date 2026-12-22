@@ -6,12 +6,13 @@ The boss asked on 22 December 2026 for a look that is less like *Lemmings 2*, an
 
 The first request also named the Blackfyre design system as inspiration. After seeing the first options page the boss withdrew that: "Maybe the application of the design system wasn't the best of my ideas." The design system no longer constrains the game art.
 
-**Partly blocked:** the visual direction is open. The boss chooses it from the two options pages. Only the tool in task groups 2 and 3 can be built before that choice.
+After the second page the boss accepted all four of its worlds as level themes, chose Lantern Falls as the first, and decided that the first playable uses this art. A theme must therefore be something that can be swapped.
 
 ## What Changes
 
-- A library of original indexed pixel art for the 56 assets in `docs/asset-inventory.md`, with one art scale and fixed pivot and naming rules.
-- One shared palette of at most 256 entries, and a file that names the ranges whose colours rotate. Pixels keep their palette number.
+- A theme contract: the same walker states, frame counts, timing, sizes in cells, pivots, collision outlines, terrain roles, tool strip slots, icon meanings and named cycle ranges for every theme.
+- 27 shared assets, and the complete Lantern Falls theme with 48 assets, as original indexed pixel art. `docs/asset-inventory.md` lists them.
+- One palette of at most 256 entries for each theme, with 24 reserved numbers that mean the same in every theme, and a file that names the ranges whose colours rotate. Pixels keep their palette number.
 - Colours by role. A colourway gives every palette entry a colour, so changing it swaps the palette and redraws nothing. Each role states what it is for.
 - A cycle clock that is separate from simulation time, so that cycling can never affect a replay.
 - A record for every asset with its origin, method and licence state.
@@ -21,13 +22,16 @@ The first request also named the Blackfyre design system as inspiration. After s
 
 Every number here is a proposal until the boss accepts it.
 
-Out of scope: choosing the visual direction, sound and music, loading the library in the game, the game's shaders themselves, art for other levels, menus, a logo, third-party asset packs, and publishing.
+This change builds the contract and one theme. Copper Coast, Toymaker's Bench and Glow Deep each get their own later OpenSpec change.
+
+Out of scope: the other three themes, sound and music, loading the library in the game, the game's shaders themselves, art for other levels, menus, a logo, third-party asset packs, and publishing.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `asset-sources`: what an art source, the palette, a colourway, a collision outline and an asset record contain, and which origins are allowed.
+- `asset-themes`: what every theme supplies, what all themes share, and why levels do not depend on a theme.
 - `asset-build`: how sources become game-ready files, and which faults stop the build.
 - `asset-presentation`: scale, pivots, readability and colour cycling, and what terrain and liquid need at run time.
 
@@ -37,9 +41,9 @@ None. The change relies on sizes from `prove-physics-feasibility` and `add-sandb
 
 ## Impact
 
-- New `assets/` directory for sources, palette, colourways, collision outlines and records.
+- New `assets/` directory for the contract, shared art, the theme, collision outlines and the proof scene.
 - New `tools/assets/`, a separate Cargo workspace with its own lockfile and toolchain pin. The game may use its small palette crate, which has no dependencies, and nothing else from it.
 - About 120 lines of palette code copied from the boss's `palette-wallpapers` project under its MIT licence, with its notice.
 - New generated document `docs/assets.md`, which is the asset record that task 4.4 of `add-sandbox-level` expects.
-- `add-sandbox-level` currently uses placeholder art and puts final art out of scope. Showing the library in the sandbox needs a revision of that change, which the boss decides. This change does not make it.
+- `add-sandbox-level` uses this library, by the boss's decision of 22 December 2026. Loading and drawing it in the game belongs to that change.
 - `.gitignore`, `README.md` and `AGENTS.md`.

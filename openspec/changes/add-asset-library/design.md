@@ -8,7 +8,7 @@ See proposal.md for the motivation and `docs/asset-inventory.md` for the assets.
 - Terrain is a grid of 1,024 × 512 cells that changes during play, in chunks of 64 × 64 cells. Liquid is up to 5,000 particles.
 - The display is 3440 × 1440.
 
-The boss settled the art form on 22 December 2026: pixel art with colour cycling. The visual direction is open. On the same day the boss withdrew the design system as a guide for the game art, after seeing the first options page.
+On 22 December 2026 the boss settled the art form, pixel art with colour cycling, and withdrew the design system as a guide for the game art. On the same day the boss accepted directions D to G as four level themes, chose D, Lantern Falls, as the first, accepted a scrolling camera, and decided that the first playable uses this art.
 
 There are two options pages, in the working copy only: `tmp/design-options/tumblekin-look/` with A to C, and `tmp/design-options/tumblekin-look-2/` with D to G. The boss asked for the second set after seeing the first.
 
@@ -22,7 +22,9 @@ There are two options pages, in the working copy only: `tmp/design-options/tumbl
 | F · Toymaker's Bench | 2 | 2 | 1720 × 720 | 161 | 81 |
 | G · Glow Deep | 2 | 2 | 1720 × 720 | 198 | 116 |
 
-No camera is specified yet. D to G use 4 screen pixels per cell. The screen then shows 84% of a level's width and, above the tool strip, 66% of its height, so the game must scroll. Whichever direction is chosen, the decisions below stay. Only the two scales, the ranges, the roles and the art change.
+D to G use 4 screen pixels per cell. The screen then shows 84% of a level's width and, above the tool strip, 66% of its height, so the camera scrolls. `add-sandbox-level` specifies it.
+
+The walkers of Toymaker's Bench are wind-up Shiba Inus. The boss chose them over the bears on 22 December 2026 and asked for better arm proportions: forelegs that are short and thick, of the same length in every state, with a cream paw. The change that builds that theme starts from this version.
 
 ## Goals / Non-Goals
 
@@ -31,18 +33,39 @@ No camera is specified yet. D to G use 4 screen pixels per cell. The screen then
 - Movement from the palette: pixels keep their number while colours rotate.
 - A change of colourway without redrawing.
 - Faults found by a check, not by looking.
+- A second theme needs new art and data, and no new code.
 
 **Non-Goals:**
 
-- A general asset tool. It serves this inventory only.
+- A general asset tool. It serves this contract only.
+- Art for the other three themes.
 - Converting full-colour pictures to a palette.
 - Support for a second engine. The output is plain PNG, JSON and bytes, which does not prevent one.
 
 ## Decisions
 
-### Source format: indexed PNG with one shared palette
+### A theme is a complete set behind one contract
 
-One PNG per frame, colour type 3, drawn at one image pixel per art pixel. All sources use the same palette numbers, so that one palette texture serves the whole picture. Number 0 is transparent and every other entry is opaque. The palette inside each PNG must equal the reference colourway. An artist therefore sees true colours, and a program that reorders the palette is caught.
+`assets/contract.toml` lists the core assets with frame counts, timing, drawing areas in cells, pivots and outlines, the shared assets, the reserved palette numbers and the required cycle ranges. Code reads names from the contract, never from a theme. A theme adds its art scale, palette, colourways, sources, layer movement and scenery.
+
+| | Shared by all themes | In every theme, with its own art | Only in one theme |
+|---|---|---|---|
+| Art | icons, count symbols, lettering, cursors, marker, liquid disc, debug art | walkers, catapult, terrain, crates, hatch, exit, spout, background, tool strip | scenery |
+| Data | contract, collision outlines, reserved numbers | palette, colourways, surface settings | extra cycle ranges, dressing |
+
+A level names materials, positions and contract assets. It never names scenery. Where scenery stands is written in the theme's **dressing** file for that level. Letting levels name scenery was rejected, because each level would then belong to one theme.
+
+### Palette budget
+
+Each theme has up to 256 entries. Numbers 0 to 23 are reserved: transparent, 12 walker parts, 8 interface roles and 3 debug roles. Shared art uses only these, so one icon file works in every theme and takes the theme's colours. A complete theme leaves at least 40 entries free for later levels. Direction D used 242 on the options page, so its ramps are merged. The proof pictures compare both.
+
+### Walkers are lit from above
+
+Mirroring turns a walker round, so light from one side would jump to the other side when it turns. The options page did this: its walkers have a lighter edge on one side. Two drawings for each frame would avoid it, but would double 49 frames in each theme. The choice is to keep mirroring and to light walkers from above only, in every theme. The scene itself may still have its light on one side.
+
+### Source format: indexed PNG with one palette for each theme
+
+One PNG per frame, colour type 3, drawn at one image pixel per art pixel. All sources of a theme use the same palette numbers, so that one palette texture serves the whole picture. The PNG is the source. The first version of the art was painted by scripts, which are not part of the library, and no command writes to a source. A person can open any file and repaint it. Number 0 is transparent and every other entry is opaque. The palette inside each PNG must equal the reference colourway. An artist therefore sees true colours, and a program that reorders the palette is caught.
 
 A strip of frames in one file was rejected, because one changed frame would make the whole file differ. PNG changes cannot be read in a text diff. The preview sheet is the way to review them.
 
@@ -54,14 +77,14 @@ A strip of frames in one file was rejected, because one changed frame would make
 [[role]]
 name = "liquid-deep"
 first = 35
-last = 46
+last = 42
 purpose = "Deep water"
 
 [[cycle]]
 name = "liquid-deep"
 first = 35
-last = 46
-step_ms = 267
+last = 42
+step_ms = 180
 direction = "forward"      # or "reverse"
 interpolation = "step"     # or "smooth"
 clock = "display"          # or "value:catapult-tension"
@@ -114,13 +137,23 @@ Phase uses level position and never a particle's identity, so neighbouring pixel
 | Input | From | Form |
 |---|---|---|
 | Material of each cell | simulation, read only | one byte per cell. Only changed chunks are uploaded |
-| Terrain patterns | library | index images of 64 × 64 cells, repeating, placed by level position |
-| Edge width and entries | library | `runtime.json` |
+| Material of each cell at the start of the level | simulation, once | one byte per cell. It separates grown edges from cut ones |
+| Terrain patterns, detail and edges | library | index images, repeating, placed by level position |
+| Shade table | library | 256 bytes: for each number, the next darker number of its ramp |
 | Particle position, radius and speed | simulation, read only | blended between two ticks |
 | Particle disc | library | greyscale image |
 | Threshold, foam speed, liquid ranges | library | `runtime.json` |
 
-The shader finds edges from neighbouring cells, so a new hole gets its edge at once and no tile variants are drawn. Edge entries can lie in a range.
+The shader finds edges from neighbouring cells, so a new hole gets its edge at once and no tile variants are drawn. For each art pixel it does the following:
+
+1. Take the number from the material's pattern at the level position. For diggable ground, a detail pixel that is not transparent replaces it.
+2. Darken it with the shade table, by one step for each stated depth below the surface, with ordered dither between steps.
+3. If the pixel is within an edge strip's depth of air, take the number from the strip for that side. The top strip wins over the sides, and the sides win over the underside.
+4. In air, grass above a surface and roots below an underside come from the same strips, which reach a few pixels past the ground.
+
+An edge is grown when the ground cell and the air cell beside it both have the material that they had at the start of the level. Every other edge is cut. Growing grass on every edge, as the options page did, was rejected, because a hole that a walker has just dug would be green at once.
+
+**Repeats.** One pattern shows its repeat when a screen holds several copies. The diggable pattern covers 256 × 256 cells, and the detail covers a different distance, so the combination does not repeat within a level. Prominent things such as stones and finds are only in the detail.
 
 ### Flashing and reduced motion
 
@@ -130,42 +163,50 @@ A flash is a pair of opposing changes in relative luminance of at least 0.1, whe
 
 ```text
 assets/
-  README.md                       rules for artists, short
-  palette.toml                    roles, their purpose, and cycles
-  colourways/<name>.toml          one colour per entry
-  collision/<name>.toml           outlines in cells, written by hand
-  sources/<group>/<name>.toml     record: origin, method, licence, pivot, timing, outline
-  sources/<group>/<name>/00.png   frames, numbered from 00
-  build/                          generated, not committed
-docs/assets.md                    generated from the records, committed
-tools/assets/                     the tool, a separate Cargo workspace
-  palette/                        palette evaluation, no dependencies
+  README.md                         rules for artists, short
+  contract.toml                     what every theme supplies, shared assets, reserved numbers
+  collision/<name>.toml             outlines in cells, written by hand
+  shared/reference.toml             colours of the reserved numbers, for editing shared art
+  shared/<group>/<name>.toml        record
+  shared/<group>/<name>/00.png      frames, numbered from 00
+  themes/<theme>/theme.toml         scale, colourways, scenery, layers, surface settings
+  themes/<theme>/palette.toml       roles, their purpose, and cycles
+  themes/<theme>/colourways/<name>.toml
+  themes/<theme>/dressing/<level>.toml
+  themes/<theme>/sources/<group>/<name>.toml and <name>/00.png
+  proof/sandbox.toml                the scene that the previews draw
+  build/                            generated, not committed
+docs/assets.md                      generated from the records, committed
+tools/assets/                       the tool, a separate Cargo workspace
+  palette/                          palette evaluation, no dependencies
 ```
 
-`terrain.palette` and `liquid.palette` have a record, and their values are roles in `palette.toml`. `terrain.edge` and `liquid.surface` are settings in their records. These four have no frame. `hud.typeface` is an original pixel alphabet drawn as frames, so no font licence is involved.
+`hud.typeface` and `hud.digits` are original pixel alphabets, so no font licence is involved. Each is one PNG with equal cells, because a hundred files of one letter each would be hard to repaint.
 
 ### Names
 
-`group.name` as in the inventory, for example `walker.walk`. Roles start with the thing that they colour, for example `walker-outline` and `liquid-surface`. Names describe the thing, not its look, so they survive a change of direction. Working-title names are avoided, because the title is not final.
+`group.name` as in the inventory, for example `walker.walk`. Roles start with the thing that they colour, for example `walker-outline` and `liquid-surface`. Names describe the thing, not its look, so they mean the same in every theme. Working-title names are avoided, because the title is not final.
 
 ### Scale and pivots
 
-The library has one art scale: 1 or 2 art pixels per cell, set by the chosen direction. A walker's collision outline is then 6 × 10 or 12 × 20 art pixels. The enlargement on screen is a setting of the game, not of the art.
+Each theme has one art scale: 1 or 2 art pixels per cell. Lantern Falls uses 2. The tool strip and shared art always use 2, so that icons and lettering stay fine in a theme with coarse pixels. A walker's collision outline is then 6 × 10 or 12 × 20 art pixels. The enlargement on screen is a setting of the game, not of the art.
 
-Walker frames share one drawing area of 16 × 16 cells, so that tools and limbs fit and no frame shifts. The tool trims empty borders in the atlas and adjusts the stored pivot.
+Walker frames share one drawing area of 24 × 24 cells, so that tools and limbs fit and no frame shifts. The tool trims empty borders in the atlas and adjusts the stored pivot.
 
 ### Output
 
 ```text
 assets/build/
-  atlas-<page>.png              index images, colour type 3
-  atlas.json                    frames, pivots and timing
-  palette-<colourway>.png       256 × 1, opaque except entry 0
-  cycles.json                   ranges, and still_ms
-  terrain-<material>.png        index image, repeating
-  background-<name>.png         index image, repeating horizontally
-  liquid-kernel.png             greyscale
-  runtime.json                  edge, threshold, foam and range settings
+  shared/atlas-<page>.png           index images, colour type 3
+  shared/atlas.json                 frames, pivots and timing
+  shared/liquid-kernel.png          greyscale
+  <theme>/atlas-<page>.png, atlas.json
+  <theme>/palette-<colourway>.png   256 × 1, opaque except entry 0
+  <theme>/cycles.json               ranges, and still_ms
+  <theme>/shade.png                 256 × 1, the shade table
+  <theme>/terrain-<name>.png        patterns, detail and edges
+  <theme>/background-<name>.png     layers
+  <theme>/runtime.json              depth, threshold, foam, layers and dressing
 ```
 
 Output is not committed. It can be rebuilt with one command, and committed copies could go stale. The cost is one extra command after a checkout, and the game must name that command when the files are missing. The framework has no decision on this for game art.
@@ -178,13 +219,13 @@ Outlines are hand-written data in cells: a capsule for walkers and convex shapes
 
 Deriving outlines from the art was rejected. A small drawing change would alter physics and break replays.
 
-Until `crates/sim` exists, the outline files copy sizes that the two existing changes state. `add-sandbox-level` must then take its sizes from these files or be checked against them, so that there is one definition. That is part of the revision named in the proposal.
+Until `crates/sim` exists, the outline files copy sizes that the two existing changes state. `add-sandbox-level` must then take its sizes from these files or be checked against them, so that there is one definition. A task there says so.
 
-### Colour comes from the chosen direction
+### Colour comes from the theme
 
-A colourway is one palette. All colourways share roles, numbers and ranges, so swapping one is a single 1,024-byte upload. Directions D to G each show two, such as dusk and moonlight.
+A colourway is one palette. All colourways share roles, numbers and ranges, so swapping one is a single 1,024-byte upload. Lantern Falls has two: dusk and moonlight.
 
-No outside colour system is prescribed. Ramps are built from key colours chosen by hand, with the hue shifting from shadow to light, and the steps between them blended in a perceptual colour space. The direction that the boss chooses supplies the first key colours. This replaces an earlier plan that took every role from the Blackfyre design system.
+No outside colour system is prescribed. Ramps are built from key colours chosen by hand, with the hue shifting from shadow to light, and the steps between them blended in a perceptual colour space. The options page supplies the first key colours. This replaces an earlier plan that took every role from the Blackfyre design system.
 
 ### Records and licences
 
@@ -211,9 +252,10 @@ Python with an image library was rejected, because it adds a second language and
 ## Risks / Trade-offs
 
 - [Index and palette materials were not tried in Bevy 0.20.1] → The first task of the change that loads the library must draw one sprite, one terrain chunk and the liquid this way on the boss's machine, before anything depends on it.
-- [Small walkers are unreadable in a crowd whatever the style] → Draw four walker states first and let the boss judge the crowd preview before the rest is drawn.
+- [Small walkers are unreadable in a crowd] → The boss judges the crowd preview. Each state can be repainted alone.
 - [The 15% silhouette limit is loose] → The closest pair on the options page differed by 29% to 41%, depending on the direction. Measure the first four states, then propose a tighter limit with its evidence.
-- [256 entries run out] → Direction D already uses 242. The check reports the number left. Shorter ramps free entries.
-- [A shared palette means that one new range can move every number] → Leave gaps between groups. The tool refuses sources whose palette is out of date, instead of recolouring them silently.
+- [256 entries run out] → A complete theme must leave 40 free, and the check reports the number.
+- [The contract fits Lantern Falls but not the next theme] → Toymaker's Bench has no grass and no sky, and Copper Coast has another art scale. Test the contract with a small sample theme at art scale 1 before any of them is drawn.
+- [One new range can move every number of a theme] → Add new entries at the end. The tool refuses sources whose palette is out of date, instead of recolouring them silently.
 - [Art and collision sizes drift from the game] → One outline file per shape, compared by `check`.
 - [A drawing program reorders or merges palette entries] → The check compares each PNG's palette with the reference colourway.

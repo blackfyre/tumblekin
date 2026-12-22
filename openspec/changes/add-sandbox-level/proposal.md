@@ -4,6 +4,8 @@
 
 After the spike proves the physics, the boss needs something playable to judge whether the idea is fun. A single sandbox level shows walkers, skills, terrain, a catapult and liquid working together, without the cost of a campaign.
 
+The boss decided on 22 December 2026 that the first playable uses the Lantern Falls art and that the camera scrolls.
+
 **Blocked:** this change must not start until the decision record of `prove-physics-feasibility` states a pass and the boss accepts it. If the spike chooses its fallback, revise this change first.
 
 ## What Changes
@@ -12,12 +14,14 @@ After the spike proves the physics, the boss needs something playable to judge w
 - Walkers that walk, turn, fall, drown, get thrown and reach the exit.
 - Three skills that the player assigns without a limit: dig, bridge and block.
 - Sandbox tools: spawn walkers, place crates, pour liquid, remove ground, fire the catapult, pause, single step and reset.
+- A camera that scrolls, because the level is larger than the screen.
+- The Lantern Falls art from `add-asset-library`, drawn from palette numbers with colour cycling.
 - Recorded replays, and an automated test that proves the level's exit can be reached.
 - The shipping Cargo workspace, its checks and a dependency inventory.
 
 Every design choice here is a proposal that follows `docs/game-brief.md`.
 
-Out of scope: a campaign, progression, scoring, a level editor, pourable sand, glue or cement, more than one liquid, final art, music and sound, multiplayer, controller and touch input, other machines, packaging and publishing.
+Out of scope: a campaign, progression, scoring, a level editor, pourable sand, glue or cement, more than one liquid, any theme other than Lantern Falls, music and sound, multiplayer, controller and touch input, other machines, packaging and publishing.
 
 ## Capabilities
 
@@ -26,6 +30,7 @@ Out of scope: a campaign, progression, scoring, a level editor, pourable sand, g
 - `walker-behaviour`: how walkers move on their own, survive, die and are rescued.
 - `walker-skills`: how the player assigns skills, and what each skill does.
 - `sandbox-level`: the level's contents, tools and time controls.
+- `level-view`: how the camera scrolls, and how the game shows a theme.
 - `input-replay`: how a session is recorded, checked and played back.
 
 ### Modified Capabilities
@@ -37,4 +42,5 @@ None. This change relies on the four capabilities that `prove-physics-feasibilit
 - New Cargo workspace at the repository root: `crates/sim`, without an engine dependency, and `crates/game`.
 - New `docs/dependency-inventory.md`.
 - Spike code is not moved into the workspace. The shipping code is written again.
+- Depends on `add-asset-library` for the art, its metadata and the collision outlines.
 - `README.md` and `AGENTS.md` change to describe the new status.

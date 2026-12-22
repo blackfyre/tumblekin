@@ -16,7 +16,8 @@ The boss confirmed on 22 December 2026 that the first playable is a practice mod
 **Non-Goals:**
 
 - A general level format or editor. The level is defined in code.
-- Final appearance. Placeholder art is made of simple original shapes.
+- Making or changing art. The art comes from `add-asset-library`.
+- Changing the theme during play. Only Lantern Falls exists.
 
 ## Decisions
 
@@ -46,7 +47,21 @@ The versions come from the spike's decision record. Each direct dependency is li
 
 The bootstrap checklist of ADR 0140 (Proposed) is answered in `docs/assumptions.md`. Items about servers, containers and deployment are marked as not applicable.
 
+### Camera
+
+The boss accepted scrolling on 22 December 2026. The level is 2,048 × 1,024 art pixels at the scale of Lantern Falls. At 3440 × 1440, with each art pixel shown as 2 × 2 screen pixels and a tool strip of 48 art pixels, the view is 1720 × 672 art pixels.
+
+The camera belongs to `crates/game`. It moves by keys and when the pointer rests at an edge of the view, and it moves by whole art pixels, so the picture does not shimmer. The simulation never reads it. A click is turned into a level position before it becomes an action, so replays do not depend on the camera. Following one walker was not chosen, because the player watches a crowd.
+
+### Drawing the asset library
+
+The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in the design of `add-asset-library`. The proof pictures of that change are the reference for how the result must look.
+
+`crates/sim` takes its collision outlines from `assets/collision/`, so that there is one definition.
+
 ## Risks / Trade-offs
+
+- [Drawing from palette numbers does not work in Bevy as planned] → It is tried first, with one of each kind. If it fails, surface it before drawing anything else.
 
 - [The level works but is not fun] → The boss plays it before any further work is planned. That is the purpose of this change.
 - [Walkers flicker between walking and floating at the waterline] → Use different thresholds for entering and leaving the floating state, and test at the boundary.

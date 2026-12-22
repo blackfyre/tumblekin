@@ -7,7 +7,7 @@ Defines the scale, pivots, readability and colour cycling of the art, and what t
 ## ADDED Requirements
 
 ### Requirement: Scale
-The library SHALL use one art scale of 1 or 2 art pixels per terrain cell, for the scene and the interface. The picture SHALL be enlarged for the screen only by a whole number from 1 to 6, without smoothing.
+Each theme SHALL use one art scale of 1 or 2 art pixels per terrain cell for its scene. Shared art and the tool strip SHALL use 2 in every theme. Sizes in the contract and in level data SHALL be in cells. The picture SHALL be enlarged for the screen only by a whole number from 1 to 6, without smoothing.
 
 #### Scenario: Walker at each art scale
 - **WHEN** a walker of 6 × 10 cells is drawn
@@ -29,14 +29,14 @@ Every sprite SHALL state its pivot in art pixels. The pivot SHALL be the bottom 
 - **THEN** the drawn outline moves by no more than the change in the simulation's position plus 1 art pixel
 
 ### Requirement: Art agrees with collision
-For crates and the catapult's arm, the visible shape SHALL stay within 1 art pixel of the collision outline, inside and outside. For walkers, the body SHALL be within 1 cell of it. Tools and limbs MAY extend further.
+For crates and the catapult's arm, the visible shape SHALL stay within 1 art pixel of the collision outline, inside and outside. For a walker that stands or walks, the highest pixel SHALL be within 1 cell of the outline's top, and at least 75% of the outline SHALL be covered. Tools and limbs MAY extend further.
 
 #### Scenario: Oversized crate
 - **WHEN** a crate is drawn 2 art pixels wider than its outline on one side
 - **THEN** the check fails and states the asset and the distance
 
 ### Requirement: Mirroring
-Walkers SHALL be drawn facing right and mirrored for the other direction. Their shading SHALL NOT show light from one side, and they SHALL NOT contain letters or digits.
+Walkers SHALL be drawn facing right and mirrored for the other direction. In every theme they SHALL be lit from above only: highlights on top, shadow below, and no side of the body lighter because of a light source. They SHALL NOT contain letters or digits.
 
 #### Scenario: Two directions side by side
 - **WHEN** a walker and its mirror image are shown together
@@ -107,16 +107,31 @@ Walker states SHALL be distinguishable without colour. At the library's art scal
 - **WHEN** the boss looks at the crowd preview at real size
 - **THEN** the boss's answer states which walkers, if any, could not be told apart, and the affected states are redrawn
 
-### Requirement: Terrain inputs
-The library SHALL supply one index image per terrain material, each covering 64 × 64 cells and repeating without a visible seam, plus the edge width in art pixels and the edge entries. The pattern SHALL be placed by level position, so that removing ground does not move it.
+### Requirement: Terrain patterns
+A theme SHALL supply one repeating index image for each terrain material and one detail image that lies over the diggable pattern. Each SHALL repeat without a visible seam and be placed by level position, so that removing ground does not move it. The diggable pattern and its detail SHALL repeat at different distances, so that the combined picture does not repeat within a level of 1,024 × 512 cells.
 
 #### Scenario: Seam
 - **WHEN** a terrain pattern is placed beside itself in both directions
 - **THEN** the mean luminance difference across the joint is no greater than the largest mean difference between neighbouring rows or columns inside the pattern
 
+#### Scenario: Repeat inside a level
+- **WHEN** the repeat distances of the diggable pattern and its detail are combined
+- **THEN** the combined distance is more than 1,024 cells in width or 512 cells in height
+
 #### Scenario: Ground that cannot be removed
 - **WHEN** both ground materials are shown in greyscale
 - **THEN** their patterns differ, so the player can tell them apart without colour
+
+### Requirement: Terrain edges
+Every cell of ground that touches air SHALL show an edge on that side, whatever shape the hole has. An edge that existed when the level started SHALL use the grown edge, and one that play has made SHALL use the cut edge. Edges SHALL be found from the terrain grid when drawing, so a new hole has its edge in the next picture.
+
+#### Scenario: Hole of any shape
+- **WHEN** every one of the 16 combinations of air above, below, left and right of a cell is drawn
+- **THEN** each side that touches air shows an edge pixel
+
+#### Scenario: Freshly dug hole
+- **WHEN** a walker digs a hole into grown ground
+- **THEN** the sides and floor of the hole show the cut edge without grass, and the old surface beside it keeps its grass
 
 ### Requirement: Liquid inputs
 The library SHALL supply a particle disc, surface settings and palette ranges that turn particle positions, radius and speed into palette numbers. The number of a liquid pixel SHALL depend on depth, level position and speed, and never on a particle's identity. The surface line SHALL use a static entry.

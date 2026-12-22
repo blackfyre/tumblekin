@@ -28,7 +28,7 @@ When a source is faulty, the build SHALL stop with a non-zero exit status, repor
 - **THEN** the build names the source and the earlier output is unchanged
 
 ### Requirement: Atlas pages
-Sprites, icons and cursors SHALL be packed into at most 2 index pages of at most 4,096 × 4,096 pixels, with at least 1 transparent pixel around each frame.
+The shared assets and each theme SHALL each be packed into at most 2 index pages of at most 4,096 × 4,096 pixels, with at least 1 transparent pixel around each frame.
 
 #### Scenario: Too much art
 - **WHEN** the frames do not fit in 2 pages
@@ -46,7 +46,7 @@ Every packed pixel SHALL keep the palette number of its source pixel. The build 
 - **THEN** only that colourway's palette and previews differ in the output
 
 ### Requirement: Metadata
-The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state the ticks per frame, whether it repeats, and whether it may be mirrored. It SHALL also state the art scale, every cycle range and the cycle time of the still frame.
+The build SHALL write versioned metadata. For each frame it SHALL state the asset, page, rectangle in art pixels and pivot. For each asset it SHALL state the ticks per frame, whether it repeats, and whether it may be mirrored. It SHALL also state the theme, the art scale, every cycle range and the cycle time of the still frame.
 
 #### Scenario: Reader finds a frame
 - **WHEN** a reader looks up an asset identifier and a frame number that exist
@@ -57,8 +57,12 @@ The build SHALL write versioned metadata. For each frame it SHALL state the asse
 - **THEN** it refuses the file with a message that states both versions
 
 ### Requirement: Previews
-The tool SHALL draw, for each colourway, a sheet of every asset, a palette sheet with the ranges marked, and a crowd of 100 walkers in mixed states at the game's scale, so that the art can be judged without the game. The crowd SHALL be drawn at the still frame and at 3 other cycle times.
+The tool SHALL draw, for each colourway, a sheet of every asset, a palette sheet with the ranges marked, and a crowd of 100 walkers in mixed states at the game's scale, so that the art can be judged without the game. The crowd SHALL be drawn at the still frame and at 3 other cycle times. It SHALL also draw the whole sandbox level and one screen of it with the tool strip, and write one page that shows the cycling. All of these SHALL be drawn from the packed files only.
 
 #### Scenario: Crowd preview
 - **WHEN** the preview command runs
 - **THEN** it writes 4 crowd images per colourway, each with exactly 100 walkers and every walker state at least once
+
+#### Scenario: Previews need the packed files
+- **WHEN** the preview command runs and the packed files do not exist
+- **THEN** it fails with a message that names the build command

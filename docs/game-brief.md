@@ -27,6 +27,14 @@ After seeing the first options page, still on 22 December 2026, the boss withdre
 
 > Maybe the application of the design system wasn't the best of my ideas. I'd like to see a couple additional visual options.
 
+After seeing the second options page, on the same day, the boss accepted all four of its worlds:
+
+> I like all world designs (d, e,f, g) we could use all for different level themes
+
+Asked which one comes first, whether the view may scroll, and whether the first playable uses this art, the boss answered:
+
+> Lantern Falls first, scrolling is fine, use this art
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -39,7 +47,14 @@ Given on 22 December 2026:
 4. The game looks less like *Lemmings 2*. An asset library is to be created. The Blackfyre design system was named as inspiration at first and no longer constrains the game art.
 5. The game is drawn as pixel art with colour cycling: pixels keep their palette number while the palette's colours rotate.
 
-Still open: the visual direction, the licence and the final name.
+6. All four worlds of the second options page become level themes: Lantern Falls, Copper Coast, Toymaker's Bench and Glow Deep.
+7. Lantern Falls is built first.
+8. The camera scrolls.
+9. The first playable uses this art, not placeholder shapes.
+
+10. The walkers of Toymaker's Bench are wind-up Shiba Inus, as drawn on the comparison page, with better arm proportions. They replace the bears.
+
+Still open: the licence and the final name.
 
 ## Which game is meant
 
@@ -92,12 +107,20 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 **Confirmed** by the boss: the look moves away from the look of *Lemmings 2*. It does not have to follow the Blackfyre design system. The older game remains the inspiration for how the game plays, not for how it looks. The art is pixel art with colour cycling.
 
-**Open:** the visual direction. The boss chooses it from two options pages, with directions A to C and D to G, all in pixel art with colour cycling. No asset for the library is drawn before that.
+**Confirmed** by the boss: there are four level themes, and Lantern Falls is the first.
+
+| Theme | World |
+|---|---|
+| Lantern Falls | A painted river valley at dusk, with hooded travellers |
+| Copper Coast | A loud, chunky island in 32 colours under a copper sky, with horned hoppers |
+| Toymaker's Bench | A lamp-lit bench of wood, brass and cloth, with wind-up Shiba Inus |
+| Glow Deep | A cavern lit by fungi, crystals and lava, with glow newts |
 
 **Proposal** for the look:
 
-- Each direction has its own world, palette, light, walker character and tool strip.
-- Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the direction. Walkers never cycle.
+- A theme is a complete, swappable set of art: walkers, terrain, scenery, background, palettes and the look of the tool strip. Changing the theme changes neither the rules nor the level.
+- What a control means never changes with the theme. Icons, cursors and lettering are shared.
+- Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the theme. Walkers never cycle.
 - Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
 
@@ -105,14 +128,14 @@ It comes first because the boss asked for it, and because it exercises every phy
 
 ## First playable
 
-**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. Placeholder art made of simple original shapes. Whether the first playable shows the asset library instead is an open decision for the boss.
+**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. **Confirmed:** it uses the Lantern Falls art from the asset library, and the camera scrolls, because a level is larger than the screen.
 
 Out of scope for the first playable:
 
-- a campaign, level progression, scoring, tribes or themes;
+- a campaign, level progression, scoring or tribes;
+- the three themes after Lantern Falls;
 - a level editor;
 - more than one liquid, and pourable sand, glue or cement;
-- final art, unless the boss decides that the first playable shows the asset library;
 - music and sound;
 - multiplayer, online features and accounts;
 - controller and touch input;

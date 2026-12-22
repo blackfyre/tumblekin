@@ -7,7 +7,7 @@ Defines what the art sources, palette, colourways, collision outlines and asset 
 ## ADDED Requirements
 
 ### Requirement: Asset identity
-Every asset SHALL have one unique identifier of the form `group.name`, in lower case with hyphens between words. Its files SHALL be stored under the same group and name. Every asset in the library SHALL be listed in the asset inventory, and every inventory entry SHALL have an asset before the library is called complete.
+Every asset SHALL have one unique identifier of the form `group.name`, in lower case with hyphens between words. Its files SHALL be stored under the same group and name, in the shared folder or in its theme's folder. Every asset in the library SHALL be listed in the asset inventory, and every inventory entry SHALL have an asset before the library is called complete.
 
 #### Scenario: Unlisted asset
 - **WHEN** a source exists for an identifier that the inventory does not list
@@ -18,18 +18,22 @@ Every asset SHALL have one unique identifier of the form `group.name`, in lower 
 - **THEN** the check fails and names the entry
 
 ### Requirement: Indexed pixel sources
-Every drawn asset SHALL have one indexed PNG (colour type 3) for each frame, at one image pixel per art pixel. Palette number 0 SHALL be transparent. The PNG SHALL NOT contain an embedded colour profile or an animation.
+Every drawn asset except lettering SHALL have one indexed PNG (colour type 3) for each frame, at one image pixel per art pixel. Lettering SHALL have one PNG with equal cells. The PNG SHALL be the source: no command of the library SHALL overwrite it. Palette number 0 SHALL be transparent. The PNG SHALL NOT contain an embedded colour profile or an animation.
 
 #### Scenario: Full-colour image
 - **WHEN** a source stores colours instead of palette numbers
 - **THEN** the check fails and names the source, and nothing is converted
 
+#### Scenario: Repainted by a person
+- **WHEN** a person changes pixels of one source in a drawing program and saves it with the same palette
+- **THEN** the next build uses the changed pixels and changes no source file
+
 #### Scenario: Enlarged source
 - **WHEN** a frame is larger than its stated drawing area in art pixels
 - **THEN** the check fails and states both sizes
 
-### Requirement: One shared palette
-All sources SHALL use one palette of at most 256 entries, in which every entry belongs to exactly one role. The palette inside each source SHALL equal the reference colourway, in the same order. An asset SHALL use only entries of the roles that its record allows.
+### Requirement: One palette for each theme
+All sources of a theme SHALL use that theme's palette, in which every entry belongs to exactly one role. The palette inside each source SHALL equal the theme's reference colourway, in the same order. Shared sources SHALL use a reference palette of the reserved numbers only. An asset SHALL use only entries of the roles that its record allows.
 
 #### Scenario: Palette too large
 - **WHEN** the roles need 257 entries
