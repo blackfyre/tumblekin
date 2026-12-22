@@ -1,0 +1,28 @@
+[workspace]
+members = ["palette"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[package]
+name = "assets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Builds, checks and previews the game's asset library"
+
+[dependencies]
+palette = { path = "palette" }
+png = "0.18.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+toml = "1.2.3"
+
+[profile.dev]
+opt-level = 2

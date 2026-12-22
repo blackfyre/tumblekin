@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour cycling preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0c0a18; color: #f4ecd8; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1720px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p { max-width: 75ch; margin: 4px 0 12px; }
+  .view { overflow-x: auto; border: 1px solid #57547c; }
+  canvas { display: block; image-rendering: pixelated; width: 100%; height: auto; }
+  .view.exact canvas { width: auto; }
+  form { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0; }
+  fieldset { border: 1px solid #57547c; border-radius: 6px; padding: 6px 12px; margin: 0; }
+  label { margin-right: 12px; display: inline-block; padding: 6px 0; }
+  input { accent-color: #ffb840; }
+  :focus-visible { outline: 3px solid #ffb840; outline-offset: 2px; }
+</style>
+<main>
+  <h1 id="title">Colour cycling</h1>
+  <p>No pixel changes in this picture. Only the 256 colours move. The picture and the palettes come from the packed files.</p>
+  <div class="view" tabindex="0" role="group" aria-label="Picture"><canvas id="c" role="img" aria-label="One screen of the sandbox level with the tool strip"></canvas></div>
+  <form>
+    <fieldset id="ways"><legend>Colourway</legend></fieldset>
+    <fieldset id="speed"><legend>Cycling</legend>
+      <label><input type="radio" name="speed" value="0"> Still frame</label>
+      <label><input type="radio" name="speed" value="1"> Normal</label>
+      <label><input type="radio" name="speed" value="fast"> Fastest</label>
+    </fieldset>
+    <fieldset><legend>Catapult tension</legend>
+      <label><input id="tension" type="range" min="0" max="1" step="0.25"> <output id="shown"></output></label>
+    </fieldset>
+    <fieldset><legend>Size</legend>
+      <label><input id="exact" type="checkbox"> One screen pixel for each art pixel</label>
+    </fieldset>
+  </form>
+  <p id="state" role="status">Loading</p>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const [W, H] = D.size, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let way = 0, speed = still ? 0 : 1, tension = D.tension, clock = 0, last = 0, shown = '';
+$('title').textContent = D.title + ': colour cycling';
+D.palettes.forEach(([name], i) => {
+  const l = document.createElement('label'), r = document.createElement('input');
+  Object.assign(r, { type: 'radio', name: 'way', value: i, checked: i === way });
+  r.onchange = () => { way = i; };
+  l.append(r, ' ' + name[0].toUpperCase() + name.slice(1));
+  $('ways').append(l);
+});
+document.querySelectorAll('[name=speed]').forEach((r) => {
+  const v = r.value === 'fast' ? D.fastest : +r.value;
+  r.checked = v === speed;
+  r.onchange = () => { speed = v; };
+});
+const tell = () => { $('shown').textContent = Math.round(tension * 4) + ' of 4 lamps'; };
+$('tension').value = tension; tell();
+$('tension').oninput = (e) => { tension = +e.target.value; tell(); };
+$('exact').onchange = (e) => document.querySelector('.view').classList.toggle('exact', e.target.checked);
+
+/* The same rule as tools/assets/palette. All ranges here move in whole steps. */
+function palette(ms) {
+  const from = D.palettes[way][1], out = from.slice();
+  for (const c of D.cycles) {
+    const n = c.last - c.first + 1;
+    const k = c.clock === 'display' ? Math.floor(ms / c.step_ms) : Math.floor(tension * c.value_steps);
+    for (let i = 0; i < n; i++) out[c.first + i] = from[c.first + (c.direction === 'forward' ? ((i - k) % n + n) % n : (i + k) % n)];
+  }
+  return out;
+}
+const picture = new Image();
+picture.onload = () => {
+  const canvas = $('c'), g = canvas.getContext('2d', { willReadFrequently: true });
+  canvas.width = W; canvas.height = H;
+  g.drawImage(picture, 0, 0);
+  const image = g.getImageData(0, 0, W, H), px = new Uint32Array(image.data.buffer), n = new Uint8Array(W * H);
+  let sum = 0;
+  for (let i = 0; i < n.length; i++) { n[i] = image.data[i * 4]; sum = (sum * 31 + n[i]) >>> 0; }
+  document.body.dataset.numbers = sum;
+  function draw(now) {
+    clock += Math.min(100, now - last) * speed; last = now;
+    const p = palette(speed ? clock : D.still), key = p.join();
+    if (key !== shown) {
+      shown = key;
+      const c = p.map(([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0);
+      for (let i = 0; i < n.length; i++) px[i] = c[n[i]];
+      g.putImageData(image, 0, 0);
+    }
+    const text = speed ? 'Cycling at ' + speed + ' times normal speed' : 'Still frame at ' + D.still + ' ms' + (still ? ', because this system asks for reduced motion' : '');
+    if ($('state').textContent !== text) $('state').textContent = text;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame((t) => { last = t; draw(t); });
+};
+picture.onerror = () => { $('state').textContent = 'The picture could not be read.'; };
+picture.src = 'data:image/png;base64,' + D.image;
+</script>
+</html>

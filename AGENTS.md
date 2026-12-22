@@ -14,7 +14,7 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-Planning only. No code, Cargo workspace or CI exists. Three OpenSpec changes exist. The boss approved the first on 22 December 2026. The second and third have not started.
+No game code or CI exists. The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. Three OpenSpec changes exist. The boss approved the first on 22 December 2026. The second has not started. The third is implemented for Lantern Falls and waits for the boss's judgement of the art.
 
 Build order:
 
@@ -44,6 +44,8 @@ cargo build --locked --release --workspace
 ```
 
 An exported `RUSTUP_TOOLCHAIN` overrides `rust-toolchain.toml`, so unset that variable.
+
+For changes in `assets/`, also run the asset tool from the repository's root, as `tools/assets/README.md` describes: `build`, then `check`, then `preview`. The PNG files under `assets/` are the sources. Do not overwrite them with a script.
 
 ## Constraints
 

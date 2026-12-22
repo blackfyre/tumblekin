@@ -1,0 +1,8 @@
+# A crate of 12 x 12 cells about its centre.
+# In cells from the pivot, clockwise. y grows downwards.
+points = [
+  [-6.000, -6.000],
+  [6.000, -6.000],
+  [6.000, 6.000],
+  [-6.000, 6.000],
+]

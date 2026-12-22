@@ -1,0 +1,463 @@
+# Every entry belongs to one role. A ramp runs from dark to light.
+# Add new entries at the end: a change of order makes every PNG out of date.
+# Free for later levels: 209 to 255.
+still_ms = 2200
+
+[[role]]
+name = "transparent"
+first = 0
+last = 0
+purpose = "Nothing is drawn"
+
+[[role]]
+name = "walker-outline"
+first = 1
+last = 1
+purpose = "Outline round a walker and its tools"
+
+[[role]]
+name = "walker-main"
+first = 2
+last = 2
+purpose = "Hood and cloak"
+
+[[role]]
+name = "walker-shade"
+first = 3
+last = 3
+purpose = "Cloak in shadow"
+
+[[role]]
+name = "walker-light"
+first = 4
+last = 4
+purpose = "Cloak lit from above"
+
+[[role]]
+name = "walker-face"
+first = 5
+last = 5
+purpose = "Face and hands"
+
+[[role]]
+name = "walker-face-shade"
+first = 6
+last = 6
+purpose = "Face under the hood"
+
+[[role]]
+name = "walker-accent"
+first = 7
+last = 7
+purpose = "Clasp and trim"
+
+[[role]]
+name = "walker-accent-shade"
+first = 8
+last = 8
+purpose = "Tool shafts and belt"
+
+[[role]]
+name = "walker-eye"
+first = 9
+last = 9
+purpose = "Eyes"
+
+[[role]]
+name = "walker-white"
+first = 10
+last = 10
+purpose = "Bubbles, sparks and blade edges"
+
+[[role]]
+name = "walker-boots"
+first = 11
+last = 11
+purpose = "Boots"
+
+[[role]]
+name = "walker-tool"
+first = 12
+last = 12
+purpose = "Spade, plank and shield"
+
+[[role]]
+name = "ui-dark"
+first = 13
+last = 13
+purpose = "Outline and shadow of interface art"
+
+[[role]]
+name = "ui-panel"
+first = 14
+last = 14
+purpose = "Behind counts and lettering"
+
+[[role]]
+name = "ui-dim"
+first = 15
+last = 15
+purpose = "Unavailable controls"
+
+[[role]]
+name = "ui-text"
+first = 16
+last = 16
+purpose = "Lettering and glyphs"
+
+[[role]]
+name = "ui-light"
+first = 17
+last = 17
+purpose = "Brightest part of a cursor or marker"
+
+[[role]]
+name = "ui-accent"
+first = 18
+last = 18
+purpose = "Selected and focused"
+
+[[role]]
+name = "ui-good"
+first = 19
+last = 19
+purpose = "Rescued"
+
+[[role]]
+name = "ui-warn"
+first = 20
+last = 20
+purpose = "Refused, lost or full"
+
+[[role]]
+name = "debug-fill"
+first = 21
+last = 21
+purpose = "Missing frame"
+
+[[role]]
+name = "debug-line"
+first = 22
+last = 22
+purpose = "Collision outline"
+
+[[role]]
+name = "debug-alert"
+first = 23
+last = 23
+purpose = "Fault marker"
+
+[[role]]
+name = "sky"
+first = 24
+last = 39
+purpose = "Sky from the zenith to the horizon"
+ramp = true
+
+[[role]]
+name = "cloud-shade"
+first = 40
+last = 45
+purpose = "Undersides of high clouds"
+
+[[role]]
+name = "cloud-body"
+first = 46
+last = 51
+purpose = "Clouds"
+
+[[role]]
+name = "cloud-lit"
+first = 52
+last = 57
+purpose = "Clouds lit from below"
+
+[[role]]
+name = "sun"
+first = 58
+last = 59
+purpose = "Sun or moon"
+
+[[role]]
+name = "star"
+first = 60
+last = 65
+purpose = "Stars"
+
+[[role]]
+name = "mountain"
+first = 66
+last = 72
+purpose = "Mountains and everything far away"
+ramp = true
+
+[[role]]
+name = "cliff"
+first = 73
+last = 79
+purpose = "Cliffs and the village on them"
+ramp = true
+
+[[role]]
+name = "forest"
+first = 80
+last = 84
+purpose = "Trees and bushes at a distance"
+ramp = true
+
+[[role]]
+name = "leaf"
+first = 85
+last = 91
+purpose = "Leaves and grass close by"
+ramp = true
+
+[[role]]
+name = "bark"
+first = 92
+last = 96
+purpose = "Trunks, branches and roots"
+ramp = true
+
+[[role]]
+name = "earth"
+first = 97
+last = 103
+purpose = "Ground that can be removed"
+ramp = true
+
+[[role]]
+name = "stone"
+first = 104
+last = 109
+purpose = "Masonry, boulders and stones"
+ramp = true
+
+[[role]]
+name = "timber"
+first = 110
+last = 115
+purpose = "Worked wood"
+ramp = true
+
+[[role]]
+name = "iron"
+first = 116
+last = 118
+purpose = "Bands, hinges and chains"
+ramp = true
+
+[[role]]
+name = "gold"
+first = 119
+last = 122
+purpose = "Brass fittings and rims"
+ramp = true
+
+[[role]]
+name = "liquid-shallow"
+first = 123
+last = 130
+purpose = "Water close to its surface"
+
+[[role]]
+name = "liquid-middle"
+first = 131
+last = 138
+purpose = "Water further down"
+
+[[role]]
+name = "liquid-deep"
+first = 139
+last = 146
+purpose = "Deep water"
+
+[[role]]
+name = "liquid-foam"
+first = 147
+last = 152
+purpose = "Fast water and splashes"
+
+[[role]]
+name = "liquid-surface"
+first = 153
+last = 154
+purpose = "The line where water meets air, and the row below it"
+
+[[role]]
+name = "lake"
+first = 155
+last = 162
+purpose = "The lake"
+
+[[role]]
+name = "lake-glint"
+first = 163
+last = 170
+purpose = "The path of light on the lake"
+
+[[role]]
+name = "fall"
+first = 171
+last = 182
+purpose = "The falls"
+
+[[role]]
+name = "mist"
+first = 183
+last = 188
+purpose = "Mist at the foot of the falls and over the lake"
+
+[[role]]
+name = "lamp"
+first = 189
+last = 194
+purpose = "Lanterns and lit windows"
+
+[[role]]
+name = "exit"
+first = 195
+last = 200
+purpose = "Light in the way out"
+
+[[role]]
+name = "tension"
+first = 201
+last = 208
+purpose = "Catapult lanterns that fill with its tension"
+
+[[cycle]]
+name = "cloud-shade"
+first = 40
+last = 45
+step_ms = 1200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "cloud-body"
+first = 46
+last = 51
+step_ms = 1200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "cloud-lit"
+first = 52
+last = 57
+step_ms = 1200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "star"
+first = 60
+last = 65
+step_ms = 500
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "liquid-shallow"
+first = 123
+last = 130
+step_ms = 200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "liquid-middle"
+first = 131
+last = 138
+step_ms = 200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "liquid-deep"
+first = 139
+last = 146
+step_ms = 200
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "liquid-foam"
+first = 147
+last = 152
+step_ms = 130
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "lake"
+first = 155
+last = 162
+step_ms = 300
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "lake-glint"
+first = 163
+last = 170
+step_ms = 300
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "fall"
+first = 171
+last = 182
+step_ms = 95
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "mist"
+first = 183
+last = 188
+step_ms = 900
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "lamp"
+first = 189
+last = 194
+step_ms = 380
+direction = "forward"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "exit"
+first = 195
+last = 200
+step_ms = 200
+direction = "reverse"
+interpolation = "step"
+clock = "display"
+
+[[cycle]]
+name = "tension"
+first = 201
+last = 208
+step_ms = 1000
+direction = "forward"
+interpolation = "step"
+clock = "value:catapult-tension"
+value_steps = 4

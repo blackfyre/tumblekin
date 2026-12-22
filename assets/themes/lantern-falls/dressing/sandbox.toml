@@ -1,0 +1,156 @@
+# Where scenery stands in the sandbox level. It has no collision.
+# `at` is the position of the pivot in cells. `front` draws it before the ground.
+
+[[place]]
+asset = "scenery.canopy"
+at = [40, -2]
+
+[[place]]
+asset = "scenery.canopy"
+at = [170, -6]
+frame = 1
+
+[[place]]
+asset = "scenery.canopy"
+at = [300, -4]
+
+[[place]]
+asset = "scenery.tree"
+at = [196, 296]
+
+[[place]]
+asset = "scenery.branch"
+at = [-4, 120]
+
+[[place]]
+asset = "scenery.lantern-hanging"
+at = [58, 126]
+
+[[place]]
+asset = "scenery.cottage"
+at = [60, 292]
+
+[[place]]
+asset = "scenery.fence"
+at = [120, 293]
+
+[[place]]
+asset = "scenery.lantern-post"
+at = [284, 302]
+
+[[place]]
+asset = "scenery.signpost"
+at = [262, 301]
+
+[[place]]
+asset = "scenery.lantern-post"
+at = [154, 177]
+
+[[place]]
+asset = "scenery.fern"
+at = [24, 179]
+front = true
+
+[[place]]
+asset = "scenery.flowers"
+at = [46, 179]
+frame = 1
+front = true
+
+[[place]]
+asset = "scenery.mushrooms"
+at = [136, 178]
+front = true
+
+[[place]]
+asset = "scenery.boulder"
+at = [12, 179]
+frame = 1
+
+[[place]]
+asset = "scenery.fern"
+at = [150, 293]
+frame = 1
+front = true
+
+[[place]]
+asset = "scenery.flowers"
+at = [172, 294]
+front = true
+
+[[place]]
+asset = "scenery.boulder"
+at = [400, 302]
+
+[[place]]
+asset = "scenery.reeds"
+at = [424, 306]
+front = true
+
+[[place]]
+asset = "scenery.jetty"
+at = [582, 316]
+
+[[place]]
+asset = "scenery.reeds"
+at = [648, 297]
+frame = 1
+front = true
+
+[[place]]
+asset = "scenery.fern"
+at = [690, 295]
+front = true
+
+[[place]]
+asset = "scenery.mushrooms"
+at = [784, 291]
+front = true
+
+[[place]]
+asset = "scenery.flowers"
+at = [664, 296]
+front = true
+
+[[place]]
+asset = "scenery.flowers"
+at = [890, 252]
+frame = 1
+front = true
+
+[[place]]
+asset = "scenery.fern"
+at = [932, 250]
+frame = 1
+front = true
+
+[[place]]
+asset = "scenery.lantern-post"
+at = [872, 255]
+
+[[place]]
+asset = "scenery.signpost"
+at = [942, 249]
+
+[[place]]
+asset = "scenery.fence"
+at = [918, 249]
+
+[[place]]
+asset = "scenery.tree"
+at = [1030, 250]
+mirror = true
+
+[[place]]
+asset = "scenery.canopy"
+at = [1000, -4]
+frame = 1
+
+[[place]]
+asset = "scenery.canopy"
+at = [900, -14]
+
+[[place]]
+asset = "scenery.boat"
+at = [532, 325]
+front = true
