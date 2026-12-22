@@ -66,3 +66,14 @@ The simulation SHALL remove a lost walker at once and count it as lost. Only its
 #### Scenario: Picture of a loss ends
 - **WHEN** a walker is lost in a hard landing or in liquid
 - **THEN** the lost count rises at that tick, its picture is shown for 75 ticks and then fades, and afterwards nothing of that walker is in the view
+
+### Requirement: Word for the lost count
+The tool strip SHALL show the word "Stopped" beside the moon, on the plate of the lost count and above its number. It SHALL use the shared typeface at its own size, 10 art pixels for each line, with at least 4.5:1 contrast against the plate. The word SHALL NOT touch the moon, the number or the frame of the plate. The plates and controls SHALL keep their size and place. The rule for the count does not change.
+
+#### Scenario: Readable at real size
+- **WHEN** the strip is shown at 3440 × 1440 in each colourway, with each art pixel as 2 × 2 screen pixels and a count of 100
+- **THEN** the word is complete and no pixel of it is covered
+
+#### Scenario: A walker is lost
+- **WHEN** a walker is lost
+- **THEN** the number under "Stopped" rises by one, and no other word is shown for this count
