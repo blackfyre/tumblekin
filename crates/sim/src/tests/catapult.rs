@@ -295,7 +295,8 @@ fn poured_water_does_not_stop_the_catapult() {
     }
 }
 
-/// Fires, and returns the ticks until the catapult is ready again. Nobody is lost near the arm.
+/// Fires, and returns the ticks until the catapult is ready again. Near the arm nobody is lost for
+/// another reason than tiring.
 fn shoot(sim: &mut Simulation, most: u32) -> u32 {
     act(sim, Action::Fire);
     let hinge = sim.catapult().unwrap().pivot();
@@ -304,7 +305,7 @@ fn shoot(sim: &mut Simulation, most: u32) -> u32 {
         for loss in step(sim, &[]).lost {
             let away = hinge - loss.feet;
             let near = (-10.0..90.0).contains(&away.x) && away.y > -12.0;
-            assert!(!near, "{loss:?}");
+            assert!(!near || loss.cause == crate::Cause::Tired, "{loss:?}");
         }
         ticks += 1;
         assert!(ticks < most, "stays at {}", sim.catapult_angle());

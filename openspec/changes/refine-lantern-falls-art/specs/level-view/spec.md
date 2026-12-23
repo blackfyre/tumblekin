@@ -14,7 +14,7 @@ The tool strip, the counts and messages SHALL keep their place on the screen whi
 - **THEN** the whole reason, all three counts and all controls can be read in the picture
 
 #### Scenario: Room for new tools
-- **WHEN** the strip is laid out for 1920 × 1080 with 7 controls more than the 14 of the practice level
+- **WHEN** the strip is laid out for 1920 × 1080 with 21 controls in four groups
 - **THEN** it has two rows, and nothing overlaps or is cut off
 
 ### Requirement: Word for the lost count

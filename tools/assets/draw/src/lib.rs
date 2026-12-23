@@ -3,6 +3,9 @@
 
 mod image;
 
+use std::collections::BTreeSet;
+use std::ops::Range;
+
 pub use image::Image;
 
 /// How ground looks below its edges.
@@ -11,8 +14,13 @@ pub struct Ground {
     /// Cells below the surface for each darker step.
     pub shade_every: f32,
     pub shade_steps: u8,
-    /// Darker steps for the wall that shows where ground has been removed.
+    /// Darker steps for the wall that shows where ground has been removed, beside those of the
+    /// ground at the same depth.
     pub back_steps: u8,
+    /// Cells between the two sides of the widest hollow that shows this wall at the start.
+    pub hollow: u16,
+    /// Rows of cells that the mist covers at the bottom of a deadly hole.
+    pub mist: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -33,6 +41,16 @@ pub const BRIDGE: u8 = 3;
 pub const TOP: [i32; 2] = [6, 6];
 pub const UNDER: [i32; 2] = [4, 8];
 pub const SIDE: [i32; 2] = [2, 4];
+/// Hollows with fewer rows of cells are only dips in a surface.
+const DIP: usize = 8;
+/// Darker steps for the grass on the far rim of a hole, which nobody can stand on.
+const RIM_STEPS: i32 = 3;
+/// Cells by which the far rim rises above the near one at most.
+const RIM_RISE: i32 = 2;
+/// Rows by which the surface over a deadly hole can lie above its lower rim.
+const SLANT: i32 = 6;
+/// Steps of its ramp that the mist uses, above the darkest one.
+pub const MIST_STEPS: u8 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Side {
@@ -49,8 +67,49 @@ pub struct Grid {
     pub h: i32,
     pub now: Vec<u8>,
     pub start: Vec<u8>,
+    /// 1 where a hollow of the start shows the wall behind it, otherwise 0.
+    hollow: Vec<u8>,
     /// Distance to open air at the start of the level, in cells, up to 255.
     depth: Vec<u8>,
+    /// For each column, the first row from which a fall ends below the level. Holes that are in
+    /// `holes`, or that a bridge spans, are left out.
+    drops: Vec<i32>,
+    /// Cells that a walker can fall without harm. The game takes them from the simulation. Without
+    /// them, as in the previews, only a hole without a floor counts as deadly.
+    pub safe_fall: f32,
+    /// Width of the widest hollow.
+    widest: usize,
+    holes: Vec<Hole>,
+}
+
+/// A hole in which a walker that steps off its lower rim is lost.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hole {
+    pub columns: Range<i32>,
+    /// The highest row of ground on the lower rim.
+    pub top: i32,
+    /// For each column the row of its floor, or the height of the level if it has none.
+    floors: Vec<i32>,
+    /// The row of the lowest floor.
+    pub base: i32,
+    /// Liquid covers the floor, so there is no mist.
+    pub wet: bool,
+}
+
+impl Hole {
+    /// The row of the floor below a cell of the hole.
+    fn floor(&self, x: i32, y: i32) -> Option<i32> {
+        let inside = self.columns.contains(&x) && y >= self.top;
+        let floor = inside.then(|| self.floors[(x - self.columns.start) as usize]);
+        floor.filter(|floor| y < *floor)
+    }
+
+    fn holds(&self, other: &Hole) -> bool {
+        self.columns.start <= other.columns.start
+            && other.columns.end <= self.columns.end
+            && self.top <= other.top
+            && other.base <= self.base
+    }
 }
 
 impl Grid {
@@ -61,20 +120,31 @@ impl Grid {
             h,
             now: cells.clone(),
             start: cells.clone(),
+            hollow: cells.clone(),
             depth: cells,
+            drops: vec![h; w as usize],
+            safe_fall: f32::INFINITY,
+            widest: 0,
+            holes: vec![],
         }
     }
 
-    /// Measures the depth of every cell. Call it once, when the start is known.
-    /// Digging does not change it, so ground never changes its shade during play.
-    pub fn settle(&mut self) {
+    /// Finds the hollows, which are at most `hollow` cells wide, and measures the depth of every
+    /// cell. Call it once, when the start is known. Digging changes neither, so ground never
+    /// changes its shade during play.
+    pub fn settle(&mut self, hollow: u16) {
+        self.widest = usize::from(hollow);
+        self.find_hollows(self.widest);
+        self.find_drops();
         // Two passes over the neighbours, with 5 for a side and 7 for a corner.
         const FAR: u32 = 5 * 255;
         let (w, h) = (self.w, self.h);
         let mut far: Vec<u32> = self
             .start
             .iter()
-            .map(|m| if *m == AIR { 0 } else { FAR })
+            .zip(&self.hollow)
+            // The wall of a hollow is no open air, so the ground beside it is not lighter.
+            .map(|(m, wall)| if *m == AIR && *wall == 0 { 0 } else { FAR })
             .collect();
         for back in [false, true] {
             for i in 0..w * h {
@@ -94,6 +164,217 @@ impl Grid {
             }
         }
         self.depth = far.iter().map(|d| (d / 5).min(255) as u8).collect();
+    }
+
+    /// Finds the holes in which a fall is deadly, by the ground as it is now. Call it when `now`
+    /// has changed. Returns the columns that look different, which have to be drawn again from
+    /// top to bottom.
+    pub fn find_drops(&mut self) -> Vec<i32> {
+        let (mut holes, spanned) = self.find_holes();
+        for hole in &mut holes {
+            // Digging deeper does not dry it.
+            let before = self.holes.iter().find(|old| old.columns == hole.columns);
+            hole.wet = hole.base < self.h && before.is_some_and(|old| old.wet);
+        }
+        let mut changed: BTreeSet<i32> = BTreeSet::new();
+        for hole in holes.iter().filter(|hole| !self.holes.contains(hole)) {
+            changed.extend(hole.columns.clone());
+        }
+        for hole in self.holes.iter().filter(|hole| !holes.contains(hole)) {
+            changed.extend(hole.columns.clone());
+        }
+        for x in 0..self.w {
+            let known = |columns: &Range<i32>| columns.contains(&x);
+            let first = if spanned
+                .iter()
+                .chain(holes.iter().map(|h| &h.columns))
+                .any(known)
+            {
+                self.h
+            } else {
+                (0..self.h)
+                    .rev()
+                    .find(|y| self.ground(x, *y))
+                    .map_or(0, |y| y + 1)
+            };
+            let old = &mut self.drops[x as usize];
+            if *old != first {
+                *old = first;
+                changed.insert(x);
+            }
+        }
+        self.holes = holes;
+        changed.into_iter().collect()
+    }
+
+    pub fn holes(&self) -> &[Hole] {
+        &self.holes
+    }
+
+    /// Notes which holes have liquid on their floor. Returns the columns that look different.
+    pub fn flood(&mut self, wet: impl Fn(&Hole) -> bool) -> Vec<i32> {
+        let mut changed = vec![];
+        for hole in &mut self.holes {
+            let now = hole.base < self.h && wet(hole);
+            if hole.wet != now {
+                hole.wet = now;
+                changed.extend(hole.columns.clone());
+            }
+        }
+        changed
+    }
+
+    /// Ground that carries for good. A bridge does not.
+    fn ground(&self, x: i32, y: i32) -> bool {
+        matches!(self.now(x, y), DIGGABLE | SOLID)
+    }
+
+    /// The deadly holes, and the columns of those that a bridge spans.
+    fn find_holes(&self) -> (Vec<Hole>, Vec<Range<i32>>) {
+        let (mut holes, mut spanned): (Vec<Hole>, Vec<Range<i32>>) = (vec![], vec![]);
+        let w = self.w as usize;
+        let solid = |cell: u8| matches!(cell, DIGGABLE | SOLID);
+        for (y, row) in self.now.chunks(w).enumerate().skip(1) {
+            let above = &self.now[(y - 1) * w..y * w];
+            let mut left: Option<usize> = None;
+            for x in (0..w).filter(|x| solid(row[*x])) {
+                let side = left.replace(x);
+                let Some(a) = side
+                    .map(|x| x + 1)
+                    .filter(|a| x > *a && x - a <= self.widest)
+                else {
+                    continue;
+                };
+                // Only from a surface can a walker step off.
+                let steps = [!solid(above[a - 1]), !solid(above[x])];
+                if steps == [false; 2] {
+                    continue;
+                }
+                let columns = a as i32..x as i32;
+                let Some(hole) = self.deadly(columns.clone(), y as i32, steps) else {
+                    continue;
+                };
+                if holes.iter().any(|known| known.holds(&hole)) || spanned.contains(&columns) {
+                    continue;
+                }
+                if self.spanned(&hole) {
+                    spanned.push(columns);
+                } else {
+                    holes.push(hole);
+                }
+            }
+        }
+        (holes, spanned)
+    }
+
+    /// The hole between two sides, if a walker that steps off one of them is lost.
+    fn deadly(&self, columns: Range<i32>, top: i32, steps: [bool; 2]) -> Option<Hole> {
+        let floor = |x: i32| (top..self.h).find(|y| self.ground(x, *y)).unwrap_or(self.h);
+        // It falls straight down beside the edge, until something carries one of its feet.
+        let near = |x: [i32; 2]| {
+            let near = x.into_iter().filter(|x| columns.contains(x));
+            near.map(floor).min().unwrap_or(top)
+        };
+        let lands = [
+            near([columns.start, columns.start + 1]),
+            near([columns.end - 1, columns.end - 2]),
+        ];
+        let lost = |row: i32| row == self.h || (row - top) as f32 > self.safe_fall;
+        if !(0..2).any(|i| steps[i] && lost(lands[i])) {
+            return None;
+        }
+        let floors: Vec<i32> = columns.clone().map(floor).collect();
+        let base = floors.iter().copied().max()?;
+        Some(Hole {
+            columns,
+            top,
+            floors,
+            base,
+            wet: false,
+        })
+    }
+
+    /// A bridge covers every column of the hole. It rises by less than its length.
+    fn spanned(&self, hole: &Hole) -> bool {
+        let highest = (hole.top - hole.columns.len() as i32).max(0);
+        hole.columns
+            .clone()
+            .zip(&hole.floors)
+            .all(|(x, floor)| (highest..*floor).any(|y| self.now(x, y) == BRIDGE))
+    }
+
+    /// The row where a deadly fall from this cell ends, unless liquid covers it.
+    fn mist_from(&self, x: i32, y: i32) -> Option<i32> {
+        if let Some(hole) = self.holes.iter().find(|hole| hole.floor(x, y).is_some()) {
+            return (!hole.wet).then_some(hole.base);
+        }
+        let open = (0..self.w).contains(&x) && y < self.h && y >= self.drops[x as usize];
+        open.then_some(self.h)
+    }
+
+    /// The far rim whose highest cell is here belongs to a deadly hole. The surface can be a
+    /// little higher there than on the lower rim.
+    fn bare_rim(&self, x: i32, first: i32) -> bool {
+        let below = |hole: &Hole| hole.floor(x, first.max(hole.top)).is_some();
+        self.holes
+            .iter()
+            .any(|hole| hole.top <= first + SLANT && below(hole))
+            || (0..self.w).contains(&x) && first >= self.drops[x as usize]
+    }
+
+    /// Marks the air of each row that has ground on both sides, close enough together.
+    fn find_hollows(&mut self, most: usize) {
+        self.hollow.fill(0);
+        let w = self.w as usize;
+        for (row, marks) in self.start.chunks(w).zip(self.hollow.chunks_mut(w)) {
+            let mut left: Option<usize> = None;
+            for x in (0..w).filter(|x| row[*x] != AIR) {
+                if let Some(first) = left.map(|x| x + 1).filter(|first| x - first <= most) {
+                    marks[first..x].fill(1);
+                }
+                left = Some(x);
+            }
+        }
+        self.forget_dips();
+    }
+
+    /// Forgets hollows that are only dips in a surface. The grass in front hides their floor, so
+    /// their wall would be a dark strip without a meaning.
+    fn forget_dips(&mut self) {
+        let (w, len) = (self.w as usize, self.hollow.len());
+        let mut seen = vec![false; len];
+        for first in 0..len {
+            if self.hollow[first] == 0 || seen[first] {
+                continue;
+            }
+            seen[first] = true;
+            let (mut found, mut next) = (vec![first], 0);
+            while let Some(&i) = found.get(next) {
+                next += 1;
+                let beside = [
+                    (i % w > 0).then(|| i - 1),
+                    (i % w + 1 < w).then_some(i + 1),
+                    i.checked_sub(w),
+                    Some(i + w).filter(|i| *i < len),
+                ];
+                for i in beside.into_iter().flatten() {
+                    if self.hollow[i] != 0 && !seen[i] {
+                        seen[i] = true;
+                        found.push(i);
+                    }
+                }
+            }
+            // The search starts in the highest row.
+            let lowest = found.iter().map(|i| i / w).max().unwrap_or(0);
+            if lowest - first / w + 1 < DIP {
+                found.into_iter().for_each(|i| self.hollow[i] = 0);
+            }
+        }
+    }
+
+    /// Air here shows the wall behind the ground.
+    fn has_wall(&self, x: i32, y: i32) -> bool {
+        self.start(x, y) == DIGGABLE || self.at(&self.hollow, x, y) != 0
     }
 
     fn at(&self, cells: &[u8], x: i32, y: i32) -> u8 {
@@ -138,6 +419,8 @@ pub struct GroundArt {
     pub bare: Strips,
     /// For each number, the next darker number of its ramp.
     pub shade: Vec<u8>,
+    /// The ramp of the mist, which does not cycle.
+    pub mist: Span,
     pub look: Ground,
 }
 
@@ -250,11 +533,20 @@ impl GroundArt {
         if material == BRIDGE {
             return (n, None);
         }
-        let every = self.look.shade_every;
-        let most = i32::from(self.look.shade_steps);
-        let depth = g.at(&g.depth, cx, cy);
-        let steps = (f32::from(depth) / every + dither(x, y) - 0.5).floor() as i32;
-        (self.darker(n, steps.clamp(0, most)), None)
+        let mut steps = self.shade_steps(g, x, y);
+        if material == SOLID {
+            // Masonry is dark already. One step more, and its stones cannot be told apart.
+            steps = steps.min(1);
+        }
+        (self.darker(n, steps), None)
+    }
+
+    /// Darker steps of ground so far below the surface.
+    fn shade_steps(&self, g: &Grid, x: i32, y: i32) -> i32 {
+        let k = self.scale;
+        let depth = g.at(&g.depth, x.div_euclid(k), y.div_euclid(k));
+        let steps = f32::from(depth) / self.look.shade_every + dither(x, y) - 0.5;
+        (steps.floor() as i32).clamp(0, i32::from(self.look.shade_steps))
     }
 
     fn air(
@@ -304,12 +596,72 @@ impl GroundArt {
                 }
             }
         }
-        // A dark wall where ground has been removed.
-        if g.start(cx, cy) == DIGGABLE {
+        if let Some(n) = self.mist(g, x, y) {
+            return (n, None);
+        }
+        if let Some(n) = self.far_rim(g, x, y) {
+            return (n, None);
+        }
+        // A dark wall where ground has been removed, and behind a hollow of the start.
+        if g.has_wall(cx, cy) {
             let n = self.diggable.tile(x, y);
-            return (self.darker(n, i32::from(self.look.back_steps)), None);
+            let steps = i32::from(self.look.back_steps) + self.shade_steps(g, x, y);
+            return (self.darker(n, steps), None);
         }
         (0, None)
+    }
+
+    /// Faint mist at the bottom of a deadly hole. It thins out upwards in uneven wisps
+    /// and never has a line, so that it looks neither like water nor like ground.
+    fn mist(&self, g: &Grid, x: i32, y: i32) -> Option<u8> {
+        let k = self.scale;
+        let bottom = g.mist_from(x.div_euclid(k), y.div_euclid(k))?;
+        if self.look.mist == 0 {
+            return None;
+        }
+        // 0 at its upper end, 1 at the lowest floor.
+        let rows = f32::from(self.look.mist) * k as f32;
+        let thick = 1.0 - ((bottom * k - y) as f32 - 0.5) / rows;
+        let (fx, fy) = (x as f32, y as f32);
+        let wisps = (fx / 9.7 + fy / 5.3).sin() + (fx / 17.0 - fy / 7.9).sin();
+        let most = f32::from(MIST_STEPS);
+        let steps = (thick + 0.13 * wisps) * most + dither(x, y) - 0.5;
+        let step = steps.floor().clamp(0.0, most) as u8;
+        (step > 0).then(|| self.mist.0 + step.min(self.mist.1 - 1))
+    }
+
+    /// The upper end of the wall, as the far side of the hole: uneven, with dark grass.
+    fn far_rim(&self, g: &Grid, x: i32, y: i32) -> Option<u8> {
+        let k = self.scale;
+        let (cx, cy) = (x.div_euclid(k), y.div_euclid(k));
+        // The highest cell of the wall, if it is near and open.
+        let first = (cy - TOP[1]..=cy + TOP[0] + RIM_RISE).find(|&row| {
+            g.has_wall(cx, row) && !g.has_wall(cx, row - 1) && g.start(cx, row - 1) == AIR
+        })?;
+        if (first.min(cy)..=first.max(cy)).any(|row| g.now(cx, row) != AIR) {
+            return None;
+        }
+        let deadly = g.bare_rim(cx, first);
+        // Slow waves of different length, so that the rim does not look built.
+        let wave = |every: f32| (x as f32 / every).sin();
+        let rise = (wave(7.3) + wave(11.9) + wave(23.0) + 3.0) / 6.0 * (RIM_RISE * k) as f32;
+        let row = y - first * k + rise.round() as i32;
+        // Moved, so that the grass does not repeat that of the near side.
+        let n = match deadly {
+            // Nobody survives the step, so no grass invites it.
+            true => 0,
+            false => self.grown[0].get_across(x + 53, TOP[0] * k + row),
+        };
+        // Flowers have no darker step, and would shine in front of the dark.
+        let flower = row < 0 && self.darker(n, 1) == n;
+        match if flower { 0 } else { n } {
+            0 if row >= 0 && !g.has_wall(cx, cy) => {
+                let n = self.diggable.tile(x, y);
+                Some(self.darker(n, i32::from(self.look.back_steps)))
+            }
+            0 => None,
+            n => Some(self.darker(n, RIM_STEPS)),
+        }
     }
 
     pub fn paint(&self, to: &mut Image, g: &Grid, x0: i32, y0: i32) {
@@ -405,6 +757,53 @@ impl Canvas {
     }
 }
 
+/// The first row of the liquid that starts at `y`. Where the liquid above it ends at most
+/// `small` rows higher, with nothing solid between them, both are one run, and the upper one is
+/// taken off the list.
+fn join(
+    c: &mut Canvas,
+    x: usize,
+    y: usize,
+    small: usize,
+    blocked: &impl Fn(i32, i32) -> bool,
+) -> usize {
+    let above = c.runs[c.columns[x]..].last().copied();
+    let near = above.filter(|run| {
+        y - run.end <= small && !(run.end..y).any(|row| blocked(x as i32, row as i32))
+    });
+    if near.is_some() {
+        c.runs.pop();
+    }
+    near.map_or(y, |run| run.first)
+}
+
+/// Fills dents of one pixel in a surface, at most two cells wide. Without this the surface line
+/// of drops in even rows is dotted.
+fn level_notches(c: &mut Canvas, small: usize, blocked: &impl Fn(i32, i32) -> bool) {
+    let mut dents = vec![];
+    for x in 0..c.w {
+        let higher = |columns: std::ops::Range<usize>, row: usize| {
+            let runs = &c.runs[c.columns[columns.start]..c.columns[columns.end]];
+            runs.iter().any(|run| run.top == Some(row))
+        };
+        for i in c.columns[x]..c.columns[x + 1] {
+            let Some(row) = c.runs[i].top.and_then(|top| top.checked_sub(1)) else {
+                continue;
+            };
+            let left = higher(x.saturating_sub(small)..x, row);
+            let right = higher(x + 1..(x + 1 + small).min(c.w), row);
+            if left && right && !blocked(x as i32, row as i32) {
+                dents.push(i);
+            }
+        }
+    }
+    for i in dents {
+        let run = &mut c.runs[i];
+        run.first -= 1;
+        run.top = Some(run.first);
+    }
+}
+
 impl LiquidArt {
     /// Adds the disc of each drop: its density, and its density times its speed.
     fn spread(&self, c: &mut Canvas, drops: &[Particle]) {
@@ -451,9 +850,11 @@ impl LiquidArt {
     /// Finds the liquid of each column and the row of the surface above it. Only air above
     /// liquid makes a surface, and a gap of up to `GAP` cells below ground is not air. Liquid
     /// under ground or under a body takes the surface of the liquid beside it, so an overhang
-    /// inside a pool has no surface of its own.
+    /// inside a pool has no surface of its own. A gap of one cell between drops is not air
+    /// either: resting drops touch there, and each would get a surface line of its own.
     fn surfaces(&self, c: &mut Canvas, blocked: &impl Fn(i32, i32) -> bool) {
         let gap = GAP as usize * self.scale as usize;
+        let small = self.scale as usize;
         let across = c.w.div_ceil(BLOCK);
         c.runs.clear();
         c.columns.clear();
@@ -471,7 +872,7 @@ impl LiquidArt {
                         && c.sum[y * c.w + x] >= self.look.threshold
                         && !blocked(x as i32, y as i32);
                     match (wet, open) {
-                        (true, None) => open = Some(y),
+                        (true, None) => open = Some(join(c, x, y, small, blocked)),
                         (false, Some(first)) => {
                             c.runs.push(Run {
                                 first,
@@ -499,6 +900,7 @@ impl LiquidArt {
             }
         }
         c.columns.push(c.runs.len());
+        level_notches(c, small, blocked);
         for back in [false, true, false] {
             for x in 0..c.w {
                 let x = if back { c.w - 1 - x } else { x };

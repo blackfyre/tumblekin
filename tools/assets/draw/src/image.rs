@@ -39,6 +39,11 @@ impl Image {
         self.px[y * self.w + x]
     }
 
+    /// The pixel of a strip that repeats only from left to right.
+    pub fn get_across(&self, x: i32, y: i32) -> u8 {
+        self.get(x.rem_euclid(self.w as i32), y)
+    }
+
     pub fn fill(&mut self, x: i32, y: i32, w: i32, h: i32, n: u8) {
         for j in y..y + h {
             for i in x..x + w {

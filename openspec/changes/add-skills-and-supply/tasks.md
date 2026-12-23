@@ -1,15 +1,15 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`.
+The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Do not archive this change before `refine-lantern-falls-art` is archived: see "Archive order" in `proposal.md`. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`.
 
 ## 1. Swim, with tiring
 
 - [x] 1.1 Try in a test whether a swimming body holds 15 cells per second in calm liquid and gets out at a bank 4 cells high; verify with 10 starting places, and stop and report if fewer than 9 succeed. Done on 23 December 2026: 10 of 10. The code is a trial outside the project, so nothing of Swim is built. Results: "The Swim trial" in `design.md`
-- [ ] 1.2 Add learnt skills and Swim; verify with tests for every scenario of "Skill assignment" and "Swim"
-- [ ] 1.3 Add tiring; verify with tests for every scenario of "Tiring", "Drowning", "Sandbox contents" and "The catapult always winds itself again"
-- [ ] 1.4 Play the recorded solution of the practice level; verify that at least 10 walkers are rescued, or record it again
-- [ ] 1.5 Draw the pictures in all sets, the icon and the sign for Swim; verify with `build`, `check` and `preview` of the asset tool
-- [ ] 1.6 Add the button, the key, the help line, the picture of tiring and the sign; verify with tests for every scenario of "Learnt skills can be seen" and "Tiring can be seen"
+- [ ] 1.2 Add learnt skills and Swim; verify with tests for every scenario of "Skill assignment" and "Swim". Swim is built. Scenarios that need another new skill wait for it. Also verify with tests for both scenarios of "Swimmers and liquid" in `liquid-dynamics`, which are missing
+- [ ] 1.3 Add tiring; verify with tests for every scenario of "Tiring", "Drowning", "Sandbox contents" and "The catapult always winds itself again". Built. "Drop from the ledge" is tested without Soft landing, which it also names
+- [x] 1.4 Play the recorded solution of the practice level; verify that at least 10 walkers are rescued, or record it again. Done on 23 December 2026: it rescues 15, so it was not recorded again
+- [x] 1.5 Draw the pictures in all sets, the icon and the sign for Swim; verify with `build`, `check` and `preview` of the asset tool. Drawn on 23 December 2026
+- [ ] 1.6 Add the button, the key, the help line, the picture of tiring and the sign; verify with tests for every scenario of "Learnt skills can be seen" and "Tiring can be seen". Built. "Highlighted walker" is tested with Swim alone and waits for Climb
 - [ ] 1.7 Add the start option and `trial-swim`, first without numbers; verify with tests for every scenario of "Trial levels" that does not need the supply
 - [ ] 1.8 Get the line on tiring for `docs/story/shiba.md` from the story writer; verify that it contradicts no rule here
 - [ ] 1.9 (boss) Play `trial-swim` and the practice pool, and judge the 10 seconds; verify that the answer and its date are recorded
@@ -19,7 +19,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 - [ ] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up"
 - [ ] 2.2 Show the numbers; verify with tests for every scenario of "Numbers can be seen", and with a greyscale screenshot
 - [ ] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`
-- [ ] 2.4 Lay out the strip, after round 3 of `refine-lantern-falls-art`; verify with tests for every scenario of "Controls stay in view", with 24 controls at 960 and 1,720 art pixels
+- [ ] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 3 of `refine-lantern-falls-art`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels
 - [ ] 2.5 Hand the section "Stepping with a gamepad" to whoever carries `add-gamepad-controls`; verify that its specification has the additions, or that the producer has recorded why not
 - [ ] 2.6 (boss) Play `trial-swim` with its numbers, and end it with Clear all; verify that the answer and its date are recorded
 

@@ -16,7 +16,7 @@ at = [300, -4]
 
 [[place]]
 asset = "scenery.tree"
-at = [246, 298]
+at = [270, 298]
 
 [[place]]
 asset = "scenery.branch"
@@ -36,11 +36,11 @@ at = [120, 293]
 
 [[place]]
 asset = "scenery.lantern-post"
-at = [284, 302]
+at = [326, 302]
 
 [[place]]
 asset = "scenery.signpost"
-at = [262, 301]
+at = [299, 301]
 
 [[place]]
 asset = "scenery.lantern-post"
@@ -81,6 +81,21 @@ front = true
 [[place]]
 asset = "scenery.boulder"
 at = [400, 301]
+
+# Low pieces where the crowd waits: none is higher than 12 cells, and all stand behind the walkers.
+# The mushrooms keep away from the catapult's bucket: there they look like walkers.
+[[place]]
+asset = "scenery.fern"
+at = [354, 301]
+frame = 1
+
+[[place]]
+asset = "scenery.mushrooms"
+at = [378, 301]
+
+[[place]]
+asset = "scenery.flowers"
+at = [434, 301]
 
 [[place]]
 asset = "scenery.reeds"

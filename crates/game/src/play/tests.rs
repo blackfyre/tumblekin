@@ -4,22 +4,23 @@
 use super::*;
 use crate::camera::STRIP;
 use crate::library::{BUILD_COMMAND, Place};
+use crate::menu::Entry;
 use crate::painter::Painter;
 use crate::scenery;
 use crate::strip::tests::Seen;
 use sim::Material::{Earth, Rock};
 use sim::lattice;
 
-const TICK: f64 = 1.0 / 60.0;
-const SIZE: [usize; 2] = [1720, 720];
+pub const TICK: f64 = 1.0 / 60.0;
+pub const SIZE: [usize; 2] = [1720, 720];
 
-fn library(walkers: Option<&str>) -> Library {
+pub fn library(walkers: Option<&str>) -> Library {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/build");
     Library::open(&folder, walkers).unwrap_or_else(|e| panic!("{e}"))
 }
 
 /// A folder of its own for each test. Only saving creates it.
-fn folder(name: &str) -> PathBuf {
+pub fn folder(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("tumblekin-game-{name}-{}", std::process::id()))
 }
 
@@ -32,11 +33,11 @@ fn with(library: Library, level: Level) -> Game {
     game
 }
 
-fn game(level: Level) -> Game {
+pub fn game(level: Level) -> Game {
     with(library(None), level)
 }
 
-fn run(game: &mut Game, ticks: u32) {
+pub fn run(game: &mut Game, ticks: u32) {
     assert!(!game.paused, "it would never end");
     let end = game.sim.tick() + ticks;
     while game.sim.tick() < end {
@@ -44,7 +45,7 @@ fn run(game: &mut Game, ticks: u32) {
     }
 }
 
-fn picture(game: &mut Game) -> Image {
+pub fn picture(game: &mut Game) -> Image {
     let mut picture = Image::new(SIZE[0], SIZE[1]);
     game.paint(&mut picture);
     picture
@@ -63,11 +64,19 @@ fn point_at(game: &mut Game, at: Vector) {
     point(game, pixel);
 }
 
-fn click(game: &mut Game) {
+pub fn click(game: &mut Game) {
     game.click(SIZE.map(|v| v as i32));
 }
 
-fn click_button(game: &mut Game, button: Button) {
+/// Clicks an entry on the open page of the menu.
+pub fn click_entry(game: &mut Game, entry: Entry) {
+    let size = SIZE.map(|v| v as i32);
+    let menu = game.menu.as_ref().expect("the menu is open");
+    game.point(Some(menu.middle(entry, size)));
+    click(game);
+}
+
+pub fn click_button(game: &mut Game, button: Button) {
     game.point(Some(button.place(SIZE.map(|v| v as i32))));
     click(game);
 }
@@ -90,14 +99,18 @@ fn meadow() -> Level {
 // ── The picture does not affect the simulation ──────────────────────────
 
 /// "Same action, different camera", "Another walker set", "Different colourway" and "Different
-/// cycle speeds": four games get the same commands at the same places for 3,600 ticks.
+/// cycle speeds", and "Same simulation" of `Back of a hollow`: four games get the same commands at
+/// the same places for 3,600 ticks.
 #[test]
 fn presentation_does_not_affect_the_simulation() {
+    let mut without_hollows = library(None);
+    assert!(without_hollows.ground.look.hollow > 0);
+    without_hollows.ground.look.hollow = 0;
     let mut games = [
         game(Level::sandbox()),
         game(Level::sandbox()),
         with(library(Some("newts")), Level::sandbox()),
-        game(Level::sandbox()),
+        with(without_hollows, Level::sandbox()),
     ];
     games[1].camera.fit([2560, 1440]);
     games[1].camera.at = [500, 300];
@@ -343,6 +356,7 @@ fn every_command_with_the_mouse() {
         (walker.state, game.sim.walker_pose(walker).translation)
     };
     for (button, skill) in [
+        (Button::Swim, State::Walk),
         (Button::Block, State::Block),
         (Button::Dig, State::Dig { worked: 0 }),
     ] {
@@ -365,6 +379,7 @@ fn every_command_with_the_mouse() {
             assert_eq!(walker(&game, 0).0, State::Walk, "a second click releases");
         }
     }
+    assert!(game.sim.walkers()[0].can_swim());
     click_button(&mut game, Button::Spawn);
     run(&mut game, 60);
     assert_eq!(game.sim.walkers().len(), 2);
@@ -403,14 +418,16 @@ fn every_command_with_the_mouse() {
     assert_eq!(game.sim.tick(), tick + 1);
     click_button(&mut game, Button::Resume);
     run(&mut game, 1);
-    click_button(&mut game, Button::Save);
+    click_button(&mut game, Button::Menu);
+    click_entry(&mut game, Entry::Save);
     assert_eq!(game.message(), Some("Saved: session-0001.replay"));
-    click_button(&mut game, Button::Open);
+    click_entry(&mut game, Entry::Newest);
     // The recording's level is one of the test, so the game does not know it.
     assert_eq!(
         game.message(),
         Some("This replay is for a level that this game does not have.")
     );
+    click_entry(&mut game, Entry::Return);
     click_button(&mut game, Button::Reset);
     assert_eq!(game.sim.tick(), 0);
     fs::remove_dir_all(replays).unwrap();
@@ -552,7 +569,7 @@ fn strip_can_be_read_at_every_size() {
         assert_eq!(seen.sign(), Sign::Limit);
         assert_eq!(seen.counts(), ["100", "000", "000"], "{window:?}");
         assert_eq!(seen.button(Button::Spawn), (Look::Unavailable, true));
-        assert_eq!(seen.button(Button::Open), (Look::Idle, false));
+        assert_eq!(seen.button(Button::Menu), (Look::Idle, false));
 
         game.refuse(
             "This replay is for a level that this game does not have.",
@@ -736,6 +753,122 @@ fn highlighted_walker_receives_the_skill() {
     assert_eq!(blocking, [false, false, true], "{:?}", game.message());
 }
 
+/// Whether the picture shows a sprite over this walker, so many cells above its middle.
+fn over(game: &mut Game, walker: u32, sprite: &str, height: f32) -> bool {
+    let shown = picture(game);
+    let found = game.sim.walkers().iter().find(|w| w.id == walker).unwrap();
+    let above = game.sim.walker_pose(found).translation + Vector::new(0.0, height);
+    let pixel = game.camera.pixel(above);
+    let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+    Seen(&shown, &game.library).sprite(sprite, 0, at)
+}
+
+/// "Who can swim": 5 of 30 can. The signs go when another skill is selected.
+#[test]
+fn swimmers_carry_a_sign_while_swim_is_selected() {
+    let mut level = meadow();
+    level.walkers = (0..30)
+        .map(|i| Vector::new(20.0 + 12.0 * i as f32, 64.0))
+        .collect();
+    level.catapult = None;
+    let mut game = game(level);
+    let swimmers = [0, 7, 8, 20, 29];
+    for walker in swimmers {
+        let skill = Skill::Swim;
+        game.act(Action::Assign { walker, skill });
+    }
+    run(&mut game, 5);
+    let signed = |game: &mut Game| -> Vec<u32> {
+        let ids = 0..30;
+        ids.filter(|id| over(game, *id, "marker.swim", 7.5))
+            .collect()
+    };
+    assert!(signed(&mut game).is_empty());
+    game.command(Command::Press(Button::Swim));
+    assert_eq!(signed(&mut game), swimmers);
+    game.command(Command::Press(Button::Dig));
+    assert!(signed(&mut game).is_empty());
+}
+
+/// "Highlighted walker", as far as there are learnt skills: its marker and its sign stand over
+/// each other, and differ in a greyscale picture, whatever is selected.
+#[test]
+fn highlighted_walker_shows_what_it_has_learnt() {
+    let mut game = game(meadow());
+    run(&mut game, 5);
+    game.command(Command::Choose { back: false });
+    assert!(over(&mut game, 0, "marker.walker", 7.5));
+    assert!(!over(&mut game, 0, "marker.swim", 7.5 + MARKER));
+    game.command(Command::Press(Button::Swim));
+    game.command(Command::Use);
+    run(&mut game, 1);
+    for button in [Button::Swim, Button::Dig] {
+        game.command(Command::Press(button));
+        assert!(over(&mut game, 0, "marker.walker", 7.5));
+        assert!(over(&mut game, 0, "marker.swim", 7.5 + MARKER));
+    }
+    // The second time changes nothing, and the player learns why.
+    game.command(Command::Press(Button::Swim));
+    game.command(Command::Use);
+    run(&mut game, 1);
+    assert_eq!(game.message(), Some("Swim: that walker can swim already."));
+    let grey = |game: &Game, name: &str| -> Vec<Option<f32>> {
+        let (art, colours) = (&game.library.sprite(name).frames[0].art, game.colours());
+        let grey = |n: &u8| (*n != 0).then(|| palette::luminance(colours[usize::from(*n)]));
+        art.px.iter().map(grey).collect()
+    };
+    let [a, b] = ["marker.walker", "marker.swim"].map(|name| grey(&game, name));
+    let different = a.iter().zip(&b).filter(|(a, b)| a != b).count();
+    assert!(different * 4 > a.len(), "{different} of {}", a.len());
+}
+
+/// "Last three seconds": floating, then tired after 420 ticks, then swimming. Without Swim the
+/// walker is lost, with the picture of a loss in liquid.
+#[test]
+fn tiring_can_be_seen() {
+    for saved in [true, false] {
+        let mut level = Level::empty("pool", 1024, 512);
+        level.ground = vec![
+            (0..1024, 0..64, Rock),
+            (0..100, 64..200, Rock),
+            (300..1024, 64..200, Rock),
+        ];
+        level.liquid = lattice(Vector::new(100.0, 64.0), 100, 30);
+        level.walkers = vec![Vector::new(200.0, 126.0)];
+        let mut game = game(level);
+        let shows = |game: &mut Game, name: &str| {
+            let shown = picture(game);
+            let walker = &game.sim.walkers()[0];
+            let pixel = game.camera.pixel(game.sim.walker_pose(walker).translation);
+            let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+            let frames = game.library.sprite(name).frames.len();
+            let seen = Seen(&shown, &game.library);
+            (0..frames).any(|frame| seen.sprite(name, frame, at))
+        };
+        while game.sim.walkers()[0].tired < 419 {
+            run(&mut game, 1);
+            assert!(!game.sim.walkers()[0].is_tired());
+        }
+        assert!(!shows(&mut game, "walker.tired") && !shows(&mut game, "walker.swim"));
+        run(&mut game, 1);
+        assert!(shows(&mut game, "walker.tired"));
+        if saved {
+            game.command(Command::Choose { back: false });
+            game.command(Command::Press(Button::Swim));
+            game.command(Command::Use);
+            run(&mut game, 30);
+            game.command(Command::Leave);
+            assert!(shows(&mut game, "walker.swim"));
+            assert!(!shows(&mut game, "walker.tired"));
+        } else {
+            run(&mut game, 180);
+            assert_eq!(game.sim.lost(), 1);
+            let ghosts: Vec<&str> = game.ghosts.iter().map(|ghost| ghost.asset).collect();
+            assert_eq!(ghosts, ["walker.lost-in-water"]);
+        }
+    }
+}
+
 /// Every refusal has a text that the panel shows completely, and a sign beside it. "Walker
 /// limit", "Refused assignment" and "Below the surface" look different without colour.
 #[test]
@@ -757,7 +890,7 @@ fn refusals_are_told() {
         },
         Action::Release { walker: 0 },
     ];
-    let assign = [Skill::Dig, Skill::Bridge, Skill::Block];
+    let assign = [Skill::Dig, Skill::Bridge, Skill::Block, Skill::Swim];
     let assign = assign.map(|skill| Action::Assign { walker: 0, skill });
     for action in actions.into_iter().chain(assign) {
         for refusal in [
@@ -861,7 +994,7 @@ fn replays() {
     let mut game = game(Level::sandbox());
     let replays = folder("replays");
     game.replays.clone_from(&replays);
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     assert_eq!(game.message(), Some("There is no saved replay."));
     let mut hashes = vec![];
     for tick in 0..200 {
@@ -874,9 +1007,9 @@ fn replays() {
         run(&mut game, 1);
         hashes.push(game.sim.hash());
     }
-    game.command(Command::Press(Button::Save));
+    game.command(Command::Save);
     let path = replays.join("session-0001.replay");
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     for hash in &hashes {
         assert!(game.playback.is_some());
         run(&mut game, 1);
@@ -897,7 +1030,7 @@ fn replays() {
     let walkers = game.sim.walkers().len();
     assert_eq!(walkers, 4, "three from the replay and the new one");
     let end = game.sim.hash();
-    game.command(Command::Press(Button::Save));
+    game.command(Command::Save);
     game.open(&replays.join("session-0002.replay"));
     run(&mut game, 101);
     assert_eq!(game.sim.hash(), end);
@@ -915,7 +1048,7 @@ fn replays() {
 
     // "Save fails": the folder's place is taken by a file.
     game.replays = path;
-    game.command(Command::Press(Button::Save));
+    game.command(Command::Save);
     let message = game.message.as_ref().unwrap();
     assert!(message.text.starts_with("Not saved: "), "{}", message.text);
     assert!(message.sign == Sign::Refused && strip::tests::fits(&message.text));
@@ -935,21 +1068,21 @@ fn opening_a_replay_saves_the_session_first() {
         run(game, 30);
     };
     spawn(&mut game);
-    game.command(Command::Press(Button::Save));
+    game.command(Command::Save);
     let first = game.recording.clone();
     // Nothing new since: the file is not written twice.
     run(&mut game, 30);
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     assert_eq!((files(), game.message()), (1, None));
     assert_eq!(game.playback.as_ref(), Some(&first));
     // Also not when one replay follows another.
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     assert_eq!(files(), 1);
 
     game.command(Command::Leave);
     spawn(&mut game);
     let second = game.recording.clone();
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     assert_eq!(
         game.message(),
         Some("Your session was saved: session-0002.replay")
@@ -1001,7 +1134,7 @@ fn which_replays_are_played() {
     write("session-0001.replay", 7, None, 10);
     write("session-0002.replay", 1, None, 200);
     write("session-0003.replay", 2, None, 100);
-    game.command(Command::Press(Button::Open));
+    game.command(Command::Open);
     assert_eq!(game.playback.as_ref().map(|p| p.seed), Some(7));
     assert_eq!(game.recording.seed, 7);
     run(&mut game, 1);
@@ -1015,7 +1148,7 @@ fn which_replays_are_played() {
     let other = write("other.replay", 0, Some("another build"), 0);
     for by_key in [false, true] {
         if by_key {
-            game.command(Command::Press(Button::Open));
+            game.command(Command::Open);
         } else {
             game.open(&other);
         }
@@ -1387,6 +1520,99 @@ fn missing_library() {
     assert!(error.contains(BUILD_COMMAND), "{error}");
 }
 
+/// "Hollow below the ledge": the background ends at the lower rim of the hollow.
+#[test]
+fn background_ends_at_the_rim_of_the_hollow() {
+    let mut game = game(Level::sandbox());
+    game.camera.at = [300, 360];
+    let before = picture(&mut game);
+    // Another background shows where the background is.
+    for layer in &mut game.library.layers {
+        layer.art.px.iter_mut().for_each(|n| *n = 200 + *n % 2);
+    }
+    game.painter = Painter::new(&game.library, &game.sim);
+    let after = picture(&mut game);
+    let terrain = game.sim.terrain();
+    let rim = |x: i32| (0..300).rev().find(|y| terrain.solid(x, *y)).unwrap() + 1;
+    let lower = rim(176).min(rim(226));
+    let mut seen = [0; 2];
+    for x in 180..222 {
+        let floor = rim(x);
+        for y in floor..lower + 20 {
+            let [i, j] = [2 * x - 300, 2 * (511 - y) - 360];
+            let shows = (0..4).any(|k| {
+                let at = [i + k % 2, j + k / 2];
+                before.get(at[0], at[1]) != after.get(at[0], at[1])
+            });
+            // Grass and the great tree can hide the background above the rim.
+            assert!(!shows || y >= lower, "{x}, {y}");
+            seen[usize::from(y >= lower)] += i32::from(shows || y < lower);
+        }
+    }
+    assert!(seen[0] > 500 && seen[1] > 500, "{seen:?}");
+}
+
+/// "Scroll sideways": the near layer lies between the others and the level, and nothing moves
+/// while the camera stands still.
+#[test]
+fn near_layer_moves_between_the_background_and_the_level() {
+    let mut game = game(Level::sandbox());
+    // One line for each layer, in the colours of the lake, which only the layers use.
+    for (i, layer) in game.library.layers.iter_mut().enumerate() {
+        let w = layer.art.w;
+        let empty = if i == 0 { 24 } else { 0 };
+        let line = |at| {
+            if at % w == 900 + 10 * i {
+                160 + i as u8
+            } else {
+                empty
+            }
+        };
+        layer.art.px = (0..layer.art.px.len()).map(line).collect();
+    }
+    let lines = |game: &mut Game, x: i32| {
+        game.camera.at = [x, 119];
+        game.painter = Painter::new(&game.library, &game.sim);
+        let picture = picture(game);
+        [160, 161, 162].map(|n| {
+            let at = picture.px.iter().position(|p| *p == n).expect("a line");
+            (at % picture.w) as i32
+        })
+    };
+    let start = lines(&mut game, 0);
+    assert_eq!(start, [900, 910, 920]);
+    assert_eq!(lines(&mut game, 0), start);
+    assert_eq!(lines(&mut game, 100), [880, 865, 850]);
+}
+
+/// The first picture shows the pool with one line on top, not with a dotted frame.
+#[test]
+fn pool_has_no_frame_at_the_start() {
+    let mut game = game(Level::sandbox());
+    game.camera.at = [904, 304];
+    let line = game.library.liquid.surface;
+    let shown = picture(&mut game);
+    let columns = 2 * 577 - 904..2 * 625 - 904;
+    // The water starts 180 cells above the lowest row of the level.
+    let top = 2 * (512 - 180) - 304;
+    for y in top + 4..top + 160 {
+        for x in columns.clone() {
+            let n = shown.get(x, y);
+            assert!(
+                n.checked_sub(line.0).is_none_or(|i| i >= line.1),
+                "{x}, {y}"
+            );
+        }
+    }
+    let row = |y: i32| {
+        columns
+            .clone()
+            .filter(|x| shown.get(*x, y) == line.0)
+            .count()
+    };
+    assert!((top - 2..top + 2).any(|y| row(y) > 85), "the line has gaps");
+}
+
 /// A painter that has followed the digging shows the same as one that paints everything anew.
 #[test]
 fn repainted_ground_equals_a_new_picture() {
@@ -1404,4 +1630,88 @@ fn repainted_ground_equals_a_new_picture() {
     let fresh = Simulation::new(&Level::sandbox(), 0, THREADS);
     game.painter = Painter::new(&game.library, &fresh);
     assert!(picture(&mut game).px == followed.px);
+}
+
+/// "A hole loses its floor": digging through the lowest row changes the whole hole, up to its rim.
+#[test]
+fn repainted_hole_without_a_floor_equals_a_new_picture() {
+    let mut level = Level::empty("pit", 1024, 512);
+    level.ground = vec![(0..1024, 0..64, Earth)];
+    let mut game = game(level.clone());
+    let role = game.library.ground.mist;
+    let foggy = |shown: &Image| {
+        let steps = role.0 + 1..=role.0 + ::draw::MIST_STEPS;
+        shown.px.iter().filter(|n| steps.contains(n)).count()
+    };
+    let clear = foggy(&picture(&mut game));
+    for y in (8..64).rev().step_by(4) {
+        // Only the last step opens the lowest row.
+        assert_eq!(foggy(&picture(&mut game)), clear, "{y}");
+        game.act(Action::Carve {
+            x: 150,
+            y,
+            radius: 4,
+        });
+        run(&mut game, 1);
+    }
+    game.act(Action::Carve {
+        x: 150,
+        y: 0,
+        radius: 4,
+    });
+    run(&mut game, 1);
+    let followed = picture(&mut game);
+    assert!(foggy(&followed) > clear + 50);
+    let fresh = Simulation::new(&level, 0, THREADS);
+    game.painter = Painter::new(&game.library, &fresh);
+    assert!(picture(&mut game).px == followed.px);
+}
+
+fn foggy(game: &mut Game) -> usize {
+    let role = game.library.ground.mist;
+    let steps = role.0 + 1..=role.0 + ::draw::MIST_STEPS;
+    let shown = picture(game);
+    let grass = shown.px.iter().filter(|n| steps.contains(n));
+    grass.count()
+}
+
+/// "Deadly gap" and "Hollow with a harmless drop": the drawing and the simulation agree on the
+/// row from which a walker is lost.
+#[test]
+fn mist_lies_where_walkers_are_lost() {
+    let safe = sim::SURVIVABLE_FALL as usize;
+    let pit = |deep: usize| {
+        let mut level = Level::empty("pit", 1024, 512);
+        level.ground = vec![
+            (0..1024, 0..200, Earth),
+            (180..220, 200 - deep..200, sim::Material::Empty),
+        ];
+        level.walkers = vec![Vector::new(176.0, 200.0)];
+        let mut game = game(level);
+        let mist = foggy(&mut game);
+        run(&mut game, 300);
+        (game.sim.lost(), mist)
+    };
+    let [(lives, clear), (dies, mist)] = [pit(safe), pit(safe + 1)];
+    assert_eq!((lives, dies), (0, 1));
+    assert!(mist > clear + 1000, "{clear}, {mist}");
+}
+
+/// The gap of the practice level is deadly, and no other hole of it. Liquid takes the mist away.
+#[test]
+fn only_the_gap_of_the_sandbox_is_deadly() {
+    let mut game = game(Level::sandbox());
+    let holes = game.painter.holes();
+    assert_eq!(holes.len(), 1, "{holes:?}");
+    assert!(holes[0].columns.contains(&815) && !holes[0].wet);
+    game.camera.at = [328, 352];
+    let before = foggy(&mut game);
+    for _ in 0..12 {
+        game.act(Action::Pour { x: 817, y: 60 });
+        run(&mut game, 30);
+    }
+    run(&mut game, 120);
+    let after = foggy(&mut game);
+    assert!(game.painter.holes()[0].wet);
+    assert!(after + 1000 < before, "{before}, {after}");
 }

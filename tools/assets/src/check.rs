@@ -413,8 +413,14 @@ fn theme_file(c: &Collection, theme: &crate::model::ThemeFile, lib: &Library, p:
     }
     let layers: Vec<&str> = theme.layers.iter().map(|l| l.id.as_str()).collect();
     for a in lib.contract.assets.iter().filter(|a| a.kind == Kind::Layer) {
-        if !layers.contains(&a.id.as_str()) {
-            p.push(format!("{name}: theme.toml does not place layer {}", a.id));
+        let supplied = c.sources.iter().any(|s| s.asset.id == a.id);
+        match (layers.contains(&a.id.as_str()), supplied) {
+            (false, true) => p.push(format!("{name}: theme.toml does not place layer {}", a.id)),
+            (true, false) if a.optional => p.push(format!(
+                "{name}: theme.toml places layer {}, which has no picture",
+                a.id
+            )),
+            _ => {}
         }
     }
     for l in &theme.layers {
@@ -425,6 +431,16 @@ fn theme_file(c: &Collection, theme: &crate::model::ThemeFile, lib: &Library, p:
                 l.id
             ));
         }
+    }
+    let mut behind = [0.0; 2];
+    for l in &theme.layers {
+        if (0..2).any(|i| !(behind[i]..=1.0).contains(&l.parallax[i])) {
+            p.push(format!(
+                "{name}: layer {} must not move slower than the one behind it or faster than the level",
+                l.id
+            ));
+        }
+        behind = l.parallax;
     }
     for (level, dressing) in &c.dressings {
         for place in &dressing.places {
@@ -586,6 +602,14 @@ fn frames(c: &Collection, s: &Source, contract: &Contract, p: &mut Vec<String>) 
                     role.map_or("no role", |r| &r.name)
                 ));
             }
+            if s.asset.still
+                && (c.palette.cycles.iter()).any(|r| (r.first..=r.last).contains(&u16::from(n)))
+            {
+                p.push(format!(
+                    "{path}: uses entry {n}, which cycles, but {} must be still",
+                    s.asset.id
+                ));
+            }
             if role.is_some_and(|r| is_walker_role(&r.name) != (s.asset.set == Set::Walker)) {
                 p.push(format!(
                     "{path}: uses entry {n}. Only walker sets use walker entries, and they use no others"
@@ -646,6 +670,7 @@ pub fn art(lib: &Library) -> Report {
         added(c, &mut r);
         flashes(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
+        quiet_ground(c, &lib.contract, &mut r);
         match ground_art(c) {
             Ok(ground) => edges(c, &ground, &mut r),
             Err(e) => r.problems.push(e),
@@ -1241,6 +1266,88 @@ fn patterns(c: &Collection, contract: &Contract, r: &mut Report) {
     }
 }
 
+/// Width and height of the areas in which ground must be calm, in art pixels.
+const CALM: [usize; 2] = [420, 140];
+/// The largest standard deviation of brightness in them, where 1 is white.
+const LOUDEST: f64 = 0.075;
+
+/// Ground that can be removed is calmer than what stands on it, everywhere in a level.
+fn quiet_ground(c: &Collection, contract: &Contract, r: &mut Report) {
+    let one = |id: &str| c.source(id).and_then(|s| s.frames.first());
+    let (Some(ground), Some(detail)) = (one("terrain.diggable"), one("terrain.detail")) else {
+        return;
+    };
+    let [w, h] = contract.level.map(|v| v * c.scale);
+    let mut px = vec![0; w * h];
+    for (i, n) in px.iter_mut().enumerate() {
+        let (x, y) = ((i % w) as i32, (i / w) as i32);
+        *n = match detail.tile(x, y) {
+            0 => ground.tile(x, y),
+            n => n,
+        };
+    }
+    let whole = Image { w, h, px };
+    for (name, colours) in &c.colourways {
+        let grey: Vec<f64> = luminances(colours, &whole)
+            .into_iter()
+            .map(|l| f64::from(l).powf(1.0 / 2.2))
+            .collect();
+        let (loud, [x, y]) = loudest(&grey, w, CALM);
+        if loud > LOUDEST {
+            r.problems.push(format!(
+                "{}: the ground is too loud in {name}, {loud:.3} at {x}, {y}, at most {LOUDEST} is allowed",
+                c.name
+            ));
+        }
+        r.notes.push(format!(
+            "{}: the ground's brightness spreads by at most {loud:.3} in {name}",
+            c.name
+        ));
+    }
+}
+
+/// The largest standard deviation in any area of this size, and the area's left top corner.
+fn loudest(values: &[f64], w: usize, area: [usize; 2]) -> (f64, [usize; 2]) {
+    let count = (area[0] * area[1]) as f64;
+    // Sums of the values and of their squares, for each column of the rows that the area covers.
+    let mut columns = vec![[0.0; 2]; w];
+    let mut most = (0.0, [0, 0]);
+    let add = |row: &[f64], sign: f64, columns: &mut [[f64; 2]]| {
+        for (sums, v) in columns.iter_mut().zip(row) {
+            sums[0] += sign * v;
+            sums[1] += sign * v * v;
+        }
+    };
+    let rows: Vec<&[f64]> = values.chunks(w).collect();
+    for (y, row) in rows.iter().enumerate() {
+        add(row, 1.0, &mut columns);
+        if y >= area[1] {
+            add(rows[y - area[1]], -1.0, &mut columns);
+        }
+        if y + 1 < area[1] {
+            continue;
+        }
+        let mut sums = [0.0; 2];
+        for x in 0..w {
+            for i in 0..2 {
+                sums[i] += columns[x][i];
+                if x >= area[0] {
+                    sums[i] -= columns[x - area[0]][i];
+                }
+            }
+            if x + 1 >= area[0] {
+                let spread = (sums[1] / count - (sums[0] / count).powi(2))
+                    .max(0.0)
+                    .sqrt();
+                if spread > most.0 {
+                    most = (spread, [x + 1 - area[0], y + 1 - area[1]]);
+                }
+            }
+        }
+    }
+    most
+}
+
 fn frame(c: &Collection, id: &str, i: usize) -> Result<Image, String> {
     c.source(id)
         .and_then(|s| s.frames.get(i))
@@ -1257,8 +1364,26 @@ fn strips(c: &Collection, id: &str, first: usize) -> Result<draw::Strips, String
     ])
 }
 
+/// The ramp of the mist in a deadly hole. The mist is still, because only what flows
+/// or leads somewhere moves.
+fn mist(c: &Collection, name: &str) -> Result<draw::Span, String> {
+    let role = c.palette.role(name);
+    let role = role.ok_or_else(|| format!("{}: the mist's role {name} is missing", c.name))?;
+    if role.last < role.first + u16::from(draw::MIST_STEPS) {
+        return Err(format!("{}: the mist's role {name} is too short", c.name));
+    }
+    let cycles = c.cycles();
+    if cycles
+        .iter()
+        .any(|r| u16::from(r.first) <= role.last && u16::from(r.last) >= role.first)
+    {
+        return Err(format!("{}: the mist's role {name} must not cycle", c.name));
+    }
+    Ok((role.first as u8, (role.last - role.first + 1) as u8))
+}
+
 fn ground_art(c: &Collection) -> Result<GroundArt, String> {
-    let look = c.theme.as_ref().ok_or("not a theme")?.ground.look();
+    let ground = &c.theme.as_ref().ok_or("not a theme")?.ground;
     Ok(GroundArt {
         scale: c.scale as i32,
         diggable: frame(c, "terrain.diggable", 0)?,
@@ -1270,7 +1395,8 @@ fn ground_art(c: &Collection) -> Result<GroundArt, String> {
         hard: strips(c, "terrain.edge-solid", 0)?,
         bare: strips(c, "terrain.edge-solid", 4)?,
         shade: pack::shade_table(c),
-        look,
+        mist: mist(c, &ground.mist_role)?,
+        look: ground.look(),
     })
 }
 

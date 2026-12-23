@@ -4,10 +4,13 @@
 //! An action holds a position in the level, so replays do not depend on the camera.
 
 use crate::camera::Camera;
+use crate::effects::{Effect, Effects};
 use crate::library::{Library, SCALE};
+use crate::menu::Menu;
 use crate::painter::{Ghost, PIECES, Painter, Pen, Pieces, View, length};
 use crate::replay_file;
 use crate::scenery::Scenery;
+use crate::settings::{MAX_VOLUME, Setting, Settings, Store};
 use crate::strip::{self, Button, Look, Page, Sign, Strip};
 use draw::Image;
 use palette::Colour;
@@ -19,6 +22,8 @@ use sim::{
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+
+mod menu;
 
 /// The simulation's speed was measured with this many threads.
 const THREADS: usize = 4;
@@ -36,6 +41,9 @@ const FADE: u32 = 30;
 const MESSAGE: f64 = 5.0;
 /// Seconds that the sign at the place of a refused action stays.
 const SIGN: f64 = 1.0;
+/// Height of the marker over the highlighted walker, in cells. The signs of what it has learnt
+/// stand on it.
+const MARKER: f32 = 6.0;
 /// Art pixels between the aim and the edge of the view.
 const MARGIN: i32 = 60;
 /// Art pixels that the aim moves in a second, slowly and fast.
@@ -61,8 +69,21 @@ pub enum Command {
     Colourway,
     /// Lets the colours move, or holds them still.
     Cycling,
+    /// Turns all sound on or off.
+    Sound,
+    /// Turns the music off, or on at its last volume. Effects stay.
+    Music,
+    /// Changes between full screen and window.
+    Screen,
+    /// Saves a replay.
+    Save,
+    /// Plays the newest replay.
+    Open,
     Help,
-    /// Closes the help, stops a replay, or puts the tool away.
+    /// An arrow in the menu, to the right and downwards. Elsewhere arrows are [`Held`].
+    Arrow([i32; 2]),
+    /// Goes back in the menu, closes the help, stops a replay, puts the tool away, or opens the
+    /// menu.
     Leave,
 }
 
@@ -90,6 +111,7 @@ struct Message {
 pub struct Game {
     library: Library,
     level: Level,
+    /// The folder for recordings. It is empty when no folder is known.
     replays: PathBuf,
     sim: Simulation,
     painter: Painter,
@@ -109,6 +131,7 @@ pub struct Game {
     drag: bool,
     ghosts: Vec<Ghost>,
     pieces: Vec<Pieces>,
+    effects: Effects,
 
     pub camera: Camera,
     /// The selected tool.
@@ -122,15 +145,25 @@ pub struct Game {
     chosen: Option<u32>,
     message: Option<Message>,
     help: bool,
+    menu: Option<Menu>,
+    /// Seconds until the menu may open again.
+    menu_waits: f64,
+    /// Whether the key that uses a tool has been down since the menu closed.
+    enter_waits: bool,
+    quit: bool,
 
-    colourway: usize,
-    cycling: bool,
+    settings: Settings,
+    /// Where changed settings are kept. Without it they last for the session.
+    store: Option<Store>,
+    /// The last volume of the music above 0.
+    last_music: u8,
     /// Time of the cycle clock, in nanoseconds. The simulation never reads it.
     clock: u64,
 }
 
 impl Game {
-    /// Starts a level. `replays` is the folder for recordings.
+    /// Starts a level. `replays` is the folder for recordings, or empty when none
+    /// is known.
     pub fn new(library: Library, level: Level, replays: PathBuf) -> Self {
         let sim = Simulation::new(&level, 0, THREADS);
         let mut camera = Camera::new([level.width, level.height].map(|v| v as i32));
@@ -149,6 +182,7 @@ impl Game {
             drag: false,
             ghosts: vec![],
             pieces: vec![],
+            effects: Effects::default(),
             camera,
             tool: None,
             crate_kind: CrateKind::Light,
@@ -157,8 +191,13 @@ impl Game {
             chosen: None,
             message: None,
             help: false,
-            colourway: 0,
-            cycling: true,
+            menu: None,
+            menu_waits: 0.0,
+            enter_waits: false,
+            quit: false,
+            settings: Settings::default(),
+            store: None,
+            last_music: MAX_VOLUME,
             clock: 0,
             sim,
             library,
@@ -184,12 +223,32 @@ impl Game {
         self.message.as_ref().map(|m| m.text.as_str())
     }
 
+    /// The effects of what happened since the last call, for the picture that shows it.
+    pub fn take_effects(&mut self) -> Vec<Effect> {
+        self.effects.take()
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
+    }
+
+    // These four apply to the session. Only what the player changes is kept.
+
+    /// Turns the sound off before the start.
+    pub fn mute(&mut self) {
+        self.settings.sound = false;
+    }
+
+    pub fn set_full_screen(&mut self, on: bool) {
+        self.settings.full_screen = on;
+    }
+
     pub fn set_cycling(&mut self, on: bool) {
-        self.cycling = on;
+        self.settings.cycling = on;
     }
 
     pub fn set_colourway(&mut self, colourway: usize) {
-        self.colourway = colourway % self.library.colourways();
+        self.settings.colourway = colourway % self.library.colourways();
     }
 
     // ── Commands ────────────────────────────────────────────────────────
@@ -201,6 +260,7 @@ impl Game {
             self.aim = None;
             self.chosen = None;
         }
+        self.point_in_menu();
     }
 
     /// The main button of the mouse went down. `size` is that of the picture.
@@ -209,6 +269,10 @@ impl Game {
         let Some(place) = self.pointer else { return };
         if self.help {
             self.help = self.help_page(size).holds(place);
+            return;
+        }
+        if self.menu.is_some() {
+            self.click_in_menu(place, size);
             return;
         }
         match Button::at(place, size) {
@@ -222,12 +286,19 @@ impl Game {
     }
 
     pub fn command(&mut self, command: Command) {
+        if self.menu.is_some() {
+            self.command_in_menu(command);
+            return;
+        }
         // Whoever goes on playing has read the help.
         let beside = [
             Command::Help,
             Command::Leave,
             Command::Colourway,
             Command::Cycling,
+            Command::Sound,
+            Command::Music,
+            Command::Screen,
         ];
         self.help &= beside.contains(&command);
         match command {
@@ -235,17 +306,25 @@ impl Game {
             Command::Use => self.use_tool(),
             Command::Pause => self.set_paused(!self.paused),
             Command::Choose { back } => self.choose(back),
-            Command::Colourway => self.set_colourway(self.colourway + 1),
-            Command::Cycling => self.cycling = !self.cycling,
+            Command::Colourway => self.change(Setting::Colours, 1),
+            Command::Cycling => self.change(Setting::Cycling, 1),
+            Command::Sound => self.change(Setting::Sound, 1),
+            Command::Music => self.switch_music(),
+            Command::Screen => self.change(Setting::Screen, 1),
+            Command::Save => self.save(),
+            Command::Open => self.open_newest(),
+            Command::Arrow(_) => {}
             Command::Help => self.help = !self.help,
             Command::Leave => {
                 if self.help {
                     self.help = false;
                 } else if self.playback.take().is_some() {
                     self.say(Sign::None, "Replay stopped. You can go on.");
-                } else {
+                } else if self.tool.is_some() || self.chosen.is_some() {
                     self.tool = None;
                     self.chosen = None;
+                } else {
+                    self.open_menu();
                 }
             }
         }
@@ -263,6 +342,7 @@ impl Game {
             Button::Dig
             | Button::Bridge
             | Button::Block
+            | Button::Swim
             | Button::Crate
             | Button::Pour
             | Button::Remove => {
@@ -281,8 +361,7 @@ impl Game {
                 self.playback = None;
                 self.say(Sign::None, "The level starts again.");
             }
-            Button::Save => self.save(),
-            Button::Open => self.open_newest(),
+            Button::Menu => self.open_menu(),
         }
     }
 
@@ -415,17 +494,22 @@ impl Game {
     /// Advances everything by the length of a frame.
     pub fn update(&mut self, seconds: f64, held: Held) {
         self.drag &= held.dragging;
-        self.held = held.using || self.drag;
-        if self.cycling {
+        self.enter_waits &= held.using;
+        self.held = (held.using && !self.enter_waits) || self.drag;
+        self.menu_waits -= seconds;
+        if self.settings.cycling {
             self.clock += (seconds * 1e9) as u64;
         }
-        if let Some(message) = &mut self.message {
+        // A page of the menu does not change by itself, so its message stays.
+        if self.menu.is_none()
+            && let Some(message) = &mut self.message
+        {
             message.left -= seconds;
             if message.left <= 0.0 {
                 self.message = None;
             }
         }
-        if self.help {
+        if self.help || self.menu.is_some() {
             return;
         }
         if !self.paused {
@@ -485,6 +569,8 @@ impl Game {
         self.unsaved |= self.playback.is_none() && !actions.is_empty();
         let report = self.sim.step(&actions);
         self.recording.note(&actions);
+        self.effects
+            .after_tick(&actions, &report, self.sim.walkers());
         self.scenery.update(self.sim.terrain());
         self.keep_ghosts(&report, &before);
         let now = self.sim.tick();
@@ -519,7 +605,7 @@ impl Game {
             let middle = before.iter().find(|(id, ..)| *id == loss.walker);
             let (asset, at) = match loss.cause {
                 Cause::Impact => ("walker.impact", loss.feet),
-                Cause::Drowned => (
+                Cause::Drowned | Cause::Tired => (
                     "walker.lost-in-water",
                     middle.map_or(loss.feet, |(_, middle, _)| *middle),
                 ),
@@ -565,6 +651,7 @@ impl Game {
         self.waiting.clear();
         self.ghosts.clear();
         self.pieces.clear();
+        self.effects.restart();
         self.chosen = None;
         self.pacer = Pacer::default();
     }
@@ -573,6 +660,9 @@ impl Game {
 
     /// Writes the session into a new file, and returns its name.
     fn store(&mut self) -> std::io::Result<String> {
+        if self.replays.as_os_str().is_empty() {
+            return Err(std::io::Error::other("no folder for replays is known."));
+        }
         fs::create_dir_all(&self.replays)?;
         let names = (1..=MAX_FILES).map(|i| format!("session-{i:04}.replay"));
         let mut free = names.filter(|name| !self.replays.join(name).exists());
@@ -623,6 +713,7 @@ impl Game {
                 return self.refuse(&text, None);
             }
         };
+        self.close_menu();
         self.start(level, recording.seed);
         self.playback = Some(recording);
         self.set_paused(false);
@@ -644,6 +735,7 @@ impl Game {
     }
 
     fn refuse(&mut self, text: &str, at: Option<Vector>) {
+        self.effects.add(Effect::Refusal);
         self.say(Sign::Refused, text);
         if let Some(message) = &mut self.message {
             message.at = at;
@@ -665,6 +757,7 @@ impl Game {
                     Skill::Dig => "Dig",
                     Skill::Bridge => "Bridge",
                     Skill::Block => "Block",
+                    Skill::Swim => "Swim",
                 },
                 None,
             ),
@@ -689,6 +782,7 @@ impl Game {
                 Some(State::Recover { .. }) => "that walker is getting up.".into(),
                 _ => "that walker is in the air.".into(),
             },
+            Refusal::NotPossible if name == "Swim" => "that walker can swim already.".into(),
             Refusal::NotPossible => "not possible for that walker.".into(),
         };
         self.refuse(&format!("{name}: {reason}"), at);
@@ -709,9 +803,14 @@ impl Game {
     /// The colours of the moment.
     pub fn colours(&self) -> Vec<Colour> {
         let still = u64::from(self.library.still_ms) * 1_000_000;
-        let clock = if self.cycling { self.clock } else { still };
+        let clock = if self.settings.cycling {
+            self.clock
+        } else {
+            still
+        };
         let tension = self.sim.catapult().map_or(0.0, |c| c.tension());
-        self.library.colours(self.colourway, clock, tension)
+        self.library
+            .colours(self.settings.colourway, clock, tension)
     }
 
     /// Draws everything into a picture of palette numbers.
@@ -734,11 +833,14 @@ impl Game {
         self.paint_strip(to, size);
         if self.help {
             self.help_page(size).draw(to, &self.library);
+        } else {
+            self.paint_menu(to);
         }
         self.paint_cursor(to);
     }
 
-    /// The highlighted walker, and the place of a refused action.
+    /// The highlighted walker, who has learnt the selected skill, and the place of a refused
+    /// action.
     fn paint_signs(&self, to: &mut Image) {
         let mut pen = Pen {
             to,
@@ -747,13 +849,17 @@ impl Game {
         };
         let skill = self.tool.and_then(skill).is_some() || self.chosen.is_some();
         let target = self.target().filter(|_| skill);
-        if let Some(walker) = self.sim.walkers().iter().find(|w| Some(w.id) == target) {
-            let above = self.sim.walker_pose(walker).translation + Vector::new(0.0, 7.5);
-            pen.sprite(
-                &self.library.sprite("marker.walker").frames[0],
-                above,
-                false,
-            );
+        for walker in self.sim.walkers() {
+            let marked = Some(walker.id) == target;
+            let mut above = self.sim.walker_pose(walker).translation + Vector::new(0.0, 7.5);
+            if marked {
+                let marker = &self.library.sprite("marker.walker").frames[0];
+                pen.sprite(marker, above, false);
+                above.y += MARKER;
+            }
+            if walker.can_swim() && (marked || self.tool == Some(Button::Swim)) {
+                pen.sprite(&self.library.sprite("marker.swim").frames[0], above, false);
+            }
         }
         if let Some(Message {
             at: Some(at), left, ..
@@ -766,7 +872,11 @@ impl Game {
 
     fn paint_strip(&self, to: &mut Image, size: [i32; 2]) {
         let sim = &self.sim;
+        // The page of the menu shows the message, and takes every click.
+        let used = self.menu.is_none();
         let hovered = self.pointer.and_then(|p| Button::at(p, size));
+        let hovered = hovered.filter(|_| used);
+        let message = self.message.as_ref().filter(|_| used);
         let look = |button: Button| {
             let limit = match button {
                 Button::Spawn => sim.walkers().len() >= MAX_WALKERS,
@@ -792,7 +902,7 @@ impl Game {
                 Look::Idle
             }
         };
-        let (sign, text) = match (&self.message, hovered) {
+        let (sign, text) = match (message, hovered) {
             // It can be about the button on which the pointer still rests.
             (Some(message), _) => (message.sign, message.text.clone()),
             (None, Some(button)) => (Sign::None, button.label().to_owned()),
@@ -809,7 +919,7 @@ impl Game {
 
     /// What the strip says when nothing else happens.
     fn hint(&self) -> String {
-        if self.help {
+        if self.help || self.menu.is_some() {
             return "The game waits while this page is open.".into();
         }
         let paused = if self.paused { "Paused. " } else { "" };
@@ -825,6 +935,7 @@ impl Game {
             (Some(Button::Dig), _) => "Dig: click on a walker.",
             (Some(Button::Bridge), _) => "Bridge: click on a walker.",
             (Some(Button::Block), _) => "Block: click on a walker.",
+            (Some(Button::Swim), _) => "Swim: click on a walker.",
             _ => "F1 shows all keys.",
         };
         format!("{paused}{hint}")
@@ -834,13 +945,15 @@ impl Game {
         let on_strip = self
             .pointer
             .filter(|p| self.camera.level_pixel(*p).is_none());
+        let in_menu = self.menu.is_some();
         let sprite = match self.tool {
-            _ if on_strip.is_some() => "cursor.pointer",
+            _ if on_strip.is_some() || in_menu => "cursor.pointer",
             Some(tool) if skill(tool).is_some() => "cursor.assign",
             Some(_) => "cursor.place",
             None => "cursor.pointer",
         };
-        let aimed = self.aimed_pixel().filter(|_| self.pointer.is_none());
+        let by_keys = self.pointer.is_none() && !in_menu;
+        let aimed = self.aimed_pixel().filter(|_| by_keys);
         let aimed = aimed.map(|p| [0, 1].map(|i| p[i] - self.camera.at[i]));
         let Some([x, y]) = self.pointer.or(aimed) else {
             return;
@@ -857,13 +970,14 @@ impl Game {
         let mut lines: Vec<String> = [
             "Click a skill or a tool in the strip, then click in the level.",
             "",
-            "1 Dig   2 Bridge   3 Block, or end blocking",
+            "1 Dig   2 Bridge   3 Block, or end blocking   9 Swim",
             "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
             "7 Remove ground   8 Fire the catapult",
             "",
             "Space  Pause, or go on       N  One tick while paused",
             "R      Start again           F5 Save a replay",
-            "F9     Play the newest one   Esc Stop it, or put a tool away",
+            "F9     Play the newest one",
+            "Esc    Stop a replay, or put a tool away, or open the menu",
             "",
             "Without a mouse:",
             "W A S D  Move the aim, with Shift faster",
@@ -872,13 +986,22 @@ impl Game {
             "Arrows   Scroll the level",
             "",
             "C Dusk or moonlight   M Moving colours on or off",
-            "F11 Window or full screen   Ctrl+Q Quit   F1 Close this page",
+            "V Sound on or off   B Music off, or on again",
+            "F11 Window or full screen   Ctrl+Q Quit",
+            "F1, Esc or a click beside this page closes it.",
             "",
-            "Replays are in this folder:",
         ]
         .map(String::from)
         .to_vec();
-        lines.push(self.replays.display().to_string());
+        let place = |path: Option<&Path>| match path {
+            Some(path) => path.display().to_string(),
+            None => "no folder is known".into(),
+        };
+        let replays = Some(&*self.replays).filter(|path| !path.as_os_str().is_empty());
+        lines.push(format!("Replays: {}", place(replays)));
+        if let Some(store) = &self.store {
+            lines.push(format!("Settings: {}", place(store.path())));
+        }
         lines
     }
 }
@@ -896,9 +1019,14 @@ fn skill(tool: Button) -> Option<Skill> {
         Button::Dig => Some(Skill::Dig),
         Button::Bridge => Some(Skill::Bridge),
         Button::Block => Some(Skill::Block),
+        Button::Swim => Some(Skill::Swim),
         _ => None,
     }
 }
 
 #[cfg(test)]
-mod tests;
+mod effect_tests;
+#[cfg(test)]
+mod menu_tests;
+#[cfg(test)]
+pub(crate) mod tests;

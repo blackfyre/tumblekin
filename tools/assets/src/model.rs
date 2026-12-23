@@ -89,6 +89,12 @@ pub struct Asset {
     /// Cells that a tool may reach below the ground.
     #[serde(default)]
     pub below: f32,
+    /// A theme may leave it out. Then it does not place it either.
+    #[serde(default)]
+    pub optional: bool,
+    /// None of its pixels may cycle.
+    #[serde(default)]
+    pub still: bool,
     pub characters: Option<String>,
     /// Lettering: width and height of one cell in art pixels. Cells run row by row.
     pub cell: Option<[usize; 2]>,
@@ -267,8 +273,15 @@ pub struct Ground {
     /// Cells below the surface for each darker step.
     pub shade_every: f32,
     pub shade_steps: u8,
-    /// Darker steps for the wall that shows where ground has been removed.
+    /// Darker steps for the wall that shows where ground has been removed, beside those of the
+    /// ground at the same depth.
     pub back_steps: u8,
+    /// Widest hollow, in cells between its two sides, that shows this wall at the start.
+    pub hollow: u16,
+    /// Rows of cells that the mist covers at the bottom of a deadly hole.
+    pub mist: u16,
+    /// Role whose darker steps draw the mist. It must not cycle.
+    pub mist_role: String,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -287,6 +300,8 @@ impl Ground {
             shade_every: self.shade_every,
             shade_steps: self.shade_steps,
             back_steps: self.back_steps,
+            hollow: self.hollow,
+            mist: self.mist,
         }
     }
 }
@@ -538,6 +553,9 @@ fn read_sources(
         let base = dir.join(group).join(name);
         let record_path = base.with_extension("toml");
         if !found.remove(&asset.id) {
+            if asset.optional {
+                continue;
+            }
             problems.push(format!("{}: {} is missing", dir.display(), asset.id));
             continue;
         }

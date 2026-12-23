@@ -71,6 +71,12 @@ size = [9.0, 9.0]
 pivot = [4.5, 4.5]
 
 [[asset]]
+id = "icon.skill-swim"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
 id = "icon.tool-spawn"
 set = "shared"
 size = [9.0, 9.0]
@@ -132,6 +138,12 @@ pivot = [4.5, 4.5]
 
 [[asset]]
 id = "icon.replay-open"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.game-menu"
 set = "shared"
 size = [9.0, 9.0]
 pivot = [4.5, 4.5]
@@ -202,6 +214,13 @@ pivot = [6.25, 6.25]
 
 [[asset]]
 id = "marker.walker"
+set = "shared"
+size = [7.0, 6.0]
+pivot = [3.5, 6.0]
+
+# At a walker that has learnt Swim. The pivot is its lower middle.
+[[asset]]
+id = "marker.swim"
 set = "shared"
 size = [7.0, 6.0]
 pivot = [3.5, 6.0]
@@ -324,6 +343,42 @@ pivot = [12.0, 15.0]
 outline = "walker-body"
 play = "loop"
 ticks = 14
+mirror = true
+
+# It lies along the surface, which stands 1.5 cells above the pivot.
+[[asset]]
+id = "walker.swim"
+set = "walker"
+frames = 6
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "loop"
+ticks = 8
+mirror = true
+
+# Afloat for the last 180 ticks before it is lost.
+[[asset]]
+id = "walker.tired"
+set = "walker"
+frames = 4
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "loop"
+ticks = 18
+mirror = true
+
+# The wall is ahead of it. Also for climbing out of liquid.
+[[asset]]
+id = "walker.climb"
+set = "walker"
+frames = 4
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 8
 mirror = true
 
 [[asset]]
@@ -539,6 +594,14 @@ kind = "layer"
 id = "background.distant"
 set = "core"
 kind = "layer"
+
+# Nearest to the level. A theme may leave it out. It moves only with the view.
+[[asset]]
+id = "background.near"
+set = "core"
+kind = "layer"
+optional = true
+still = true
 
 [[asset]]
 id = "liquid.phase"

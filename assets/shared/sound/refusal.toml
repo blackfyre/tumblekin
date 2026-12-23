@@ -1,0 +1,31 @@
+# The key meets a stop: two short, dull, buzzing notes, the second a fourth lower.
+# No bell and no click, so that it cannot be taken for a skill.
+title = "The key will not turn"
+# One beat is one second.
+tempo = 60.0
+beats = 0.36
+level = 0.4
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "stop"
+wave = "pulse"
+level = 0.5
+attack = 0.006
+decay = 0.12
+sustain = 0.45
+release = 0.04
+gate = 0.8
+width = 0.3
+
+[[track]]
+instrument = "stop"
+notes = """
+D4:0.13 A3:0.21
+"""

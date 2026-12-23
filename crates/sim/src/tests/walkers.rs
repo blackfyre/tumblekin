@@ -126,7 +126,7 @@ fn comes_up_for_air() {
     assert_eq!(walker(&sim, 0).under, 0);
     sim.liquid = liquid;
     // With the old count it would be lost in the next tick.
-    run(&mut sim, 200);
+    run(&mut sim, 299);
     assert_eq!(sim.lost(), 0);
 }
 
@@ -235,7 +235,7 @@ fn paddles_up() {
     let mut sim = Simulation::new(&level, 0, THREADS);
     sim.throw(1, Vector::new(0.0, -300.0));
     let mut longest = 0;
-    for _ in 0..600 {
+    for _ in 0..590 {
         run(&mut sim, 1);
         longest = sim.walkers().iter().fold(longest, |t, w| t.max(w.under));
     }
@@ -253,13 +253,139 @@ fn floats_after_falling_in() {
     let mut level = pool_level(16);
     level.walkers = vec![Vector::new(160.0, 160.0)];
     let mut sim = Simulation::new(&level, 0, THREADS);
-    run(&mut sim, 900);
+    run(&mut sim, 600);
     let walker = walker(&sim, 0);
     let State::Body { afloat, .. } = walker.state else {
         panic!("{walker:?}");
     };
     assert!(afloat);
     assert!(walker.feet.y > FLOOR + 80.0, "{walker:?}");
+}
+
+/// A walker that floats in a calm, deep pool.
+fn afloat() -> Simulation {
+    let mut level = pool_level(16);
+    level.walkers = vec![Vector::new(160.0, 141.0)];
+    Simulation::new(&level, 0, THREADS)
+}
+
+fn floats(sim: &Simulation) -> bool {
+    let feet = walker(sim, 0).feet;
+    let surface = sim.gauge.surface(feet).map(|(surface, _)| surface);
+    is_body(walker(sim, 0)) && surface.is_some_and(|surface| surface - feet.y >= 3.0)
+}
+
+/// Advances until the walker has tired for so many ticks.
+fn tire(sim: &mut Simulation, ticks: u32) {
+    while walker(sim, 0).tired < ticks {
+        let lost = step(sim, &[]).lost;
+        assert_eq!(lost, vec![]);
+        assert!(sim.tick() < 3000, "{:?}", walker(sim, 0));
+    }
+}
+
+/// "Left alone".
+#[test]
+fn tires_when_left_alone() {
+    let mut sim = afloat();
+    let mut ticks = 0;
+    let loss = loop {
+        let report = step(&mut sim, &[]);
+        if let [loss] = report.lost[..] {
+            break loss;
+        }
+        ticks += u32::from(floats(&sim));
+        assert!(ticks < 600 && walker(&sim, 0).under < 60);
+    };
+    assert_eq!((ticks, loss.cause), (599, Cause::Tired));
+}
+
+/// "Bobbing": the count never restarts, and it stands still above the surface.
+#[test]
+fn bobbing_does_not_rest() {
+    let mut sim = afloat();
+    run(&mut sim, 60);
+    let (mut before, mut dry) = (walker(&sim, 0).tired, 0);
+    for tick in 0..500 {
+        if tick % 100 == 0 {
+            let State::Body { body, .. } = walker(&sim, 0).state else {
+                panic!("not a body");
+            };
+            sim.world.bodies[body].set_linvel(Vector::new(0.0, 90.0), true);
+        }
+        run(&mut sim, 1);
+        let now = walker(&sim, 0).tired;
+        assert_eq!(now - before, u32::from(floats(&sim)), "in tick {tick}");
+        before = now;
+        dry += u32::from(!floats(&sim));
+    }
+    assert!(dry > 100, "above the surface for only {dry} ticks");
+    let reports = run(&mut sim, 600);
+    let causes: Vec<Cause> = reports
+        .iter()
+        .flat_map(|r| &r.lost)
+        .map(|l| l.cause)
+        .collect();
+    assert_eq!(causes, [Cause::Tired]);
+}
+
+/// "Saved in time".
+#[test]
+fn swim_saves_a_tired_walker() {
+    let mut sim = afloat();
+    tire(&mut sim, 590);
+    let skill = crate::Skill::Swim;
+    act(&mut sim, Action::Assign { walker: 0, skill });
+    run(&mut sim, 1200);
+    assert_eq!((walker(&sim, 0).tired, sim.lost()), (0, 0));
+}
+
+/// "On its feet": the count goes on until the walker stands, and then restarts.
+#[test]
+fn rests_on_its_feet() {
+    let mut sim = afloat();
+    tire(&mut sim, 500);
+    sim.liquid = crate::Liquid::new(vec![]);
+    while walker(&sim, 0).state != State::Walk {
+        assert_eq!(walker(&sim, 0).tired, 500);
+        run(&mut sim, 1);
+    }
+    run(&mut sim, 10);
+    assert_eq!(walker(&sim, 0).tired, 0);
+    let shallower = lattice(Vector::new(LEFT, FLOOR), POOL_WIDTH / 2, 15);
+    sim.liquid = crate::Liquid::new(shallower);
+    tire(&mut sim, 599);
+    assert_eq!(step(&mut sim, &[]).lost[0].cause, Cause::Tired);
+}
+
+/// "Shallow water": in liquid 6.5 cells deep a thrown walker floats, but does not tire.
+#[test]
+fn does_not_tire_in_shallow_water() {
+    for x in [60.0, 128.0, 190.0] {
+        let mut level = Level::empty("puddle", 256, 128);
+        level.ground = vec![
+            (0..256, 0..32, Earth),
+            (0..40, 32..128, Earth),
+            (216..256, 32..128, Earth),
+        ];
+        level.liquid = lattice(Vector::new(40.0, 32.0), 88, 4);
+        level.liquid.truncate(286); // 6.5 cells on a width of 176
+        level.walkers = vec![Vector::new(x, 50.0)];
+        let mut sim = Simulation::new(&level, 0, THREADS);
+        sim.throw(0, Vector::ZERO);
+        let (mut ticks, mut waves) = (0, 0);
+        for _ in 0..2000 {
+            run(&mut sim, 1);
+            ticks += u32::from(floats(&sim));
+            if sim.tick() == 1000 {
+                waves = walker(&sim, 0).tired;
+            }
+        }
+        // The waves of its fall are deeper for a moment. In calm liquid the count stands still.
+        let tired = walker(&sim, 0).tired;
+        assert!(ticks >= 1900 && waves < 200, "{ticks}, {waves}");
+        assert_eq!(tired, waves);
+    }
 }
 
 #[test]

@@ -50,6 +50,59 @@ fn refused_assignment() {
     assert!(!matches!(walker(&sim, 0).state, State::Dig { .. }));
 }
 
+/// "Learnt in any state", "Learnt twice", and the part of "Several learnt skills" that Swim has.
+#[test]
+fn learnt_in_any_state() {
+    let mut level = pool_level(16);
+    level.walkers = vec![
+        Vector::new(300.0, 8.0),
+        Vector::new(320.0, 8.0),
+        Vector::new(160.0, 145.0),
+        Vector::new(340.0, 8.0),
+    ];
+    level.ground.push((290..310, 2..8, Earth));
+    level.ground.push((440..448, 8..60, Rock));
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    run(&mut sim, 200);
+    sim.walkers[0].feet.x = 300.0;
+    sim.throw(1, Vector::new(0.0, 100.0));
+    act(&mut sim, assign(0, Skill::Dig));
+    let is_afloat = |w: &Walker| matches!(w.state, State::Body { afloat: true, .. });
+    assert!(is_body(walker(&sim, 1)) && !is_afloat(walker(&sim, 1)));
+    assert!(is_afloat(walker(&sim, 2)));
+    let report = step(&mut sim, &[0, 1, 2].map(|id| assign(id, Skill::Swim)));
+    assert_eq!(report.refused, vec![]);
+    let can_swim: Vec<bool> = sim.walkers().iter().map(Walker::can_swim).collect();
+    assert_eq!(can_swim, [true, true, true, false]);
+    assert!(matches!(walker(&sim, 0).state, State::Dig { .. }));
+    assert!(is_body(walker(&sim, 1)));
+
+    for id in 0..3 {
+        let refused = step(&mut sim, &[assign(id, Skill::Swim)]).refused;
+        assert_eq!(refused, vec![(0, Refusal::NotPossible)]);
+    }
+    run(&mut sim, 60);
+    let digger = walker(&sim, 0);
+    assert!(digger.can_swim() && !matches!(digger.state, State::Dig { .. }));
+}
+
+/// "Learnt twice": the refused assignment leaves the state as it was.
+#[test]
+fn learning_twice_changes_nothing() {
+    let mut level = flat(256, 256, 64);
+    level.walkers = vec![Vector::new(60.0, 64.0)];
+    let (mut one, mut two) = (start(&level), start(&level));
+    act(&mut one, assign(0, Skill::Swim));
+    act(&mut two, assign(0, Skill::Swim));
+    let refused = step(&mut two, &[assign(0, Skill::Swim)]).refused;
+    assert_eq!(refused, vec![(0, Refusal::NotPossible)]);
+    run(&mut one, 1);
+    assert_eq!(one.hash(), two.hash());
+    let mut without = start(&level);
+    run(&mut without, 2);
+    assert_ne!(one.hash(), without.hash());
+}
+
 #[test]
 fn breaks_through() {
     let mut level = Level::empty("floors", 256, 256);

@@ -5,10 +5,11 @@
 //!   notice.
 //! - `measure cost <threads> [sandbox]` runs the reference scene and prints the time that ticks
 //!   took. With `sandbox`, it runs 30 seconds of the practice level with 36 walkers instead.
+//! - `measure cost <threads> lake <walkers>` does the same for a lake with so many swimmers.
 //! - `measure play <file>` plays a recording and prints the state hash of every tick.
 
 use sim::replay::Recording;
-use sim::{Action, CrateKind, Level, Simulation, reference};
+use sim::{Action, CrateKind, Level, Simulation, Skill, reference};
 use std::error::Error;
 use std::io::{BufWriter, Write};
 
@@ -23,9 +24,14 @@ fn main() -> Result<(), Box<dyn Error>> {
             cost(threads.parse()?, &reference::level(), ticks)
         }
         ["cost", threads, "sandbox"] => cost(threads.parse()?, &Level::sandbox(), sandbox()),
+        ["cost", threads, "lake", walkers] => {
+            let walkers = walkers.parse()?;
+            let ticks = (0..reference::TICKS).map(|tick| swim(tick, walkers));
+            cost(threads.parse()?, &reference::lake(walkers), ticks)
+        }
         ["play", file] => play(file),
         _ => Err(
-            "usage: measure trace <threads> <ticks> [late] | cost <threads> [sandbox] | play <file>"
+            "usage: measure trace <threads> <ticks> [late] | cost <threads> [sandbox | lake <walkers>] | play <file>"
                 .into(),
         ),
     }
@@ -82,6 +88,16 @@ fn sandbox() -> impl Iterator<Item = Vec<Action>> {
     })
 }
 
+/// In the first tick, every walker learns to swim.
+fn swim(tick: u32, walkers: usize) -> Vec<Action> {
+    let learn = |walker| Action::Assign {
+        walker,
+        skill: Skill::Swim,
+    };
+    let learners = if tick == 0 { 0..walkers as u32 } else { 0..0 };
+    learners.map(learn).collect()
+}
+
 // Only this program reads the clock, and only from outside the simulation.
 #[allow(clippy::disallowed_methods)]
 fn cost(
@@ -118,6 +134,12 @@ fn cost(
         sim.crates().len(),
     );
     println!("slowest three ticks in a row: {three:.2} ms");
+    // In runs of the same scene, a slow tick that repeats is ours. Another one is not.
+    let slowest = times.iter().rev().take(10);
+    let slowest: Vec<String> = slowest
+        .map(|(ms, tick)| format!("{tick} ({ms:.2})"))
+        .collect();
+    println!("slowest ticks, with their ms: {}", slowest.join(", "));
     println!("spawned {}, lost {}", sim.spawned(), sim.lost());
     Ok(())
 }

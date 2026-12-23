@@ -288,7 +288,7 @@ impl Simulation {
         for item in &self.crates {
             handles.push((item.body, Outline::Box(Vector::splat(item.half))));
         }
-        for walker in &self.walkers {
+        for walker in self.walkers.iter().filter(|walker| walker.meets_liquid()) {
             if let State::Body { body, .. } = walker.state {
                 handles.push((body, walker::OUTLINE));
             }

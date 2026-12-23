@@ -6,7 +6,10 @@
 
 use crate::library::{Asset, Library, Place, SCALE, Sprite};
 use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
-use sim::{BrokenCrate, Facing, Material, Simulation, State, TICKS_PER_SECOND, Vector, Walker};
+use sim::{
+    BrokenCrate, Facing, Material, SURVIVABLE_FALL, Simulation, State, TICKS_PER_SECOND, Vector,
+    Walker,
+};
 use std::f32::consts::TAU;
 
 /// Cells around a change whose edges can look different. The strips reach 8 cells.
@@ -95,7 +98,8 @@ impl Painter {
             grid.start[flipped(i, w, h)] = number(*cell);
         }
         grid.now.clone_from(&grid.start);
-        grid.settle();
+        grid.safe_fall = SURVIVABLE_FALL;
+        grid.settle(library.ground.look.hollow);
         let size = [w, h].map(|v| (v * SCALE) as usize);
         let mut ground = Image::new(size[0], size[1]);
         library.ground.paint(&mut ground, &grid, 0, 0);
@@ -114,9 +118,16 @@ impl Painter {
         }
     }
 
+    /// The holes in which a fall is deadly, as the picture shows them.
+    #[cfg(test)]
+    pub fn holes(&self) -> &[draw::Hole] {
+        self.grid.holes()
+    }
+
     /// Fills the picture with the level.
     pub fn paint(&mut self, to: &mut Image, library: &Library, view: &View) {
         self.update_ground(library, view.sim);
+        self.update_mist(library, view.sim);
         self.draw_still(to, library, view);
         self.draw_liquid(to, library, view);
         let sim = view.sim;
@@ -177,18 +188,50 @@ impl Painter {
             let [x0, y0, x1, y1] = area.unwrap_or([x, y, x, y]);
             *area = Some([x0.min(x), y0.min(y), x1.max(x), y1.max(y)]);
         }
+        let dropped = self.grid.find_drops();
         for [x0, y0, x1, y1] in areas.into_iter().flatten() {
-            let (x0, y0) = ((x0 - EDGE).max(0) * SCALE, (y0 - EDGE).max(0) * SCALE);
-            let x1 = (x1 + EDGE + 1).min(w) * SCALE;
-            let y1 = (y1 + EDGE + 1).min(h) * SCALE;
-            for y in y0..y1 {
-                for x in x0..x1 {
-                    let (n, _) = library.ground.pixel(&self.grid, x, y);
-                    self.ground.set(x, y, n);
-                }
-            }
+            let to = [(x1 + EDGE + 1).min(w), (y1 + EDGE + 1).min(h)];
+            self.repaint(library, [(x0 - EDGE).max(0), (y0 - EDGE).max(0)], to);
+        }
+        // A hole looks different up to its rim once a fall into it is deadly, or no longer is.
+        for x in dropped {
+            self.repaint(library, [x, 0], [x + 1, h]);
         }
         self.changes += 1;
+    }
+
+    /// Takes the mist away where liquid covers the floor of a deadly hole, and brings it back.
+    fn update_mist(&mut self, library: &Library, sim: &Simulation) {
+        if self.grid.holes().is_empty() {
+            return;
+        }
+        let h = self.grid.h;
+        let rows = f32::from(library.ground.look.mist);
+        let changed = self.grid.flood(|hole| {
+            let columns = hole.columns.start as f32..hole.columns.end as f32;
+            let floor = (h - hole.base) as f32;
+            let drops = sim.liquid().positions().iter();
+            let count = drops
+                .filter(|at| columns.contains(&at.x) && (floor..floor + rows).contains(&at.y))
+                .count();
+            // Two layers of drops, which are 2 cells wide. Splashes do not switch it back.
+            let layers = if hole.wet { 1 } else { 2 };
+            2 * count >= layers * hole.columns.len()
+        });
+        for x in &changed {
+            self.repaint(library, [*x, 0], [x + 1, h]);
+        }
+        self.changes += u32::from(!changed.is_empty());
+    }
+
+    /// Repaints the ground of an area, from one cell up to another.
+    fn repaint(&mut self, library: &Library, from: [i32; 2], to: [i32; 2]) {
+        for y in from[1] * SCALE..to[1] * SCALE {
+            for x in from[0] * SCALE..to[0] * SCALE {
+                let (n, _) = library.ground.pixel(&self.grid, x, y);
+                self.ground.set(x, y, n);
+            }
+        }
     }
 
     /// Background, scenery behind the ground, the devices and the ground.
@@ -493,7 +536,10 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Dig { .. } => ("walker.dig", age),
         State::Bridge { worked, .. } => ("walker.bridge", worked),
         State::Block => ("walker.block", age),
+        State::Body { .. } if walker.is_tired() => ("walker.tired", walker.tired),
         State::Body { .. } if walker.under > 0 => ("walker.drown", walker.under),
+        State::Body { .. } if walker.climbs() => ("walker.climb", age),
+        State::Body { .. } if walker.swims() => ("walker.swim", age),
         State::Body { afloat: true, .. } => ("walker.float", age),
         State::Body { .. } => ("walker.thrown", age),
     };
@@ -503,6 +549,9 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { .. } if name == "walker.thrown" => {
             let frame = &art.frames[looped(art, age)];
             pen.turned(frame, pose.translation, pose.rotation.angle(), mirror, 0.0);
+        }
+        State::Body { .. } if name == "walker.climb" => {
+            pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror);
         }
         // In water a walker stays upright, whatever its body does.
         State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),

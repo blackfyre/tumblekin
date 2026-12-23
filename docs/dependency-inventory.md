@@ -6,7 +6,7 @@ Every direct dependency of the game's workspace, as ADR 0044 (Accepted) asks. `C
 |---|---|---|---|---|
 | `rapier2d` | `sim` | =0.36.1, feature `enhanced-determinism` | Apache-2.0 | Rigid bodies, joints and contacts. The physics spike proved it: `docs/physics-spike/decision.md`. The version is exact, because an upgrade can change results |
 | `rayon` | `sim` | 1 | MIT OR Apache-2.0 | Threads for the liquid. With one thread the tick misses its limit. Accepted with the spike on 23 December 2026 |
-| `bevy` | `game` | =0.20.1, features `std`, `default_app`, `multi_threaded`, `bevy_winit`, `wayland`, `2d_bevy_render` | MIT OR Apache-2.0 | Window, input and graphics card. The physics spike proved it. Only the parts that one flat picture needs are switched on |
+| `bevy` | `game` | =0.20.1, features `std`, `default_app`, `multi_threaded`, `bevy_winit`, `wayland`, `2d_bevy_render`, `bevy_audio` | MIT OR Apache-2.0 | Window, input, graphics card and sound output. The physics spike proved it. Only the parts that one flat picture and its sound need are switched on. `bevy_audio` brings in `rodio`, `cpal` and, on Linux, `alsa`: reaching the sound devices of Linux and Windows needs deep knowledge of both. No decoder is switched on, because the game reads its own files. Reasons: `openspec/changes/add-sound/design.md` |
 | `png` | `game` | 0.18.1 | MIT OR Apache-2.0 | Reads the packed pictures as palette numbers, with a limit on memory. Bevy's own loader turns them into colours |
 | `serde`, `serde_json` | `game` | 1.0.230 with `derive`, 1.0.157 | MIT OR Apache-2.0 | Read the packed library's metadata. The asset tool writes it with the same versions |
 

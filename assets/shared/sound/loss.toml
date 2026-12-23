@@ -4,7 +4,7 @@ title = "The spring runs down"
 # One beat is one second.
 tempo = 60.0
 beats = 1.5
-level = 0.36
+level = 0.33
 
 [record]
 author = "Tumblekin project"

@@ -1,0 +1,30 @@
+# Two hops through the hatch: each slides upwards, and the second is higher.
+title = "Out of the hatch"
+# One beat is one second.
+tempo = 60.0
+beats = 0.5
+level = 0.33
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "hop"
+wave = "triangle"
+level = 0.8
+attack = 0.012
+decay = 0.2
+sustain = 0.4
+release = 0.06
+gate = 0.8
+slide = 7.0
+
+[[track]]
+instrument = "hop"
+notes = """
+D4:0.18*0.8 A4:0.26
+"""

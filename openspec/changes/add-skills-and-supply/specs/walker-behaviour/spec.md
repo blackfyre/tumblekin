@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tiring
-A walker that cannot swim SHALL be lost when it has floated for 600 ticks in liquid that is at least 8 cells deep from the surface to the ground or crate below. The count SHALL stand still while the walker is a physics body that does not float there, and SHALL restart only when it is on its feet again, on ground, a crate or the catapult. A walker that learns to swim SHALL stop tiring at once.
+A walker that cannot swim SHALL be lost when it has floated for 600 ticks in liquid that is at least 8 cells deep from the surface to the ground or crate below. The count SHALL stand still while the walker is a physics body that does not float there, and SHALL restart only when it is on its feet again, on ground, a crate or the catapult. A walker that learns to swim SHALL stop tiring at once. This count SHALL be separate from the count for drowning.
 
 #### Scenario: Left alone
 - **WHEN** a walker that cannot swim floats in a calm, deep pool with its head above the liquid
@@ -43,7 +43,7 @@ A walker on the ground SHALL walk in the direction it faces, climb steps of up t
 - **THEN** it falls, and continues in the same direction after a landing that it survives
 
 ### Requirement: Drowning
-A walker SHALL die when its head has been under liquid for 300 consecutive ticks, whether it can swim or not. This count SHALL restart when its head is above the liquid, and SHALL be separate from the count for tiring. While its head is under liquid, a walker that liquid carries SHALL paddle upwards at 20 cells per second.
+A walker SHALL die when its head has been under liquid for 300 consecutive ticks, whether it can swim or not. The count SHALL restart when its head has open air over it. A crate on the head SHALL NOT count as air, nor a gap in moving liquid that is no larger than the liquid over it, up to 12 cells of open space above the head. Liquid behind ground SHALL NOT count. While liquid is directly over its head, a walker that liquid carries SHALL paddle upwards at 20 cells per second.
 
 #### Scenario: Submerged too long
 - **WHEN** a walker's head stays under liquid for 300 consecutive ticks
@@ -52,6 +52,14 @@ A walker SHALL die when its head has been under liquid for 300 consecutive ticks
 #### Scenario: Comes up for air
 - **WHEN** the head of a walker that has just begun to float comes above the liquid after 299 ticks and goes under again in the next tick
 - **THEN** it survives for at least another 299 ticks under liquid
+
+#### Scenario: Buried under crates
+- **WHEN** crates hold a walker down at the bottom of a flooded shaft, and one of them lies on its head
+- **THEN** it dies as if only liquid were over its head
+
+#### Scenario: Air beside liquid
+- **WHEN** a walker stands for more than 300 ticks in a tunnel below a pool, beside a thin wall with liquid behind it, or in a thin stream that falls on it
+- **THEN** it does not drown
 
 #### Scenario: Paddles up
 - **WHEN** a walker plunges into a pool at 300 cells per second, or liquid 80 cells deep covers it on the floor

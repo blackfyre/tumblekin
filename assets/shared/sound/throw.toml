@@ -1,0 +1,49 @@
+# The arm is let go: a deep thump, and air that rushes upwards.
+title = "The arm swings"
+# One beat is one second.
+tempo = 60.0
+beats = 0.65
+level = 0.5
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "thump"
+wave = "fm"
+level = 0.8
+attack = 0.003
+decay = 0.07
+sustain = 0.0
+release = 0.05
+ratio = 1.0
+index = 1.5
+index_decay = 0.05
+slide = -10.0
+
+[[instrument]]
+name = "rush"
+wave = "noise"
+level = 0.55
+attack = 0.22
+decay = 0.09
+sustain = 0.0
+release = 0.15
+gate = 1.0
+slide = 20.0
+
+[[track]]
+instrument = "thump"
+notes = """
+A3:0.2
+"""
+
+[[track]]
+instrument = "rush"
+notes = """
+-:0.04 G7:0.42
+"""

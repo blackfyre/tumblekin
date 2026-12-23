@@ -1,0 +1,47 @@
+# A paddler meets the water: a bright burst, then two drops that rise.
+title = "Paws in the water"
+# One beat is one second.
+tempo = 60.0
+beats = 0.66
+level = 0.56
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "burst"
+wave = "noise"
+level = 0.6
+attack = 0.008
+decay = 0.09
+sustain = 0.0
+release = 0.08
+gate = 1.0
+slide = -14.0
+
+[[instrument]]
+name = "drop"
+wave = "fm"
+level = 0.6
+attack = 0.004
+decay = 0.05
+sustain = 0.1
+release = 0.04
+gate = 0.6
+slide = 9.0
+
+[[track]]
+instrument = "burst"
+notes = """
+C9:0.35
+"""
+
+[[track]]
+instrument = "drop"
+notes = """
+-:0.3 E5:0.15*0.8 B5:0.18*0.6
+"""

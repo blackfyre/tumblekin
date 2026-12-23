@@ -33,8 +33,15 @@ const BLOCK_DISTANCE: f32 = 2.0 * CAPSULE_RADIUS;
 /// A normal shot of the catapult lands with up to 205. It does not matter how the walker got so
 /// fast. What counts is the speed towards the surface that it hits, not the speed along it.
 const DEADLY_SPEED: f32 = 207.0;
+/// Longest fall from rest onto level ground that a walker survives, in cells.
+pub const SURVIVABLE_FALL: f32 = DEADLY_SPEED * DEADLY_SPEED / (2.0 * GRAVITY);
 /// Ticks with the head under liquid that a walker does not survive.
 const DROWNING_TICKS: u32 = 300;
+/// Ticks afloat in liquid of at least this depth after which a walker that cannot swim is lost.
+const TIRING_TICKS: u32 = 600;
+const DEPTH_TO_TIRE: f32 = 8.0;
+/// For so many ticks before that, it is shown to be tired.
+const TIRING_WARNING: u32 = 180;
 
 /// With the head under liquid a walker paddles: it speeds up by so much in each tick, until it
 /// rises at the second speed. In cells per second.
@@ -66,6 +73,25 @@ const CALM_TICKS: u32 = 30;
 const CRAWL_SPEED: f32 = 40.0;
 /// Length of `walker.recover` in the asset library.
 const RECOVER_TICKS: u32 = 42;
+
+/// Swimming speed in calm liquid, and the speed of climbing out, in cells per second.
+const SWIM_SPEED: f32 = 15.0;
+/// Highest bank above the surface that a swimmer climbs, and how far the gauge may misread it.
+const BANK: f32 = 4.0;
+const GAUGE_ERROR: f32 = 0.5;
+/// A swimmer looks after so many ticks whether something solid has stopped it.
+const SWIM_PATIENCE: u32 = 30;
+/// Ticks after which a climb out of the liquid is given up.
+const CLIMB_PATIENCE: u32 = 120;
+/// Largest change of a swimmer's speed in each tick, sideways and upwards or downwards, in cells
+/// per second. More would push crates about like toys.
+const SWIM_STROKE: Vector = Vector::new(1.0, 2.0);
+/// Depth at which a swimmer holds its middle: where a floating walker lies by itself.
+const DRAUGHT: f32 = 1.5;
+/// Below this speed a body begins to swim. Before that the liquid brakes it.
+const CATCH_SPEED: f32 = 60.0;
+/// Share of a new reading of the surface in the average. Waves and bobbing move single readings.
+const SURFACE_SHARE: f32 = 0.05;
 
 /// Ticks for each row of cells that a digging walker removes.
 const DIG_TICKS: u32 = 6;
@@ -113,6 +139,8 @@ pub enum Skill {
     Dig,
     Bridge,
     Block,
+    /// Learnt: a walker accepts it in any state and keeps it.
+    Swim,
 }
 
 /// Why a walker was lost.
@@ -120,6 +148,8 @@ pub enum Skill {
 pub enum Cause {
     Impact,
     Drowned,
+    /// Afloat for too long without being able to swim.
+    Tired,
     LeftLevel,
 }
 
@@ -190,10 +220,31 @@ pub struct Walker {
     pub since: u32,
     /// Consecutive ticks with the head under liquid.
     pub under: u32,
+    /// Ticks afloat in deep liquid since it was last on its feet. A swimmer does not tire.
+    pub tired: u32,
     /// Whether liquid was directly over the head at the end of the last tick. Then a body paddles.
     covered: bool,
+    /// How it swims, if it has learnt it.
+    swim: Option<Swim>,
     /// Fastest hit against something solid in this tick.
     impact: f32,
+}
+
+/// What a walker that can swim remembers while it is a body.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Swim {
+    /// Whether it swims.
+    active: bool,
+    /// Whether the particles neither carry nor brake it. That begins when it is slow in the liquid
+    /// and lasts until it has left it: a body that comes back among them would drive them apart.
+    clear: bool,
+    /// Height of the surface, averaged over time.
+    surface: f32,
+    /// Column and ticks since the last look at how far it got.
+    from: f32,
+    ticks: u32,
+    /// Where it leaves the liquid, at or just above the bank, and the ticks that are left for it.
+    climb: Option<(Vector, u32)>,
 }
 
 impl Walker {
@@ -205,9 +256,37 @@ impl Walker {
             state: State::Fall { speed: 0.0 },
             since: tick,
             under: 0,
+            tired: 0,
             covered: false,
+            swim: None,
             impact: 0.0,
         }
+    }
+
+    /// Whether it has learnt to swim.
+    pub fn can_swim(&self) -> bool {
+        self.swim.is_some()
+    }
+
+    /// Whether it swims at the moment.
+    pub fn swims(&self) -> bool {
+        self.swim.is_some_and(|swim| swim.active)
+    }
+
+    /// Whether it swims and is just climbing out.
+    pub fn climbs(&self) -> bool {
+        self.swim.is_some_and(|swim| swim.climb.is_some())
+    }
+
+    /// Whether it floats and will soon be lost by tiring.
+    pub fn is_tired(&self) -> bool {
+        let afloat = matches!(self.state, State::Body { afloat: true, .. });
+        afloat && !self.can_swim() && self.tired >= TIRING_TICKS - TIRING_WARNING
+    }
+
+    /// Whether its body exchanges forces with the liquid.
+    pub(crate) fn meets_liquid(&self) -> bool {
+        self.swim.is_none_or(|swim| !swim.clear)
     }
 
     fn set(&mut self, state: State, tick: u32) {
@@ -222,6 +301,7 @@ impl Walker {
         h.vector(self.feet);
         h.word(u64::from(self.covered) << 1 | u64::from(self.facing == Facing::Right));
         h.word(u64::from(self.since) << 32 | u64::from(self.under));
+        h.word(u64::from(self.tired));
         let pack = |kind: u64, a: u32, b: u32| kind << 56 | u64::from(a) << 28 | u64::from(b);
         let state = match self.state {
             State::Walk => pack(1, 0, 0),
@@ -247,6 +327,14 @@ impl Walker {
             }
         };
         h.word(state);
+        if let Some(swim) = self.swim {
+            let flags = u64::from(swim.clear) << 1 | u64::from(swim.active);
+            h.word(flags << 32 | u64::from(swim.ticks));
+            h.vector(Vector::new(swim.surface, swim.from));
+            let (place, left) = swim.climb.unwrap_or_default();
+            h.vector(place);
+            h.word(u64::from(swim.climb.is_some()) << 32 | u64::from(left));
+        }
     }
 }
 
@@ -377,10 +465,16 @@ impl Simulation {
     pub(crate) fn assign(&mut self, id: u32, skill: Skill) -> Result<(), Refusal> {
         let i = self.find_walker(id)?;
         let Walker { feet, state, .. } = self.walkers[i];
-        if !state.takes_skill() {
+        if !state.takes_skill() && skill != Skill::Swim {
             return Err(Refusal::NotOnGround);
         }
         let start = match skill {
+            Skill::Swim if self.walkers[i].can_swim() => return Err(Refusal::NotPossible),
+            Skill::Swim => {
+                self.walkers[i].swim = Some(Swim::default());
+                self.walkers[i].tired = 0;
+                return Ok(());
+            }
             Skill::Dig => State::Dig { worked: 0 },
             Skill::Bridge => State::Bridge {
                 steps: 0,
@@ -430,6 +524,7 @@ impl Simulation {
             passes,
         };
         self.walkers[i].set(state, self.tick);
+        self.walkers[i].swim = self.walkers[i].swim.map(|_| Swim::default());
         debug_assert!((self.body_feet(body) - self.walkers[i].feet).length() <= 1.0);
     }
 
@@ -578,12 +673,37 @@ impl Simulation {
         if walker.under >= DROWNING_TICKS {
             return Some(End::Lost(Cause::Drowned));
         }
+        let tired = self.tiredness(i);
+        self.walkers[i].tired = tired;
+        if tired >= TIRING_TICKS {
+            return Some(End::Lost(Cause::Tired));
+        }
         let touches = |exit: Vector| {
             let d = (exit - feet).abs();
             d.x <= EXIT_REACH.x && d.y <= EXIT_REACH.y
         };
         let walks = matches!(state, State::Walk | State::Stand);
         (walks && self.exit.is_some_and(touches)).then_some(End::Rescued)
+    }
+
+    /// The count for tiring after this tick. It stands still while a walker is out of deep liquid
+    /// but not on its feet yet, so bobbing does not restart it.
+    fn tiredness(&self, i: usize) -> u32 {
+        let walker = &self.walkers[i];
+        match walker.state {
+            _ if walker.can_swim() => 0,
+            // It lies flat with about 5 cells of liquid round it, so `afloat` comes and goes.
+            State::Body { .. } => {
+                let reading = self.gauge.surface(walker.feet);
+                let floats = |(surface, _)| {
+                    surface - walker.feet.y >= DEPTH_TO_SETTLE
+                        && self.is_deep(walker.feet, surface, DEPTH_TO_TIRE)
+                };
+                walker.tired + u32::from(reading.is_some_and(floats))
+            }
+            State::Fall { .. } | State::Recover { .. } => walker.tired,
+            _ => 0,
+        }
     }
 
     /// Where to look for liquid over a walker's head, and how far to each side.
@@ -660,9 +780,17 @@ impl Simulation {
         } else {
             DEPTH_TO_FLOAT
         };
-        let afloat = depth >= limit;
+        // Liquid flows through a swimmer, and leaves gaps for a while.
+        let afloat = depth >= limit || self.walkers[i].swims();
+        if let Some(place) = self.swim(i, body) {
+            self.world.remove_body(body);
+            self.walkers[i].feet = place;
+            self.walkers[i].set(State::Walk, self.tick);
+            return;
+        }
+        let climbs = self.walkers[i].swim.is_some_and(|s| s.climb.is_some());
         let velocity = self.world.bodies[body].linvel();
-        if self.walkers[i].covered && velocity.y < PADDLE_SPEED {
+        if self.walkers[i].covered && !climbs && velocity.y < PADDLE_SPEED {
             let rise = (velocity.y + PADDLE_STROKE).min(PADDLE_SPEED);
             self.world.bodies[body].set_linvel(Vector::new(velocity.x, rise), true);
         }
@@ -705,6 +833,196 @@ impl Simulation {
             },
         };
         self.walkers[i].set(state, self.tick);
+    }
+
+    // ── Swimming ────────────────────────────────────────────────────────
+
+    /// Moves a floating walker that can swim. Returns the place where it stands after a climb.
+    fn swim(&mut self, i: usize, body: RigidBodyHandle) -> Option<Vector> {
+        let mut swim = self.walkers[i].swim?;
+        let slow = self.world.bodies[body].linvel().length() < CATCH_SPEED;
+        let middle = self.world.bodies[body].translation();
+        swim.clear = self.gauge.wets(middle, HEIGHT / 2.0 + 1.0) && (swim.clear || slow);
+        let place = if let Some((place, left)) = swim.climb {
+            self.climb_out(i, body, &mut swim, place, left)
+        } else {
+            let reading = self.gauge.surface(self.walkers[i].feet);
+            let reading = reading.filter(|(surface, _)| {
+                let feet = self.walkers[i].feet;
+                swim.clear
+                    && surface - feet.y >= DEPTH_TO_SETTLE
+                    && self.is_deep(feet, *surface, DEPTH_TO_STAND)
+            });
+            match reading {
+                Some((surface, flow)) => self.stroke(i, body, &mut swim, surface, flow),
+                None => {
+                    swim = Swim {
+                        clear: swim.clear,
+                        ..Swim::default()
+                    };
+                    self.world.bodies[body].set_gravity_scale(1.0, true);
+                }
+            }
+            None
+        };
+        self.walkers[i].swim = Some(swim);
+        place
+    }
+
+    /// One tick of swimming: with the flow and ahead, with the middle just below the surface.
+    fn stroke(
+        &mut self,
+        i: usize,
+        body: RigidBodyHandle,
+        swim: &mut Swim,
+        surface: f32,
+        flow: Vector,
+    ) {
+        let Walker {
+            feet,
+            facing,
+            under,
+            ..
+        } = self.walkers[i];
+        if !swim.active {
+            *swim = Swim {
+                active: true,
+                clear: swim.clear,
+                surface,
+                from: feet.x,
+                ..Swim::default()
+            };
+        }
+        swim.surface += (surface - swim.surface) * SURFACE_SHARE;
+        if under == 0 {
+            let place = self.bank(feet, facing, swim.surface);
+            swim.climb = place.map(|place| (place, CLIMB_PATIENCE));
+        }
+        let item = &mut self.world.bodies[body];
+        let (velocity, middle) = (item.linvel(), item.translation());
+        let rise = ((surface - DRAUGHT - middle.y) * 4.0).clamp(-PADDLE_SPEED, PADDLE_SPEED);
+        let lack = Vector::new(flow.x + facing.sign() * SWIM_SPEED, rise) - velocity;
+        item.set_gravity_scale(0.0, true);
+        item.set_linvel(velocity + lack.clamp(-SWIM_STROKE, SWIM_STROKE), true);
+        // It comes upright.
+        item.set_angvel(item.rotation().angle() * -5.0, true);
+        swim.ticks += 1;
+        if swim.ticks >= SWIM_PATIENCE {
+            let stopped = (feet.x - swim.from) * facing.sign() < 1.0;
+            if stopped && swim.climb.is_none() && self.meets_solid(feet, facing) {
+                self.walkers[i].facing = facing.turned();
+            }
+            swim.ticks = 0;
+            swim.from = feet.x;
+        }
+    }
+
+    /// One tick of climbing out: up beside the bank, then onto it.
+    fn climb_out(
+        &mut self,
+        i: usize,
+        body: RigidBodyHandle,
+        swim: &mut Swim,
+        place: Vector,
+        left: u32,
+    ) -> Option<Vector> {
+        let Walker { feet, facing, .. } = self.walkers[i];
+        let high = feet.y >= place.y;
+        let below = |step: i32| place - Vector::new(0.0, step as f32);
+        let free = self.fits(place) && (0..=MAX_STEP).any(|step| self.is_bank(below(step)));
+        if free && high && (place.x - feet.x) * facing.sign() <= 0.5 {
+            *swim = Swim::default();
+            return Some(place);
+        }
+        if !free || left == 0 {
+            // What stopped it for so long is something that it cannot climb.
+            if free && self.meets_solid(feet, facing) {
+                self.walkers[i].facing = facing.turned();
+            }
+            *swim = Swim {
+                clear: swim.clear,
+                ..Swim::default()
+            };
+            self.world.bodies[body].set_gravity_scale(1.0, true);
+            return None;
+        }
+        swim.climb = Some((place, left - 1));
+        let velocity = if high {
+            Vector::new(facing.sign() * SWIM_SPEED, 0.0)
+        } else {
+            Vector::new(0.0, SWIM_SPEED)
+        };
+        let item = &mut self.world.bodies[body];
+        let lack = velocity - item.linvel();
+        item.set_linvel(item.linvel() + lack.clamp(-SWIM_STROKE, SWIM_STROKE), true);
+        None
+    }
+
+    /// Whether liquid with this surface is so deep below a floating walker, down to ground or a
+    /// crate. The walker mostly lies flat, so the depth above its lowest point says little.
+    fn is_deep(&self, feet: Vector, surface: f32, depth: f32) -> bool {
+        let column = feet.x.floor() as i32;
+        let low = (surface - depth).floor() as i32;
+        // A body that lies on the ground can reach a little into it.
+        (low..feet.y.round() as i32).all(|y| !self.massive(column, y))
+    }
+
+    /// Whether something solid is directly ahead of a swimmer. A current can stop it as well.
+    fn meets_solid(&self, feet: Vector, facing: Facing) -> bool {
+        let low = feet.y.floor() as i32;
+        (3..=5).any(|distance| {
+            let column = (feet.x + facing.sign() * distance as f32).floor() as i32;
+            (low..low + HEIGHT as i32).any(|y| self.filled(column, y))
+        })
+    }
+
+    /// Where a swimmer can climb out: over the nearest ground or crate ahead that is at most
+    /// `BANK` above the surface, or so little below it that liquid does not lift the walker again.
+    /// The place is up to a step higher than that, if the body needs it to get past an edge.
+    fn bank(&self, feet: Vector, facing: Facing, surface: f32) -> Option<Vector> {
+        let low = (surface - DEPTH_TO_STAND).ceil() as i32;
+        let high = (surface + BANK + GAUGE_ERROR).floor() as i32;
+        (3..=6).find_map(|distance| {
+            let at = |d: i32, y: i32| Vector::new(feet.x + facing.sign() * d as f32, y as f32);
+            let ground = (low..=high).find(|y| {
+                let place = at(distance, *y);
+                self.is_bank(place) && self.fits(place)
+            })?;
+            (ground..=high.min(ground + MAX_STEP))
+                .find(|y| (0..=distance).all(|d| self.body_fits(at(d, *y))))
+                .map(|y| at(distance, y))
+        })
+    }
+
+    /// Whether an upright body has room here. It is wider than a walker's feet, and round below.
+    fn body_fits(&self, feet: Vector) -> bool {
+        let left = (feet.x - CAPSULE_RADIUS).floor() as i32;
+        let right = (feet.x + CAPSULE_RADIUS).ceil() as i32;
+        (left..right).all(|x| {
+            let away = (x as f32 - feet.x).max(feet.x - (x + 1) as f32).max(0.0);
+            let half = (CAPSULE_RADIUS * CAPSULE_RADIUS - away * away)
+                .max(0.0)
+                .sqrt();
+            let low = (feet.y + CAPSULE_RADIUS - half).floor() as i32;
+            let high = (feet.y + HEIGHT - CAPSULE_RADIUS + half).ceil() as i32;
+            (low..high).all(|y| !self.massive(x, y))
+        })
+    }
+
+    /// Whether ground or a crate at rest carries a walker here.
+    fn is_bank(&self, place: Vector) -> bool {
+        let below = place.y.floor() as i32 - 1;
+        let rests = |x: i32| {
+            let at = Vector::new(x as f32 + 0.5, below as f32 + 0.5);
+            self.crates.iter().any(|item| {
+                let body = &self.world.bodies[item.body];
+                let away = body.position().inverse_transform_point(at).abs();
+                away.x.max(away.y) <= item.half + 0.5 && body.linvel().length() < CALM_SPEED
+            })
+        };
+        foot(place.x).any(|x| {
+            self.terrain.solid(x, below) || self.occupancy.at(x, below) == Cover::Crate && rests(x)
+        })
     }
 
     /// Whether a body touches ground, a crate or the catapult.
@@ -762,8 +1080,12 @@ impl Simulation {
                 _ => 0.0,
             };
             self.throw(i, Vector::new(0.0, -speed));
-            if let State::Body { afloat, .. } = &mut self.walkers[i].state {
+            let walker = &mut self.walkers[i];
+            if let State::Body { afloat, .. } = &mut walker.state {
                 *afloat = true;
+            }
+            if let Some(swim) = &mut walker.swim {
+                swim.clear = speed < CATCH_SPEED;
             }
             return;
         }

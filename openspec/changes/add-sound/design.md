@@ -5,7 +5,7 @@
 - `Simulation::step` returns a `Report` with refused actions, rescued walkers, losses and broken crates. `Game::tick` in `crates/game/src/play.rs` reads it for messages and for the pictures of lost walkers. It also knows the actions of the tick and can compare the walkers and the catapult before and after it. That is enough for every effect below, so `crates/sim` stays as it is.
 - The game loads its art from `assets/build/`, which the asset tool makes from sources. It does not use Bevy's asset files.
 - Bevy 0.20.1 is built without its audio feature today.
-- On the TrimUI Smart Pro a median tick took 11.67 ms with 4 threads, and a picture has at most 38 ms (`docs/builds.md`). Bevy's window cannot draw there, so a port probably needs another shell, and with it another way to play sound.
+- On the TrimUI Smart Pro a median tick of a light scene took 11.67 ms with 4 threads, and a picture has at most 38 ms. Full load is estimated, not measured, at about 60 ms per tick (`docs/builds.md`). Bevy's window cannot draw there, so a port probably needs another shell, and with it another way to play sound.
 
 ## Goals / Non-Goals
 
@@ -82,22 +82,26 @@ The game decides after each tick, from the actions, the `Report` and the state b
 
 A walker that bobs at the surface would splash again and again. It therefore splashes once, and again only after it has stood on ground. The same effect starts at most once in 0.1 s, and at most 8 effects sound at once. Further ones are left out, because each has its picture.
 
+**Rank.** Rescue, loss and refusal are heard first (decision 62). When 8 effects sound, one of these three replaces the oldest of lower rank. The replaced one should end without a click, for example with a fade of a few milliseconds. How is the programmer's choice.
+
 ### Controls
 
-| Control | Key | In the strip |
+| Control | Key until the menu is built | Key afterwards |
 |---|---|---|
-| Sound: full, quiet, off, and full again | V | A loudspeaker with two arcs, one arc, or a cross |
-| Music: on or off | B | A note, or a note with a cross |
+| Sound | V: full, quiet, off, and full again | V: on or off. The volumes in the menu replace "quiet" |
+| Music | B: on or off | B: volume 0, and back to the last one |
 
-Two controls cover volume, mute and effects without music. Each change is also named in the message. Separate volumes for music and effects were rejected for now: they need a menu, which the game does not have. Both keys are free, also in the open changes: F2 belongs to `add-necromancer-mode` and P to `add-story-presentation`.
+There are no buttons on the tool strip and no icons (decision 64). `add-game-menu` is built right after this change and brings control by mouse and separate volumes. Until then only the keys and `--mute` change the sound.
+
+The two keys cover volume, mute and effects without music. Each change is named in the message. Both keys are free, also in the open changes: F2 belongs to `add-necromancer-mode` and P to `add-story-presentation`.
 
 The game starts with full sound. The files are made so that full is comfortable at the desktop's normal volume, and the music stays well below the effects. While the player pauses or reads the help, music goes on. Effects follow ticks and refusals, so none starts by itself in a pause.
 
-`--mute` starts with the sound off, in the same way as `--still` holds the colours. The volume is not kept after closing, because the game has no file for settings yet.
+`--mute` starts with the sound off, in the same way as `--still` holds the colours. The volume is not kept after closing, because the game has no file for settings yet. `add-game-menu` adds one.
 
 ### Who does what
 
-No role owns sound yet. The proposal: Asha gives composing to one agent, with a role file of its own if she wants one. The gameplay programmer writes the module in the game, and the pixel artist draws the icons and extends the asset tool. The boss judges by ear, twice:
+No role owns sound yet. The proposal: Asha gives composing to one agent, with a role file of its own if she wants one. The gameplay programmer writes the module in the game, and the pixel artist extends the asset tool. The boss judges by ear, twice:
 
 1. **The sketch:** 20 to 30 s of music and the effects for skill, rescue and loss, as WAV files.
 2. **In the game:** the whole piece and all effects while playing.

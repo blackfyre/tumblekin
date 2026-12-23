@@ -19,11 +19,13 @@ The licence text is in `LICENSE` at the root of the repository.
 | `hud.limit` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `hud.refused` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `hud.typeface` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `icon.game-menu` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `icon.replay-open` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.replay-save` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.skill-block` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.skill-bridge` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.skill-dig` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `icon.skill-swim` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `icon.time-pause` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.time-reset` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.time-resume` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -34,6 +36,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `icon.tool-remove` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.tool-spawn` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `liquid.kernel` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `marker.swim` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `marker.walker` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Lantern Falls
@@ -42,6 +45,7 @@ The licence text is in `LICENSE` at the root of the repository.
 |---|---:|---|---|---|---|---|
 | `background.backdrop` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `background.distant` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `background.near` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `body.crate-heavy` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `body.crate-light` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `catapult.arm` | 18 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -91,6 +95,7 @@ The licence text is in `LICENSE` at the root of the repository.
 |---|---:|---|---|---|---|---|
 | `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.climb` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -100,7 +105,9 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.tired` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Walkers: Glow newts, not used by the game yet
@@ -109,6 +116,7 @@ The licence text is in `LICENSE` at the root of the repository.
 |---|---:|---|---|---|---|---|
 | `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.climb` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -118,7 +126,9 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.tired` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Walkers: Wind-up Shibas, used by the game
@@ -127,6 +137,7 @@ The licence text is in `LICENSE` at the root of the repository.
 |---|---:|---|---|---|---|---|
 | `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.climb` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -136,7 +147,9 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.tired` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Walkers: Hooded travellers, not used by the game yet
@@ -145,6 +158,7 @@ The licence text is in `LICENSE` at the root of the repository.
 |---|---:|---|---|---|---|---|
 | `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.climb` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -154,14 +168,24 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.tired` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Sounds
 
 | Sound | Title | Seconds | Author | Method | Licence | Originality | Compared |
 |---|---|---:|---|---|---|---|---|
+| `sound.break` | Loose planks | 1.00 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.crate` | Set down | 0.30 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
 | `sound.loss` | The spring runs down | 1.50 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.pour` | From the spout | 0.66 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.refusal` | The key will not turn | 0.36 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.remove` | Crumbs of ground | 0.56 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
 | `sound.rescue` | Through the door | 1.40 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
 | `sound.skill` | A turn of the key | 0.42 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
-| `music.lantern-falls` | Every Lantern Lit | 27.00 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.spawn` | Out of the hatch | 0.50 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.splash` | Paws in the water | 0.66 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.throw` | The arm swings | 0.65 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `music.lantern-falls` | Every Lantern Lit | 81.00 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |

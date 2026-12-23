@@ -1,0 +1,46 @@
+# Ground gives way: one low crunch, then crumbs that fall at uneven times.
+title = "Crumbs of ground"
+# One beat is one second.
+tempo = 60.0
+beats = 0.56
+level = 0.45
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "crunch"
+wave = "noise"
+level = 0.8
+attack = 0.003
+decay = 0.07
+sustain = 0.0
+release = 0.05
+gate = 1.0
+slide = -12.0
+
+[[instrument]]
+name = "crumb"
+wave = "noise"
+level = 0.85
+attack = 0.002
+decay = 0.022
+sustain = 0.0
+release = 0.02
+gate = 0.6
+
+[[track]]
+instrument = "crunch"
+notes = """
+C6:0.25
+"""
+
+[[track]]
+instrument = "crumb"
+notes = """
+-:0.15 D6:0.08 A5:0.11*0.85 C6:0.07*0.7 G5:0.1*0.55
+"""

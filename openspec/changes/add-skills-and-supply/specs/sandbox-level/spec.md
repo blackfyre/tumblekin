@@ -19,7 +19,7 @@ The sandbox level SHALL contain a hatch, an exit, removable ground, ground that 
 
 #### Scenario: Drop from the ledge
 - **WHEN** a walker from the hatch walks off the ledge
-- **THEN** it dies, unless Soft landing, two stacked crates or deep water break its fall, or it falls through a hole dug in the ledge onto the higher ground below
+- **THEN** it dies, unless it has Soft landing, lands on two heavy crates stacked where it comes down, or falls through a hole dug in the ledge onto the higher ground below
 
 #### Scenario: Deadly drop
 - **WHEN** a walker without a learnt skill walks into the gap before the exit

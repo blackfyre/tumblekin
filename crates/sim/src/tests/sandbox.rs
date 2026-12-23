@@ -61,6 +61,38 @@ fn normal_shot_is_worth_trying() {
     assert_eq!(sim.lost(), 0);
 }
 
+/// "A normal shot": 10 walkers in the bucket. Nobody dies of the shot, and whoever falls into the
+/// pool is lost there by tiring, unless it can swim.
+#[test]
+fn a_shot_into_the_pool_tires() {
+    let mut fell = 0;
+    for shift in 0..4 {
+        let mut level = Level::find("sandbox").expect("the level is known by its name");
+        level.walkers = (0..10)
+            .map(|i| Vector::new(461.5 + 2.8 * i as f32 + 0.5 * shift as f32, 212.0))
+            .collect();
+        let mut sim = Simulation::new(&level, 0, THREADS);
+        run(&mut sim, 1);
+        act(&mut sim, Action::Fire);
+        run(&mut sim, 200);
+        assert_eq!(sim.lost(), 0);
+        let in_pool = |x: f32| (572.0..640.0).contains(&x);
+        let afloat = sim.walkers().iter().filter(|w| in_pool(w.feet.x));
+        assert!(afloat.count() < 5);
+        for loss in run(&mut sim, 1100).into_iter().flat_map(|r| r.lost) {
+            if loss.cause == crate::Cause::Tired {
+                assert!(in_pool(loss.feet.x), "{loss:?}");
+                fell += 1;
+            } else {
+                // Those that landed walk on, and the gap before the exit is deadly.
+                assert!(loss.feet.x > 800.0, "{loss:?}");
+            }
+        }
+        assert!(!sim.walkers().iter().any(|w| in_pool(w.feet.x)));
+    }
+    assert!(fell > 0);
+}
+
 /// Spawns 5 walkers after these actions, and lets them walk. Returns how many were lost.
 fn lost_below_the_ledge(actions: &[(u32, Action)]) -> u32 {
     let mut sim = sandbox();

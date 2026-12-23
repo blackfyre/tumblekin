@@ -10,22 +10,23 @@ The boss approved this change on 23 December 2026. Section 1 needs no code of th
 
 ## 2. The whole set
 
-- [ ] 2.1 Compose the whole piece and the other eight effects, with their records; verify with `build` and `check` of the asset tool, and that all sound files together take at most 20 MB
-- [ ] 2.2 Draw the loudspeaker with its three states, the note with its two, and add them to the inventory; verify with `build`, `check` and `preview` that every state can be told apart in grey
+- [x] 2.1 Compose the whole piece and the other eight effects, with their records; verify with `build` and `check` of the asset tool, and that all sound files together take at most 20 MB
+2.2 Dropped on 23 December 2026 (decision 64): the sound has no buttons on the strip, so it needs no icons
 
 ## 3. Game
 
-- [ ] 3.1 (boss) Allow the system package `alsa-lib-devel`; verify that `pkg-config --modversion alsa` prints a version
-- [ ] 3.2 Switch on `bevy_audio`, add its reason to `docs/dependency-inventory.md` and `libasound2-dev` to the Linux job of the release build; verify that `cargo deny --locked check` passes and that `cargo tree -p sim` lists no crate for sound
-- [ ] 3.3 Load and check the packed sound files; verify with tests for a missing, a damaged and an oversized file
-- [ ] 3.4 Decide the effects of each tick in a module without Bevy; verify with tests for every scenario of "Effects" and "No flood of effects"
+- [x] 3.1 (boss) Allow the system package `alsa-lib-devel`; verify that `pkg-config --modversion alsa` prints a version
+- [x] 3.2 Switch on `bevy_audio`, add its reason to `docs/dependency-inventory.md` and `libasound2-dev` to the Linux job of the release build; verify that `cargo deny --locked check` passes and that `cargo tree -p sim` lists no crate for sound
+- [x] 3.3 Load and check the packed sound files; verify with tests for a missing, a damaged and an oversized file
+- [x] 3.4 Decide the effects of each tick in a module without Bevy; verify with tests for every scenario of "Effects" and "No flood of effects"
 - [ ] 3.5 Play music and effects in the shell; verify with tests for "Music" that need no device, by starting the game without a sound device, and by ear that the repeat has no gap
-- [ ] 3.6 Add both controls, their keys, their messages and `--mute`; verify with tests for every scenario of "Volume and mute", by using each control once with the mouse and once with the keyboard, and with a screenshot at 1280 × 400, 1920 × 1080 and 3440 × 1440
-- [ ] 3.7 Prove that sound does not affect the simulation; verify with a test for "Same inputs with and without sound"
+- [ ] 3.6 Add the keys V and B, their messages and `--mute`, without buttons on the strip; verify with tests for every scenario of "Volume and mute", and by using each key once. Control by mouse comes with `add-game-menu`
+- [x] 3.7 Prove that sound does not affect the simulation; verify with a test for "Same inputs with and without sound"
+- [x] 3.8 Give rescue, loss and refusal their rank; verify with tests for every scenario of "Important effects first"
 
 ## 4. Completion
 
-- [ ] 4.1 Describe the controls on the help page and in `README.md`, with what ALSA needs to build and to run; verify that both name the same keys
+- [x] 4.1 Describe the controls on the help page and in `README.md`, with what ALSA needs to build and to run; verify that both name the same keys
 - [ ] 4.2 Measure the processor time of the sound thread and the cost of a tick with sound; verify that both limits hold, and record the values in `docs/sandbox-results.md`
 - [ ] 4.3 Run the checks in `AGENTS.md`; verify that all pass
 - [ ] 4.4 Go through the table of effects with the sound off; verify that each of the eleven events can be seen

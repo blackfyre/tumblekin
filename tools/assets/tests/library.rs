@@ -1071,7 +1071,7 @@ fn the_crowd_has_100_walkers_in_every_state() {
     let build = pack::build(&c.good()).unwrap();
     let crowd = preview::crowd_states(&build).unwrap();
     assert_eq!(crowd.len(), 100);
-    assert_eq!(crowd.iter().collect::<BTreeSet<_>>().len(), 13);
+    assert_eq!(crowd.iter().collect::<BTreeSet<_>>().len(), 16);
     let out = preview::write_all(&c.root()).unwrap();
     for way in ["dusk", "moonlight"] {
         let n = files(&out.join("lantern-falls"))
@@ -1204,7 +1204,7 @@ fn seams_repeats_and_materials() {
             let same = Image::new(512, 512);
             source(l, "terrain.detail").frames[0] = same;
         },
-        &["repeats after 256 × 256 cells"],
+        &["repeats after 768 × 256 cells"],
     );
     ugly(
         |l| {
@@ -1249,7 +1249,7 @@ fn a_fresh_hole_has_no_grass_and_the_old_surface_keeps_it() {
         g.now[i] = draw::DIGGABLE;
         g.start[i] = draw::DIGGABLE;
     }
-    g.settle();
+    g.settle(theme.runtime.ground.hollow);
     for y in 20..40 {
         for x in 30..50 {
             g.now[y * 80 + x] = draw::AIR;
@@ -1297,6 +1297,316 @@ fn a_fresh_hole_has_no_grass_and_the_old_surface_keeps_it() {
     assert_eq!(row(&g, 50, 0, 80), row(&whole, 50, 0, 80));
 }
 
+/// "Loud ground". `the_library_passes_every_check` is the sample that passes.
+#[test]
+fn quiet_ground() {
+    let loud = |l: &mut Library| {
+        // One pixel in 12 takes the lightest step.
+        let ground = &mut source(l, "terrain.diggable").frames[0];
+        ground.px.iter_mut().step_by(12).for_each(|n| *n = 103);
+    };
+    for way in ["dusk", "moonlight"] {
+        ugly(
+            loud,
+            &["lantern-falls", &format!("too loud in {way}, 0."), "0.075"],
+        );
+    }
+}
+
+/// Air beside ground: a hollow of 40 cells with a lower rim on its right, and a valley that is
+/// one cell wider than the theme's distance.
+fn valleys(theme: &preview::Theme) -> (Grid, i32) {
+    let wide = i32::from(theme.runtime.ground.hollow) + 1;
+    let mut g = Grid::new(160 + wide, 120);
+    for y in 0..g.h {
+        for x in 0..g.w {
+            let hollow = (30..70).contains(&x) && y < 80;
+            let valley = (120..120 + wide).contains(&x) && y < 80;
+            let top = if x < 50 { 20 } else { 30 };
+            if y >= top && !hollow && !valley {
+                let i = (y * g.w + x) as usize;
+                g.now[i] = draw::DIGGABLE;
+                g.start[i] = draw::DIGGABLE;
+            }
+        }
+    }
+    g.settle(theme.runtime.ground.hollow);
+    (g, wide)
+}
+
+/// "Hollow below the ledge" and "Open air": the wall fills a hollow up to its lower rim.
+#[test]
+fn a_hollow_has_a_back() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    let (g, wide) = valleys(&theme);
+    // Without the cells that the edges beside them reach.
+    for x in 33 * 2..67 * 2 {
+        assert!((30 * 2..80 * 2).all(|y| art.pixel(&g, x, y).0 != 0));
+        // The grass on the far rim rises by at most 16 pixels.
+        assert!((0..30 * 2 - 16).all(|y| art.pixel(&g, x, y).0 == 0));
+    }
+    for x in 123 * 2..(117 + wide) * 2 {
+        assert!((0..74 * 2).all(|y| art.pixel(&g, x, y).0 == 0));
+    }
+}
+
+/// The wall ends in an uneven rim with grass that is darker than the grass in front.
+#[test]
+fn the_far_rim_is_uneven_and_dark() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    let (g, _) = valleys(&theme);
+    let leaf = &theme.cycles.roles["leaf"];
+    let (mut tops, mut grass) = (BTreeSet::new(), 0);
+    for x in 33 * 2..67 * 2 {
+        let shown = |y: i32| art.pixel(&g, x, y).0;
+        tops.insert((0..80 * 2).find(|y| shown(*y) != 0).unwrap());
+        for n in (0..40 * 2).map(shown).map(u16::from) {
+            if (leaf.first..=leaf.last).contains(&n) {
+                grass += 1;
+                assert!(n + 3 <= leaf.last, "{x}: {n}");
+            }
+        }
+    }
+    assert!(tops.len() > 3 && grass > 200, "{tops:?}, {grass}");
+}
+
+/// Deadly falls are longer than this in the tests below.
+const SAFE: i32 = 100;
+
+/// Holes of 40 cells in ground of 200 rows, and what each is.
+fn holes(theme: &preview::Theme) -> Grid {
+    let mut g = Grid::new(520, 260);
+    // The left side and the depth. The others go through to the bottom of the level.
+    let floors = [
+        (20, SAFE),
+        (80, SAFE + 1),
+        (140, 230),
+        (200, 230),
+        (260, 230),
+    ];
+    for y in 30..g.h {
+        for x in 0..g.w {
+            let hole = floors
+                .iter()
+                .find(|(left, _)| (*left..left + 40).contains(&x));
+            let i = (y * g.w + x) as usize;
+            if hole.is_none_or(|(_, deep)| y >= 30 + deep) {
+                g.now[i] = draw::DIGGABLE;
+                g.start[i] = draw::DIGGABLE;
+            }
+        }
+    }
+    // One bridge ends in the air, the other reaches the far side.
+    for (columns, last) in [(200..230, 29), (260..300, 29)] {
+        for x in columns {
+            g.now[(last * g.w + x) as usize] = draw::BRIDGE;
+        }
+    }
+    g.safe_fall = SAFE as f32;
+    g.settle(theme.runtime.ground.hollow);
+    g
+}
+
+/// "Deadly gap", "Hollow with a harmless drop", "A shaft becomes deadly", "A hole loses its
+/// floor", "Bridge across the hole" and "Liquid on the floor": no grass on the far edge and still
+/// mist on the floor, only where a fall from the rim is deadly.
+#[test]
+fn a_deadly_hole_has_mist_and_no_grass() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    let mut g = holes(&theme);
+    let (leaf, rows) = (&theme.cycles.roles["leaf"], i32::from(art.look.mist));
+    // Grass on the far edge and mist in the middle of a hole, without the edges beside it.
+    let looks = |g: &Grid, left: i32, deep: i32| {
+        let (mut grass, mut mist) = (0, [0; 2]);
+        let floor = 30 + deep;
+        for x in (left + 4) * 2..(left + 36) * 2 {
+            for y in 20 * 2..floor * 2 {
+                let (n, side) = art.pixel(g, x, y);
+                if side.is_some() {
+                    continue;
+                }
+                grass += i32::from((leaf.first..=leaf.last).contains(&u16::from(n)));
+                // Its wisps rise a little above their rows.
+                let high = y < (floor - rows * 3 / 2) * 2;
+                let foggy = (art.mist.0 + 1..=art.mist.0 + draw::MIST_STEPS).contains(&n);
+                mist[usize::from(high)] += i32::from(foggy);
+            }
+        }
+        (grass > 0, mist[0] > 1000, mist[1] > 0)
+    };
+    let (harmless, deadly) = ((true, false, false), (false, true, false));
+    assert_eq!(looks(&g, 20, SAFE), harmless);
+    assert_eq!(looks(&g, 80, SAFE + 1), deadly);
+    assert_eq!(looks(&g, 140, 230), deadly);
+    assert_eq!(looks(&g, 200, 230), deadly, "half a bridge");
+    assert_eq!(looks(&g, 260, 230), harmless, "a whole bridge");
+    // Digging, first as deep as is harmless, then one row more, then through the lowest row.
+    let dig = |g: &mut Grid, deep: i32| {
+        for y in 30..30 + deep {
+            let first = (y * g.w + 400) as usize;
+            g.now[first..first + 40].fill(draw::AIR);
+        }
+        g.find_drops()
+    };
+    let columns: Vec<i32> = (400..440).collect();
+    assert!(dig(&mut g, SAFE).is_empty());
+    assert_eq!(looks(&g, 400, SAFE), harmless);
+    for deep in [SAFE + 1, 230] {
+        assert_eq!(dig(&mut g, deep), columns);
+        assert_eq!(looks(&g, 400, deep), deadly);
+    }
+    // Liquid takes the mist away, not the bare edge. It runs out of a hole without a floor.
+    let flooded = g.flood(|_| true);
+    assert_eq!(flooded, (80..120).collect::<Vec<i32>>());
+    assert_eq!(looks(&g, 80, SAFE + 1), (false, false, false));
+    assert_eq!(looks(&g, 400, 230), deadly);
+    // A fall into the hole of a bridge that is gone is deadly again.
+    let bridge = (29 * g.w + 280) as usize;
+    g.now[bridge] = draw::AIR;
+    assert_eq!(g.find_drops(), (260..300).collect::<Vec<i32>>());
+    assert_eq!(looks(&g, 260, 230), deadly);
+    // It lies still: no entry of its ramp cycles.
+    let span = u16::from(art.mist.0)..u16::from(art.mist.0 + art.mist.1);
+    let mut ranges = theme.cycles.cycles.iter();
+    assert!(ranges.all(|r| r.last < span.start || r.first >= span.end));
+}
+
+/// "Crate in a hollow by moonlight": its border stands out from the dark wall on all four sides.
+#[test]
+fn a_wooden_crate_has_an_outline() {
+    let c = Copy::new();
+    let mut lib = c.good();
+    let dark = usize::from(lib.themes[0].palette.role("earth").unwrap().first);
+    let art = source(&mut lib, "body.crate-light").frames[0].clone();
+    let (w, h) = (art.w, art.h);
+    let border = |i: &usize| [0, w - 1].contains(&(i % w)) || [0, h - 1].contains(&(i / w));
+    let border: BTreeSet<u8> = (0..w * h).filter(border).map(|i| art.px[i]).collect();
+    assert_eq!(border.len(), 1, "the border differs between its sides");
+    let border = usize::from(*border.first().unwrap());
+    for (name, colours) in &lib.themes[0].colourways {
+        let ratio = palette::contrast(colours[border], colours[dark]);
+        assert!(ratio >= 2.0, "{name}: {ratio}");
+    }
+}
+
+/// The mist may not use a ramp that cycles.
+#[test]
+fn mist_does_not_move() {
+    for (role, says) in [("mist", "must not cycle"), ("nothing", "is missing")] {
+        ugly(
+            |l| l.themes[0].theme.as_mut().unwrap().ground.mist_role = role.into(),
+            &["mist's role", says],
+        );
+    }
+}
+
+/// A theme without the near layer is complete, but its picture and its place belong together.
+#[test]
+fn the_near_layer_is_optional() {
+    let near = "[[layer]]\nid = \"background.near\"\nparallax = [0.7, 0.5]\n";
+    let remove = |c: &Copy| {
+        fs::remove_dir_all(c.theme("sources/background/near")).unwrap();
+        fs::remove_file(c.theme("sources/background/near.toml")).unwrap();
+    };
+    let unplaced = |c: &Copy| edit(c.theme("theme.toml"), near, "");
+    broken(unplaced, &["does not place layer background.near"]);
+    broken(remove, &["background.near", "has no picture"]);
+
+    let c = Copy::new();
+    unplaced(&c);
+    remove(&c);
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    assert_eq!(theme.runtime.layers.len(), 2);
+}
+
+/// A layer in front never falls behind the layers at its back, and none overtakes the level.
+#[test]
+fn layers_move_in_their_order() {
+    for wrong in ["[0.4, 0.5]", "[0.7, 0.1]", "[1.1, 0.5]"] {
+        broken(
+            |c| edit(c.theme("theme.toml"), "[0.7, 0.5]", wrong),
+            &["lantern-falls", "background.near", "must not move slower"],
+        );
+    }
+}
+
+/// Entry 171 belongs to the falls, which cycle.
+#[test]
+fn the_near_layer_is_still() {
+    broken(
+        |c| {
+            edit(
+                c.theme("sources/background/near.toml"),
+                "\"forest\"",
+                "\"forest\", \"fall\"",
+            );
+            repaint(c.theme("sources/background/near/00.png"), |a| a.px[0] = 171);
+        },
+        &["near/00.png", "entry 171", "must be still"],
+    );
+}
+
+/// A dip of 7 rows in a surface shows no wall, and one of 8 rows does.
+#[test]
+fn a_dip_is_no_hollow() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    for deep in [7, 8] {
+        let mut g = Grid::new(100, 80);
+        for i in 40 * 100..80 * 100 {
+            if !(30..70).contains(&(i % 100)) || i / 100 >= 40 + deep {
+                g.now[i] = draw::DIGGABLE;
+                g.start[i] = draw::DIGGABLE;
+            }
+        }
+        g.settle(theme.runtime.ground.hollow);
+        assert_eq!(art.pixel(&g, 50 * 2, 40 * 2).0 != 0, deep == 8);
+    }
+}
+
+/// "Digging beside a hollow": its wall is the one that the same ground shows once it is dug.
+#[test]
+fn the_wall_of_a_hollow_joins_that_of_a_tunnel() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    let (mut hollow, _) = valleys(&theme);
+    let mut dug = hollow.clone();
+    for y in 30..80 {
+        for x in 30..70 {
+            dug.start[(y * dug.w + x) as usize] = draw::DIGGABLE;
+        }
+    }
+    dug.settle(theme.runtime.ground.hollow);
+    for g in [&mut hollow, &mut dug] {
+        for y in 50..70 {
+            for x in 10..30 {
+                g.now[(y * g.w + x) as usize] = draw::AIR;
+            }
+        }
+    }
+    // The middle of the tunnel and the hollow, across the old border at cell 30.
+    for y in 60 * 2..66 * 2 {
+        for x in 13 * 2..67 * 2 {
+            let (one, other) = (art.pixel(&hollow, x, y), art.pixel(&dug, x, y));
+            assert!(one == other && one.0 != 0 && one.1.is_none(), "{x}, {y}");
+        }
+    }
+}
+
 #[test]
 fn liquid_at_rest() {
     ugly(
@@ -1339,6 +1649,47 @@ fn liquid_ignores_the_order_of_particles() {
     drops.reverse();
     assert!(one == paint(&drops));
     assert!(one.px.iter().any(|n| *n != 0));
+}
+
+/// Drops in even rows, as a level places them, have one line on top and none at their sides.
+#[test]
+fn even_rows_of_drops_have_one_surface() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let shared = preview::Packed::open(&build.join("shared")).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.liquid(&shared).unwrap();
+    let drops: Vec<Particle> = (0..400)
+        .map(|i| Particle {
+            x: 5.0 + (i % 20) as f32 * 2.0,
+            y: 5.0 + (i / 20) as f32 * 2.0,
+            speed: 0.0,
+        })
+        .collect();
+    let mut out = Image::new(100, 100);
+    let mut canvas = Canvas::new(100, 100);
+    art.paint(
+        &mut canvas,
+        &drops,
+        |_, _| false,
+        |x, y, n| out.set(x, y, n),
+    );
+    let (left, top, w, h) = out.bounds().unwrap();
+    let line = art.surface.0..art.surface.0 + art.surface.1;
+    let rows = usize::from(art.surface.1);
+    for (i, n) in out.px.iter().enumerate().filter(|(_, n)| **n != 0) {
+        // The corners are round.
+        assert!(
+            !line.contains(n) || i / 100 < top + rows + 2,
+            "{}, {}",
+            i % 100,
+            i / 100
+        );
+    }
+    for x in left + 4..left + w - 4 {
+        assert_eq!(out.px[top * 100 + x], art.surface.0, "{x}");
+        assert!((top..top + h - 2).all(|y| out.px[y * 100 + x] != 0), "{x}");
+    }
 }
 
 /// Under a ledge inside a pool the water stays deep, and has no surface line.
@@ -1436,11 +1787,11 @@ fn faulty_notes_name_the_file_and_leave_the_old_output() {
     );
     broken(
         |c| edit(c.theme(MUSIC), "F#4:1*0.8", "F#4:2*0.8"),
-        &["lead", "bar 1 ends after 4 beats"],
+        &["lead", "bar 5 ends after 16 beats"],
     );
     broken(
-        |c| edit(c.theme(MUSIC), "beats = 36.0", "beats = 39.0"),
-        &["lead", "take 36 beats, not 39"],
+        |c| edit(c.theme(MUSIC), "beats = 108.0", "beats = 111.0"),
+        &["lead", "take 108 beats, not 111"],
     );
     broken(
         |c| edit(c.theme(MUSIC), "tempo = 80.0", "tempo = 0.0"),
@@ -1481,7 +1832,13 @@ fn sounds_have_the_form_that_the_game_reads() {
     let build = pack::build(&c.good()).unwrap();
     let list = fs::read_to_string(build.join("shared/sounds.json")).unwrap();
     let list: sound::List = serde_json::from_str(&list).unwrap();
-    assert_eq!(list.sounds.len(), 4);
+    let effects = [
+        "break", "crate", "loss", "pour", "refusal", "remove", "rescue", "skill", "spawn",
+        "splash", "throw",
+    ];
+    let mut ids = vec!["music.lantern-falls".to_string()];
+    ids.extend(effects.map(|e| format!("sound.{e}")));
+    assert!(list.sounds.keys().eq(&ids), "{:?}", list.sounds.keys());
     for (id, entry) in list.sounds {
         let bytes = fs::read(build.join(&entry.file)).unwrap();
         let short = |at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
@@ -1508,9 +1865,12 @@ fn lengths_of_sounds() {
     let found = heard(&c, effect(), &head.replace("1.6", "1.5"), "A4:1.4");
     assert!(found.is_empty(), "{found:?}");
 
-    edit(c.theme(MUSIC), "sketch = true\n", "");
-    let found = sound::check(&c.good()).problems;
-    says(&found, &["music.lantern-falls", "27.00 s", "60 to 90 s"]);
+    let head = "tempo = 60.0\nlevel = 0.4\nbeats = 59.0";
+    let found = heard(&c, c.theme(MUSIC), head, "A4:59");
+    says(&found, &["music.lantern-falls", "59.00 s", "60 to 90 s"]);
+    let head = format!("sketch = true\n{head}");
+    let found = heard(&c, c.theme(MUSIC), &head, "A4:59");
+    assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]

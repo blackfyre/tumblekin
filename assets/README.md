@@ -30,7 +30,7 @@ node tools/assets/pixels.mjs compare HEAD
 | `walkers/<set>/colours/` | The 12 colours of the set in warm and in cool light |
 | `walkers/<set>/sources/walker/` | Every state of the contract |
 | `themes/<theme>/palette.toml` | Roles, their purpose, and the ranges that cycle |
-| `themes/<theme>/theme.toml` | Scale, layers, and which light of a walker set belongs to each colourway |
+| `themes/<theme>/theme.toml` | Scale, layers (`background.near` is optional), and which light of a walker set belongs to each colourway |
 | `themes/<theme>/colourways/` | One colour for each entry, except the walker entries |
 | `themes/<theme>/sources/` | The theme's own art |
 | `themes/<theme>/dressing/` | Where scenery stands in a level |
@@ -63,7 +63,8 @@ node tools/assets/pixels.mjs compare HEAD
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |
 | Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
-| Ground repeats after | 3,328 × 1,280 cells | 1,024 × 512 |
+| Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
+| Largest spread of the ground's brightness in grey, on 23 December 2026: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

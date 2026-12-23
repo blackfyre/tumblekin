@@ -1,6 +1,6 @@
 # Skill catalogue
 
-All 52 skills of *Lemmings 2: The Tribes*, the inspiration for how the game plays. The boss asked for this list on 23 December 2026, to decide afterwards what to adopt. **Decided** on the same day: the seven skills of the first set below are adopted, with the working names Swim, Soft landing, Tunnel, Climb, Jump, Gather and Push. None is built. `openspec/changes/add-skills-and-supply/` proposes their rules. Nothing else here is decided. What the game adopts gets names, pictures and rules of its own.
+All 52 skills of *Lemmings 2: The Tribes*, the inspiration for how the game plays. The boss asked for this list on 23 December 2026, to decide afterwards what to adopt. **Decided** on the same day: the seven skills of the first set below are adopted, with the working names Swim, Soft landing, Tunnel, Climb, Jump, Gather and Push. Swim is built: see its sheet in `docs/tools.md`. The others are not. `openspec/changes/add-skills-and-supply/` has their rules. Nothing else here is decided. What the game adopts gets names, pictures and rules of its own.
 
 | Fit | Meaning |
 |---|---|
@@ -32,7 +32,7 @@ In the order in which they would be built. "Only it solves" means: with the skil
 | **Attractor** (Gather) | A crowd that must stop where it stands and later go on in the same direction, for example in the bucket of the catapult | None. It is the closest to our own Block: two blockers can also hold a crowd, but they turn it round |
 | **Bomber** (Push) | A heavy crate that blocks a passage of rock. No skill can move a crate today, and no tool removes one | Exploder: loses the Shiba. Bazooka, Mortar: weapons, and need aiming |
 
-- **Push would differ from the original:** a wound spring lets go and throws crates, water and Shibas nearby, but removes no ground and harms nobody by itself. A Shiba that it throws can still be lost by a hard impact. That avoids a weapon, and keeps it apart from Burst in the proposed necromancer mode, which removes ground and throws nobody.
+- **Push would differ from the original:** a wound spring lets go and throws crates, water and Shibas nearby, but removes no ground and harms nobody by itself. A Shiba that it throws can still be lost by a hard impact. That avoids a weapon, and keeps it apart from Burst in the approved necromancer mode, which removes ground and throws nobody.
 - **No skill beats every level.** Swim, Soft landing and Climb help only the Shiba that has them. A crowd still needs a way, so the supply decides.
 - **Gamepad:** all seven should work with the approved layout, because they go to a highlighted Shiba. The practice level would have ten skills beside its tools. Whether stepping through that many is comfortable, and whether they fit the tool strip, is open.
 - Every skill needs an OpenSpec change with its numbers, and new pictures in every walker set.
@@ -128,7 +128,7 @@ Archer and Roper need a second click to aim. The sources disagree about the othe
 | Jumper | Jumps once, over a gap or a low wall | Small | A basic move that we lack |
 | Hopper | Keeps hopping until it hits a ceiling or falls too far | Small | Overlaps with Jumper. The sources disagree whether a wall stops it or turns it round |
 | Skater | Crosses ice. Permanent | New | Only with ice, which no theme has |
-| Swimmer | Swims and climbs out at the bank. Permanent | Physics | The one the boss missed. Proposed in `docs/tools.md` |
+| Swimmer | Swims and climbs out at the bank. Permanent | Physics | The one the boss missed. **Have it**: Swim |
 | Kayaker | Takes a walker that is already drowning to the shore once, in a boat | Physics | Swimmer for a single use |
 | Roller | Rolls along the ground at a steady high speed, also on slopes | Physics | A real rolling body is possible |
 | Climber | Climbs upright walls, and falls at an overhang. Permanent | Small | Nothing climbs in our game yet |

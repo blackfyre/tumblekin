@@ -20,6 +20,7 @@ use game::library::Library;
 use game::play::{Command, Game, Held};
 use game::screen::{self, Frame, Screen};
 use game::shell::{self, Playing, advance};
+use game::sounds::Sounds;
 use game::strip::Button;
 use sim::{Level, State};
 use std::path::PathBuf;
@@ -64,7 +65,11 @@ fn main() {
     let mut app = if hidden {
         without_window(game)
     } else {
-        shell::app(game, windowed)
+        // It opens the output for sound as the game does, but nothing is heard.
+        game.mute();
+        let folder = Library::folder().unwrap_or_else(|e| panic!("{e}"));
+        let sounds = Sounds::open(&folder).unwrap_or_else(|e| panic!("{e}"));
+        shell::app(game, sounds, windowed)
     };
     app.insert_resource(measured);
     if hidden {

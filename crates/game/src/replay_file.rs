@@ -16,7 +16,7 @@ pub fn save(recording: &Recording, path: &Path) -> io::Result<()> {
 }
 
 /// Puts a new file in the place of an older one, or leaves everything as it was.
-fn replace(path: &Path, write: impl FnOnce(File) -> io::Result<()>) -> io::Result<()> {
+pub(crate) fn replace(path: &Path, write: impl FnOnce(File) -> io::Result<()>) -> io::Result<()> {
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "This is not a file name."))?;

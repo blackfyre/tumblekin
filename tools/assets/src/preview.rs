@@ -188,6 +188,9 @@ impl Theme {
 
     pub fn ground(&self) -> Result<GroundArt, String> {
         let p = &self.packed;
+        let look = &self.runtime.ground;
+        let mist = self.cycles.roles.get(&look.mist_role);
+        let mist = mist.ok_or_else(|| format!("cycles.json has no role {}", look.mist_role))?;
         Ok(GroundArt {
             scale: p.atlas.scale as i32,
             diggable: p.picture("terrain-diggable")?,
@@ -199,7 +202,8 @@ impl Theme {
             hard: p.strips("terrain-edge-solid", 0)?,
             bare: p.strips("terrain-edge-solid", 4)?,
             shade: p.amounts("shade")?.px,
-            look: self.runtime.ground.look(),
+            mist: (mist.first as u8, (mist.last - mist.first + 1) as u8),
+            look: look.look(),
         })
     }
 
@@ -348,7 +352,8 @@ impl Scene {
         Ok(scene)
     }
 
-    fn grid(&self) -> Result<Grid, String> {
+    /// The ground, with hollows of up to so many cells.
+    fn grid(&self, hollow: u16) -> Result<Grid, String> {
         let mut g = Grid::new(self.size[0], self.size[1]);
         for s in &self.shapes {
             let material = match s.material.as_str() {
@@ -384,7 +389,7 @@ impl Scene {
                 }
             }
         }
-        g.settle();
+        g.settle(hollow);
         Ok(g)
     }
 
@@ -770,7 +775,7 @@ impl Kit<'_> {
                 }
             }
         }
-        grid.settle();
+        grid.settle(self.ground.look.hollow);
         let mut out = Image::new((w * k) as usize, (h * k) as usize);
         self.layers(&mut out, [520, 170], false)?;
         let theme = self.scale();
@@ -802,6 +807,8 @@ impl Kit<'_> {
             let body = [
                 "walker.thrown",
                 "walker.float",
+                "walker.swim",
+                "walker.tired",
                 "walker.drown",
                 "walker.lost-in-water",
                 "walker.fall",
@@ -1040,7 +1047,7 @@ impl Kit<'_> {
                 }
             }
         }
-        g.settle();
+        g.settle(self.ground.look.hollow);
         let fine = self.fine();
         let mut out = Image::new((g.w * fine) as usize, (g.h * fine) as usize);
         self.layers(&mut out, [700, 330], false)?;
@@ -1087,7 +1094,7 @@ impl Kit<'_> {
             grid.now[i] = draw::DIGGABLE;
             grid.start[i] = draw::DIGGABLE;
         }
-        grid.settle();
+        grid.settle(self.ground.look.hollow);
         let base = &self.theme.colourways[colourway].1;
         let [w, h] = SIZE.map(|v| (v * fine) as usize);
         let mut out = Image::new(w * 2, h * 2);
@@ -1257,10 +1264,10 @@ pub fn write_all(root: &Path) -> Result<PathBuf, String> {
     let shared = Packed::open(&build.join("shared"))?;
     let sets = walker_sets(&build)?;
     let scene = Scene::open(&root.join("proof/sandbox.toml"))?;
-    let grid = scene.grid()?;
     for name in names {
         let theme = Theme::open(&build.join(&name))?;
         let kit = kit(&shared, &theme, used(&sets)?)?;
+        let grid = scene.grid(kit.ground.look.hollow)?;
         let dir = out.join(&name);
         fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         let k = kit.fine();
@@ -1340,7 +1347,7 @@ fn props(kit: &Kit, scene: &Path, still: u64, dir: &Path) -> Result<(), String> 
         return Ok(());
     }
     let scene = Scene::open(scene)?;
-    let grid = scene.grid()?;
+    let grid = scene.grid(kit.ground.look.hollow)?;
     let k = kit.fine();
     let [w, h] = scene.size.map(|v| (v * k) as usize);
     let art = kit.level(&scene, &grid, scene.camera.map(|c| c * k), w, h)?;

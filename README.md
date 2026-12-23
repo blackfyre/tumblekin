@@ -4,12 +4,12 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 ![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
 
-**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no finished release.
+**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels and no finished release.
 
 ## What is in it
 
 - **Walkers with a mind of their own.** Up to 100 Shibas walk, turn at walls, fall, float and get thrown. A hard impact stops a Shiba for good, so a deep drop needs a bridge or another way.
-- **Three skills:** dig, build a bridge, and block the way.
+- **Four skills:** dig, build a bridge, block the way, and swim. A Shiba that cannot swim tires in deep water.
 - **Real physics.** Crates fall, stack and float. The catapult is a mechanism, not an animation.
 - **Water made of up to 5,000 particles** that flows out when you break its bank.
 - **Exact replays.** The same input gives the same result, tick by tick, in the same build.
@@ -23,12 +23,12 @@ The pictures are drawn by the game itself, without a window.
 
 ## Play it
 
-You need Linux with a Wayland desktop, a graphics driver that Bevy supports, and [rustup](https://rustup.rs). The game is developed and tested on one Fedora machine only. Rustup installs the right Rust version by itself, because the repository names it.
+You need Linux with a Wayland desktop, a graphics driver that Bevy supports, the ALSA library with its development files (`alsa-lib-devel` on Fedora, `libasound2-dev` on Ubuntu), and [rustup](https://rustup.rs). The game is developed and tested on one Fedora machine only. Rustup installs the right Rust version by itself, because the repository names it.
 
 ```sh
 git clone https://github.com/blackfyre/tumblekin.git
 cd tumblekin
-# Pack the art. Needed once, and again after a change in assets/
+# Pack the art and the sound. Needed once, and again after a change in assets/
 cargo run --locked --release --manifest-path tools/assets/Cargo.toml -- build
 # Start the game
 cargo run --locked --release -p game
@@ -36,29 +36,42 @@ cargo run --locked --release -p game
 
 If Cargo reports the wrong Rust version, another tool has set `RUSTUP_TOOLCHAIN`. Unset it.
 
-The game opens in full screen. Press F1 for all keys.
+The game opens in full screen with its menu. Enter starts the practice level, and Esc or the button with three bars opens the menu again. The menu has the levels, the options, the controls and the replays, and works by mouse alone and by keyboard alone.
+
+| Start option | What it does |
+|---|---|
+| `--level sandbox`, or a replay file | Opens the practice level or the replay at once, without the menu |
+| `--window`, `--mute`, `--still` | Start in a window, with the sound off, or with the moving colours still. They win over saved settings and are not saved |
+
+Press F1 for all keys. What you change in the options is saved in `tumblekin/settings.json` in your configuration folder, `~/.config` unless `XDG_CONFIG_HOME` names another. Delete the file to get the defaults back. Replays are saved in `tumblekin/replays` in your user data folder, which `XDG_DATA_HOME` can change. A replay from another build is refused, so an update makes saved replays unusable.
 
 | Key | What it does |
 |---|---|
 | 1, 2, 3 | Dig, bridge, block |
 | 4 | Let a Shiba in |
 | 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
+| 9 | Swim. A Shiba keeps it, and you can give it in any state, also afloat |
 | Click | Use the skill or the tool |
 | W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |
 | Arrows | Scroll |
 | Space, N, R | Pause, one tick while paused, start again |
 | F5, F9 | Save a replay, play the newest one |
+| Esc | Stop the replay, or put the tool away, or open the menu |
 | C | Dusk or moonlight |
+| M | Moving colours on or off |
+| V | Sound on or off |
+| B | Music off, or on again. Effects stay |
 | F11, Ctrl+Q | Window or full screen, quit |
+| F1 | All keys |
 
 Ready-made builds of the newest code for Linux and Windows, without support: [releases](https://github.com/blackfyre/tumblekin/releases), [how to use them](docs/builds.md). The Windows one has not been tried on a real Windows yet.
 
 ## Plans
 
-1. Finish the practice level.
-2. More tools, sound, and a round of art for the landscape and the tool strip.
-3. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
-4. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
+1. More tools, sound, and a round of art for the landscape and the tool strip.
+2. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
+3. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
+4. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
 5. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
 
 ## Find your way around

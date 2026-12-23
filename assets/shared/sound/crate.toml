@@ -1,0 +1,47 @@
+# A wooden box is set down: one deep knock and a smaller one as it settles.
+title = "Set down"
+# One beat is one second.
+tempo = 60.0
+beats = 0.3
+level = 0.5
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "wood"
+wave = "fm"
+level = 0.9
+attack = 0.002
+decay = 0.07
+sustain = 0.0
+release = 0.05
+ratio = 1.4
+index = 2.6
+index_decay = 0.05
+
+[[instrument]]
+name = "scrape"
+wave = "noise"
+level = 0.4
+attack = 0.001
+decay = 0.015
+sustain = 0.0
+release = 0.02
+gate = 0.5
+
+[[track]]
+instrument = "wood"
+notes = """
+G3:0.11 B3:0.14*0.5
+"""
+
+[[track]]
+instrument = "scrape"
+notes = """
+C8:0.11 C8:0.14*0.5
+"""

@@ -2,10 +2,10 @@
 
 One sheet for every tool of the player: what it does, what effects it has, and how to deal with them. The boss asked for this on 23 December 2026.
 
-- **Built** sheets describe the game as it is. The rules are in `openspec/changes/add-sandbox-level/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
-- **Adopted** and **approved** sheets are not built. The boss has adopted the seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`.
+- **Built** sheets describe the game as it is. The rules are in `openspec/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
+- **Adopted** and **approved** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Swim is the first of them that is built.
 - All skills of the game that inspired this one are in `docs/skill-catalogue.md`.
-- The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`.
+- The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`. The boss approved their rules as a first version on 23 December 2026. They are not built.
 
 A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second has 60 ticks.
 
@@ -21,7 +21,7 @@ A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second 
 | Pour | 6 | A place | Add water | Built |
 | Remove | 7 | Ground | Open a way, or drain water | Built |
 | Fire | 8 | The catapult | Throw walkers and crates | Built |
-| Swim | 9 | A walker | Cross water, or get out of it | Adopted, not built |
+| Swim | 9 | A walker | Cross water, or get out of it | Built |
 | Soft landing | 0 | A walker | Survive a long fall | Adopted, not built |
 | Tunnel | G | A walker | Go through a wall of ground | Adopted, not built |
 | Climb | H | A walker | Go up a wall | Adopted, not built |
@@ -39,6 +39,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 - A skill goes to one walker, which is highlighted before the click. It starts in the next tick.
 - It is refused for a walker that is falling, thrown, floating or getting up, and for one that has the skill already. A refusal changes nothing and is shown.
 - A new skill replaces the old one.
+- A **learnt** skill is different: so far that is Swim. It goes to a walker in any state, also a falling, thrown or floating one, does not interrupt what it does, and is kept until the walker leaves the level. While the skill is selected, every walker that has it carries its sign. The highlighted walker shows its sign whatever is selected.
 - In the practice level nothing runs out. See "Supply" below for main levels.
 
 ## Skills
@@ -83,6 +84,17 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 | **Effects** | More walkers to rescue, and a denser crowd |
 | **How to deal with it** | Clear the hatch with Remove if it is a bridge or ground. No tool removes a crate |
 
+### Swim (built)
+
+| | |
+|---|---|
+| **What it does** | Learnt. In water the walker swims in the direction it faces at 15 cells per second, and climbs out at a bank up to 4 cells above the surface. It turns round only when something solid is directly ahead, such as a wall, and it gets less than 1 cell further in 30 ticks. A current that merely holds it up does not turn it. It does not tire |
+| **Refused** | For a walker that can swim already |
+| **Effects** | Water becomes an obstacle with an answer. Given to a tired walker, it saves it. A strong current still carries a swimmer away, and 5 seconds with the head under water, for example under a heavy crate, still end it |
+| **Known limit** | A swimmer does not push water aside and is not lifted by it, so it swims on evenly but makes no waves. A walker that falls in does push water aside until it has slowed down |
+| **How to deal with it** | A higher bank or a light crate turns it round. Fill the pool to at most 4 cells below the bank. The practice pool takes about 360 particles. In a test at least 9 of 10 swimmers get out of it within 30 seconds (`crates/sim/src/tests/swim.rs`) |
+| **Not judged yet** | The speed of 15 and the bank of 4 cells are first values, to be tuned by playing |
+
 ### Crate, light or heavy (built)
 
 | | |
@@ -124,26 +136,16 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 
 | Danger | What happens now | How to deal with it |
 |---|---|---|
-| Hard impact | Only the impact kills, not the fall. A walker is lost when it hits something solid at more than 207 cells per second, measured towards the surface. Speed along the surface does not count, nor does how it got so fast. From rest, that is a fall of about 136 cells onto level ground | Make the impact softer: dig for a shorter fall, stack crates, or pour deep water. Bridge over a gap |
+| Hard impact | Only the impact kills, not the fall. A walker is lost when it hits something solid at more than 207 cells per second, measured towards the surface. Speed along the surface does not count, nor does how it got so fast. From rest, that is a fall of about 136 cells onto level ground | Below the ledge, two ways are reliable: stack two heavy crates where the walkers come down, or dig a hole through the ledge for a shorter fall. Bridge over a gap. Deep water softens the impact for a few walkers but does not reliably save a crowd: below the ledge all of 5 survived, but not all of 36 or 90 |
 | Water over the head | It paddles up. It is lost only when its head stays under for 5 seconds, for example below a ceiling | Drain the water, or open the ceiling |
-| Water at the surface | **It floats without end. It is neither lost nor able to leave the pool** | Nothing works reliably yet. The boss has decided that a walker which cannot swim tires after about 10 seconds afloat and is lost, and has adopted Swim as the answer. Neither is built |
+| Water at the surface | A walker that cannot swim is lost after 10 seconds afloat (600 ticks) in water of at least 8 cells. The count goes on while it bobs, and starts again only when it stands on its feet. For the last 3 seconds (180 ticks) it slumps and hangs lower, with its head sunk to one side | Give it Swim, also at the last moment. Or let it touch the ground: drain the water below 8 cells |
 | Edge of the level | A walker that leaves at a side or at the bottom is lost | Block, or an obstacle |
 
 ## Planned
 
-Nothing here is built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026, with supply and Clear all (decision 48 in `docs/game-brief.md`). Building starts after `add-sandbox-level` is archived. Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
+Nothing here is built, except Swim, whose sheet is above. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026, with supply and Clear all (decision 48 in `docs/game-brief.md`). `add-sandbox-level` is archived, so building can start. Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
 
-**Learnt** skills (Swim, Soft landing, Climb) go to a walker in any state, also a falling, thrown or floating one. They do not interrupt what it does, and it keeps them. The four others are **done** once and follow the rules for all skills above.
-
-### Swim (adopted, not built)
-
-| | |
-|---|---|
-| **What it does** | Learnt. In water the walker swims in the direction it faces at 15 cells per second, and climbs out at a bank up to 4 cells above the surface. It turns round only when something solid is directly ahead, such as a wall. A current that merely holds it up does not turn it. It does not tire |
-| **Refused** | For a walker that can swim already |
-| **Effects** | Water becomes an obstacle with an answer. A strong current still carries a swimmer away, and 5 seconds with the head under water still end it |
-| **How to deal with it** | A higher bank or a light crate turns it round. Fill the pool to at most 4 cells below the bank, or give Climb as well. The practice pool takes about 360 particles. Of 10 swimmers in it, at least 9 are to get out within 30 seconds |
-| **Tried** | On 23 December 2026, in a copy outside the project. One swimmer crossed a calm pool and got out at a bank of 4 cells from 10 of 10 places, and from 0 of 10 at 6 cells. Crowds do worse: of 20, 19 got out of a pool 300 cells wide and 11 out of one 120 wide, in 30 seconds. A strong steady current was not tried. The boss accepted the rules, and after the trial also when a swimmer turns round and how many leave the full practice pool. The speed of 15 is still a first value |
+**Learnt** skills are Swim, Soft landing and Climb: see "Rules for all skills". The four others are **done** once and follow the rules for all skills above.
 
 ### Soft landing (adopted, not built)
 

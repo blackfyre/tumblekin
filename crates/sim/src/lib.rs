@@ -30,4 +30,4 @@ pub use simulation::{
     Report, Simulation, TICKS_PER_SECOND,
 };
 pub use terrain::{Material, Terrain};
-pub use walker::{Cause, Facing, Skill, State, Walker};
+pub use walker::{Cause, Facing, SURVIVABLE_FALL, Skill, State, Walker};

@@ -19,8 +19,8 @@ pub const BUILD_COMMAND: &str =
     "cargo run --locked --release --manifest-path tools/assets/Cargo.toml -- build";
 
 const VERSION: u32 = 1;
-const THEME: &str = "lantern-falls";
-const MAX_JSON: u64 = 1 << 20;
+pub(crate) const THEME: &str = "lantern-falls";
+pub(crate) const MAX_JSON: u64 = 1 << 20;
 const MAX_PNG: u64 = 16 << 20;
 /// Longest side of a picture, in pixels.
 const MAX_SIDE: usize = 4096;
@@ -112,6 +112,9 @@ struct GroundLook {
     shade_every: f32,
     shade_steps: u8,
     back_steps: u8,
+    hollow: u16,
+    mist: u16,
+    mist_role: String,
 }
 
 #[derive(Deserialize)]
@@ -216,17 +219,21 @@ pub struct Library {
 impl Library {
     /// Finds the packed files of a game that runs from the repository.
     pub fn find() -> Result<Library, String> {
+        Library::open(&Library::folder()?, None)
+    }
+
+    /// The folder with the packed files.
+    pub fn folder() -> Result<PathBuf, String> {
         let program = std::env::current_exe().unwrap_or_default();
         let above = program.ancestors().skip(1);
         let folders = [Path::new(".")].into_iter().chain(above);
         let packed = |folder: &Path| folder.join("assets/build");
         let found = folders.map(packed).find(|folder| folder.is_dir());
-        let folder = found.ok_or_else(|| {
+        found.ok_or_else(|| {
             format!(
                 "The packed art is missing. Run this in the repository's main folder:\n{BUILD_COMMAND}"
             )
-        })?;
-        Library::open(&folder, None)
+        })
     }
 
     /// Reads the packed files. Without a name, the walkers are the set that is marked as used by
@@ -272,7 +279,7 @@ impl Library {
 const MISSING: &str = "debug.missing";
 
 /// The assets that the game names itself.
-const REQUIRED: [&str; 51] = [
+const REQUIRED: [&str; 57] = [
     MISSING,
     "body.crate-heavy",
     "body.crate-light",
@@ -294,11 +301,13 @@ const REQUIRED: [&str; 51] = [
     "hud.slot",
     "hud.strip",
     "hud.typeface",
+    "icon.game-menu",
     "icon.replay-open",
     "icon.replay-save",
     "icon.skill-block",
     "icon.skill-bridge",
     "icon.skill-dig",
+    "icon.skill-swim",
     "icon.time-pause",
     "icon.time-reset",
     "icon.time-resume",
@@ -308,11 +317,13 @@ const REQUIRED: [&str; 51] = [
     "icon.tool-pour",
     "icon.tool-remove",
     "icon.tool-spawn",
+    "marker.swim",
     "marker.walker",
     "portal.exit",
     "portal.hatch",
     "walker.block",
     "walker.bridge",
+    "walker.climb",
     "walker.dig",
     "walker.drown",
     "walker.fall",
@@ -322,7 +333,9 @@ const REQUIRED: [&str; 51] = [
     "walker.recover",
     "walker.rescued",
     "walker.stand",
+    "walker.swim",
     "walker.thrown",
+    "walker.tired",
     "walker.walk",
 ];
 
@@ -400,7 +413,7 @@ fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
         dressing.insert(level, place);
     }
     Ok(Library {
-        ground: ground(&theme, &runtime.ground)?,
+        ground: ground(&theme, &runtime.ground, &cycles)?,
         liquid: liquid(&theme, &shared, &runtime.liquid, &cycles, kernel_scale)?,
         sprites,
         layers,
@@ -522,7 +535,7 @@ fn range(entry: &CycleEntry) -> Result<Cycle, String> {
     })
 }
 
-fn ground(folder: &Path, look: &GroundLook) -> Result<GroundArt, String> {
+fn ground(folder: &Path, look: &GroundLook, cycles: &Cycles) -> Result<GroundArt, String> {
     let pattern = |name: &str| numbers(&folder.join(picture(name)?));
     let strips = |name: &str, first: usize| -> Result<Strips, String> {
         let one = |i: usize| pattern(&format!("{name}-{}", first + i));
@@ -532,6 +545,8 @@ fn ground(folder: &Path, look: &GroundLook) -> Result<GroundArt, String> {
     if shade.len() < 256 || !(look.shade_every >= 1.0 && look.shade_every.is_finite()) {
         return Err("the shading of the ground is wrong.".into());
     }
+    let mist = cycles.roles.get(&look.mist_role).and_then(Entries::span);
+    let mist = mist.filter(|(_, len)| *len > draw::MIST_STEPS);
     Ok(GroundArt {
         scale: SCALE,
         diggable: pattern("terrain-diggable")?,
@@ -543,10 +558,13 @@ fn ground(folder: &Path, look: &GroundLook) -> Result<GroundArt, String> {
         hard: strips("terrain-edge-solid", 0)?,
         bare: strips("terrain-edge-solid", 4)?,
         shade,
+        mist: mist.ok_or("the colours of the mist are missing.")?,
         look: Ground {
             shade_every: look.shade_every,
             shade_steps: look.shade_steps,
             back_steps: look.back_steps,
+            hollow: look.hollow,
+            mist: look.mist,
         },
     })
 }
@@ -590,7 +608,7 @@ fn liquid(
     })
 }
 
-fn failed(path: &Path, error: impl std::fmt::Display) -> String {
+pub(crate) fn failed(path: &Path, error: impl std::fmt::Display) -> String {
     format!("{}: {error}", path.display())
 }
 
@@ -608,7 +626,7 @@ fn file(kind: &str, name: &str) -> Result<String, String> {
 }
 
 /// Reads a file, but never more than a limit.
-fn bytes(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
+pub(crate) fn bytes(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
     let mut bytes = vec![];
     let file = File::open(path).map_err(|e| failed(path, e))?;
     let read = file.take(limit + 1).read_to_end(&mut bytes);

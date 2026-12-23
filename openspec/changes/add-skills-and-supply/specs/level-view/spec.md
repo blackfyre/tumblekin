@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Controls stay in view
-The tool strip, the counts and messages SHALL keep their place on the screen while the camera moves. Every control, count and message SHALL be shown completely at every window size of at least 1,280 × 400 screen pixels. Skills SHALL stand first, then the tools of the level, then the controls for time, replays and sound. Where one row is too narrow, the counts, the message and the controls for time, replays and sound SHALL share the first row, and skills and tools SHALL take as many more as they need. Where that first row is too narrow as well, the controls for time, replays and sound SHALL follow the tools. With up to 16 skills and tools and 8 other controls, the strip SHALL need one row in a picture 1,720 art pixels wide and at most two in one 960 wide.
+The tool strip, the counts and messages SHALL keep their place on the screen while the camera moves. Every control, count and message SHALL be shown completely at every window size of at least 1,280 × 400 screen pixels. Skills SHALL stand first, then the tools of the level, then the controls for time and the menu. Where one row is too narrow, "Rows of the tool strip" SHALL decide what stands in which row.
 
 #### Scenario: Scroll across the level
 - **WHEN** the camera moves from one corner of the level to the opposite corner
@@ -13,15 +13,22 @@ The tool strip, the counts and messages SHALL keep their place on the screen whi
 - **WHEN** a tool is refused at 3440 × 1440, 1920 × 1080, or in a window of 1720 × 1440 or 1280 × 400
 - **THEN** the whole reason, all three counts and all controls can be read in the picture
 
+#### Scenario: Room for new tools
+- **WHEN** the strip is laid out for 1920 × 1080 with 21 controls: 16 skills and tools, and 5 for time and the menu
+- **THEN** it has two rows, and nothing overlaps or is cut off
+
+## ADDED Requirements
+
+### Requirement: Rows of the tool strip
+Where one row is too narrow, the counts, the message and the controls for time and the menu SHALL share the first row, and skills and tools SHALL take as many more as they need. Where that first row is too narrow as well, the controls for time and the menu SHALL follow the tools. With up to 16 skills and tools and 5 other controls, the strip SHALL need one row in a picture 1,720 art pixels wide and at most two in one 960 wide.
+
 #### Scenario: All tools of the practice level
-- **WHEN** the strip is laid out for 1920 × 1080 with 10 skills, 6 tools, and 8 controls for time, replays and sound
+- **WHEN** the strip is laid out for 1920 × 1080 with 10 skills, 6 tools, and 5 controls for time and the menu
 - **THEN** it has two rows, and nothing overlaps or is cut off
 
 #### Scenario: Level that offers less
 - **WHEN** a level offers four skills and one tool
 - **THEN** only these and Clear all stand between the counts and the other controls, without empty places
-
-## ADDED Requirements
 
 ### Requirement: Learnt skills can be seen
 While a learnt skill is selected, every walker in view that has it SHALL carry a sign for it. The highlighted walker SHALL show the signs of all skills that it has learnt. A walker that has accepted Tunnel or Jump and still walks up to its place SHALL show that it did. Signs SHALL differ in shape and SHALL NOT depend on colour alone.

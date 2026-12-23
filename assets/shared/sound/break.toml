@@ -1,0 +1,48 @@
+# A crate bursts: a hard crack, then planks that clatter at uneven times.
+title = "Loose planks"
+# One beat is one second.
+tempo = 60.0
+beats = 1.0
+level = 0.47
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "crack"
+wave = "noise"
+level = 0.65
+attack = 0.001
+decay = 0.035
+sustain = 0.0
+release = 0.05
+gate = 1.0
+
+[[instrument]]
+name = "plank"
+wave = "fm"
+level = 0.6
+attack = 0.002
+decay = 0.04
+sustain = 0.0
+release = 0.03
+gate = 0.8
+ratio = 2.76
+index = 2.5
+index_decay = 0.03
+
+[[track]]
+instrument = "crack"
+notes = """
+E7:0.2
+"""
+
+[[track]]
+instrument = "plank"
+notes = """
+G4:0.09 -:0.05 D5:0.11*0.9 A4:0.07*0.75 F5:0.15*0.8 C5:0.12*0.6 A5:0.17*0.55 E5:0.15*0.35
+"""

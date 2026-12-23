@@ -29,7 +29,7 @@ The game SHALL have one effect for each of these: a skill is given or ended, som
 - **THEN** the actions and events in it have the same effects as in play
 
 ### Requirement: No flood of effects
-The same effect SHALL start at most once in 0.1 s of real time, and at most 8 effects SHALL sound at once. Further ones SHALL be left out and SHALL NOT be played later. A walker that has started to float SHALL have that effect again only after it has stood on ground.
+The same effect SHALL start at most once in 0.1 s of real time, and at most 8 effects SHALL sound at once. Further ones SHALL be left out, unless "Important effects first" gives them a place, and SHALL NOT be played later. A walker that has started to float SHALL have that effect again only after it has stood on ground.
 
 #### Scenario: Many at once
 - **WHEN** 20 walkers are lost in the same tick
@@ -39,12 +39,27 @@ The same effect SHALL start at most once in 0.1 s of real time, and at most 8 ef
 - **WHEN** a walker rises above the surface and sinks back several times without standing on ground
 - **THEN** the effect for floating starts once
 
+### Requirement: Important effects first
+The effects for a rescue, a loss and a refusal SHALL have a higher rank than all others. When 8 effects sound and one of higher rank is to start, it SHALL replace the oldest one of lower rank. When all 8 are of higher rank, it SHALL be left out. Of the effects that are to start in the same frame, those of higher rank SHALL be taken first. The limit of 0.1 s SHALL hold for them as well.
+
+#### Scenario: Rescue among many
+- **WHEN** 8 effects of lower rank sound and a walker is rescued
+- **THEN** the effect for a rescue starts in that frame, the oldest of the 8 stops, and 8 effects sound
+
+#### Scenario: Lower rank
+- **WHEN** 8 effects sound and a crate is placed
+- **THEN** all 8 go on and the effect for a crate is left out
+
+#### Scenario: Two rescues close together
+- **WHEN** a second walker is rescued 0.05 s after the first
+- **THEN** the effect for a rescue does not start again, and nothing is replaced
+
 ### Requirement: Volume and mute
-The player SHALL be able to set the sound to full, quiet or off, and to switch the music on or off by itself, each by mouse and by keyboard. A change SHALL apply at once, also to what already sounds. The tool strip SHALL show both settings by shape and not by colour alone, and the message SHALL name the new setting. The option `--mute` SHALL start the game with the sound off.
+The player SHALL be able to set the sound to full, quiet or off, and to switch the music on or off by itself, each with a key of its own. A change SHALL apply at once, also to what already sounds. The message SHALL name the new setting. The tool strip SHALL NOT have a button for sound or music. The option `--mute` SHALL start the game with the sound off.
 
 #### Scenario: Mute while music plays
 - **WHEN** the player sets the sound to off
-- **THEN** music and effects are silent from the next frame, and the strip shows a loudspeaker with a cross
+- **THEN** music and effects are silent from the next frame, and the message says that the sound is off
 
 #### Scenario: Effects without music
 - **WHEN** the player switches the music off while the sound is full

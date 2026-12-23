@@ -12,7 +12,7 @@ After playing the practice level on 23 December 2026, the boss noted: "no sfx or
 
 - Lantern Falls gets one original piece of music that repeats, in the manner of 1980s MIDI music.
 - Eleven short effects accompany what the player does and what happens: skills, refusals, spawning, crates, water, removed ground, the catapult, rescues and losses.
-- The player can set the volume to full, quiet or off, and can switch off the music alone, by mouse and by keyboard. `--mute` starts the game without sound.
+- The player can set the volume to full, quiet or off, and can switch off the music alone, by keyboard. The mouse gets both through `add-game-menu`, which is built next. `--mute` starts the game without sound.
 - Everything that a sound says can also be seen, so the game loses nothing without sound.
 - Notes and effects are text files. The project's own asset tool turns them into sound files with a small synthesiser. The game only plays those files.
 - **The boss hears a short sketch and three effects first**, before the rest is composed and before any code of the game changes.
@@ -32,9 +32,9 @@ None.
 
 ## Impact
 
-- `assets/`: note files for one piece and eleven effects, with records of their author and licence, and three icons for the tool strip.
+- `assets/`: note files for one piece and eleven effects, with records of their author and licence.
 - `tools/assets/`: a synthesiser and checks for sound. No new dependency.
-- `crates/game`: a module that decides which sounds to play, playback through Bevy, two controls, the help page and `--mute`.
+- `crates/game`: a module that decides which sounds to play, playback through Bevy, two keys, the help page and `--mute`.
 - `crates/sim`: nothing changes, and neither does the replay format.
 - **Dependencies:** Bevy's own feature `bevy_audio`, which brings in `rodio`, `cpal` and, on Linux, `alsa`. Building on Linux then needs the ALSA development files. They are not installed on the boss's machine.
 - The release build needs the same files on its Linux runner, and its packages grow by up to 20 MB before compression.

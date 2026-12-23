@@ -1,9 +1,12 @@
 //! The window: hands input to the game, and its picture to the screen.
 
+use crate::audio::{self, Track};
 use crate::camera::STRIP;
 use crate::play::{Command, Game, Held};
 use crate::screen::{self, Frame, Screen};
+use crate::sounds::Sounds;
 use crate::strip::Button;
+use bevy::audio::AddAudioSource;
 use bevy::camera::RenderTarget;
 use bevy::prelude::*;
 use bevy::time::Real;
@@ -18,7 +21,8 @@ const FULL: WindowMode = WindowMode::BorderlessFullscreen(MonitorSelection::Curr
 pub struct Playing(pub Game);
 
 /// Set up for the game. Run it with `run`.
-pub fn app(game: Game, windowed: bool) -> App {
+pub fn app(mut game: Game, sounds: Sounds, windowed: bool) -> App {
+    game.set_full_screen(!windowed);
     let mut app = App::new();
     app.add_plugins((
         DefaultPlugins.set(WindowPlugin {
@@ -51,12 +55,14 @@ pub fn app(game: Game, windowed: bool) -> App {
             colours: vec![[0; 3]; 256],
             zoom: 1,
         })
-        .add_systems(Update, (input, advance).chain());
+        .add_systems(Update, (input, advance).chain())
+        .add_audio_source::<Track>();
+    audio::add(&mut app, sounds);
     app
 }
 
 /// Keys that do one thing when they go down. The place on the keyboard counts, not the letter.
-const KEYS: [(KeyCode, Command); 17] = [
+const KEYS: [(KeyCode, Command); 21] = [
     (KeyCode::Digit1, Command::Press(Button::Dig)),
     (KeyCode::Digit2, Command::Press(Button::Bridge)),
     (KeyCode::Digit3, Command::Press(Button::Block)),
@@ -65,15 +71,27 @@ const KEYS: [(KeyCode, Command); 17] = [
     (KeyCode::Digit6, Command::Press(Button::Pour)),
     (KeyCode::Digit7, Command::Press(Button::Remove)),
     (KeyCode::Digit8, Command::Press(Button::Fire)),
+    (KeyCode::Digit9, Command::Press(Button::Swim)),
     (KeyCode::Space, Command::Pause),
     (KeyCode::KeyN, Command::Press(Button::Step)),
     (KeyCode::KeyR, Command::Press(Button::Reset)),
-    (KeyCode::F5, Command::Press(Button::Save)),
-    (KeyCode::F9, Command::Press(Button::Open)),
+    (KeyCode::F5, Command::Save),
+    (KeyCode::F9, Command::Open),
     (KeyCode::KeyC, Command::Colourway),
     (KeyCode::KeyM, Command::Cycling),
+    (KeyCode::KeyV, Command::Sound),
+    (KeyCode::KeyB, Command::Music),
+    (KeyCode::F11, Command::Screen),
     (KeyCode::F1, Command::Help),
     (KeyCode::Escape, Command::Leave),
+];
+
+/// In the menu a press of an arrow is one step. Elsewhere arrows scroll as long as they are down.
+const ARROWS: [(KeyCode, [i32; 2]); 4] = [
+    (KeyCode::ArrowUp, [0, -1]),
+    (KeyCode::ArrowDown, [0, 1]),
+    (KeyCode::ArrowLeft, [-1, 0]),
+    (KeyCode::ArrowRight, [1, 0]),
 ];
 
 fn input(
@@ -111,18 +129,27 @@ fn input(
             game.command(command);
         }
     }
+    for (key, way) in ARROWS {
+        if game.has_menu() && keys.just_pressed(key) {
+            game.command(Command::Arrow(way));
+        }
+    }
     if keys.just_pressed(KeyCode::Tab) {
         game.command(Command::Choose { back: shift });
     }
     if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
         game.command(Command::Use);
     }
-    if keys.just_pressed(KeyCode::F11) {
-        window.mode = if window.mode == WindowMode::Windowed {
-            FULL
-        } else {
-            WindowMode::Windowed
-        };
+    if game.wants_to_quit() {
+        exit.write(AppExit::Success);
+    }
+    let mode = if game.settings().full_screen {
+        FULL
+    } else {
+        WindowMode::Windowed
+    };
+    if window.mode != mode {
+        window.mode = mode;
     }
 }
 
@@ -170,39 +197,61 @@ pub fn draw_into(game: &mut Game, frame: &mut Frame, size: [usize; 2], zoom: u32
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::library::Library;
     use bevy::math::DVec2;
     use bevy::time::TimeUpdateStrategy;
     use sim::{Level, State, Vector};
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::time::Duration;
 
     /// The systems of the game with a window that exists only as data.
-    struct Desk(App);
+    pub struct Desk(pub App);
+
+    fn packed() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/build")
+    }
+
+    pub fn sounds() -> Sounds {
+        Sounds::open(&packed()).unwrap_or_else(|e| panic!("{e}"))
+    }
 
     impl Desk {
-        fn new(name: &str) -> Self {
-            let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/build");
-            let library = Library::open(&folder, None).unwrap_or_else(|e| panic!("{e}"));
+        /// With everything for sound except an output, so no test is heard.
+        pub fn new(name: &str) -> Self {
+            Self::with(name, |app| {
+                app.init_asset::<Track>();
+                audio::add(app, sounds());
+            })
+        }
+
+        pub fn without_sound(name: &str) -> Self {
+            Self::with(name, |_| {})
+        }
+
+        pub fn with(name: &str, sound: impl FnOnce(&mut App)) -> Self {
+            let library = Library::open(&packed(), None).unwrap_or_else(|e| panic!("{e}"));
             let replays = format!("tumblekin-shell-{name}-{}", std::process::id());
             let replays = std::env::temp_dir().join(replays);
+            let mut game = Game::new(library, Level::sandbox(), replays);
+            game.set_full_screen(false); // as the window below
             let mut app = App::new();
-            app.add_plugins(MinimalPlugins)
+            app.add_plugins((MinimalPlugins, AssetPlugin::default()))
                 .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_nanos(
                     16_666_667,
                 )))
                 .init_resource::<ButtonInput<KeyCode>>()
                 .init_resource::<ButtonInput<MouseButton>>()
                 .add_message::<CursorMoved>()
-                .insert_resource(Playing(Game::new(library, Level::sandbox(), replays)))
+                .insert_resource(Playing(game))
                 .insert_resource(Frame {
                     picture: draw::Image::new(1, 1),
                     colours: vec![],
                     zoom: 1,
                 })
                 .add_systems(Update, (input, advance).chain());
+            sound(&mut app);
             app.world_mut().spawn((
                 Window {
                     resolution: (3440, 1440).into(),
@@ -215,11 +264,11 @@ mod tests {
             desk
         }
 
-        fn game(&mut self) -> &mut Game {
+        pub fn game(&mut self) -> &mut Game {
             &mut self.0.world_mut().resource_mut::<Playing>().into_inner().0
         }
 
-        fn frames(&mut self, count: u32) {
+        pub fn frames(&mut self, count: u32) {
             for _ in 0..count {
                 self.0.update();
                 let world = self.0.world_mut();
@@ -228,7 +277,7 @@ mod tests {
             }
         }
 
-        fn hold(&mut self, keys: &[KeyCode], frames: u32) {
+        pub fn hold(&mut self, keys: &[KeyCode], frames: u32) {
             let mut input = self.0.world_mut().resource_mut::<ButtonInput<KeyCode>>();
             keys.iter().for_each(|key| input.press(*key));
             self.frames(frames);
@@ -237,11 +286,24 @@ mod tests {
             self.frames(1);
         }
 
-        fn press(&mut self, key: KeyCode) {
+        /// The first of the two frames of `press`.
+        pub fn strike(&mut self, key: KeyCode) {
+            let world = self.0.world_mut();
+            world.resource_mut::<ButtonInput<KeyCode>>().press(key);
+            self.frames(1);
+        }
+
+        pub fn release(&mut self, key: KeyCode) {
+            let world = self.0.world_mut();
+            world.resource_mut::<ButtonInput<KeyCode>>().release(key);
+            self.frames(1);
+        }
+
+        pub fn press(&mut self, key: KeyCode) {
             self.hold(&[key], 1);
         }
 
-        fn click(&mut self, x: f64, y: f64) {
+        pub fn click(&mut self, x: f64, y: f64) {
             let world = self.0.world_mut();
             let mut windows = world.query::<&mut Window>();
             let mut window = windows.single_mut(world).unwrap();
@@ -269,6 +331,7 @@ mod tests {
         for button in Button::ALL {
             let key = match button {
                 Button::Pause | Button::Resume => Command::Pause,
+                Button::Menu => Command::Leave,
                 other => Command::Press(other),
             };
             assert!(
@@ -317,6 +380,9 @@ mod tests {
         desk.press(KeyCode::Digit3);
         desk.press(KeyCode::Enter);
         assert_eq!(desk.state(0), State::Walk, "the key also ends blocking");
+        desk.press(KeyCode::Digit9);
+        desk.press(KeyCode::Enter);
+        assert!(desk.game().sim().walkers()[0].can_swim());
         desk.press(KeyCode::Escape);
 
         // The aim starts in the middle of the view and moves with W, A, S and D.
@@ -371,6 +437,19 @@ mod tests {
         assert!(shown(&mut desk) == plain);
         desk.press(KeyCode::Space);
         assert!(!desk.game().is_paused());
+
+        // Sound: each change is named.
+        for (key, text) in [
+            (KeyCode::KeyV, "Sound: off."),
+            (KeyCode::KeyB, "Music: off."),
+            (KeyCode::KeyB, "Music: 10, but the sound is off."),
+            (KeyCode::KeyV, "Sound: on."),
+            (KeyCode::KeyB, "Music: off."),
+            (KeyCode::KeyB, "Music: 10."),
+        ] {
+            desk.press(key);
+            assert_eq!(desk.game().message(), Some(text));
+        }
 
         // Replays, and the start again.
         desk.press(KeyCode::F5);

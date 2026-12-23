@@ -9,9 +9,14 @@ lights = { dusk = "warm", moonlight = "cool" }
 [ground]
 # Cells below the surface for each darker step.
 shade_every = 24.0
-shade_steps = 3
-# The wall behind ground that has been removed.
-back_steps = 4
+shade_steps = 2
+# The wall behind ground that has been removed: so many steps darker than ground at the same depth.
+back_steps = 3
+# Cells between the two sides of the widest hollow that shows this wall at the start of a level.
+hollow = 64
+# Rows of cells that still mist covers at the bottom of a hole with a deadly fall, and its ramp.
+mist = 44
+mist_role = "stone"
 
 [liquid]
 threshold = 0.3
@@ -28,6 +33,10 @@ parallax = [0.2, 0.2]
 [[layer]]
 id = "background.distant"
 parallax = [0.45, 0.2]
+
+[[layer]]
+id = "background.near"
+parallax = [0.7, 0.5]
 
 [[scenery]]
 id = "scenery.tree"

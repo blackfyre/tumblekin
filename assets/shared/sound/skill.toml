@@ -3,7 +3,7 @@ title = "A turn of the key"
 # One beat is one second.
 tempo = 60.0
 beats = 0.42
-level = 0.5
+level = 0.41
 
 [record]
 author = "Tumblekin project"

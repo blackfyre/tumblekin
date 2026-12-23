@@ -11,12 +11,15 @@ After playing the practice level on 23 December 2026 the boss found the tools "l
 | Swim, Soft landing, Tunnel, Climb, Jump, Gather, Push | Adopted by the boss. Names are working names |
 | A walker that cannot swim tires after about 10 seconds afloat and is lost | Adopted by the boss |
 | A swimmer turns round only when something solid is directly ahead. At least 9 of 10 swimmers get out of the full practice pool within 30 seconds | Decided by the boss after the Swim trial (decision 51) |
+| A swimmer does not push water aside | Decided by the boss (decision 73) |
 | How each of them works in detail otherwise, and every other number | **Proposal** |
 | A number for each skill in main levels | Asked for by the boss. Its rules are a **proposal** |
 | A tool that clears all walkers | Asked for by the boss. Its rules are a **proposal** |
 | Trial levels, keys, and the new order of the tool strip | **Proposal** |
 
 **Depends on** `add-sandbox-level`, which must be archived first, because this change modifies its requirements. From step 2 it also depends on round 3 of `refine-lantern-falls-art`.
+
+**Archive order:** `refine-lantern-falls-art` first, then this change. Both replace the whole requirement "Controls stay in view", and the text here is the later one. It keeps the scenario "Room for new tools" of that change.
 
 ## What Changes
 
@@ -25,7 +28,7 @@ After playing the practice level on 23 December 2026 the boss found the tools "l
 - A level can give a number for each skill and tool. The practice level stays without limits.
 - Clear all: after two presses and a countdown, all remaining walkers wind down.
 - Seven small trial levels, one for each new skill, opened with a start option.
-- On a 1920 × 1080 screen the controls for time, replays and sound move up beside the message. Without this, the strip has too few places.
+- On a 1920 × 1080 screen the controls for time and the menu stand beside the message, so that the second row keeps room for tools. Replays and sound are in the menu of `add-game-menu`, which is built before the strip.
 
 Out of scope: the other 42 skills of the catalogue, main levels and their order, a win screen, automatic entry of walkers, menus, new sounds, the necromancer mode, the gamepad itself, changing the shape of the practice level, and names in the story's voice.
 
@@ -41,9 +44,10 @@ Out of scope: the other 42 skills of the catalogue, main levels and their order,
 
 - `walker-skills`: seven skills, and learnt skills that go to a walker in any state.
 - `walker-behaviour`: tiring, and what it changes in the rule for drowning.
+- `liquid-dynamics`: swimmers are an exception to the rule that solid bodies displace liquid.
 - `launch-mechanics`: a crowd that floats round the catapult can tire.
 - `sandbox-level`: walkers that a shot drops into the pool tire, and Clear all joins the tools.
-- `level-view`: the tool strip holds 24 controls, and signs show learnt skills and tiring.
+- `level-view`: the tool strip holds 21 controls, and signs show learnt skills and tiring.
 
 ## Impact
 
@@ -56,4 +60,4 @@ Out of scope: the other 42 skills of the catalogue, main levels and their order,
 ## Decisions for the boss
 
 1. **Approve the rules, with supply and Clear all as proposed.** Recommended: Clear all destroys no ground, and everybody it ends counts as "Stopped".
-2. **The tool strip at 1920 × 1080.** Recommended: time, replays and sound move up beside the message, so that all skills stay visible in two rows. The other option is a third row, which takes 48 of 540 art pixels from the view.
+2. **The tool strip at 1920 × 1080.** Recommended: time, replays and sound move up beside the message, so that all skills stay visible in two rows. The other option is a third row, which takes 48 of 540 art pixels from the view. *Decision 64 of the boss moves replays and sound into the menu instead.*

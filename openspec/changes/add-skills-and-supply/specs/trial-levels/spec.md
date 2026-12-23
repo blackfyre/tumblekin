@@ -22,7 +22,7 @@ There SHALL be one trial level for each of Swim, Soft landing, Tunnel, Climb, Ju
 - **THEN** fewer walkers are rescued than the goal states
 
 ### Requirement: Open a trial level
-The game SHALL start in a trial level when the start option `--level` names it. Without the option it SHALL start in the practice level. An unknown name SHALL end the start with a message that lists the known names. Reset SHALL start the same level again.
+The game SHALL start in a trial level when the start option `--level` names it. `sandbox` SHALL name the practice level. Without the option the game SHALL open the practice level under the menu of `add-game-menu`. An unknown name SHALL end the start with a message that lists the known names. Reset SHALL start the same level again.
 
 #### Scenario: Known name
 - **WHEN** the game is started with `--level trial-swim` and the player resets the level

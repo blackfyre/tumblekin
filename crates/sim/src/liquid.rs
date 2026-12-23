@@ -296,6 +296,12 @@ impl Liquid {
         self.drained
     }
 
+    /// Gives every particle this velocity.
+    #[cfg(test)]
+    pub fn set_flow(&mut self, velocity: Vector) {
+        self.velocities.fill(velocity);
+    }
+
     /// Moves particles out of ground that has just been built in a rectangle.
     pub fn leave_ground(&mut self, low: Vector, high: Vector, terrain: &Terrain) {
         for p in &mut self.positions {
@@ -640,6 +646,7 @@ impl Liquid {
 pub struct Gauge {
     grid: Grid,
     points: Vec<Vector>,
+    velocities: Vec<Vector>,
 }
 
 impl Gauge {
@@ -654,6 +661,10 @@ impl Gauge {
         self.points.clear();
         self.points
             .extend(order.iter().map(|&i| points[i as usize]));
+        let velocities = &liquid.velocities;
+        self.velocities.clear();
+        self.velocities
+            .extend(order.iter().map(|&i| velocities[i as usize]));
     }
 
     /// Number of particles in the layer from `p` upwards, and the height of the highest.
@@ -689,6 +700,51 @@ impl Gauge {
             return 0;
         }
         self.count(columns.start as f32, columns.end as f32, low).0
+    }
+
+    /// Whether any particle is so near to this point, to each side and up and down.
+    pub fn wets(&self, p: Vector, reach: f32) -> bool {
+        if self.points.is_empty() {
+            return false;
+        }
+        let (left, right) = (self.grid.column(p.x - reach), self.grid.column(p.x + reach));
+        (self.grid.row(p.y - reach)..=self.grid.row(p.y + reach)).any(|row| {
+            let points = &self.points[self.grid.span(row, left, right)];
+            points.iter().any(|q| (*q - p).abs().max_element() < reach)
+        })
+    }
+
+    /// Height of the surface round a swimmer with its feet here: the middle one of the tops of 7
+    /// columns, each 4 cells wide, so that spray does not count. Also the average flow there.
+    pub fn surface(&self, feet: Vector) -> Option<(f32, Vector)> {
+        const WIDTH: f32 = 4.0;
+        const COLUMNS: usize = 7;
+        if self.points.is_empty() {
+            return None;
+        }
+        let left = feet.x - WIDTH * COLUMNS as f32 / 2.0;
+        let right = left + WIDTH * COLUMNS as f32;
+        let (low, high) = (feet.y - 6.0, feet.y + 16.0);
+        let mut tops = [f32::NEG_INFINITY; COLUMNS];
+        let (mut flow, mut count) = (Vector::ZERO, 0);
+        for row in self.grid.row(low)..=self.grid.row(high) {
+            let span = self
+                .grid
+                .span(row, self.grid.column(left), self.grid.column(right));
+            for (q, v) in self.points[span.clone()].iter().zip(&self.velocities[span]) {
+                if q.x >= left && q.x < right && q.y >= low && q.y < high {
+                    let column = (((q.x - left) / WIDTH) as usize).min(COLUMNS - 1);
+                    // A particle reaches 1 cell above its centre.
+                    tops[column] = tops[column].max(q.y + 1.0);
+                    flow += *v;
+                    count += 1;
+                }
+            }
+        }
+        // Columns in ground have no liquid.
+        tops.sort_by(|a, b| b.total_cmp(a));
+        let wet = tops.iter().filter(|top| top.is_finite()).count();
+        (wet >= 3).then(|| (tops[wet / 2], flow / count as f32))
     }
 
     /// Depth of the liquid above this point, without gaps, up to the height of a walker.

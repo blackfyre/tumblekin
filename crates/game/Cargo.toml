@@ -18,7 +18,7 @@ sim = { path = "../sim" }
 [dependencies.bevy]
 version = "=0.20.1"
 default-features = false
-features = ["std", "default_app", "multi_threaded", "bevy_winit", "wayland", "2d_bevy_render"]
+features = ["std", "default_app", "multi_threaded", "bevy_winit", "wayland", "2d_bevy_render", "bevy_audio"]
 
 [lints]
 workspace = true

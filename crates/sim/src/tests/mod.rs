@@ -4,9 +4,11 @@
 mod catapult;
 mod crates;
 mod liquid;
+mod load;
 mod replay;
 mod sandbox;
 mod skills;
+mod swim;
 mod terrain;
 mod walkers;
 

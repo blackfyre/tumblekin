@@ -3,7 +3,7 @@ title = "Through the door"
 # One beat is one second.
 tempo = 60.0
 beats = 1.4
-level = 0.4
+level = 0.34
 
 [record]
 author = "Tumblekin project"

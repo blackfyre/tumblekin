@@ -4,17 +4,17 @@ use crate::camera::STRIP;
 use crate::library::{Library, Sprite};
 use draw::Image;
 
-const DARK: u8 = 13;
-const PANEL: u8 = 14;
+pub(crate) const DARK: u8 = 13;
+pub(crate) const PANEL: u8 = 14;
 const DIM: u8 = 15;
-const TEXT: u8 = 16;
-const ACCENT: u8 = 18;
+pub(crate) const TEXT: u8 = 16;
+pub(crate) const ACCENT: u8 = 18;
 
 /// Characters that fit into one line of the message panel, and its lines.
 const MESSAGE_LENGTH: usize = 39;
 const MESSAGE_LINES: usize = 2;
 const MESSAGE_WIDTH: i32 = 268;
-const LINE: i32 = 10;
+pub(crate) const LINE: i32 = 10;
 /// Narrowest picture that shows the whole strip.
 pub const LEAST_WIDTH: u32 = 288;
 
@@ -22,19 +22,14 @@ pub const LEAST_WIDTH: u32 = 288;
 const BORDER: i32 = 10;
 /// What stands together in the strip: how many pieces, the width of each, and the space before
 /// them. First the counts, then the buttons.
-const GROUPS: [(i32, i32, i32); 5] = [
-    (3, 88, 0),
-    (3, 42, 17),
-    (5, 42, 18),
-    (4, 42, 18),
-    (2, 42, 18),
-];
+const GROUPS: [(i32, i32, i32); 4] = [(3, 88, 0), (4, 42, 17), (5, 42, 18), (5, 42, 18)];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Button {
     Dig,
     Bridge,
     Block,
+    Swim,
     Spawn,
     Crate,
     Pour,
@@ -44,8 +39,7 @@ pub enum Button {
     Resume,
     Step,
     Reset,
-    Save,
-    Open,
+    Menu,
 }
 
 impl Button {
@@ -53,6 +47,7 @@ impl Button {
         Self::Dig,
         Self::Bridge,
         Self::Block,
+        Self::Swim,
         Self::Spawn,
         Self::Crate,
         Self::Pour,
@@ -62,8 +57,7 @@ impl Button {
         Self::Resume,
         Self::Step,
         Self::Reset,
-        Self::Save,
-        Self::Open,
+        Self::Menu,
     ];
 
     fn icon(self) -> &'static str {
@@ -71,6 +65,7 @@ impl Button {
             Self::Dig => "icon.skill-dig",
             Self::Bridge => "icon.skill-bridge",
             Self::Block => "icon.skill-block",
+            Self::Swim => "icon.skill-swim",
             Self::Spawn => "icon.tool-spawn",
             Self::Crate => "icon.tool-crate",
             Self::Pour => "icon.tool-pour",
@@ -80,8 +75,7 @@ impl Button {
             Self::Resume => "icon.time-resume",
             Self::Step => "icon.time-step",
             Self::Reset => "icon.time-reset",
-            Self::Save => "icon.replay-save",
-            Self::Open => "icon.replay-open",
+            Self::Menu => "icon.game-menu",
         }
     }
 
@@ -91,6 +85,7 @@ impl Button {
             Self::Dig => "Dig: key 1",
             Self::Bridge => "Bridge: key 2",
             Self::Block => "Block, or end blocking: key 3",
+            Self::Swim => "Swim, kept once learnt: key 9",
             Self::Spawn => "Spawn a walker: key 4",
             Self::Crate => "Crate: key 5, again for the other",
             Self::Pour => "Pour water: key 6",
@@ -100,8 +95,7 @@ impl Button {
             Self::Resume => "Go on: Space",
             Self::Step => "One tick while paused: N",
             Self::Reset => "Start again: R",
-            Self::Save => "Save a replay: F5",
-            Self::Open => "Play the newest replay: F9",
+            Self::Menu => "Menu: Esc",
         }
     }
 
@@ -128,7 +122,7 @@ pub struct Layout {
     /// Left border and middle of each plate.
     counts: [[i32; 2]; 3],
     /// Middle of each button.
-    buttons: [[i32; 2]; 14],
+    buttons: [[i32; 2]; Button::ALL.len()],
     /// Left border and middle of the message panel.
     message: [i32; 2],
 }
@@ -215,13 +209,22 @@ pub struct Strip<'a> {
     pub text: &'a str,
 }
 
-fn put(to: &mut Image, sprite: &Sprite, x: i32, y: i32) {
+/// The picture of a sign.
+pub(crate) fn sprite(sign: Sign) -> Option<&'static str> {
+    match sign {
+        Sign::None => None,
+        Sign::Refused => Some("hud.refused"),
+        Sign::Limit => Some("hud.limit"),
+    }
+}
+
+pub(crate) fn put(to: &mut Image, sprite: &Sprite, x: i32, y: i32) {
     to.draw(&sprite.art, x - sprite.pivot[0], y - sprite.pivot[1]);
 }
 
 /// Writes text in one colour, with its left top corner at `x`, `y`. The lettering has only the
 /// characters of ASCII, so others become question marks.
-fn write(to: &mut Image, library: &Library, font: &str, text: &str, x: i32, y: i32) {
+pub(crate) fn write(to: &mut Image, library: &Library, font: &str, text: &str, x: i32, y: i32) {
     let font = library.sprite(font);
     let mut at = x;
     for c in text.chars() {
@@ -290,12 +293,7 @@ pub fn draw(to: &mut Image, library: &Library, strip: &Strip) {
     let [x, mid] = layout.message;
     let mid = top + mid;
     panel(to, x, mid - 13, MESSAGE_WIDTH, 26);
-    let sign = match strip.sign {
-        Sign::None => None,
-        Sign::Refused => Some("hud.refused"),
-        Sign::Limit => Some("hud.limit"),
-    };
-    if let Some(sign) = sign {
+    if let Some(sign) = sprite(strip.sign) {
         put(to, &library.sprite(sign).frames[0], x + 12, mid);
     }
     let lines = wrap(strip.text, MESSAGE_LENGTH);
@@ -308,7 +306,7 @@ pub fn draw(to: &mut Image, library: &Library, strip: &Strip) {
 
 /// Breaks a text that is too long for a line between two words, or inside a word that is longer
 /// than a line, such as a path.
-fn wrap(text: &str, length: usize) -> Vec<String> {
+pub(crate) fn wrap(text: &str, length: usize) -> Vec<String> {
     if text.chars().count() <= length {
         return vec![text.into()];
     }
@@ -331,7 +329,7 @@ fn wrap(text: &str, length: usize) -> Vec<String> {
     lines
 }
 
-fn panel(to: &mut Image, x: i32, y: i32, w: i32, h: i32) {
+pub(crate) fn panel(to: &mut Image, x: i32, y: i32, w: i32, h: i32) {
     to.fill(x, y, w, h, DARK);
     to.fill(x + 1, y + 1, w - 2, h - 2, PANEL);
 }
@@ -406,7 +404,7 @@ pub mod tests {
         }
 
         /// Reads one line of text.
-        fn line(&self, font: &str, [x, y]: [i32; 2], length: usize) -> String {
+        pub fn line(&self, font: &str, [x, y]: [i32; 2], length: usize) -> String {
             let font = self.1.sprite(font);
             let text = (0..length as i32).map(|i| {
                 let left = x + i * font.cell()[0];
@@ -523,7 +521,7 @@ pub mod tests {
                     assert!(apart, "{width}: {i}");
                 }
             }
-            assert_eq!(layout.rows == 1, width >= 1228, "{width}");
+            assert_eq!(layout.rows == 1, width >= 1210, "{width}");
         }
         assert_eq!(Layout::new(960).rows, 2); // 1920 × 1080
     }

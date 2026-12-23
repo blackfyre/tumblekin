@@ -2,7 +2,7 @@
 
 ## Context
 
-Read on 23 December 2026: `crates/sim/src/walker.rs`, `simulation.rs`, `catapult.rs`, `sandbox.rs`, and `crates/game/src/strip.rs` and `play.rs`. Nothing here is built, and only Swim was tried, in a copy outside the project: see "The Swim trial". Where another number is worked out, that was done by hand or with a few lines of arithmetic, not in the simulation.
+Read on 23 December 2026: `crates/sim/src/walker.rs`, `simulation.rs`, `catapult.rs`, `sandbox.rs`, and `crates/game/src/strip.rs` and `play.rs`. At that time nothing here was built, and only Swim was tried, in a copy outside the project: see "The Swim trial". Swim and tiring have been built since. Where another number is worked out, that was done by hand or with a few lines of arithmetic, not in the simulation.
 
 A walker is 6 × 10 cells and walks 30 cells per second. Gravity is 156.96 cells per second squared. An impact above 207 cells per second kills, and that does not change.
 
@@ -85,6 +85,18 @@ Settings of the trial, chosen by its programmer and not accepted by anyone:
 
 **Advice for levels (Proposal):** where a crowd shall get out, make the banks 2 cells high, as in `trial-swim`. Waves can lift swimmers over a bank of 6 cells, so a bank of 6 does not reliably hold a crowd in.
 
+**Decided: swimmers do not push water aside** (decision 73, 23 December 2026). It stays as built, and `liquid-dynamics` gets an exception, "Swimmers and liquid". The reason is in the table: with displacement, tests of Swim fail, and one of the two ways also breaks the limit of 8.0 ms. Measured on 23 December 2026 with 100 swimmers, 5,000 particles and 30 crates, 4 threads. More is in `docs/sandbox-results.md` under "Many swimmers".
+
+| Rule | Runs | Median | 99th percentile | Maximum | Tests of Swim |
+|---|---:|---|---|---|---|
+| As built: no displacement | 6 | 5.82 to 5.86 ms | 7.23 to 7.47 ms | 8.03 to 17.53 ms | pass |
+| Displacement, and the water pushes back | 6 | 6.07 to 6.13 ms | 7.36 to 7.50 ms | 8.40 to 11.67 ms | 3 fail: a long swim, the highest bank, a current |
+| Displacement, and the water does not push back | 3 | 6.72 ms | 8.37 to 8.39 ms, over the limit of 8.0 | 9.53 to 11.52 ms | 2 fail: a long swim, the highest bank |
+
+With displacement, the rules for swimming would have to be tuned again. The price of the exception: a swimmer makes no waves.
+
+**Numbers of the scenario "Swimmers do not raise the level":** worked out, not measured. A walker's body covers about 52 cells of area at 0.9 of the liquid's density. 10 ordinary bodies afloat would raise a pool 200 wide by about 2.3 cells, so a limit of 1 cell tells the two rules apart. If the pool at rest varies by more than that, the programmer reports it.
+
 **Tiring:** a floating walker lies flat, so its depth is measured from the surface to the ground, as the rule already says, and not from its feet.
 
 **Settled after the trial.** The boss answered "Yes" to both on 23 December 2026 (decision 51):
@@ -147,16 +159,16 @@ It ends a level that is decided, mostly blockers that are left. It destroys noth
 
 ### Room in the tool strip
 
-Seven skills and Clear all are eight buttons, and `refine-lantern-falls-art` leaves room for seven at 1920 × 1080. The real gap is larger, because `add-sound` adds two more: 14 + 8 + 2 = 24 controls, for 21 places.
+Seven skills and Clear all are eight buttons. `add-game-menu` is built before: it takes the 2 buttons for replays off the strip, keeps those for sound off it, and adds 1 for the menu (decision 64). So there are 14 - 2 + 1 + 8 = 21 controls: 16 skills and tools, 4 for time, and the menu.
 
 | Way | For | Against |
 |---|---|---|
-| **Controls of the game move into the first row (chosen)** | Every button stays visible. Two rows. The second row then has skills and tools only, with about 6 places left | The first row is full: 569 for counts and message, 336 for 8 buttons and 54 for gaps make 959 of 960 art pixels |
+| **Controls for time and the menu stand in the first row (chosen)** | Every button stays visible. Two rows. The second row then has skills and tools only, with about 6 places left | The first row takes 569 for counts and message, 210 for 5 buttons and 36 for gaps: 815 of 960 art pixels |
 | A third row | No new layout | Takes 48 of 540 rows from the view |
 | Several skills behind one button | Few buttons | Hidden skills are harder to find, and a gamepad needs more presses |
 | Clear all without a button | Saves one place, not three | Nobody finds it |
 
-At 3440 × 1440 all 24 fit in one row: 1,666 of 1,720. If another control of the game is added later, Pause and Go on can share one button, because one of them is always unavailable.
+At 3440 × 1440 all 21 fit in one row: 1,522 of 1,720.
 
 ### Keys
 
@@ -210,7 +222,16 @@ Every walker set must supply every state, or `check` fails. So each step draws i
 | `walker.held` | Listening. Must not look like Block or like a stopped Shiba | 2 | 7 |
 | `walker.push` | Winding a spring, then letting go. No weapon | 5 | 8 |
 
-That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers are a proposal to the pixel artist. Shared by all sets: icons for the seven skills and Clear all, and signs for the three learnt skills.
+That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers were a proposal to the pixel artist, and the three states of step 1 keep them. Shared by all sets: icons for the seven skills and Clear all, and signs for the three learnt skills.
+
+How the pictures of step 1 are meant to be used, drawn on 23 December 2026:
+
+| Picture | Pivot, in cells of its area of 24 × 24 | Ticks for each frame | Use |
+|---|---|---:|---|
+| `walker.swim` | The middle of the body, (12, 15) | 8 | Upright, never turned with the body, because it already lies. The surface is 1.5 cells above the pivot, as in the Swim trial |
+| `walker.tired` | The middle of the body, (12, 15) | 18 | Placed like `walker.float`, but never turned with the body, so that its slumped outline stays readable. Its feet hang about 3 cells lower in the drawing |
+| `walker.climb` | The feet, (12, 20) | 8 | The wall is 3 cells ahead of the pivot |
+| `marker.swim` | Its lower middle | still | Above the head. Two white waves with a dark outline, no colour needed |
 
 ### Build order
 
@@ -222,7 +243,7 @@ Swim comes first because it answers the boss's clearest wish. Supply is second, 
 
 | Change | Conflict | Proposed answer |
 |---|---|---|
-| `refine-lantern-falls-art` | Has 21 places, and 24 are needed. It says that all controls stand below the first row | This change modifies that requirement after it is archived. Whoever builds its round 3 should know the layout above |
+| `refine-lantern-falls-art` | Its layout holds the 21 controls, but all of them below the first row | This change modifies that requirement after it is archived, so that the second row keeps room. Whoever builds its round 3 should know the layout above |
 | `add-sound` | Fixes eleven events with an effect. The release of Push and the countdown of Clear all are new events | They stay silent here, and both can be seen. New effects need an addition to that change |
 | `add-gamepad-controls` | Steps through 7 tools and has no control for Clear all | The additions above, before it is built |
 | `add-necromancer-mode` | Its light side has three skills, and it knows neither tiring, supply nor Clear all | Whoever revises it decides whether the light side gets ten, and what tiring and Clear all leave behind |
@@ -234,7 +255,7 @@ The gateway of the framework was not available in this session, so no ADR was ch
 
 ## Risks / Trade-offs
 
-- **Swimmers cost time.** One swimmer works in calm water, but 20 brought the 99th percentile of the tick to 7.69 ms, and the limit is 8.0. More were not measured, and task 9.2 needs 100 walkers. Recommended: measure 100 swimmers during task 1.2, before any pictures are drawn.
+- **Swimmers cost time.** One swimmer works in calm water, but 20 brought the 99th percentile of the tick to 7.69 ms, and the limit is 8.0. Measured since: 100 swimmers took at most 7.47 ms at the 99th percentile, but one tick of 17.53 ms, in one run of six, broke the limit of 16 ms for every tick. Its cause is most likely outside the simulation: see "Many swimmers" in `docs/sandbox-results.md`. Task 9.2 measures all skills together.
 - **Crowds of swimmers are less reliable than one.** In a narrow pool they spill the water and the surface sinks below the reach of the bank.
 - **Fast water from Push** could stir the liquid, which had jets in the spike. The step has a limit for this.
 - **Looking ahead can surprise.** The player sees a walker go on for a second before it acts. A sign over it shows that the skill was accepted.

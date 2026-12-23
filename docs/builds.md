@@ -6,8 +6,8 @@ A code change is one that touches a package or its build: `crates/`, `assets/`, 
 
 | Package | Contents | State |
 |---|---|---|
-| `…-linux-x86_64.tar.gz` | The game with its art. Needs a Wayland desktop, and glibc 2.39 or later | Developed on Linux |
-| `…-windows-x86_64.zip` | The game with its art | The tests of the simulation pass on Windows, and the first build started under Wine on Linux. **Nobody has started it on a real Windows yet** |
+| `…-linux-x86_64.tar.gz` | The game with its art and sound. Needs a Wayland desktop, glibc 2.39 or later, and the ALSA library `libasound.so.2` | Developed on Linux |
+| `…-windows-x86_64.zip` | The game with its art and sound | The tests of the simulation pass on Windows, and the first build started under Wine on Linux. **Nobody has started it on a real Windows yet** |
 | `…-trimui-smart-pro-speed-test.zip` | A NextUI pak that measures the speed of the practice level | **Not the game.** An earlier build ran on one device: see the result below |
 
 ## Download
@@ -17,7 +17,24 @@ A code change is one that touches a package or its build: `crates/`, `assets/`, 
 
 Every build is marked as a pre-release, because none of them is a finished version. Its tag is `build-<date>-<time>-<commit>`, with the time of the commit in UTC. The file that ends in `-sha256.txt` lists the SHA-256 of each package.
 
-The packages are not signed, so Windows can warn before the first start. On Windows, replays are in `%LOCALAPPDATA%\tumblekin\replays`, and the system's setting for reduced motion is not read: start the game with `--still` instead.
+The packages are not signed, so Windows can warn before the first start. On Windows, replays are in `%LOCALAPPDATA%\tumblekin\replays` and settings in `%LOCALAPPDATA%\tumblekin\settings.json`, and the system's setting for reduced motion is not read: start the game with `--still` instead.
+
+## Sound on Linux
+
+The game does not start without the library `libasound.so.2`, even with `--mute`. Most desktops have it. Its package is `alsa-lib` on Fedora and `libasound2t64` on Ubuntu 24.04. Building the game also needs its development files: `alsa-lib-devel` on Fedora, `libasound2-dev` on Ubuntu.
+
+A sound device is not needed. Without one the game logs a warning and stays silent.
+
+Two tests need a certain sound device, so `cargo test` leaves them out. Give ALSA a configuration of its own, so that nothing is heard:
+
+```sh
+# A device that swallows everything
+echo 'pcm.!default { type null }' > /tmp/null.conf
+ALSA_CONFIG_PATH=/tmp/null.conf cargo test --locked -p game a_silent_device -- --ignored
+# No device at all
+echo '# nothing' > /tmp/none.conf
+ALSA_CONFIG_PATH=/tmp/none.conf cargo test --locked -p game without_a_device -- --ignored
+```
 
 ## Use the pak
 
@@ -28,7 +45,7 @@ The game cannot draw on the TrimUI Smart Pro yet, because its window needs a des
 3. Wait until NextUI's menu returns. The screen shows no progress. If the estimate of 30 ms for a tick is right, it takes about 3 to 5 minutes.
 4. Read `Tumblekin speed test.txt` on the root of the SD card.
 
-It runs 30 seconds of the practice level with up to 36 walkers, with 4, 2 and 1 threads. A tick must take less than 16.7 ms for full speed, and drawing has to fit in that time too.
+It runs 30 seconds of the practice level with 4, 2 and 1 threads. The scene is light: up to 36 walkers, about 25 on average, and 905 liquid particles. The level allows 100 walkers, 30 crates and 5,000 particles. A tick must take less than 16.7 ms for full speed, and drawing has to fit in that time too.
 
 ### Result of 23 December 2026
 
@@ -41,6 +58,17 @@ The boss ran the pak of `ba99ed2` on a Smart Pro, with the processor at 2.0 GHz.
 | 1 | 27.32 ms | 33.53 ms | 35.43 ms |
 
 26 pictures per second are the minimum that has to hold, so each picture has at most 38 ms. In that time the game runs two or three ticks. Three median ticks take 35 ms with 4 threads, and slow ones more. **So this result does not show that the minimum holds**, even before drawing. The test now also prints the slowest three ticks in a row, and starts with two more crates, because the drop from the ledge kills since then. Drawing on the device, heat and long sessions are not measured.
+
+**The full level is far from running at full speed there.** The table is for the light scene only. This is a rough estimate for full load, not a measurement:
+
+| Scene | Median on the boss's desktop | Median on the Smart Pro, 4 threads |
+|---|---|---|
+| Light scene of the test | About 1.03 ms | 11.67 ms, measured |
+| Reference scene: 100 walkers, 30 crates, 5,000 particles | About 5.5 ms, about 5 times as much | **About 60 ms, estimated** |
+
+Full speed needs a tick in less than 16.7 ms, before drawing. The estimate assumes that full load costs about 5 times as much on the device too, which nobody has checked.
+
+**Open question for the later Smart Pro change:** smaller crowds, less water or a cheaper simulation? Nothing is decided.
 
 ## Start a build by hand
 

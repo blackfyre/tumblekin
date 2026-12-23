@@ -5,12 +5,19 @@ use crate::simulation::Action;
 use crate::terrain::Material::{Earth, Rock};
 use crate::walker::Skill;
 use rapier2d::prelude::Vector;
+use std::ops::Range;
 
 pub(crate) const NAME: &str = "reference";
 pub const TICKS: u32 = 3600;
 
+/// The walkers that start in the pool. They learn to swim in the first tick.
+const SWIMMERS: Range<u32> = 60..100;
+
 /// A pool behind a dam on the left, a plain in the middle and the catapult on a plateau. It
 /// starts with 5,000 particles, 100 walkers and 30 crates.
+///
+/// 40 walkers swim. They keep the load up to the end, because a walker that cannot swim is lost
+/// after 10 seconds afloat. Others are thrown into the liquid, tire and are replaced.
 pub fn level() -> Level {
     let mut level = Level::empty(NAME, 1024, 512);
     level.ground = vec![
@@ -30,10 +37,10 @@ pub fn level() -> Level {
     level.liquid = lattice(Vector::new(100.0, 64.0), 100, 50);
     level.catapult = Some((800, 128));
     level.hatch = Some(Vector::new(714.0, 140.0));
-    let plateau = (0..60).map(|i| Vector::new(830.0 + 2.9 * i as f32, 120.0));
+    let plateau = (0..40).map(|i| Vector::new(830.0 + 2.9 * i as f32, 120.0));
     let bank = (0..20).map(|i| Vector::new(24.0 + 3.5 * i as f32, 200.0));
-    let plain = (0..20).map(|i| Vector::new(580.0 + 4.0 * i as f32, 64.0));
-    level.walkers = plateau.chain(bank).chain(plain).collect();
+    let pool = (0..40).map(|i| Vector::new(108.0 + 4.6 * i as f32, 170.0));
+    level.walkers = plateau.chain(bank).chain(pool).collect();
     // Half of the crates fall into the pool, half are stacked on the plain.
     level.crates = (0..30)
         .map(|i| {
@@ -51,6 +58,35 @@ pub fn level() -> Level {
         })
         .collect();
     level
+}
+
+/// A lake with high banks that nobody can leave, with 5,000 particles, 30 crates and this number of
+/// walkers, which fall in after the crates, so that none is held under by one. It measures what
+/// swimmers cost, and no recording can name it.
+pub fn lake(walkers: usize) -> Level {
+    let mut level = Level::empty("lake", 512, 384);
+    level.ground = vec![
+        (0..512, 0..64, Rock),
+        (0..56, 64..384, Rock),
+        (456..512, 64..384, Rock),
+    ];
+    level.liquid = lattice(Vector::new(56.0, 64.0), 200, 25);
+    level.walkers = (0..walkers)
+        .map(|i| Vector::new(66.0 + 3.8 * i as f32, 210.0))
+        .collect();
+    level.crates = (0..30)
+        .map(|i| CrateSpec {
+            centre: Vector::new(70.0 + 12.8 * i as f32, 121.0),
+            size: 12.0,
+            density: [0.3, 0.5, 0.8, 1.2, 2.0][i % 5],
+        })
+        .collect();
+    level
+}
+
+/// Gives a skill to all of these walkers.
+fn learn(walkers: Range<u32>, skill: Skill) -> impl Iterator<Item = Action> {
+    walkers.map(move |walker| Action::Assign { walker, skill })
 }
 
 /// What the player does in a tick of the scene.
@@ -82,13 +118,12 @@ pub fn actions(tick: u32) -> Vec<Action> {
     if tick.is_multiple_of(2) {
         actions.push(Action::Spawn);
     }
+    if tick == 0 {
+        actions.extend(learn(SWIMMERS, Skill::Swim));
+    }
     // From the second half of the scene, 20 walkers of the plateau dig.
     if tick == TICKS / 2 {
-        let dig = |walker| Action::Assign {
-            walker,
-            skill: Skill::Dig,
-        };
-        actions.extend((0..20).map(dig));
+        actions.extend(learn(0..20, Skill::Dig));
     }
     actions
 }
