@@ -1,0 +1,79 @@
+//! Measurements without a window: repeatability and tick cost.
+//!
+//! - `measure trace <threads> <ticks> [late]` runs the reference scene and prints the state
+//!   hash of every tick. With `late`, one action happens a tick later, which a comparison must
+//!   notice.
+//! - `measure cost <threads>` runs the reference scene and prints the time that ticks took.
+
+use sim::{Action, Simulation, reference};
+use std::error::Error;
+use std::io::{BufWriter, Write};
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let words: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    match words[..] {
+        ["trace", threads, ticks] => trace(threads.parse()?, ticks.parse()?, false),
+        ["trace", threads, ticks, "late"] => trace(threads.parse()?, ticks.parse()?, true),
+        ["cost", threads] => cost(threads.parse()?),
+        _ => Err("usage: measure trace <threads> <ticks> [late] | cost <threads>".into()),
+    }
+}
+
+fn trace(threads: usize, ticks: u32, late: bool) -> Result<(), Box<dyn Error>> {
+    let mut sim = Simulation::new(&reference::level(), 0, threads);
+    let ticks = (0..ticks).map(|tick| {
+        // The first circle is removed in tick 299.
+        let mut actions = reference::actions(tick);
+        if late && tick == 299 {
+            actions.retain(|action| !matches!(action, Action::Carve { .. }));
+        } else if late && tick == 300 {
+            actions.extend(reference::actions(299));
+        }
+        actions
+    });
+    print_hashes(&mut sim, ticks)
+}
+
+fn print_hashes(
+    sim: &mut Simulation,
+    ticks: impl Iterator<Item = Vec<Action>>,
+) -> Result<(), Box<dyn Error>> {
+    let mut out = BufWriter::new(std::io::stdout().lock());
+    for actions in ticks {
+        sim.step(&actions);
+        writeln!(out, "{:016x}", sim.hash())?;
+    }
+    Ok(())
+}
+
+// Only this program reads the clock, and only from outside the simulation.
+#[allow(clippy::disallowed_methods)]
+fn cost(threads: usize) -> Result<(), Box<dyn Error>> {
+    let mut sim = Simulation::new(&reference::level(), 0, threads);
+    let (mut times, mut walkers, mut fewest) = (vec![], 0, usize::MAX);
+    for tick in 0..reference::TICKS {
+        let actions = reference::actions(tick);
+        let start = std::time::Instant::now();
+        sim.step(&actions);
+        times.push((start.elapsed().as_secs_f64() * 1000.0, tick));
+        walkers += sim.walkers().len();
+        fewest = fewest.min(sim.walkers().len());
+    }
+    times.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let at = |share: f64| times[((times.len() - 1) as f64 * share) as usize].0;
+    let (longest, tick) = times[times.len() - 1];
+    println!(
+        "{threads} threads: median {:.2} ms, 99th percentile {:.2} ms, maximum {longest:.2} ms in tick {tick}",
+        at(0.5),
+        at(0.99),
+    );
+    println!(
+        "{} particles at the end, {:.1} walkers on average, at least {fewest}, {} crates at the end",
+        sim.liquid().positions().len(),
+        walkers as f64 / times.len() as f64,
+        sim.crates().len(),
+    );
+    println!("spawned {}, lost {}", sim.spawned(), sim.lost());
+    Ok(())
+}

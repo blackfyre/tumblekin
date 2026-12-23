@@ -41,6 +41,31 @@ Falls and throws use the same impact speed limit. At 16 cells per metre and norm
 
 A versioned text file with a size limit, checked fully before use. Files may come from other people, so they are treated as untrusted. Saving writes a temporary file and then renames it, which protects an existing replay. The build identity includes the commit, the lockfile hash and the compiler version. Replays are not promised to work across builds.
 
+### Choices made in groups 1 to 3
+
+The specs left these open. Each is a proposal, held in one constant or one function of `crates/sim`.
+
+| Choice | Value | Reason |
+|---|---|---|
+| Winding | The arm throws, stays up for 1 second in total, returns, and winds itself in 1 second. Firing before that is refused | It needs no further command and no further icon |
+| Getting onto the arm | A walker walks onto the resting arm as onto ground, and turns round before it while it is raised | A level puts ground at the height of the arm beside its end. The spike moved walkers there by script |
+| Impact speed | The speed towards the surface that is hit, not the speed along it | With the whole speed, the shot itself killed walkers on flat ground, which `launch-mechanics` forbids |
+| Walking | 30 cells per second | Not specified |
+| Low edges | A walker steps down up to 4 cells without falling | The same height as it climbs |
+| No way out | A walker with an obstacle on both sides stands still | It would turn round in every tick |
+| Crates | A walker walks on a crate and turns round before one. A crate that moves into a walker by more than a climbable step makes it a body | Otherwise a walker that lands on a crate stays a body for ever. A crate does not take its walkers along |
+| Walkers and walkers | They never collide, also when thrown | As in the spike. So only a crate or liquid moves a blocking walker |
+| Getting up | 42 ticks after a landing before it walks | Length of `walker.recover` |
+| Dig | One row 8 cells wide in 6 ticks | A walker is 6 cells wide |
+| Bridge | Steps of 6 × 2 cells, each 4 further and 2 higher, 48 ticks each | Length of `walker.bridge` |
+| Liquid | Carries a walker from a depth of 5 cells, and lets go below 3 | "Half of a walker's height" is 5 |
+| Pour | Up to 12 particles for each action, only where there is room | Particles that overlap would burst apart |
+| Edges of the level | What leaves at the sides or the bottom is lost. What flies over the top comes back | A high throw should not lose a walker |
+
+A shot of 10 walkers over flat ground hits the ground at 159 to 193 cells per second, so the deadly limit of 200 leaves little room: a landing clearly lower than the catapult kills. Whoever plays the level should judge this.
+
+A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
+
 ### Crates on offer
 
 The spike found that small crates hang in calm liquid unless their density is far from the liquid's. The art has crates of 12 × 12 cells only. The tool therefore offers two of that size:
@@ -72,7 +97,7 @@ The first display task draws one sprite, one piece of terrain and the liquid fro
 
 The game loads one walker set, puts its 12 colours into numbers 1 to 12 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
 
-The spike fires the catapult without winding it. Whether the player winds it, or it winds itself after each shot, is open. The art needs only the tension value.
+The catapult winds itself after each shot: see "Choices made in groups 1 to 3". The art needs only the tension value.
 
 `crates/sim` takes its collision outlines from `assets/collision/`, so that there is one definition.
 

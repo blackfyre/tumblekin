@@ -1,0 +1,172 @@
+//! The catapult: an arm on a hinge that throws what touches it, and then winds itself again.
+
+use crate::occupancy::{Cover, Occupancy};
+use rapier2d::prelude::*;
+
+/// From the hinge to the end of the arm.
+pub const ARM_LENGTH: f32 = 72.0;
+const ARM_HALF_THICKNESS: f32 = 2.0;
+const LIP_HEIGHT: f32 = 3.0;
+/// Middle of each lip, from the end of the arm. Walkers that stand between them slide less.
+const LIPS: [f32; 2] = [1.0, 39.0];
+/// Angle of the raised arm, in radians.
+const RAISED: f32 = 0.85;
+/// Speed that the motor aims for when the arm throws, in radians per second.
+const THROW_SPEED: f32 = 8.0;
+const RETURN_SPEED: f32 = 0.5;
+const MOTOR_FORCE: f32 = 6.0e7;
+const MOTOR_DAMPING: f32 = 20.0;
+const TICKS_RAISED: u32 = 60;
+const TICKS_WINDING: u32 = 60;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Phase {
+    /// Wound, with the arm at rest.
+    Ready,
+    /// Throwing or raised, for this many more ticks.
+    Up(u32),
+    Returning,
+    /// At rest and being wound, for this many more ticks.
+    Winding(u32),
+}
+
+pub struct Catapult {
+    pub(crate) arm: RigidBodyHandle,
+    pivot: (i32, i32),
+    joint: ImpulseJointHandle,
+    phase: Phase,
+}
+
+/// Centres, measured from the middle of the arm, and half extents of its three boxes.
+pub(crate) fn boxes() -> [(Vector, Vector); 3] {
+    let half = ARM_LENGTH / 2.0;
+    let lip = |x: f32| {
+        let y = ARM_HALF_THICKNESS + LIP_HEIGHT / 2.0;
+        (Vector::new(x - half, y), Vector::new(1.0, LIP_HEIGHT / 2.0))
+    };
+    let beam = Vector::new(half, ARM_HALF_THICKNESS);
+    [(Vector::ZERO, beam), lip(LIPS[0]), lip(LIPS[1])]
+}
+
+impl Catapult {
+    pub(crate) fn new(
+        pivot: (i32, i32),
+        world: &mut PhysicsWorld,
+        groups: InteractionGroups,
+    ) -> Self {
+        let hinge = Vector::new(pivot.0 as f32, pivot.1 as f32);
+        let half = Vector::new(ARM_LENGTH / 2.0, 0.0);
+        let base = world.insert_body(RigidBodyBuilder::fixed().translation(hinge));
+        let arm = world.insert_body(RigidBodyBuilder::dynamic().translation(hinge - half));
+        for (centre, size) in boxes() {
+            let part = ColliderBuilder::cuboid(size.x, size.y)
+                .translation(centre)
+                .density(1.0)
+                .friction(0.8)
+                .collision_groups(groups);
+            world.insert_collider(part, Some(arm));
+        }
+        let joint = RevoluteJointBuilder::new()
+            .local_anchor1(Vector::ZERO)
+            .local_anchor2(half)
+            .limits([-RAISED, 0.0])
+            .motor_velocity(RETURN_SPEED, MOTOR_DAMPING)
+            .motor_max_force(MOTOR_FORCE);
+        Self {
+            arm,
+            pivot,
+            joint: world.insert_impulse_joint(base, arm, joint),
+            phase: Phase::Ready,
+        }
+    }
+
+    pub fn is_ready(&self) -> bool {
+        self.phase == Phase::Ready
+    }
+
+    pub fn pivot(&self) -> Vector {
+        Vector::new(self.pivot.0 as f32, self.pivot.1 as f32)
+    }
+
+    /// How far it is wound, from 0 to 1: `catapult-tension` in the asset library.
+    pub fn tension(&self) -> f32 {
+        match self.phase {
+            Phase::Ready => 1.0,
+            Phase::Up(_) | Phase::Returning => 0.0,
+            Phase::Winding(left) => 1.0 - left as f32 / TICKS_WINDING as f32,
+        }
+    }
+
+    /// Whether the arm lies level, so that walkers can stand on it.
+    fn at_rest(&self, world: &PhysicsWorld) -> bool {
+        // The sine of the angle. 0.01 moves the end of the arm by less than one cell.
+        world.bodies[self.arm].position().rotation.im.abs() < 0.01
+    }
+
+    fn set_motor(&self, speed: f32, world: &mut PhysicsWorld) {
+        if let Some(joint) = world.impulse_joints.get_mut(self.joint, true) {
+            joint
+                .data
+                .set_motor_velocity(JointAxis::AngX, speed, MOTOR_DAMPING);
+        }
+    }
+
+    pub(crate) fn fire(&mut self, world: &mut PhysicsWorld) {
+        self.phase = Phase::Up(TICKS_RAISED);
+        self.set_motor(-THROW_SPEED, world);
+    }
+
+    /// Runs once in each tick, after the bodies have moved.
+    pub(crate) fn update(&mut self, world: &mut PhysicsWorld, occupancy: &mut Occupancy) {
+        let at_rest = self.at_rest(world);
+        self.phase = match self.phase {
+            Phase::Ready => Phase::Ready,
+            Phase::Up(1) => {
+                self.set_motor(RETURN_SPEED, world);
+                Phase::Returning
+            }
+            Phase::Up(left) => Phase::Up(left - 1),
+            Phase::Returning if at_rest => Phase::Winding(TICKS_WINDING),
+            Phase::Returning => Phase::Returning,
+            Phase::Winding(1) => Phase::Ready,
+            Phase::Winding(left) => Phase::Winding(left - 1),
+        };
+        if at_rest {
+            let middle = self.pivot() - Vector::new(ARM_LENGTH / 2.0, 0.0);
+            for (centre, half) in boxes() {
+                let pose = Pose::from_translation(middle + centre);
+                occupancy.add_box(&pose, half, Cover::Arm);
+            }
+        }
+    }
+
+    /// Whether a box reaches into the place of the resting arm.
+    pub(crate) fn needs(&self, low: Vector, high: Vector) -> bool {
+        let pivot = self.pivot();
+        let top = pivot.y + ARM_HALF_THICKNESS + LIP_HEIGHT;
+        low.x < pivot.x
+            && high.x > pivot.x - ARM_LENGTH
+            && low.y < top
+            && high.y > pivot.y - ARM_HALF_THICKNESS
+    }
+
+    pub(crate) fn is_away(&self) -> bool {
+        matches!(self.phase, Phase::Up(_) | Phase::Returning)
+    }
+
+    /// How far the arm is raised, from 0 to 1: `catapult-angle` in the asset library.
+    pub(crate) fn raised(&self, world: &PhysicsWorld) -> f32 {
+        let angle = -world.bodies[self.arm].position().rotation.angle();
+        (angle / RAISED).clamp(0.0, 1.0)
+    }
+
+    /// The phase as numbers for the state hash.
+    pub(crate) fn phase_code(&self) -> u64 {
+        match self.phase {
+            Phase::Ready => 0,
+            Phase::Returning => 1,
+            Phase::Up(left) => 1 << 32 | u64::from(left),
+            Phase::Winding(left) => 2 << 32 | u64::from(left),
+        }
+    }
+}

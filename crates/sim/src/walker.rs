@@ -1,0 +1,709 @@
+//! Walkers: how they move on the grid, their skills, how they become physics bodies and back,
+//! and how they are lost or rescued.
+
+use crate::hash::Hasher;
+use crate::liquid::Outline;
+use crate::occupancy::Cover;
+use crate::simulation::{
+    ARM, CRATE, GRAVITY, Loss, Refusal, Report, Simulation, TERRAIN, TICKS_PER_SECOND, WALKER,
+    groups,
+};
+use crate::terrain::Material;
+use rapier2d::prelude::*;
+use std::ops::Range;
+
+pub const HEIGHT: f32 = 10.0;
+pub const CAPSULE_RADIUS: f32 = 3.0;
+/// Half the distance between the centres of the capsule's round ends.
+pub const CAPSULE_HALF: f32 = 2.0;
+pub(crate) const OUTLINE: Outline = Outline::Capsule(CAPSULE_HALF, CAPSULE_RADIUS);
+
+const TICK: f32 = 1.0 / TICKS_PER_SECOND as f32;
+/// Half the width of the ground that carries a walker. Narrower than its body, so that it can
+/// stand on a slope. Its sides then reach into the slope.
+const HALF_FOOT: f32 = 1.0;
+/// Cells walked in one tick: 30 cells per second.
+const STRIDE: f32 = 0.5;
+/// Highest step that a walker climbs, and lowest edge that it walks down without falling.
+const MAX_STEP: i32 = 4;
+/// Distance at which a blocking walker turns others round: their outlines touch.
+const BLOCK_DISTANCE: f32 = 2.0 * CAPSULE_RADIUS;
+
+/// Fastest landing that a walker survives, in cells per second. What counts is the speed towards
+/// the surface that it hits, not the speed along it.
+const DEADLY_SPEED: f32 = 200.0;
+/// Ticks with the head under liquid that a walker does not survive.
+const DROWNING_TICKS: u32 = 300;
+
+/// Liquid of this depth, half of a walker's height, carries a walker away.
+const DEPTH_TO_FLOAT: f32 = HEIGHT / 2.0;
+/// Below this depth a walker is out of the liquid again. The gap to the other limit stops it
+/// from changing back and forth at the waterline.
+const DEPTH_TO_STAND: f32 = 3.0;
+
+/// Half the width of the strip in which a walker on the grid meets liquid, and the same for a
+/// body, which can lie and pushes liquid aside.
+const REACH_ON_GRID: f32 = 6.5;
+const REACH_OF_BODY: f32 = 9.0;
+
+/// Below this speed, for this many ticks on supporting ground, a walker gets up.
+const CALM_SPEED: f32 = 8.0;
+const CALM_TICKS: u32 = 30;
+/// Length of `walker.recover` in the asset library.
+const RECOVER_TICKS: u32 = 42;
+
+/// Ticks for each row of cells that a digging walker removes.
+const DIG_TICKS: u32 = 6;
+/// Half the width of a shaft.
+const HALF_SHAFT: i32 = 4;
+
+const BRIDGE_STEPS: u32 = 12;
+/// Ticks for each step: length of `walker.bridge` in the asset library.
+const BRIDGE_TICKS: u32 = 48;
+/// In this tick of the cycle the step is laid. The walker spends the rest walking onto it.
+const BRIDGE_LAY: u32 = 40;
+const BRIDGE_RISE: i32 = 2;
+/// Length of a step. Each covers the end of the one below by 2 cells.
+const BRIDGE_LENGTH: i32 = 6;
+
+/// How far from the exit's middle a walker's middle may be to touch it.
+const EXIT_REACH: Vector = Vector::new(7.0, 4.0);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Facing {
+    Left,
+    Right,
+}
+
+impl Facing {
+    fn sign(self) -> f32 {
+        match self {
+            Self::Left => -1.0,
+            Self::Right => 1.0,
+        }
+    }
+
+    fn turned(self) -> Self {
+        match self {
+            Self::Left => Self::Right,
+            Self::Right => Self::Left,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Skill {
+    Dig,
+    Bridge,
+    Block,
+}
+
+/// Why a walker was lost.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    Impact,
+    Drowned,
+    LeftLevel,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum State {
+    Walk,
+    /// On the ground, with an obstacle on both sides.
+    Stand,
+    /// Falling upright, at this speed.
+    Fall {
+        speed: f32,
+    },
+    /// Getting up, for this many more ticks.
+    Recover {
+        left: u32,
+    },
+    Dig {
+        /// Ticks since the last row was removed.
+        worked: u32,
+    },
+    Bridge {
+        /// Steps laid so far.
+        steps: u32,
+        /// Ticks in the cycle of the current step.
+        worked: u32,
+    },
+    Block,
+    /// A physics body: thrown, hit or carried by liquid.
+    Body {
+        body: RigidBodyHandle,
+        /// Consecutive ticks that it has been calm on supporting ground.
+        calm: u32,
+        /// Whether liquid carries it.
+        afloat: bool,
+    },
+}
+
+impl State {
+    /// Whether the walker is on the ground and can receive a skill.
+    fn takes_skill(self) -> bool {
+        !matches!(
+            self,
+            Self::Fall { .. } | Self::Recover { .. } | Self::Body { .. }
+        )
+    }
+
+    /// Whether both are the same kind of state, whatever their counters say.
+    fn same_kind(self, other: Self) -> bool {
+        std::mem::discriminant(&self) == std::mem::discriminant(&other)
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Walker {
+    /// Never used twice in a level.
+    pub id: u32,
+    /// The point on the ground, or in the air, below the walker's middle.
+    pub feet: Vector,
+    pub facing: Facing,
+    pub state: State,
+    /// Tick at which this kind of state began.
+    pub since: u32,
+    /// Consecutive ticks with the head under liquid.
+    pub under: u32,
+    /// Fastest hit against something solid in this tick.
+    impact: f32,
+}
+
+impl Walker {
+    pub(crate) fn new(id: u32, feet: Vector, tick: u32) -> Self {
+        Self {
+            id,
+            feet,
+            facing: Facing::Right,
+            state: State::Fall { speed: 0.0 },
+            since: tick,
+            under: 0,
+            impact: 0.0,
+        }
+    }
+
+    fn set(&mut self, state: State, tick: u32) {
+        if !state.same_kind(self.state) {
+            self.since = tick;
+        }
+        self.state = state;
+    }
+
+    pub(crate) fn hash(&self, h: &mut Hasher) {
+        h.word(u64::from(self.id));
+        h.vector(self.feet);
+        h.word(u64::from(self.facing == Facing::Right));
+        h.word(u64::from(self.since) << 32 | u64::from(self.under));
+        let pack = |kind: u64, a: u32, b: u32| kind << 56 | u64::from(a) << 28 | u64::from(b);
+        h.word(match self.state {
+            State::Walk => pack(1, 0, 0),
+            State::Stand => pack(2, 0, 0),
+            State::Fall { speed } => pack(3, 0, 0) ^ u64::from(speed.to_bits()),
+            State::Recover { left } => pack(4, left, 0),
+            State::Dig { worked } => pack(5, worked, 0),
+            State::Bridge { steps, worked } => pack(6, steps, worked),
+            State::Block => pack(7, 0, 0),
+            State::Body { calm, afloat, .. } => pack(8, calm, u32::from(afloat)),
+        });
+    }
+}
+
+/// Columns of cells below a walker's feet.
+fn foot(x: f32) -> Range<i32> {
+    (x - HALF_FOOT).floor() as i32..(x + HALF_FOOT).ceil() as i32
+}
+
+impl Simulation {
+    // ── The grid as a walker sees it ────────────────────────────────────
+
+    /// Whether ground, a crate or the resting catapult fills the cell.
+    fn filled(&self, x: i32, y: i32) -> bool {
+        self.terrain.solid(x, y) || self.occupancy.at(x, y) != Cover::None
+    }
+
+    /// Whether something carries a walker whose feet are here.
+    fn carried(&self, feet: Vector) -> bool {
+        foot(feet.x).any(|x| self.filled(x, feet.y.floor() as i32 - 1))
+    }
+
+    /// Whether a walker has room to stand here.
+    fn fits(&self, feet: Vector) -> bool {
+        let low = feet.y.floor() as i32;
+        foot(feet.x).all(|x| (low..low + HEIGHT as i32).all(|y| !self.filled(x, y)))
+    }
+
+    /// The lowest place, at most one climbable step up, where a walker has room.
+    fn climb(&self, feet: Vector) -> Option<Vector> {
+        (0..=MAX_STEP)
+            .map(|step| feet + Vector::new(0.0, step as f32))
+            .find(|place| self.fits(*place))
+    }
+
+    /// Whether the place belongs to the catapult's arm, which is not there at the moment.
+    fn arm_is_missing(&self, low: Vector, high: Vector) -> bool {
+        let missing = |c: &crate::Catapult| c.is_away() && c.needs(low, high);
+        self.catapult.as_ref().is_some_and(missing)
+    }
+
+    /// Where a walker's feet are after a move along the ground, or `None` at an obstacle. The
+    /// place can be in the air, behind an edge.
+    fn advance(&self, feet: Vector, facing: Facing, distance: f32) -> Option<Vector> {
+        let ahead = feet + Vector::new(facing.sign() * distance, 0.0);
+        let place = self.climb(ahead)?;
+        let body = |feet: Vector| {
+            let side = Vector::new(HALF_FOOT, 0.0);
+            // The lowest cell stands for the arm that would carry the walker.
+            let down = Vector::new(0.0, 1.0);
+            (feet - side - down, feet + side + Vector::new(0.0, HEIGHT))
+        };
+        let missing = |feet: Vector| self.arm_is_missing(body(feet).0, body(feet).1);
+        if missing(place) && !missing(feet) {
+            return None;
+        }
+        if place.y > feet.y {
+            return Some(place);
+        }
+        (0..=MAX_STEP)
+            .map(|step| place - Vector::new(0.0, step as f32))
+            .find(|lower| self.carried(*lower))
+            .or(Some(place))
+    }
+
+    /// Whether a walker has to turn round: an obstacle before its body, or a blocking walker.
+    fn is_blocked(&self, feet: Vector, facing: Facing) -> bool {
+        let blocker = |other: &Walker| {
+            let d = other.feet - feet;
+            let before = d.x * facing.sign();
+            other.state == State::Block
+                && before > 0.0
+                && before <= BLOCK_DISTANCE
+                && d.y.abs() < HEIGHT
+        };
+        if self.walkers.iter().any(blocker) {
+            return true;
+        }
+        // The feet are narrower than the body, so the walker looks two more cells ahead.
+        let mut place = feet;
+        for distance in [STRIDE, 1.0, 1.0] {
+            match self.advance(place, facing, distance) {
+                None => return true,
+                Some(next) if !self.carried(next) => return false,
+                Some(next) => place = next,
+            }
+        }
+        false
+    }
+
+    // ── Assigning skills ────────────────────────────────────────────────
+
+    fn find_walker(&self, id: u32) -> Result<usize, Refusal> {
+        let found = self.walkers.iter().position(|walker| walker.id == id);
+        found.ok_or(Refusal::NoSuchWalker)
+    }
+
+    pub(crate) fn assign(&mut self, id: u32, skill: Skill) -> Result<(), Refusal> {
+        let i = self.find_walker(id)?;
+        let Walker { feet, state, .. } = self.walkers[i];
+        if !state.takes_skill() {
+            return Err(Refusal::NotOnGround);
+        }
+        let start = match skill {
+            Skill::Dig => State::Dig { worked: 0 },
+            Skill::Bridge => State::Bridge {
+                steps: 0,
+                worked: 0,
+            },
+            Skill::Block => State::Block,
+        };
+        if start.same_kind(state) || skill == Skill::Dig && !self.can_dig(feet) {
+            return Err(Refusal::NotPossible);
+        }
+        self.walkers[i].set(start, self.tick);
+        Ok(())
+    }
+
+    pub(crate) fn release(&mut self, id: u32) -> Result<(), Refusal> {
+        let i = self.find_walker(id)?;
+        if self.walkers[i].state != State::Block {
+            return Err(Refusal::NotPossible);
+        }
+        self.walkers[i].set(State::Walk, self.tick);
+        Ok(())
+    }
+
+    // ── Physics bodies ──────────────────────────────────────────────────
+
+    /// Turns a walker into a physics body in the same place.
+    pub(crate) fn throw(&mut self, i: usize, velocity: Vector) {
+        let middle = self.walkers[i].feet + Vector::new(0.0, HEIGHT / 2.0);
+        let (body, _) = self.world.insert(
+            RigidBodyBuilder::dynamic()
+                .translation(middle)
+                .linvel(velocity)
+                .ccd_enabled(true),
+            ColliderBuilder::capsule_y(CAPSULE_HALF, CAPSULE_RADIUS)
+                .density(0.9)
+                .friction(0.8)
+                .collision_groups(groups(WALKER, TERRAIN | CRATE | ARM)),
+        );
+        let state = State::Body {
+            body,
+            calm: 0,
+            afloat: false,
+        };
+        self.walkers[i].set(state, self.tick);
+        debug_assert!((self.body_feet(body) - self.walkers[i].feet).length() <= 1.0);
+    }
+
+    /// Turns every walker that stands on the catapult's arm into a physics body.
+    pub(crate) fn throw_from_arm(&mut self) {
+        for i in 0..self.walkers.len() {
+            let Walker { feet, state, .. } = self.walkers[i];
+            let below = feet.y.floor() as i32 - 1;
+            let on_arm = foot(feet.x).any(|x| self.occupancy.at(x, below) == Cover::Arm);
+            let falling = matches!(state, State::Body { .. } | State::Fall { .. });
+            if on_arm && !falling {
+                self.throw(i, Vector::ZERO);
+            }
+        }
+    }
+
+    /// The point below the middle of a walker that is a body, at the height of its lowest point.
+    fn body_feet(&self, body: RigidBodyHandle) -> Vector {
+        let pose = self.world.bodies[body].position();
+        let axis = pose.transform_vector(Vector::Y);
+        let low = CAPSULE_HALF * axis.y.abs() + CAPSULE_RADIUS;
+        pose.translation - Vector::new(0.0, low)
+    }
+
+    /// The velocity of each walker that is a body, before a substep.
+    pub(crate) fn body_velocities(&self) -> Vec<(usize, Vector)> {
+        let walkers = self.walkers.iter().enumerate();
+        walkers
+            .filter_map(|(i, walker)| match walker.state {
+                State::Body { body, .. } => Some((i, self.world.bodies[body].linvel())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Notes how fast walkers hit something in the last substep, given the velocities before it.
+    pub(crate) fn note_impacts(&mut self, before: &[(usize, Vector)]) {
+        for &(i, velocity) in before {
+            if velocity.length() <= DEADLY_SPEED {
+                continue; // too slow to matter, and by far the most common case
+            }
+            let State::Body { body, .. } = self.walkers[i].state else {
+                continue;
+            };
+            let Some(&own) = self.world.bodies[body].colliders().first() else {
+                continue;
+            };
+            let mut hit = 0f32;
+            for pair in self.world.contact_pairs_with(own) {
+                // Contact normals point from the first collider to the second.
+                let (other, towards) = if pair.collider1 == own {
+                    (pair.collider2, 1.0)
+                } else {
+                    (pair.collider1, -1.0)
+                };
+                let group = self.world.colliders[other].collision_groups().memberships;
+                if group == ARM {
+                    continue; // a throw is not a landing
+                }
+                for manifold in pair.solver_manifolds() {
+                    if !manifold.data.solver_contacts.is_empty() {
+                        hit = hit.max(velocity.dot(manifold.data.normal) * towards);
+                    }
+                }
+            }
+            self.walkers[i].impact = self.walkers[i].impact.max(hit);
+        }
+    }
+
+    // ── One tick ────────────────────────────────────────────────────────
+
+    /// Moves every walker by one tick. The bodies have moved already.
+    pub(crate) fn update_walkers(&mut self, report: &mut Report) {
+        let mut i = 0;
+        while i < self.walkers.len() {
+            let end = self.update_walker(i);
+            if end.is_none() {
+                i += 1;
+                continue;
+            }
+            let walker = self.walkers.remove(i);
+            if let State::Body { body, .. } = walker.state {
+                self.world.remove_body(body);
+            }
+            if let Some(End::Lost(cause)) = end {
+                self.lost += 1;
+                report.lost.push(Loss {
+                    walker: walker.id,
+                    cause,
+                    feet: walker.feet,
+                    facing: walker.facing,
+                });
+            } else {
+                self.rescued += 1;
+                report.rescued.push(walker.id);
+            }
+        }
+    }
+
+    fn update_walker(&mut self, i: usize) -> Option<End> {
+        if let State::Body { body, calm, afloat } = self.walkers[i].state {
+            self.update_body(i, body, calm, afloat);
+        } else {
+            self.update_on_grid(i);
+        }
+        let Walker {
+            feet,
+            state,
+            impact,
+            ..
+        } = self.walkers[i];
+        if impact > DEADLY_SPEED {
+            return Some(End::Lost(Cause::Impact));
+        }
+        if self.is_out(feet) {
+            return Some(End::Lost(Cause::LeftLevel));
+        }
+        let (head, reach) = match state {
+            State::Body { body, .. } => {
+                let end = Vector::new(0.0, CAPSULE_HALF);
+                let head = self.world.bodies[body].position().transform_point(end);
+                (head + Vector::new(0.0, CAPSULE_RADIUS), REACH_OF_BODY)
+            }
+            _ => (feet + Vector::new(0.0, HEIGHT), REACH_ON_GRID),
+        };
+        let walker = &mut self.walkers[i];
+        walker.under = if self.gauge.covers(head, reach) {
+            walker.under + 1
+        } else {
+            0
+        };
+        if walker.under >= DROWNING_TICKS {
+            return Some(End::Lost(Cause::Drowned));
+        }
+        let touches = |exit: Vector| {
+            let d = (exit - feet).abs();
+            d.x <= EXIT_REACH.x && d.y <= EXIT_REACH.y
+        };
+        let walks = matches!(state, State::Walk | State::Stand);
+        (walks && self.exit.is_some_and(touches)).then_some(End::Rescued)
+    }
+
+    fn update_body(&mut self, i: usize, body: RigidBodyHandle, calm: u32, afloat: bool) {
+        let feet = self.body_feet(body);
+        self.walkers[i].feet = feet;
+        let limit = if afloat {
+            DEPTH_TO_STAND
+        } else {
+            DEPTH_TO_FLOAT
+        };
+        let afloat = self.gauge.depth(feet, REACH_OF_BODY) >= limit;
+        let slow = self.world.bodies[body].linvel().length() < CALM_SPEED;
+        let footing = self.footing(feet).filter(|_| slow && !afloat);
+        let calm = if footing.is_some() { calm + 1 } else { 0 };
+        let state = match footing {
+            Some(place) if calm >= CALM_TICKS => {
+                self.world.remove_body(body);
+                self.walkers[i].feet = place;
+                State::Recover {
+                    left: RECOVER_TICKS,
+                }
+            }
+            _ => State::Body { body, calm, afloat },
+        };
+        self.walkers[i].set(state, self.tick);
+    }
+
+    /// The nearest place, at most one cell up or down, where a walker can stand upright.
+    fn footing(&self, feet: Vector) -> Option<Vector> {
+        let base = feet.y.round();
+        [base, base + 1.0, base - 1.0]
+            .into_iter()
+            .map(|y| Vector::new(feet.x, y))
+            .find(|p| (p.y - feet.y).abs() <= 1.0 && self.fits(*p) && self.carried(*p))
+    }
+
+    fn update_on_grid(&mut self, i: usize) {
+        let Walker {
+            feet,
+            facing,
+            state,
+            ..
+        } = self.walkers[i];
+        if self.gauge.depth(feet, REACH_ON_GRID) >= DEPTH_TO_FLOAT {
+            let speed = match state {
+                State::Fall { speed } => speed,
+                _ => 0.0,
+            };
+            self.throw(i, Vector::new(0.0, -speed));
+            if let State::Body { afloat, .. } = &mut self.walkers[i].state {
+                *afloat = true;
+            }
+            return;
+        }
+        // A crate may have moved into the walker, or a bridge may have grown below it.
+        let Some(feet) = self.climb(feet) else {
+            self.throw(i, Vector::ZERO);
+            return;
+        };
+        self.walkers[i].feet = feet;
+        if let State::Fall { speed } = state {
+            self.fall(i, speed);
+            return;
+        }
+        if !self.carried(feet) {
+            self.walkers[i].set(State::Fall { speed: 0.0 }, self.tick);
+            return;
+        }
+        let next = match state {
+            State::Walk | State::Stand => {
+                self.walk(i);
+                return;
+            }
+            State::Recover { left: 1 } => State::Walk,
+            State::Recover { left } => State::Recover { left: left - 1 },
+            State::Dig { worked } => self.dig(i, worked + 1),
+            State::Bridge { steps, worked } => self.bridge(i, facing, steps, worked + 1),
+            State::Block | State::Fall { .. } | State::Body { .. } => state,
+        };
+        self.walkers[i].set(next, self.tick);
+    }
+
+    fn walk(&mut self, i: usize) {
+        let Walker {
+            feet, mut facing, ..
+        } = self.walkers[i];
+        if self.is_blocked(feet, facing) {
+            if self.is_blocked(feet, facing.turned()) {
+                self.walkers[i].set(State::Stand, self.tick);
+                return;
+            }
+            facing = facing.turned();
+        }
+        let walker_feet = self.advance(feet, facing, STRIDE).unwrap_or(feet);
+        let walker = &mut self.walkers[i];
+        walker.facing = facing;
+        walker.feet = walker_feet;
+        walker.set(State::Walk, self.tick);
+    }
+
+    /// Lets a walker fall for one tick, down to the first thing that carries it.
+    fn fall(&mut self, i: usize, speed: f32) {
+        let feet = self.walkers[i].feet;
+        let end = feet.y - (speed + GRAVITY * TICK / 2.0) * TICK;
+        let ground = (end.ceil() as i32..=feet.y.floor() as i32)
+            .rev()
+            .map(|y| Vector::new(feet.x, y as f32))
+            .find(|place| self.carried(*place));
+        let (tick, walker) = (self.tick, &mut self.walkers[i]);
+        match ground {
+            Some(place) => {
+                let height = feet.y - place.y;
+                walker.impact = (speed * speed + 2.0 * GRAVITY * height).sqrt();
+                walker.feet = place;
+                walker.set(State::Walk, tick);
+            }
+            None => {
+                walker.feet.y = end;
+                let speed = speed + GRAVITY * TICK;
+                walker.set(State::Fall { speed }, tick);
+            }
+        }
+    }
+
+    // ── Skills ──────────────────────────────────────────────────────────
+
+    /// Whether there is ground below the walker, and none of it is rock.
+    fn can_dig(&self, feet: Vector) -> bool {
+        let (middle, row) = (feet.x.round() as i32, feet.y as i32 - 1);
+        let half = CAPSULE_RADIUS as i32;
+        let mut below = (middle - half..middle + half).map(|x| self.terrain.material(x, row));
+        below.clone().any(|material| material != Material::Empty)
+            && below.all(|material| material != Material::Rock)
+    }
+
+    fn dig(&mut self, i: usize, worked: u32) -> State {
+        let feet = self.walkers[i].feet;
+        if worked < DIG_TICKS {
+            return State::Dig { worked };
+        }
+        if !self.can_dig(feet) {
+            return State::Walk;
+        }
+        let (middle, row) = (feet.x.round() as i32, feet.y as i32 - 1);
+        let shaft = middle - HALF_SHAFT..middle + HALF_SHAFT;
+        self.terrain.remove(shaft, row..row + 1, &mut self.world);
+        if self.carried(feet) {
+            return State::Walk; // a crate or the catapult lies in the shaft
+        }
+        self.walkers[i].feet.y -= 1.0;
+        if self.carried(self.walkers[i].feet) {
+            State::Dig { worked: 0 }
+        } else {
+            State::Fall { speed: 0.0 }
+        }
+    }
+
+    fn bridge(&mut self, i: usize, facing: Facing, steps: u32, worked: u32) -> State {
+        let feet = self.walkers[i].feet;
+        if worked < BRIDGE_LAY {
+            return State::Bridge { steps, worked };
+        }
+        let done = if worked == BRIDGE_LAY {
+            self.lay_step(feet, facing)
+        } else {
+            let place = self.advance(feet, facing, STRIDE);
+            self.walkers[i].feet = place.unwrap_or(feet);
+            place.is_some()
+        };
+        if !done {
+            self.walkers[i].facing = facing.turned();
+            return State::Walk;
+        }
+        let steps = steps + u32::from(worked == BRIDGE_LAY);
+        match worked {
+            BRIDGE_TICKS if steps == BRIDGE_STEPS => State::Walk,
+            BRIDGE_TICKS => State::Bridge { steps, worked: 0 },
+            _ => State::Bridge { steps, worked },
+        }
+    }
+
+    /// Lays one step before the walker's feet, unless something is in the way.
+    fn lay_step(&mut self, feet: Vector, facing: Facing) -> bool {
+        let x = match facing {
+            Facing::Right => {
+                let first = feet.x.ceil() as i32 + 1;
+                first..first + BRIDGE_LENGTH
+            }
+            Facing::Left => {
+                let end = feet.x.floor() as i32 - 1;
+                end - BRIDGE_LENGTH..end
+            }
+        };
+        let y = feet.y as i32..feet.y as i32 + BRIDGE_RISE;
+        let low = Vector::new(x.start as f32, y.start as f32);
+        let high = Vector::new(x.end as f32, y.end as f32);
+        let inside =
+            x.start >= 0 && x.end <= self.terrain.width() && y.end <= self.terrain.height();
+        let free = y.clone().all(|cy| x.clone().all(|cx| !self.filled(cx, cy)));
+        if !inside || !free || self.arm_is_missing(low, high) {
+            return false;
+        }
+        self.terrain.build(x, y, &mut self.world);
+        self.liquid.leave_ground(low, high, &self.terrain);
+        true
+    }
+}
+
+/// How a walker leaves the level.
+enum End {
+    Rescued,
+    Lost(Cause),
+}

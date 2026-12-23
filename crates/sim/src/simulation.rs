@@ -1,0 +1,549 @@
+//! One simulated world, advanced one fixed tick at a time.
+
+use crate::catapult::{self, Catapult};
+use crate::hash::Hasher;
+use crate::level::Level;
+use crate::liquid::{Gauge, Immersed, Liquid, Outline};
+use crate::occupancy::{Cover, Occupancy};
+use crate::terrain::{Material, Terrain};
+use crate::walker::{self, Cause, Facing, Skill, State, Walker};
+use rapier2d::parry::query::intersection_test;
+use rapier2d::prelude::*;
+
+pub const TICKS_PER_SECOND: u32 = 60;
+const SUBSTEPS: u32 = 8;
+const DT: f32 = 1.0 / (TICKS_PER_SECOND * SUBSTEPS) as f32;
+/// 9.81 m/s² at 16 cells per metre.
+pub(crate) const GRAVITY: f32 = 156.96;
+
+pub const MAX_WALKERS: usize = 100;
+pub const MAX_CRATES: usize = 30;
+pub const MAX_PARTICLES: usize = 5000;
+
+/// Side of the crates that the player can place.
+const CRATE_SIZE: i32 = 12;
+/// Largest circle that the player can remove.
+const MAX_RADIUS: i32 = 32;
+
+pub(crate) const TERRAIN: Group = Group::GROUP_1;
+pub(crate) const CRATE: Group = Group::GROUP_2;
+pub(crate) const WALKER: Group = Group::GROUP_3;
+pub(crate) const ARM: Group = Group::GROUP_4;
+
+pub(crate) fn groups(own: Group, with: Group) -> InteractionGroups {
+    InteractionGroups::new(own, with, InteractionTestMode::And)
+}
+
+/// The crates on offer. The spike showed that this size needs densities far from the liquid's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CrateKind {
+    Light,
+    Heavy,
+}
+
+impl CrateKind {
+    fn density(self) -> f32 {
+        match self {
+            Self::Light => 0.3,
+            Self::Heavy => 3.0,
+        }
+    }
+}
+
+/// Something that the player does. Positions are whole cells, so a recording is exact.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    /// A walker enters through the hatch.
+    Spawn,
+    /// Places a crate with its centre on a corner between cells.
+    Crate { kind: CrateKind, x: i32, y: i32 },
+    /// Adds up to 12 particles around a point.
+    Pour { x: i32, y: i32 },
+    /// Removes a circle of ground, except rock.
+    Carve { x: i32, y: i32, radius: i32 },
+    /// Fires the catapult.
+    Fire,
+    /// Gives a skill to the walker with this number.
+    Assign { walker: u32, skill: Skill },
+    /// Ends the skill of a blocking walker.
+    Release { walker: u32 },
+}
+
+/// Why an action changed nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    WalkerLimit,
+    CrateLimit,
+    LiquidLimit,
+    /// The place is not free, or lies outside the level.
+    NotFree,
+    NothingToRemove,
+    /// The level has no such device, or it is not ready.
+    NotReady,
+    NoSuchWalker,
+    /// The walker is falling, thrown, floating or getting up.
+    NotOnGround,
+    /// The skill cannot work here, or the walker has it already.
+    NotPossible,
+}
+
+/// A walker that was lost in a tick, for the picture of its end.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Loss {
+    pub walker: u32,
+    pub cause: Cause,
+    pub feet: Vector,
+    pub facing: Facing,
+}
+
+/// What happened in a tick that the state no longer shows.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Report {
+    /// The refused actions, by their place in the list, with the reason.
+    pub refused: Vec<(usize, Refusal)>,
+    /// Numbers of the walkers that were rescued.
+    pub rescued: Vec<u32>,
+    pub lost: Vec<Loss>,
+}
+
+pub struct Crate {
+    pub(crate) body: RigidBodyHandle,
+    pub half: f32,
+    pub density: f32,
+}
+
+pub struct Simulation {
+    pub(crate) world: PhysicsWorld,
+    pub(crate) terrain: Terrain,
+    pub(crate) liquid: Liquid,
+    pub(crate) crates: Vec<Crate>,
+    pub(crate) walkers: Vec<Walker>,
+    pub(crate) catapult: Option<Catapult>,
+    hatch: Option<Vector>,
+    pub(crate) exit: Option<Vector>,
+    seed: u64,
+    pub(crate) tick: u32,
+    spawned: u32,
+    pub(crate) rescued: u32,
+    pub(crate) lost: u32,
+    // Derived in each tick.
+    pub(crate) gauge: Gauge,
+    pub(crate) occupancy: Occupancy,
+    pool: rayon::ThreadPool,
+}
+
+impl Simulation {
+    /// Starts a level. No rule uses chance so far, so the seed only becomes part of the state.
+    ///
+    /// The number of threads never changes a result.
+    pub fn new(level: &Level, seed: u64, threads: usize) -> Self {
+        let mut world = PhysicsWorld::new();
+        world.gravity = Vector::new(0.0, -GRAVITY);
+        world.integration_parameters.dt = DT;
+        world.integration_parameters.length_unit = 16.0;
+        // Many small steps replace many iterations.
+        world.integration_parameters.num_solver_iterations = 2;
+        let mut terrain = Terrain::new(level.width, level.height, groups(TERRAIN, CRATE | WALKER));
+        for (x, y, material) in &level.ground {
+            terrain.fill(x.clone(), y.clone(), *material);
+        }
+        terrain.finish(&mut world);
+        let catapult = level
+            .catapult
+            .map(|pivot| Catapult::new(pivot, &mut world, groups(ARM, CRATE | WALKER)));
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build();
+        let mut sim = Self {
+            world,
+            occupancy: Occupancy::new(&terrain),
+            terrain,
+            liquid: Liquid::new(level.liquid.clone()),
+            crates: vec![],
+            walkers: vec![],
+            catapult,
+            hatch: level.hatch,
+            exit: level.exit,
+            seed,
+            tick: 0,
+            spawned: 0,
+            rescued: 0,
+            lost: 0,
+            gauge: Gauge::default(),
+            pool: pool.expect("starting worker threads"),
+        };
+        for spec in &level.crates {
+            sim.add_crate(spec.centre, spec.size, spec.density);
+        }
+        for feet in &level.walkers {
+            sim.add_walker(*feet);
+        }
+        sim.update_occupancy();
+        sim
+    }
+
+    // ── What the game may look at ───────────────────────────────────────
+
+    pub fn terrain(&self) -> &Terrain {
+        &self.terrain
+    }
+
+    pub fn liquid(&self) -> &Liquid {
+        &self.liquid
+    }
+
+    pub fn walkers(&self) -> &[Walker] {
+        &self.walkers
+    }
+
+    pub fn crates(&self) -> &[Crate] {
+        &self.crates
+    }
+
+    pub fn crate_pose(&self, item: &Crate) -> Pose {
+        *self.world.bodies[item.body].position()
+    }
+
+    /// Middle and rotation of a walker's outline.
+    pub fn walker_pose(&self, walker: &Walker) -> Pose {
+        match walker.state {
+            State::Body { body, .. } => *self.world.bodies[body].position(),
+            _ => Pose::from_translation(walker.feet + Vector::new(0.0, walker::HEIGHT / 2.0)),
+        }
+    }
+
+    pub fn catapult(&self) -> Option<&Catapult> {
+        self.catapult.as_ref()
+    }
+
+    /// How far the catapult's arm is raised, from 0 to 1.
+    pub fn catapult_angle(&self) -> f32 {
+        self.catapult
+            .as_ref()
+            .map_or(0.0, |c| c.raised(&self.world))
+    }
+
+    /// Ticks simulated so far.
+    pub fn tick(&self) -> u32 {
+        self.tick
+    }
+
+    pub fn spawned(&self) -> u32 {
+        self.spawned
+    }
+
+    pub fn rescued(&self) -> u32 {
+        self.rescued
+    }
+
+    pub fn lost(&self) -> u32 {
+        self.lost
+    }
+
+    // ── One tick ────────────────────────────────────────────────────────
+
+    /// Applies the actions in order, then advances the world by exactly one tick.
+    pub fn step(&mut self, actions: &[Action]) -> Report {
+        let mut report = Report::default();
+        for (place, action) in actions.iter().enumerate() {
+            if let Err(refusal) = self.act(*action) {
+                report.refused.push((place, refusal));
+            }
+        }
+        for _ in 0..SUBSTEPS {
+            self.substep();
+        }
+        let Self { liquid, pool, .. } = self;
+        pool.install(|| liquid.smooth());
+        self.drop_lost_crates();
+        self.update_occupancy();
+        if !self.walkers.is_empty() {
+            self.gauge.read(&self.liquid, &self.terrain);
+        }
+        self.tick += 1;
+        self.update_walkers(&mut report);
+        report
+    }
+
+    fn substep(&mut self) {
+        let mut handles = Vec::with_capacity(self.crates.len() + self.walkers.len() + 1);
+        for item in &self.crates {
+            handles.push((item.body, Outline::Box(Vector::splat(item.half))));
+        }
+        for walker in &self.walkers {
+            if let State::Body { body, .. } = walker.state {
+                handles.push((body, walker::OUTLINE));
+            }
+        }
+        if let Some(catapult) = &self.catapult {
+            let (_, half) = catapult::boxes()[0];
+            handles.push((catapult.arm, Outline::Box(half)));
+        }
+        let bodies = &self.world.bodies;
+        let mut immersed: Vec<Immersed> = handles
+            .iter()
+            .map(|(handle, outline)| Immersed::new(&bodies[*handle], *outline))
+            .collect();
+        let Self {
+            liquid,
+            terrain,
+            pool,
+            world,
+            ..
+        } = self;
+        pool.install(|| liquid.substep(DT, world.gravity, terrain, &mut immersed));
+        for ((handle, _), result) in handles.iter().zip(&immersed) {
+            if result.impulse != Vector::ZERO || result.torque_impulse != 0.0 {
+                let body = &mut world.bodies[*handle];
+                body.apply_impulse(result.impulse, true);
+                body.apply_torque_impulse(result.torque_impulse, true);
+            }
+        }
+        let before = self.body_velocities();
+        self.world.step();
+        self.note_impacts(&before);
+    }
+
+    fn update_occupancy(&mut self) {
+        self.occupancy.clear();
+        for item in &self.crates {
+            let pose = self.world.bodies[item.body].position();
+            self.occupancy
+                .add_box(pose, Vector::splat(item.half), Cover::Crate);
+        }
+        if let Some(catapult) = &mut self.catapult {
+            catapult.update(&mut self.world, &mut self.occupancy);
+        }
+    }
+
+    /// Whether something has left the level for good. What flies over the top comes back.
+    pub(crate) fn is_out(&self, p: Vector) -> bool {
+        p.x < 0.0 || p.x >= self.terrain.width() as f32 || p.y < 0.0
+    }
+
+    fn drop_lost_crates(&mut self) {
+        let mut crates = std::mem::take(&mut self.crates);
+        crates.retain(|item| {
+            let out = self.is_out(self.world.bodies[item.body].translation());
+            if out {
+                self.world.remove_body(item.body);
+            }
+            !out
+        });
+        self.crates = crates;
+    }
+
+    // ── Actions ─────────────────────────────────────────────────────────
+
+    fn act(&mut self, action: Action) -> Result<(), Refusal> {
+        match action {
+            Action::Spawn => self.spawn(),
+            Action::Crate { kind, x, y } => self.place_crate(kind, x, y),
+            Action::Pour { x, y } => self.pour(x, y),
+            Action::Carve { x, y, radius } => {
+                let centre = Vector::new(x as f32, y as f32);
+                // The limits also keep the sum of position and radius in range.
+                let radius = radius.clamp(1, MAX_RADIUS) as f32;
+                let near = self.terrain.contains(centre);
+                if !near || self.terrain.carve(centre, radius, &mut self.world) == 0 {
+                    return Err(Refusal::NothingToRemove);
+                }
+                Ok(())
+            }
+            Action::Fire => self.fire(),
+            Action::Assign { walker, skill } => self.assign(walker, skill),
+            Action::Release { walker } => self.release(walker),
+        }
+    }
+
+    fn spawn(&mut self) -> Result<(), Refusal> {
+        let feet = self.hatch.ok_or(Refusal::NotReady)?;
+        if self.walkers.len() >= MAX_WALKERS {
+            return Err(Refusal::WalkerLimit);
+        }
+        self.add_walker(feet);
+        Ok(())
+    }
+
+    pub(crate) fn add_walker(&mut self, feet: Vector) {
+        self.walkers
+            .push(Walker::new(self.spawned, feet, self.tick));
+        self.spawned += 1;
+    }
+
+    pub(crate) fn add_crate(&mut self, centre: Vector, size: f32, density: f32) {
+        let half = size / 2.0;
+        let (body, _) = self.world.insert(
+            RigidBodyBuilder::dynamic().translation(centre),
+            ColliderBuilder::cuboid(half, half)
+                .density(density)
+                .friction(0.6)
+                .collision_groups(groups(CRATE, Group::ALL)),
+        );
+        self.crates.push(Crate {
+            body,
+            half,
+            density,
+        });
+    }
+
+    fn place_crate(&mut self, kind: CrateKind, x: i32, y: i32) -> Result<(), Refusal> {
+        if self.crates.len() >= MAX_CRATES {
+            return Err(Refusal::CrateLimit);
+        }
+        let half = CRATE_SIZE / 2;
+        let inside = (half..=self.terrain.width() - half).contains(&x)
+            && (half..=self.terrain.height() - half).contains(&y);
+        if !inside || !self.square_is_free(x, y, half) {
+            return Err(Refusal::NotFree);
+        }
+        let centre = Vector::new(x as f32, y as f32);
+        self.add_crate(centre, CRATE_SIZE as f32, kind.density());
+        Ok(())
+    }
+
+    /// Whether a square is free of ground, liquid, walkers, crates and the catapult.
+    fn square_is_free(&self, x: i32, y: i32, half: i32) -> bool {
+        let ground = (y - half..y + half)
+            .any(|cy| (x - half..x + half).any(|cx| self.terrain.solid(cx, cy)));
+        if ground {
+            return false;
+        }
+        let centre = Vector::new(x as f32, y as f32);
+        let extent = Vector::splat(half as f32);
+        // A particle has a radius of 1 cell.
+        let wet = |p: &Vector| {
+            let d = (*p - centre).abs();
+            d.x < extent.x + 1.0 && d.y < extent.y + 1.0
+        };
+        if self.liquid.positions().iter().any(wet) {
+            return false;
+        }
+        let pose = Pose::from_translation(centre);
+        // Touching sides are free, so the test uses a slightly smaller square.
+        let square = Cuboid::new(extent - Vector::splat(0.05));
+        let hits = |other: &Pose, shape: &dyn Shape| {
+            intersection_test(&pose, &square, other, shape).is_ok_and(|hit| hit.intersecting)
+        };
+        let capsule = Capsule::new_y(walker::CAPSULE_HALF, walker::CAPSULE_RADIUS);
+        if self
+            .walkers
+            .iter()
+            .any(|walker| hits(&self.walker_pose(walker), &capsule))
+        {
+            return false;
+        }
+        let arm = self.catapult.iter().map(|catapult| catapult.arm);
+        for handle in self.crates.iter().map(|item| item.body).chain(arm) {
+            for part in self.world.bodies[handle].colliders() {
+                let collider = &self.world.colliders[*part];
+                // A new body's colliders have no world position before the next step.
+                let local = collider.position_wrt_parent().copied().unwrap_or_default();
+                let place = self.world.bodies[handle].position() * local;
+                if hits(&place, collider.shape()) {
+                    return false;
+                }
+            }
+        }
+        let resting = |c: &Catapult| c.needs(centre - extent, centre + extent);
+        !self.catapult.as_ref().is_some_and(resting)
+    }
+
+    fn pour(&mut self, x: i32, y: i32) -> Result<(), Refusal> {
+        let room = MAX_PARTICLES.saturating_sub(self.liquid.positions().len());
+        if room == 0 {
+            return Err(Refusal::LiquidLimit);
+        }
+        let centre = Vector::new(x as f32, y as f32);
+        let mut solids: Vec<Immersed> = vec![];
+        let bodies = &self.world.bodies;
+        for item in &self.crates {
+            let outline = Outline::Box(Vector::splat(item.half));
+            solids.push(Immersed::new(&bodies[item.body], outline));
+        }
+        for walker in &self.walkers {
+            if let State::Body { body, .. } = walker.state {
+                solids.push(Immersed::new(&bodies[body], walker::OUTLINE));
+            }
+        }
+        if let Some(catapult) = &self.catapult {
+            let (_, half) = catapult::boxes()[0];
+            solids.push(Immersed::new(&bodies[catapult.arm], Outline::Box(half)));
+        }
+        let mut drops = crate::level::lattice(centre - Vector::new(4.0, 3.0), 4, 3);
+        drops.retain(|p| {
+            let near = |q: &Vector| (*q - *p).length_squared() < 1.8 * 1.8;
+            self.terrain.contains(*p)
+                && !self.terrain.solid_at(*p)
+                && !self.liquid.positions().iter().any(near)
+                && solids.iter().all(|solid| solid.distance(*p).0 > 1.0)
+        });
+        if drops.is_empty() {
+            return Err(Refusal::NotFree);
+        }
+        drops.truncate(room);
+        self.liquid.add(&drops);
+        Ok(())
+    }
+
+    fn fire(&mut self) -> Result<(), Refusal> {
+        if !self.catapult.as_ref().is_some_and(Catapult::is_ready) {
+            return Err(Refusal::NotReady);
+        }
+        self.throw_from_arm();
+        if let Some(catapult) = &mut self.catapult {
+            catapult.fire(&mut self.world);
+        }
+        Ok(())
+    }
+
+    // ── State hash ──────────────────────────────────────────────────────
+
+    /// Hash of the complete state. Equal states give equal hashes in every process.
+    pub fn hash(&self) -> u64 {
+        let mut h = Hasher::new();
+        h.word(self.seed);
+        for count in [self.tick, self.spawned, self.rescued, self.lost] {
+            h.word(u64::from(count));
+        }
+        for cells in self.terrain.cells().chunks(8) {
+            let pack = |word: u64, cell: &Material| word << 8 | *cell as u64;
+            h.word(cells.iter().fold(0, pack));
+        }
+        h.word(self.liquid.positions().len() as u64);
+        h.word(self.liquid.drained() as u64);
+        for (p, v) in self.liquid.positions().iter().zip(self.liquid.velocities()) {
+            h.vector(*p);
+            h.vector(*v);
+        }
+        for pressure in self.liquid.pressures() {
+            h.float(*pressure);
+        }
+        h.word(self.crates.len() as u64);
+        for item in &self.crates {
+            h.float(item.half);
+            h.float(item.density);
+            self.hash_body(&mut h, item.body);
+        }
+        h.word(self.walkers.len() as u64);
+        for walker in &self.walkers {
+            walker.hash(&mut h);
+            if let State::Body { body, .. } = walker.state {
+                self.hash_body(&mut h, body);
+            }
+        }
+        if let Some(catapult) = &self.catapult {
+            h.word(catapult.phase_code());
+            self.hash_body(&mut h, catapult.arm);
+        }
+        h.finish()
+    }
+
+    fn hash_body(&self, h: &mut Hasher, handle: RigidBodyHandle) {
+        let body = &self.world.bodies[handle];
+        let pose = body.position();
+        h.vector(pose.translation);
+        h.vector(Vector::new(pose.rotation.re, pose.rotation.im));
+        h.vector(body.linvel());
+        h.float(body.angvel());
+        h.word(u64::from(body.is_sleeping()));
+    }
+}

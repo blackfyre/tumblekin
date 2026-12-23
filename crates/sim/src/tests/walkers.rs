@@ -1,0 +1,350 @@
+//! `walker-behaviour`. `super::step` checks "Count adds up" after every tick of every test.
+
+use super::*;
+use crate::simulation::{GRAVITY, MAX_WALKERS, Refusal};
+use crate::walker::{Cause, Facing};
+
+/// Flat ground at 64, with a block of this height from 100 on, and a walker before it.
+fn before_a_step(height: usize) -> Simulation {
+    let mut level = flat(256, 256, 64);
+    level.ground.push((100..256, 64..64 + height, Earth));
+    level.walkers = vec![Vector::new(80.0, 64.0)];
+    start(&level)
+}
+
+#[test]
+fn low_step() {
+    let mut sim = before_a_step(4);
+    run(&mut sim, 100);
+    let walker = walker(&sim, 0);
+    assert_eq!((walker.feet.y, walker.facing), (68.0, Facing::Right));
+    assert!(walker.feet.x > 110.0);
+}
+
+#[test]
+fn wall() {
+    let mut sim = before_a_step(5);
+    for _ in 0..100 {
+        run(&mut sim, 1);
+        // The outline, 3 cells to each side, never reaches into the wall.
+        assert!(walker(&sim, 0).feet.x <= 97.0);
+    }
+    let walker = walker(&sim, 0);
+    assert_eq!((walker.feet.y, walker.facing), (64.0, Facing::Left));
+    assert!(walker.feet.x < 70.0);
+}
+
+#[test]
+fn edge() {
+    let mut level = flat(256, 256, 64);
+    level.ground.push((0..100, 64..104, Earth));
+    level.walkers = vec![Vector::new(80.0, 104.0)];
+    let mut sim = start(&level);
+    let mut fell = false;
+    for _ in 0..150 {
+        run(&mut sim, 1);
+        fell |= matches!(walker(&sim, 0).state, State::Fall { .. });
+    }
+    let walker = walker(&sim, 0);
+    assert!(fell);
+    assert_eq!((walker.feet.y, walker.facing), (64.0, Facing::Right));
+    assert!(walker.feet.x > 110.0);
+}
+
+/// In a gap narrower than its body, a walker stands still instead of turning in every tick.
+#[test]
+fn narrow_gap() {
+    let mut level = flat(256, 256, 64);
+    level.ground.push((0..256, 64..84, Earth));
+    level.ground.push((98..103, 64..84, crate::Material::Empty));
+    level.walkers = vec![Vector::new(100.5, 64.0)];
+    let mut sim = start(&level);
+    run(&mut sim, 60);
+    let walker = walker(&sim, 0);
+    assert_eq!((walker.state, walker.facing), (State::Stand, Facing::Right));
+}
+
+/// Lets a walker land at this speed. Returns how it was lost, if it was.
+fn land(speed: f32, thrown: bool) -> Option<Cause> {
+    let mut level = flat(256, 512, 64);
+    let height = speed * speed / (2.0 * GRAVITY);
+    level.walkers = vec![Vector::new(100.0, 64.0 + height)];
+    let mut sim = start(&level);
+    if thrown {
+        sim.throw(0, Vector::ZERO);
+    }
+    let reports = run(&mut sim, 240);
+    let lost = reports.iter().flat_map(|report| &report.lost);
+    let causes: Vec<Cause> = lost.map(|loss| loss.cause).collect();
+    assert_eq!(causes.len() as u32, sim.lost());
+    causes.first().copied()
+}
+
+#[test]
+fn survivable_landing() {
+    assert_eq!(land(190.0, false), None);
+    assert_eq!(land(190.0, true), None);
+}
+
+#[test]
+fn deadly_landing() {
+    assert_eq!(land(210.0, false), Some(Cause::Impact));
+    assert_eq!(land(210.0, true), Some(Cause::Impact));
+}
+
+/// A walker that liquid rising from both sides has covered.
+fn drowning() -> Simulation {
+    let mut level = pool_level(16);
+    level.walkers = vec![Vector::new(160.0, FLOOR)];
+    Simulation::new(&level, 0, THREADS)
+}
+
+#[test]
+fn submerged_too_long() {
+    let mut sim = drowning();
+    run(&mut sim, 299);
+    assert_eq!(walker(&sim, 0).under, 299);
+    let report = step(&mut sim, &[]);
+    assert_eq!(report.lost[0].cause, Cause::Drowned);
+    assert_eq!(sim.lost(), 1);
+}
+
+#[test]
+fn comes_up_for_air() {
+    let mut sim = drowning();
+    run(&mut sim, 299);
+    let liquid = std::mem::replace(&mut sim.liquid, crate::Liquid::new(vec![]));
+    run(&mut sim, 1);
+    assert_eq!(walker(&sim, 0).under, 0);
+    sim.liquid = liquid;
+    run(&mut sim, 299);
+    assert_eq!(walker(&sim, 0).under, 299);
+    run(&mut sim, 1);
+    assert_eq!(sim.lost(), 1);
+}
+
+/// A walker that falls into deep water floats with its head above the surface.
+#[test]
+fn floats_after_falling_in() {
+    let mut level = pool_level(16);
+    level.walkers = vec![Vector::new(160.0, 160.0)];
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    run(&mut sim, 900);
+    let walker = walker(&sim, 0);
+    let State::Body { afloat, .. } = walker.state else {
+        panic!("{walker:?}");
+    };
+    assert!(afloat);
+    assert!(walker.feet.y > FLOOR + 80.0, "{walker:?}");
+}
+
+#[test]
+fn swept_away() {
+    let mut level = pool_level(4);
+    level.width = 1024;
+    level.ground = vec![
+        (0..1024, 0..POOL_FLOOR, Earth),
+        (56..60, POOL_FLOOR..320, Earth),
+        (260..264, POOL_FLOOR..320, Earth),
+    ];
+    level.walkers = vec![Vector::new(340.0, FLOOR)];
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    sim.walkers[0].facing = Facing::Left; // walks towards the dam
+    let carve = |y| Action::Carve {
+        x: 262,
+        y,
+        radius: 32,
+    };
+    step(&mut sim, &[carve(60), carve(110)]);
+    let mut caught = None;
+    let mut furthest = 0f32;
+    for _ in 0..240 {
+        run(&mut sim, 1);
+        let walker = walker(&sim, 0);
+        if caught.is_none() && is_body(walker) {
+            caught = Some(walker.feet.x);
+        }
+        furthest = furthest.max(walker.feet.x);
+    }
+    let caught = caught.expect("the liquid never carried the walker");
+    assert!(furthest > caught + 20.0, "from {caught} only to {furthest}");
+}
+
+/// A walker at the waterline changes its state once, not in every tick.
+#[test]
+fn no_flicker_at_the_waterline() {
+    for depth in [2usize, 4, 5, 6, 8] {
+        let mut level = Level::empty("puddle", 256, 128);
+        level.ground = vec![
+            (0..256, 0..32, Earth),
+            (0..40, 32..128, Earth),
+            (216..256, 32..128, Earth),
+        ];
+        let count = 88 * depth / 2;
+        level.liquid = lattice(Vector::new(40.0, 32.0), 88, depth.div_ceil(2));
+        level.liquid.truncate(count);
+        level.walkers = vec![Vector::new(128.0, 32.0)];
+        let mut sim = Simulation::new(&level, 0, THREADS);
+        run(&mut sim, 120);
+        let (mut changes, mut before) = (0, is_body(walker(&sim, 0)));
+        for _ in 0..200 {
+            run(&mut sim, 1);
+            let now = is_body(walker(&sim, 0));
+            changes += u32::from(now != before);
+            before = now;
+        }
+        assert!(changes <= 2, "{changes} changes at depth {depth}");
+    }
+}
+
+#[test]
+fn reaches_the_exit() {
+    let mut level = flat(256, 256, 64);
+    level.hatch = Some(Vector::new(60.0, 80.0));
+    level.exit = Some(Vector::new(160.0, 64.0));
+    let mut sim = start(&level);
+    act(&mut sim, Action::Spawn);
+    act(&mut sim, Action::Spawn);
+    let reports = run(&mut sim, 300);
+    let rescued: Vec<u32> = reports.into_iter().flat_map(|r| r.rescued).collect();
+    assert_eq!(rescued, [0, 1]);
+    assert_eq!((sim.rescued(), sim.lost(), sim.walkers().len()), (2, 0, 0));
+}
+
+/// "Under its own control": the exit does not take a walker that is a body.
+#[test]
+fn exit_ignores_bodies() {
+    let mut level = flat(256, 256, 64);
+    level.exit = Some(Vector::new(100.0, 64.0));
+    level.walkers = vec![Vector::new(100.0, 64.0)];
+    let mut sim = start(&level);
+    sim.throw(0, Vector::ZERO);
+    run(&mut sim, 20);
+    assert_eq!(sim.rescued(), 0);
+    run(&mut sim, 120); // it gets up again
+    assert_eq!(sim.rescued(), 1);
+}
+
+#[test]
+fn leaves_the_level() {
+    let mut level = flat(128, 128, 64);
+    level.walkers = vec![Vector::new(100.0, 64.0)];
+    let mut sim = start(&level);
+    let reports = run(&mut sim, 300);
+    let causes: Vec<Cause> = reports
+        .iter()
+        .flat_map(|report| &report.lost)
+        .map(|loss| loss.cause)
+        .collect();
+    assert_eq!(causes, [Cause::LeftLevel]);
+}
+
+#[test]
+fn walker_limit() {
+    let mut level = flat(512, 256, 64);
+    level.hatch = Some(Vector::new(60.0, 80.0));
+    let mut sim = start(&level);
+    for _ in 0..MAX_WALKERS {
+        act(&mut sim, Action::Spawn);
+    }
+    let refused = step(&mut sim, &[Action::Spawn]).refused;
+    assert_eq!(refused, vec![(0, Refusal::WalkerLimit)]);
+    assert_eq!(sim.walkers().len(), MAX_WALKERS);
+}
+
+/// Crates: a walker turns round before one, stands on one, and is moved by one that hits it.
+#[test]
+fn walkers_and_crates() {
+    let mut level = flat(256, 256, 64);
+    level.walkers = vec![Vector::new(60.0, 64.0), Vector::new(110.0, 80.0)];
+    let mut sim = start(&level);
+    sim.add_crate(Vector::new(110.0, 70.0), 12.0, 3.0);
+    run(&mut sim, 15);
+    let on_top = walker(&sim, 1);
+    assert_eq!((on_top.feet.y, is_body(on_top)), (76.0, false));
+    run(&mut sim, 85);
+    assert_eq!(walker(&sim, 0).facing, Facing::Left);
+    assert_eq!(walker(&sim, 1).feet.y, 64.0); // walked down
+
+    let mut level = flat(256, 256, 64);
+    level.walkers = vec![Vector::new(100.0, 64.0)];
+    let mut sim = start(&level);
+    sim.add_crate(Vector::new(125.0, 71.0), 12.0, 3.0);
+    let body = sim.crates[0].body;
+    sim.world.bodies[body].set_linvel(Vector::new(-150.0, 0.0), true);
+    run(&mut sim, 12);
+    assert!(is_body(walker(&sim, 0)), "{:?}", walker(&sim, 0));
+}
+
+/// The outlines in the asset library and the shapes in this crate have to agree. Asset files
+/// count y downwards.
+#[test]
+fn outlines_match_the_asset_library() {
+    let points = |text: &str| -> Vec<(f32, f32)> {
+        let numbers = text
+            .lines()
+            .filter(|line| !line.starts_with('#'))
+            .flat_map(|line| line.split(['[', ']', ',', ' ']))
+            .filter_map(|word| word.parse().ok());
+        let numbers: Vec<f32> = numbers.collect();
+        numbers.chunks(2).map(|pair| (pair[0], -pair[1])).collect()
+    };
+    let near = |a: f32, b: f32| (a - b).abs() < 0.002;
+
+    let capsule = |points: &[(f32, f32)], middle: f32| {
+        let (radius, half) = (crate::walker::CAPSULE_RADIUS, crate::walker::CAPSULE_HALF);
+        for (x, y) in points {
+            let y = y - middle;
+            let d = Vector::new(*x, y - y.clamp(-half, half));
+            assert!(near(d.length(), radius), "{x}, {y}");
+        }
+    };
+    let body = points(include_str!(
+        "../../../../assets/collision/walker-body.toml"
+    ));
+    capsule(&body, 0.0);
+    assert_eq!(body.len(), 14);
+    let own = points(include_str!("../../../../assets/collision/walker.toml"));
+    capsule(&own, crate::walker::HEIGHT / 2.0);
+
+    let square = points(include_str!("../../../../assets/collision/crate.toml"));
+    assert_eq!(square, [(-6.0, 6.0), (6.0, 6.0), (6.0, -6.0), (-6.0, -6.0)]);
+
+    // Every corner of the arm's outline is a corner of one of its boxes.
+    let arm = points(include_str!(
+        "../../../../assets/collision/catapult-arm.toml"
+    ));
+    assert_eq!(arm.len(), 10);
+    let middle = -crate::catapult::ARM_LENGTH / 2.0;
+    for (x, y) in arm {
+        let corner = |(centre, half): (Vector, Vector)| {
+            let d = (Vector::new(x - middle, y) - centre).abs();
+            near(d.x, half.x) && near(d.y, half.y)
+        };
+        assert!(crate::catapult::boxes().into_iter().any(corner), "{x}, {y}");
+    }
+}
+
+/// Liquid has to cover half of a walker to carry it away, and has to fall clearly lower before
+/// the walker stands up again.
+#[test]
+fn separate_depths_for_floating_and_standing() {
+    let layers = |rows: usize| crate::Liquid::new(lattice(Vector::new(40.0, 32.0), 88, rows));
+    let mut level = Level::empty("puddle", 256, 128);
+    level.ground = vec![
+        (0..256, 0..32, Earth),
+        (0..40, 32..128, Earth),
+        (216..256, 32..128, Earth),
+    ];
+    level.walkers = vec![Vector::new(128.0, 32.0)];
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    let mut after = |rows: usize| {
+        sim.liquid = layers(rows);
+        run(&mut sim, 150);
+        is_body(walker(&sim, 0))
+    };
+    assert!(!after(2), "carried away at a depth of 4");
+    assert!(after(3), "not carried away at a depth of 6");
+    assert!(after(2), "stood up at a depth of 4");
+    assert!(!after(1), "did not stand up at a depth of 2");
+}
