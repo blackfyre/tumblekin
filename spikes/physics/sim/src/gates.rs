@@ -128,15 +128,15 @@ pub fn floating(threads: usize) -> (Vec<Check>, Vec<Check>) {
     (vec![f4], vec![f5])
 }
 
-/// F4: a crate at twice the liquid's density reaches the floor and stays there.
-pub fn sinking(size: f32, threads: usize) -> Check {
+/// F4: a crate denser than the liquid reaches the floor and stays there.
+pub fn sinking(size: f32, density: f32, threads: usize) -> Check {
     let mut sim = scenes::pool(16, threads);
     let depth = resting_depth(&mut sim, 300);
     let half = size / 2.0;
     sim.add_crate(
         Vector::new(160.0, POOL_FLOOR as f32 + depth + half),
         size,
-        2.0,
+        density,
     );
     // At rest on the floor: slow for a whole second, with its lowest corner at most one particle
     // diameter (2 cells) above the floor, because a film of liquid can stay trapped below it.

@@ -20,7 +20,10 @@ fn main() -> ExitCode {
         Some("f2") => f2(number(1, 3), number(2, THREADS)),
         Some("f4") => {
             let mut checks = gates::floating(THREADS).0;
-            checks.extend([gates::sinking(40.0, THREADS), gates::sinking(12.0, THREADS)]);
+            checks.extend([
+                gates::sinking(40.0, 2.0, THREADS),
+                gates::sinking(12.0, 2.0, THREADS),
+            ]);
             checks.extend(gates::slight_differences(THREADS));
             checks.push(gates::current(THREADS));
             report("F4", checks)

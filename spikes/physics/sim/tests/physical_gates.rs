@@ -19,13 +19,22 @@ fn f4_f5_light_crate_floats_and_raises_the_level() {
 
 #[test]
 fn f4_heavy_crate_rests_on_the_floor() {
-    assert_all(vec![gates::sinking(40.0, THREADS)]);
+    assert_all(vec![gates::sinking(40.0, 2.0, THREADS)]);
+}
+
+/// The smallest crates of density 2.0 and 3.0 that the accepted limits promise to sink.
+#[test]
+fn f4_smallest_accepted_heavy_crates_rest_on_the_floor() {
+    assert_all(vec![
+        gates::sinking(20.0, 2.0, THREADS),
+        gates::sinking(12.0, 3.0, THREADS),
+    ]);
 }
 
 #[test]
 #[ignore = "known miss of gate F4: small crates hang in calm liquid, see docs/physics-spike/results.md"]
 fn f4_small_crates_sink_and_float_by_density() {
-    let mut checks = vec![gates::sinking(12.0, THREADS)];
+    let mut checks = vec![gates::sinking(12.0, 2.0, THREADS)];
     checks.extend(gates::slight_differences(THREADS));
     assert_all(checks);
 }

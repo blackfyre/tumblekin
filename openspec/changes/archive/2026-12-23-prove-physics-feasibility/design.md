@@ -93,6 +93,10 @@ Walkers are positions on the grid until thrown. A thrown walker becomes a capsul
 - **F8:** a walker's position means its feet.
 - **F4:** up to six more rounds after the two in the stop rule. All six were used without a pass. They are recorded in `docs/physics-spike/results.md`.
 
+### Acceptance, 23 December 2026
+
+The boss accepted the spike with limits. F3 and F4 stay misses. The specifications were changed to the accepted limits before this change was archived, so that they state nothing that is known to be false. The original requirements are in the Git history and in `docs/physics-spike/results.md`.
+
 ## Risks / Trade-offs
 
 - [The in-house liquid is unstable or too slow] → It is built and tested before the catapult and display, with the stop rule above.

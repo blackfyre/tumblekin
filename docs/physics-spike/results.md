@@ -190,6 +190,20 @@ Crates denser than the liquid, released at the surface. The value is the time to
 | 32 | hangs at 34 | hangs at 10 | 4.4 s | 2.2 s | 1.7 s |
 | 40 | hangs at 18 | hangs at 6 | 2.8 s | 2.1 s | 1.7 s |
 
+**Repeated from ten starts** (5 places, 2 settling times) on 23 December 2026. The value is the number of crates that are more than 2 cells above the floor after 10 s:
+
+| Crate | Over 2 cells | Largest gap |
+|---|---|---|
+| 12, density 2.5 | 8 of 10 | 3.0 |
+| 12, density 3.0 and 4.0 | 0 of 10 each | 1.7 and 1.4 |
+| 16, density 2.0 | **6 of 10** | 3.0 |
+| 16, density 2.5 and 3.0 | 0 of 10 each | 1.5 and 1.5 |
+| 20 and 24, density 2.0 | 0 of 10 each | 1.6 and 1.5 |
+| 32 and 40, density 1.5 | 0 of 10 each | 1.9 and 1.7 |
+| 32 and 40, density 2.0 | 0 of 10 each | 1.4 and 1.4 |
+
+The single run in the table above had shown 16 at density 2.0 as reliable. It is not.
+
 Crates lighter than the liquid, released at the surface. The value is the submerged share, which should equal the density:
 
 | Size | 0.3 | 0.5 | 0.7 | 0.8 | 0.9 |

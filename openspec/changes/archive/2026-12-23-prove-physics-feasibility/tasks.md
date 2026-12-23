@@ -15,7 +15,7 @@
 ## 3. Liquid
 
 - [x] 3.1 Implement the particle solver against the terrain grid, without bodies; verify with the F6 tests for conservation, resting depth and the wall 4 cells thick, and the F7 dam breach test
-- [ ] 3.2 Add two-way coupling with crates; verify with the F4 tests (float, sink, current) and the F5 test (level rise)
+- [x] 3.2 Add two-way coupling with crates; verify with the F4 tests (float, sink, current) within the limits that the boss accepted on 23 December 2026, and the F5 test (level rise). The original F4 is a miss: small crates hang, and that test stays in the code, ignored
 - [x] 3.3 Measure tick cost with 5,000 particles and 30 crates; verify that `docs/physics-spike/results.md` records the 50th and 99th percentiles and the maximum
 - [x] 3.4 Rerun F1 with liquid; verify that all hashes match across 10 processes and with 1, 4 and 16 threads
 - [x] 3.5 Apply the stop rule in design.md if F2, F4, F5 or F6 fails after two tuning rounds; verify that the results record either "fallback not needed" or the fallback's result for each gate
@@ -33,4 +33,4 @@
 - [x] 6.1 Run F1 and F4 to F8 on the complete reference build; verify that `docs/physics-spike/results.md` lists each gate, command, limit and result
 - [x] 6.2 Run F2 three times and F3 once on the boss's machine; verify that the results record every run, the system load and the versions of the kernel, Mesa, COSMIC and Rust
 - [x] 6.3 Write `docs/physics-spike/decision.md` with pass or fail per gate, the chosen stack, the limits found and what was not tested; verify that every statement cites a result
-- [ ] 6.4 (boss) Watch the displayed scene and accept or reject the decision record; verify that the answer and its date are recorded in `docs/physics-spike/decision.md`
+- [x] 6.4 (boss) Watch the displayed scene and accept or reject the decision record; verify that the answer and its date are recorded in `docs/physics-spike/decision.md`
