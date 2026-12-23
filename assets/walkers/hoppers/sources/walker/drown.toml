@@ -1,0 +1,6 @@
+origin = "original"
+author = "Tumblekin project"
+method = "Painted by an AI agent, first with a script. The PNG is the source"
+licence = "project-decision-pending"
+roles = ["walker-outline", "walker-main", "walker-shade", "walker-light", "walker-face", "walker-face-shade", "walker-accent", "walker-eye", "walker-white", "walker-extra"]
+originality_reviewed = "2026-12-22"

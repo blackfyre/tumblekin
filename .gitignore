@@ -1,4 +1,9 @@
 /target/
+/tmp/
 /spikes/*/target/
 *.swp
 .codegraph/
+/assets/build/
+/assets/preview/
+/assets/.build-*
+/assets/.old-*

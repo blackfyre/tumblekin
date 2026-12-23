@@ -1,0 +1,547 @@
+# What every theme and every walker set supplies, and what all of them share.
+# Sizes, pivots and outlines are in terrain cells. A pivot counts from the left top corner of the drawing area.
+version = 1
+# Art pixels for each cell in shared art, walkers and the tool strip.
+interface_scale = 2
+# Width and height of a level. Every background layer covers it.
+level = [1024, 512]
+# The fastest cycling that the game may offer. The flash limit is checked at this speed.
+max_cycle_speed = 2.0
+min_free_entries = 40
+min_state_difference = 0.15
+# Between a walker's outline and its light role, which draws the rim.
+min_rim_contrast = 9.0
+# All frames of walker.impact together. Less cannot be read.
+min_landing_ticks = 60
+# A walker set has colours for each light. A colourway of a theme names one.
+lights = ["warm", "cool"]
+# Simulation values from 0 to 1 that frames can follow.
+values = ["catapult-tension", "catapult-angle"]
+
+# Palette numbers 0 to 23, the same in every theme. 1 to 12 belong to walker sets.
+reserved = [
+  "transparent",
+  "walker-outline",
+  "walker-main",
+  "walker-shade",
+  "walker-light",
+  "walker-face",
+  "walker-face-shade",
+  "walker-accent",
+  "walker-accent-shade",
+  "walker-eye",
+  "walker-white",
+  "walker-extra",
+  "walker-tool",
+  "ui-dark",
+  "ui-panel",
+  "ui-dim",
+  "ui-text",
+  "ui-light",
+  "ui-accent",
+  "ui-good",
+  "ui-warn",
+  "debug-fill",
+  "debug-line",
+  "debug-alert",
+]
+cycles = ["liquid-shallow", "liquid-middle", "liquid-deep", "liquid-foam", "exit", "lamp"]
+statics = ["liquid-surface"]
+# Moved by a value of the simulation instead of time: the range and its value.
+driven = { tension = "catapult-tension" }
+
+# --- Shared by all themes ---
+
+[[asset]]
+id = "icon.skill-dig"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.skill-bridge"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.skill-block"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.tool-spawn"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.tool-crate"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.tool-pour"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.tool-remove"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.tool-fire"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.time-pause"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.time-resume"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.time-step"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.time-reset"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.replay-save"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "icon.replay-open"
+set = "shared"
+size = [9.0, 9.0]
+pivot = [4.5, 4.5]
+
+[[asset]]
+id = "hud.count-active"
+set = "shared"
+size = [6.0, 6.0]
+pivot = [3.0, 3.0]
+
+[[asset]]
+id = "hud.count-rescued"
+set = "shared"
+size = [6.0, 6.0]
+pivot = [3.0, 3.0]
+
+[[asset]]
+id = "hud.count-lost"
+set = "shared"
+size = [6.0, 6.0]
+pivot = [3.0, 3.0]
+
+[[asset]]
+id = "hud.refused"
+set = "shared"
+size = [6.0, 6.0]
+pivot = [3.0, 3.0]
+
+[[asset]]
+id = "hud.limit"
+set = "shared"
+size = [6.0, 6.0]
+pivot = [3.0, 3.0]
+
+[[asset]]
+id = "hud.typeface"
+set = "shared"
+kind = "glyphs"
+size = [48.0, 30.0]
+cell = [6, 10]
+characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~×"
+
+[[asset]]
+id = "hud.digits"
+set = "shared"
+kind = "glyphs"
+size = [50.0, 7.0]
+cell = [10, 14]
+characters = "0123456789"
+
+[[asset]]
+id = "cursor.pointer"
+set = "shared"
+size = [8.0, 10.0]
+pivot = [0.5, 0.5]
+
+[[asset]]
+id = "cursor.assign"
+set = "shared"
+size = [13.0, 13.0]
+pivot = [6.25, 6.25]
+
+[[asset]]
+id = "cursor.place"
+set = "shared"
+size = [13.0, 13.0]
+pivot = [6.25, 6.25]
+
+[[asset]]
+id = "marker.walker"
+set = "shared"
+size = [7.0, 6.0]
+pivot = [3.5, 6.0]
+
+[[asset]]
+id = "debug.missing"
+set = "shared"
+size = [8.0, 8.0]
+pivot = [4.0, 4.0]
+
+[[asset]]
+id = "liquid.kernel"
+set = "shared"
+kind = "amount"
+size = [4.0, 4.0]
+pivot = [2.0, 2.0]
+
+# --- Walkers: each walker set draws its own ---
+
+[[asset]]
+id = "walker.stand"
+set = "walker"
+frames = 1
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.walk"
+set = "walker"
+frames = 8
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 5
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.fall"
+set = "walker"
+frames = 2
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 8
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.thrown"
+set = "walker"
+frames = 2
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "loop"
+ticks = 6
+mirror = true
+
+[[asset]]
+id = "walker.recover"
+set = "walker"
+frames = 3
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "once"
+ticks = 14
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.dig"
+set = "walker"
+frames = 6
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 6
+mirror = true
+stands = true
+below = 4
+
+[[asset]]
+id = "walker.bridge"
+set = "walker"
+frames = 6
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 8
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.block"
+set = "walker"
+frames = 2
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 30
+mirror = true
+stands = true
+
+[[asset]]
+id = "walker.float"
+set = "walker"
+frames = 4
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "loop"
+ticks = 14
+mirror = true
+
+[[asset]]
+id = "walker.drown"
+set = "walker"
+frames = 4
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "loop"
+ticks = 10
+mirror = true
+
+# After walker.drown: the walker is lost and sinks. The game takes the picture away
+# after its last frame, as it does with walker.impact.
+[[asset]]
+id = "walker.lost-in-water"
+set = "walker"
+frames = 3
+size = [24.0, 24.0]
+pivot = [12.0, 15.0]
+outline = "walker-body"
+play = "once"
+ticks = 25
+mirror = true
+
+[[asset]]
+id = "walker.rescued"
+set = "walker"
+frames = 6
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "once"
+ticks = 6
+mirror = true
+
+[[asset]]
+id = "walker.impact"
+set = "walker"
+frames = 5
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "once"
+ticks = 15
+mirror = true
+stands = true
+
+# --- Core: each theme draws its own ---
+
+[[asset]]
+id = "catapult.base"
+set = "core"
+size = [140.0, 98.0]
+pivot = [84.0, 98.0]
+stands = true
+
+[[asset]]
+id = "catapult.winding"
+set = "core"
+frames = 9
+play = "driven"
+value = "catapult-tension"
+size = [46.0, 72.0]
+pivot = [2.0, 70.0]
+
+# From level to fully raised: 0.05 radians from one frame to the next.
+[[asset]]
+id = "catapult.arm"
+set = "core"
+frames = 18
+play = "driven"
+value = "catapult-angle"
+turn = 0.85
+size = [112.0, 78.0]
+pivot = [82.0, 68.0]
+outline = "catapult-arm"
+
+# Bucket and rope. They do not collide, and leave the arm's surface free.
+[[asset]]
+id = "catapult.sling"
+set = "core"
+frames = 18
+play = "driven"
+value = "catapult-angle"
+size = [112.0, 78.0]
+pivot = [82.0, 68.0]
+
+[[asset]]
+id = "catapult.hinge"
+set = "core"
+size = [12.0, 12.0]
+pivot = [6.0, 6.0]
+
+[[asset]]
+id = "body.crate-light"
+set = "core"
+size = [12.0, 12.0]
+pivot = [6.0, 6.0]
+outline = "crate"
+
+[[asset]]
+id = "body.crate-heavy"
+set = "core"
+size = [12.0, 12.0]
+pivot = [6.0, 6.0]
+outline = "crate"
+
+[[asset]]
+id = "portal.hatch"
+set = "core"
+size = [44.0, 40.0]
+pivot = [22.0, 36.0]
+
+[[asset]]
+id = "portal.exit"
+set = "core"
+size = [52.0, 40.0]
+pivot = [26.0, 40.0]
+stands = true
+
+[[asset]]
+id = "liquid.spout"
+set = "core"
+size = [24.0, 24.0]
+pivot = [24.0, 14.0]
+
+[[asset]]
+id = "effect.fragment"
+set = "core"
+frames = 4
+play = "variants"
+size = [4.0, 4.0]
+pivot = [2.0, 2.0]
+
+[[asset]]
+id = "hud.strip"
+set = "core"
+size = [256.0, 24.0]
+pivot = [0.0, 0.0]
+tiles = true
+interface = true
+
+[[asset]]
+id = "hud.slot"
+set = "core"
+frames = 4
+play = "states"
+states = ["idle", "focused", "selected", "unavailable"]
+size = [20.0, 20.0]
+pivot = [10.0, 10.0]
+interface = true
+
+[[asset]]
+id = "hud.counter"
+set = "core"
+size = [40.0, 18.0]
+pivot = [0.0, 0.0]
+interface = true
+
+[[asset]]
+id = "terrain.diggable"
+set = "core"
+kind = "pattern"
+tiles = true
+
+[[asset]]
+id = "terrain.detail"
+set = "core"
+kind = "pattern"
+tiles = true
+
+[[asset]]
+id = "terrain.solid"
+set = "core"
+kind = "pattern"
+tiles = true
+
+[[asset]]
+id = "terrain.bridge"
+set = "core"
+kind = "pattern"
+tiles = true
+
+[[asset]]
+id = "terrain.edge-grown"
+set = "core"
+kind = "edge"
+frames = 4
+tiles = true
+
+[[asset]]
+id = "terrain.edge-cut"
+set = "core"
+kind = "edge"
+frames = 4
+tiles = true
+
+[[asset]]
+id = "terrain.edge-solid"
+set = "core"
+kind = "edge"
+frames = 8
+tiles = true
+
+[[asset]]
+id = "background.backdrop"
+set = "core"
+kind = "layer"
+
+[[asset]]
+id = "background.distant"
+set = "core"
+kind = "layer"
+
+[[asset]]
+id = "liquid.phase"
+set = "core"
+kind = "amount"
+tiles = true

@@ -1,0 +1,137 @@
+title = "Lantern Falls"
+scale = 2
+complete = true
+colourways = ["dusk", "moonlight"]
+reference = "dusk"
+# Which colours of a walker set belong to a colourway.
+lights = { dusk = "warm", moonlight = "cool" }
+
+[ground]
+# Cells below the surface for each darker step.
+shade_every = 24.0
+shade_steps = 3
+# The wall behind ground that has been removed.
+back_steps = 4
+
+[liquid]
+threshold = 0.3
+# Cells for each tick above which liquid is drawn as foam.
+foam_speed = 0.42
+# Cells of depth for each of the three body ranges.
+band = 26.0
+
+# Layers are as large as a level. parallax, across and down: 1 moves with the level, 0 stays with the screen.
+[[layer]]
+id = "background.backdrop"
+parallax = [0.2, 0.2]
+
+[[layer]]
+id = "background.distant"
+parallax = [0.45, 0.2]
+
+[[scenery]]
+id = "scenery.tree"
+size = [190.0, 280.0]
+pivot = [76.0, 276.0]
+
+[[scenery]]
+id = "scenery.branch"
+size = [110.0, 24.0]
+pivot = [0.0, 10.0]
+
+[[scenery]]
+id = "scenery.canopy"
+frames = 2
+play = "variants"
+size = [130.0, 44.0]
+pivot = [65.0, 8.0]
+
+[[scenery]]
+id = "scenery.cottage"
+size = [76.0, 68.0]
+pivot = [38.0, 66.0]
+
+[[scenery]]
+id = "scenery.lantern-hanging"
+size = [6.0, 22.0]
+pivot = [3.0, 0.0]
+
+[[scenery]]
+id = "scenery.lantern-post"
+size = [14.0, 36.0]
+pivot = [5.0, 36.0]
+
+[[scenery]]
+id = "scenery.signpost"
+size = [22.0, 24.0]
+pivot = [11.0, 24.0]
+
+[[scenery]]
+id = "scenery.fence"
+size = [40.0, 12.0]
+pivot = [20.0, 12.0]
+
+[[scenery]]
+id = "scenery.reeds"
+frames = 2
+play = "variants"
+size = [18.0, 18.0]
+pivot = [9.0, 18.0]
+
+[[scenery]]
+id = "scenery.fern"
+frames = 2
+play = "variants"
+size = [22.0, 14.0]
+pivot = [11.0, 14.0]
+
+[[scenery]]
+id = "scenery.flowers"
+frames = 2
+play = "variants"
+size = [20.0, 12.0]
+pivot = [10.0, 12.0]
+
+[[scenery]]
+id = "scenery.mushrooms"
+size = [18.0, 14.0]
+pivot = [9.0, 14.0]
+
+[[scenery]]
+id = "scenery.boulder"
+frames = 3
+play = "variants"
+size = [26.0, 18.0]
+pivot = [13.0, 17.0]
+
+[[scenery]]
+id = "scenery.jetty"
+size = [56.0, 24.0]
+pivot = [0.0, 6.0]
+
+[[scenery]]
+id = "scenery.boat"
+size = [44.0, 20.0]
+pivot = [22.0, 15.0]
+
+[[scenery]]
+id = "scenery.mug"
+size = [12.0, 18.0]
+pivot = [6.0, 18.0]
+
+[[scenery]]
+id = "scenery.lantern-post-ribbon"
+size = [14.0, 36.0]
+pivot = [5.0, 36.0]
+
+# The bow alone. It stands on the pole above the catapult's roof, 6 cells right
+# of the pivot of `catapult.base` and 91 above it. The pole hides its knot.
+[[scenery]]
+id = "scenery.ribbon"
+size = [5.0, 3.0]
+pivot = [2.0, 1.0]
+
+[[scenery]]
+id = "scenery.work-bag"
+size = [7.0, 5.0]
+pivot = [3.5, 5.0]

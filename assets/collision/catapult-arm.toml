@@ -1,0 +1,15 @@
+# The arm at rest, from its hinge: 72 x 4 cells with two lips of 2 x 3 cells.
+# Three boxes together. Taken from the physics spike on 22 December 2026.
+# In cells from the pivot, clockwise. y grows downwards.
+points = [
+  [-72.000, -5.000],
+  [-70.000, -5.000],
+  [-70.000, -2.000],
+  [-34.000, -2.000],
+  [-34.000, -5.000],
+  [-32.000, -5.000],
+  [-32.000, -2.000],
+  [0.000, -2.000],
+  [0.000, 2.000],
+  [-72.000, 2.000],
+]

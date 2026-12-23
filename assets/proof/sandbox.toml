@@ -1,0 +1,250 @@
+# The scene that the previews draw. It is not the level of the game: the sandbox
+# level belongs to `add-sandbox-level`. Everything is in cells, and y grows downwards.
+size = [1024, 512]
+camera = [62, 118]
+tension = 1.0
+# How far the catapult's arm is raised, from 0 to 1.
+angle = 0.0
+counts = [61, 24, 3]
+# Left, top, right and bottom of the liquid at rest.
+pool = [430.0, 324.0, 640.0, 420.0]
+
+[pour]
+from = [441.0, 283.0]
+speed = 0.55
+to = 324.0
+
+# Ground at the start of the level.
+[[shape]]
+material = "diggable"
+rough = 5.0
+points = [[-9, 292], [60, 288], [150, 292], [240, 298], [300, 300], [414, 300], [426, 304], [434, 330], [444, 396], [476, 412], [596, 412], [626, 396], [634, 298], [660, 294], [742, 292], [800, 288], [810, 300], [818, 372], [846, 376], [858, 300], [864, 262], [880, 250], [1040, 246], [1040, 520], [-9, 520]]
+
+[[shape]]
+material = "diggable"
+rough = 6.0
+points = [[-9, 178], [150, 176], [184, 181], [172, 196], [128, 208], [80, 214], [40, 226], [-9, 232]]
+
+# Masonry and rock.
+[[shape]]
+material = "solid"
+rough = 8.0
+points = [[-9, 474], [200, 468], [420, 456], [640, 452], [760, 470], [1040, 462], [1040, 520], [-9, 520]]
+
+[[shape]]
+material = "solid"
+points = [[632, 304], [656, 304], [656, 456], [632, 456]]
+
+[[shape]]
+material = "solid"
+points = [[694, 238], [708, 238], [708, 300], [694, 300]]
+
+[[shape]]
+material = "solid"
+points = [[752, 238], [766, 238], [766, 300], [752, 300]]
+
+[[shape]]
+material = "solid"
+points = [[688, 226], [772, 226], [772, 238], [688, 238]]
+
+[[shape]]
+material = "solid"
+points = [[964, 254], [1040, 254], [1040, 300], [964, 300]]
+
+# What play has changed: a shaft, a tunnel, two hollows and a bridge.
+[[shape]]
+material = "air"
+played = true
+rough = 1.5
+points = [[228, 280], [240, 280], [240, 372], [228, 372]]
+
+[[shape]]
+material = "air"
+played = true
+rough = 3.0
+points = [[150, 352], [240, 356], [240, 372], [150, 368]]
+
+[[shape]]
+material = "air"
+played = true
+rough = 6.0
+disc = [138, 356, 17]
+
+[[shape]]
+material = "air"
+played = true
+rough = 4.0
+disc = [112, 366, 13]
+
+[[shape]]
+material = "air"
+played = true
+rough = 4.0
+disc = [787, 291, 8]
+
+[[shape]]
+material = "air"
+played = true
+rough = 1.5
+points = [[902, 236], [913, 236], [913, 304], [902, 304]]
+
+[[shape]]
+material = "bridge"
+played = true
+points = [[796, 288], [804, 288], [804, 286], [810, 286], [810, 283], [816, 283], [816, 280], [822, 280], [822, 277], [828, 277], [828, 274], [834, 274], [834, 271], [840, 271], [840, 268], [846, 268], [846, 265], [852, 265], [852, 262], [858, 262], [858, 259], [868, 259], [868, 262], [858, 262], [858, 265], [852, 265], [852, 268], [846, 268], [846, 271], [840, 271], [840, 274], [834, 274], [834, 277], [828, 277], [828, 280], [822, 280], [822, 283], [816, 283], [816, 286], [810, 286], [810, 289], [804, 289], [804, 291], [796, 291]]
+
+[[behind]]
+asset = "portal.hatch"
+at = [92, 134]
+
+[[behind]]
+asset = "portal.exit"
+at = [986, 251]
+
+[[behind]]
+asset = "liquid.spout"
+at = [441, 283]
+
+[[behind]]
+asset = "catapult.base"
+at = [366, 302]
+
+[[behind]]
+asset = "catapult.winding"
+at = [366, 302]
+
+[[before]]
+asset = "catapult.arm"
+at = [366, 294]
+
+[[before]]
+asset = "catapult.sling"
+at = [366, 294]
+
+[[before]]
+asset = "catapult.hinge"
+at = [366, 294]
+
+[[before]]
+asset = "body.crate-light"
+at = [602, 323]
+
+[[before]]
+asset = "body.crate-heavy"
+at = [508, 406]
+
+[[before]]
+asset = "body.crate-heavy"
+at = [672, 286]
+
+[[before]]
+asset = "body.crate-light"
+at = [672, 274]
+
+[[walker]]
+state = "fall"
+at = [92, 152]
+
+[[walker]]
+state = "walk"
+at = [104, 160]
+count = 6
+step = 11.0
+grounded = true
+
+[[walker]]
+state = "walk"
+at = [30, 270]
+count = 11
+step = 15.0
+grounded = true
+
+[[walker]]
+state = "block"
+at = [262, 280]
+grounded = true
+
+[[walker]]
+state = "walk"
+at = [246, 280]
+count = 1
+mirror = true
+grounded = true
+
+[[walker]]
+state = "stand"
+at = [304, 292]
+count = 5
+step = 5.4
+
+[[walker]]
+state = "dig"
+at = [112, 366]
+grounded = true
+
+[[walker]]
+state = "walk"
+at = [146, 360]
+count = 5
+step = 14.0
+mirror = true
+grounded = true
+
+[[walker]]
+state = "thrown"
+at = [470, 236]
+count = 3
+step = 26.0
+
+[[walker]]
+state = "float"
+at = [564, 326]
+count = 3
+step = 10.0
+
+[[walker]]
+state = "drown"
+at = [532, 352]
+
+[[walker]]
+state = "lost-in-water"
+at = [575, 378]
+
+[[walker]]
+state = "recover"
+at = [648, 280]
+grounded = true
+
+[[walker]]
+state = "impact"
+at = [716, 214]
+grounded = true
+
+[[walker]]
+state = "walk"
+at = [780, 270]
+count = 2
+step = 9.0
+grounded = true
+
+[[walker]]
+state = "bridge"
+at = [856, 250]
+grounded = true
+
+[[walker]]
+state = "dig"
+at = [907, 296]
+grounded = true
+
+[[walker]]
+state = "walk"
+at = [924, 230]
+count = 4
+step = 11.0
+grounded = true
+
+[[walker]]
+state = "rescued"
+at = [986, 246]
+count = 1

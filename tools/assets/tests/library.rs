@@ -1,0 +1,1350 @@
+//! Each test copies the real library, breaks one thing and looks at the message.
+
+use assets::{
+    check,
+    draw::{self, Grid, Particle, Side},
+    image::{self, Image},
+    model::{self, Kind, Library, Play},
+    pack, preview,
+};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+    sync::atomic::{AtomicU32, Ordering},
+};
+
+const THEME: &str = "themes/lantern-falls";
+/// The walker set that the game uses.
+const SET: &str = "walkers/shiba";
+
+/// A copy of the library that disappears with the test.
+struct Copy {
+    dir: PathBuf,
+}
+
+impl Drop for Copy {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.dir).ok();
+    }
+}
+
+fn copy(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_str().unwrap();
+        if ["build", "preview"].contains(&name) || name.starts_with('.') {
+            continue;
+        }
+        if path.is_dir() {
+            copy(&path, &to.join(name));
+        } else {
+            fs::copy(&path, to.join(name)).unwrap();
+        }
+    }
+}
+
+impl Copy {
+    fn new() -> Copy {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("assets-test-{}-{n}", std::process::id()));
+        let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        copy(&real.join("assets"), &dir.join("assets"));
+        fs::create_dir_all(dir.join("docs")).unwrap();
+        let inventory = "docs/asset-inventory.md";
+        fs::copy(real.join(inventory), dir.join(inventory)).unwrap();
+        Copy { dir }
+    }
+
+    fn root(&self) -> PathBuf {
+        self.dir.join("assets")
+    }
+
+    fn path(&self, name: &str) -> PathBuf {
+        self.root().join(name)
+    }
+
+    fn theme(&self, name: &str) -> PathBuf {
+        self.path(THEME).join(name)
+    }
+
+    fn set(&self, name: &str) -> PathBuf {
+        self.path(SET).join(name)
+    }
+
+    fn load(&self) -> Result<Library, Vec<String>> {
+        let mut problems = Vec::new();
+        let lib = model::load(&self.root(), &mut problems).map_err(|e| vec![e])?;
+        problems.extend(check::sources(&lib));
+        if problems.is_empty() {
+            Ok(lib)
+        } else {
+            Err(problems)
+        }
+    }
+
+    fn good(&self) -> Library {
+        self.load().unwrap_or_else(|p| panic!("{}", p.join("\n")))
+    }
+
+    fn run(&self, command: &str) -> std::process::Output {
+        Command::new(env!("CARGO_BIN_EXE_assets"))
+            .args([command, self.root().to_str().unwrap()])
+            .output()
+            .unwrap()
+    }
+}
+
+/// Replaces text that must be there.
+fn edit(path: PathBuf, from: &str, to: &str) {
+    let text = fs::read_to_string(&path).unwrap();
+    assert!(text.contains(from), "{}: no `{from}`", path.display());
+    fs::write(&path, text.replacen(from, to, 1)).unwrap();
+}
+
+fn repaint(path: PathBuf, change: impl Fn(&mut Image)) {
+    let mut file = image::read_indexed(&path).unwrap();
+    change(&mut file.image);
+    image::write(&path, &file.image, Some(&file.palette)).unwrap();
+}
+
+/// The one message must hold every part.
+fn says(problems: &[String], parts: &[&str]) {
+    assert!(
+        problems.iter().any(|p| parts.iter().all(|q| p.contains(q))),
+        "no message with {parts:?} in:\n{}",
+        problems.join("\n")
+    );
+}
+
+fn broken(change: impl Fn(&Copy), parts: &[&str]) {
+    let c = Copy::new();
+    change(&c);
+    match c.load() {
+        Ok(_) => panic!("nothing was reported, expected {parts:?}"),
+        Err(p) => says(&p, parts),
+    }
+}
+
+fn ugly(change: impl Fn(&mut Library), parts: &[&str]) {
+    let c = Copy::new();
+    let mut lib = c.good();
+    change(&mut lib);
+    says(&check::art(&lib).problems, parts);
+}
+
+fn source<'a>(lib: &'a mut Library, id: &str) -> &'a mut model::Source {
+    let sets = lib.walkers.iter_mut().filter(|c| SET.ends_with(&c.name));
+    lib.themes
+        .iter_mut()
+        .chain(sets)
+        .flat_map(|c| &mut c.sources)
+        .find(|s| s.asset.id == id)
+        .unwrap()
+}
+
+/// The colours of the used walker set in warm light.
+fn warm(lib: &mut Library) -> &mut Vec<palette::Colour> {
+    let set = lib.walkers.iter_mut().find(|c| SET.ends_with(&c.name));
+    &mut set.unwrap().colourways[0].1
+}
+
+#[test]
+fn the_library_passes_every_check() {
+    let c = Copy::new();
+    let lib = c.good();
+    let report = check::art(&lib);
+    assert!(report.problems.is_empty(), "{}", report.problems.join("\n"));
+    assert!(report.notes.iter().any(|n| n.contains("entries used")));
+}
+
+// ── Sources ─────────────────────────────────────────────────────────────
+
+#[test]
+fn identity_and_inventory() {
+    let icon = "shared/icon/skill-dig";
+    broken(
+        |c| {
+            copy(&c.path(icon), &c.path("shared/icon/skill-fly"));
+            fs::copy(
+                c.path(&format!("{icon}.toml")),
+                c.path("shared/icon/skill-fly.toml"),
+            )
+            .unwrap();
+        },
+        &["icon.skill-fly", "not listed"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.root().join("../docs/asset-inventory.md"),
+                "`icon.skill-dig`, ",
+                "",
+            )
+        },
+        &["does not list icon.skill-dig"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.root().join("../docs/asset-inventory.md"),
+                "`icon.skill-dig`",
+                "`icon.skill-dig`, `icon.skill-fly`",
+            )
+        },
+        &["lists icon.skill-fly"],
+    );
+    broken(
+        |c| edit(c.path("contract.toml"), "icon.skill-dig", "icon.Skill_dig"),
+        &["icon.Skill_dig", "group.name"],
+    );
+}
+
+#[test]
+fn indexed_sources() {
+    let stand = "sources/walker/stand/00.png";
+    broken(
+        |c| {
+            // Full colour: 8 bits for each of three channels.
+            let file = fs::File::create(c.set(stand)).unwrap();
+            let mut e = png::Encoder::new(file, 48, 48);
+            e.set_color(png::ColorType::Rgb);
+            e.write_header()
+                .unwrap()
+                .write_image_data(&[9; 48 * 48 * 3])
+                .unwrap();
+        },
+        &["stand", "stores colours, not palette numbers"],
+    );
+    broken(
+        |c| {
+            let f = image::read_indexed(&c.set(stand)).unwrap();
+            image::write(&c.set(stand), &f.image.enlarged(2), Some(&f.palette)).unwrap();
+        },
+        &["96 × 96", "48 × 48"],
+    );
+    broken(
+        |c| {
+            let mut f = image::read_indexed(&c.set(stand)).unwrap();
+            f.palette.swap(3, 4);
+            image::write(&c.set(stand), &f.image, Some(&f.palette)).unwrap();
+        },
+        &["stand", "palette entry 3 differs"],
+    );
+    let light = "sources/body/crate-light/00.png";
+    broken(
+        |c| repaint(c.theme(light), |i| i.set(4, 5, 100)),
+        &["crate-light", "pixel 4, 5", "entry 100"],
+    );
+    broken(
+        |c| repaint(c.theme(light), |i| i.set(4, 5, 250)),
+        &["crate-light", "pixel 4, 5", "entry 250", "no role"],
+    );
+    broken(
+        // A moving range. Walker sets have no such entries.
+        |c| repaint(c.set(stand), |i| i.set(4, 5, 190)),
+        &["stand", "pixel 4, 5", "entry 190", "no role"],
+    );
+    broken(
+        |c| {
+            let path = c.theme("sources/terrain/edge-grown/00.png");
+            let f = image::read_indexed(&path).unwrap();
+            let short = f.image.crop(0, 0, f.image.w, 20);
+            image::write(&path, &short, Some(&f.palette)).unwrap();
+        },
+        &["edge-grown", "24 pixels deep"],
+    );
+    broken(
+        |c| {
+            let path = c.theme("sources/background/backdrop/00.png");
+            let f = image::read_indexed(&path).unwrap();
+            let small = f.image.crop(0, 0, 600, 300);
+            image::write(&path, &small, Some(&f.palette)).unwrap();
+        },
+        &["backdrop", "600 × 300", "2048 × 1024"],
+    );
+    broken(
+        |c| {
+            let path = c.theme("sources/liquid/phase/00.png");
+            let art = image::read_amounts(&path).unwrap();
+            let mut info = png::Info::with_size(art.w as u32, art.h as u32);
+            info.color_type = png::ColorType::Grayscale;
+            info.bit_depth = png::BitDepth::Eight;
+            info.icc_profile = Some(vec![1, 2, 3].into());
+            let file = fs::File::create(&path).unwrap();
+            png::Encoder::with_info(file, info)
+                .unwrap()
+                .write_header()
+                .unwrap()
+                .write_image_data(&art.px)
+                .unwrap();
+        },
+        &["liquid/phase", "colour profile"],
+    );
+    broken(
+        |c| edit(c.path("contract.toml"), "play = \"loop\"\n", ""),
+        &["walker.walk", "8 frames"],
+    );
+    broken(
+        |c| edit(c.path("contract.toml"), "\"idle\", ", ""),
+        &["hud.slot", "one state for each"],
+    );
+    broken(
+        |c| edit(c.path("contract.toml"), "cell = [6, 10]", "cell = [7, 10]"),
+        &["typeface", "equal cells"],
+    );
+}
+
+#[test]
+fn a_repainted_source_is_used_and_kept() {
+    let c = Copy::new();
+    let path = c.set("sources/walker/stand/00.png");
+    repaint(path.clone(), |i| i.set(20, 20, 7));
+    let before = fs::read(&path).unwrap();
+    let build = pack::build(&c.good()).unwrap();
+    assert_eq!(before, fs::read(&path).unwrap());
+    let packed = preview::Packed::open(&build.join(SET)).unwrap();
+    let (art, pivot) = packed.frame("walker.stand", 0).unwrap();
+    assert_eq!(art.get(20 - 24 + pivot[0], 20 - 40 + pivot[1]), 7);
+}
+
+#[test]
+fn palette_ranges_and_colourways() {
+    let palette = "palette.toml";
+    broken(
+        |c| {
+            edit(
+                c.theme(palette),
+                "first = 201\nlast = 208",
+                "first = 201\nlast = 256",
+            )
+        },
+        &["needs 257 entries"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme(palette),
+                "purpose = \"Deep water\"",
+                "purpose = \"\"",
+            )
+        },
+        &["liquid-deep", "purpose"],
+    );
+    let range = "[[cycle]]\nname = \"liquid-middle\"\nfirst = 131\nlast = 138";
+    broken(
+        |c| {
+            edit(
+                c.theme(palette),
+                range,
+                "[[cycle]]\nname = \"liquid-middle\"\nfirst = 131\nlast = 139",
+            )
+        },
+        &["liquid-middle", "liquid-deep", "share entry 139"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme(palette),
+                range,
+                "[[cycle]]\nname = \"liquid-middle\"\nfirst = 131\nlast = 230",
+            )
+        },
+        &["range liquid-middle", "outside the palette"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme(palette),
+                range,
+                "[[cycle]]\nname = \"liquid-middle\"\nfirst = 138\nlast = 131",
+            )
+        },
+        &["range liquid-middle", "138 to 131"],
+    );
+    broken(
+        |c| edit(c.theme(palette), "step_ms = 95", "step_ms = 15"),
+        &["range fall", "15 ms"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("colourways/moonlight.toml"),
+                "iron = [\"#0a1030\", ",
+                "iron = [",
+            )
+        },
+        &["moonlight", "entry 118", "iron"],
+    );
+}
+
+#[test]
+fn records_and_outlines() {
+    let record = "sources/walker/stand.toml";
+    broken(
+        |c| fs::remove_file(c.set(record)).unwrap(),
+        &["walker.stand", "no record"],
+    );
+    for field in ["author", "method", "licence", "originality_reviewed"] {
+        broken(
+            |c| {
+                let text = fs::read_to_string(c.set(record)).unwrap();
+                let kept: Vec<&str> = text.lines().filter(|l| !l.starts_with(field)).collect();
+                fs::write(c.set(record), kept.join("\n")).unwrap();
+            },
+            &["walker.stand", field],
+        );
+    }
+    broken(
+        |c| {
+            edit(
+                c.set(record),
+                "origin = \"original\"",
+                "origin = \"reused\"",
+            )
+        },
+        &["walker.stand", "without its source and sha256"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.set(record),
+                "origin = \"original\"",
+                "source = \"contract.toml\"\nsha256 = \"00\"\norigin = \"reused\"",
+            )
+        },
+        &["walker.stand", "has the hash"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.set(record),
+                "origin = \"original\"",
+                "origin = \"reused\"",
+            )
+        },
+        &["walker.stand", "must state the licence"],
+    );
+    broken(
+        |c| edit(c.set(record), "\"2026-12-22\"", "\"not yet\""),
+        &["walker.stand", "not yet", "not a date"],
+    );
+    broken(
+        |c| fs::remove_file(c.path("collision/crate.toml")).unwrap(),
+        &["body.crate-light", "crate", "does not exist"],
+    );
+    broken(
+        |c| edit(c.path("contract.toml"), "outline = \"catapult-arm\"\n", ""),
+        &["catapult.arm", "names no collision outline"],
+    );
+}
+
+#[test]
+fn the_list_of_assets_follows_the_records() {
+    let c = Copy::new();
+    pack::build(&c.good()).unwrap();
+    assert!(check::generated_list(&c.good()).is_empty());
+    edit(
+        c.set("sources/walker/stand.toml"),
+        "Tumblekin project",
+        "Another author",
+    );
+    says(
+        &check::generated_list(&c.good()),
+        &["differs from the records"],
+    );
+}
+
+// ── Themes ──────────────────────────────────────────────────────────────
+
+#[test]
+fn theme_contract() {
+    broken(
+        |c| {
+            fs::remove_file(c.theme("sources/portal/exit.toml")).unwrap();
+            fs::remove_dir_all(c.theme("sources/portal/exit")).unwrap();
+        },
+        &["lantern-falls", "portal.exit", "missing"],
+    );
+    broken(
+        |c| {
+            fs::remove_file(c.theme("sources/catapult/winding/08.png")).unwrap();
+            fs::remove_file(c.theme("sources/catapult/winding/07.png")).unwrap();
+        },
+        &[
+            "lantern-falls",
+            "catapult.winding",
+            "7 frames, 9 are required",
+        ],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("palette.toml"),
+                "name = \"ui-panel\"",
+                "name = \"rust\"",
+            )
+        },
+        &["number 14", "ui-panel", "rust"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.path("contract.toml"),
+                "min_free_entries = 40",
+                "min_free_entries = 48",
+            )
+        },
+        &["46 palette entries are free and 48 are required"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("palette.toml"),
+                "[[cycle]]\nname = \"exit\"",
+                "[[cycle]]\nname = \"way-out\"",
+            )
+        },
+        &["lantern-falls", "range exit is missing"],
+    );
+    broken(
+        |c| edit(c.theme("palette.toml"), "value:catapult-tension", "display"),
+        &["tension", "wrong clock"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("palette.toml"),
+                "value:catapult-tension",
+                "value:wind",
+            )
+        },
+        &["tension", "wrong clock `value:wind`"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("theme.toml"),
+                "[[layer]]",
+                "[[layer]]\nid = \"background.moon\"\nparallax = [0.0, 0.0]\n\n[[layer]]",
+            )
+        },
+        &["background.moon", "not a layer"],
+    );
+    broken(
+        |c| fs::rename(c.path(THEME), c.path("themes/shared")).unwrap(),
+        &["shared", "a theme cannot have it"],
+    );
+    broken(
+        |c| {
+            let to = c.theme("sources/icon/skill-dig");
+            copy(&c.path("shared/icon/skill-dig"), &to);
+            fs::copy(
+                c.path("shared/icon/skill-dig.toml"),
+                to.with_extension("toml"),
+            )
+            .unwrap();
+        },
+        &["lantern-falls", "icon.skill-dig"],
+    );
+    broken(
+        |c| {
+            edit(
+                c.theme("dressing/sandbox.toml"),
+                "scenery.canopy",
+                "scenery.palm",
+            )
+        },
+        &["sandbox.toml", "scenery.palm"],
+    );
+}
+
+#[test]
+fn walker_sets() {
+    broken(
+        |c| {
+            fs::remove_file(c.set("sources/walker/dig.toml")).unwrap();
+            fs::remove_dir_all(c.set("sources/walker/dig")).unwrap();
+        },
+        &["shiba", "walker.dig", "missing"],
+    );
+    broken(
+        |c| {
+            let to = c.theme("sources/walker/stand");
+            copy(&c.set("sources/walker/stand"), &to);
+            let record = c.set("sources/walker/stand.toml");
+            fs::copy(record, to.with_extension("toml")).unwrap();
+        },
+        &["lantern-falls", "walker.stand"],
+    );
+    broken(
+        |c| {
+            let from = "used_by_game = false";
+            let to = "used_by_game = true";
+            edit(c.path("walkers/travellers/set.toml"), from, to);
+        },
+        &["exactly one set", "found 2", "shiba", "travellers"],
+    );
+    broken(
+        |c| {
+            let to = "used_by_game = false";
+            edit(c.set("set.toml"), "used_by_game = true", to);
+        },
+        &["exactly one set", "found 0"],
+    );
+    broken(
+        |c| edit(c.theme("theme.toml"), "dusk = \"warm\", ", ""),
+        &["lantern-falls", "dusk names no light"],
+    );
+    broken(
+        |c| edit(c.theme("theme.toml"), "\"cool\"", "\"green\""),
+        &["moonlight", "unknown light green"],
+    );
+    broken(
+        |c| {
+            let to = "[colours]\nwalker-main = [\"#ffffff\"]\n";
+            edit(c.theme("colourways/dusk.toml"), "[colours]\n", to);
+        },
+        &["dusk", "walker-main", "elsewhere"],
+    );
+    broken(
+        |c| {
+            let to = "[colours]\nui-text = [\"#ffffff\"]\n";
+            edit(c.set("colours/warm.toml"), "[colours]\n", to);
+        },
+        &["warm", "ui-text", "elsewhere"],
+    );
+    broken(
+        |c| {
+            let crate_light = c.theme("sources/body/crate-light/00.png");
+            repaint(crate_light, |i| i.set(4, 5, 2));
+        },
+        &["crate-light", "entry 2", "Only walker sets"],
+    );
+    broken(
+        |c| {
+            let stand = c.set("sources/walker/stand/00.png");
+            repaint(stand, |i| i.set(4, 5, 16));
+        },
+        &["shiba", "entry 16", "Only walker sets"],
+    );
+}
+
+/// A set that the game does not use must not reach the game's pictures.
+#[test]
+fn the_level_shows_the_used_set() {
+    let c = Copy::new();
+    pack::build(&c.good()).unwrap();
+    let level = |c: &Copy| {
+        preview::write_all(&c.root()).unwrap();
+        image::read_indexed(&c.path("preview/lantern-falls/level-dusk.png")).unwrap()
+    };
+    let before = level(&c);
+    let main = |c: &Copy, set: &str| {
+        let path = c.path("walkers").join(set).join("colours/warm.toml");
+        let text = fs::read_to_string(path).unwrap();
+        let line = text.lines().find(|l| l.starts_with("walker-main"));
+        line.unwrap().split('"').nth(1).unwrap().to_string()
+    };
+    let hex = |c: palette::Colour| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2]);
+    assert_eq!(hex(before.palette[2]), main(&c, "shiba"));
+    edit(
+        c.set("set.toml"),
+        "used_by_game = true",
+        "used_by_game = false",
+    );
+    edit(
+        c.path("walkers/travellers/set.toml"),
+        "used_by_game = false",
+        "used_by_game = true",
+    );
+    pack::build(&c.good()).unwrap();
+    let after = level(&c);
+    assert_eq!(hex(after.palette[2]), main(&c, "travellers"));
+    assert!(before.image != after.image);
+}
+
+#[test]
+fn driven_frames() {
+    let contract = "contract.toml";
+    broken(
+        |c| {
+            edit(
+                c.path(contract),
+                "value = \"catapult-angle\"",
+                "value = \"wind\"",
+            )
+        },
+        &["catapult.arm", "the value wind"],
+    );
+    broken(
+        |c| edit(c.path(contract), "value = \"catapult-tension\"\n", ""),
+        &["catapult.winding", "must name a value"],
+    );
+    broken(
+        |c| {
+            let to = "play = \"loop\"\nturn = 0.5";
+            edit(c.path(contract), "play = \"loop\"", to);
+        },
+        &["walker.walk", "only when its frames are driven"],
+    );
+    // An arm that turns further than its frames.
+    ugly(
+        |l| source(l, "catapult.arm").asset.turn = Some(0.6),
+        &["catapult.arm", "frame 17", "outside"],
+    );
+    ugly(
+        |l| {
+            let winding = source(l, "catapult.winding");
+            winding.frames[4] = winding.frames[3].clone();
+        },
+        &["catapult.winding", "same picture in frames 3 and 4"],
+    );
+    ugly(
+        // A plank of the bucket over the place where walkers stand.
+        |l| source(l, "catapult.sling").frames[0].fill(60, 132, 5, 1, 107),
+        &["catapult.sling frame 0", "hides 5 pixels"],
+    );
+}
+
+#[test]
+fn ribbons() {
+    let post = "scenery.lantern-post-ribbon";
+    // Another bow in the same place is the artist's choice.
+    let c = Copy::new();
+    let mut lib = c.good();
+    source(&mut lib, post).frames[0].fill(5, 31, 9, 8, 209);
+    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 6, 209);
+    let problems = check::art(&lib).problems;
+    assert!(problems.is_empty(), "{problems:?}");
+    // One pixel beside the bow, in either picture.
+    for id in [post, "scenery.lantern-post"] {
+        ugly(
+            |l| source(l, id).frames[0].fill(9, 39, 1, 1, 100),
+            &[post, "scenery.lantern-post in 1 pixels"],
+        );
+    }
+    ugly(
+        |l| source(l, post).frames[0].fill(9, 33, 1, 1, 190),
+        &[post, "the range lamp"],
+    );
+    ugly(
+        |l| source(l, "scenery.ribbon").frames[0].fill(4, 2, 1, 1, 190),
+        &["scenery.ribbon", "the range lamp"],
+    );
+    ugly(
+        |l| source(l, "scenery.lantern-post").asset.id = "scenery.gone".into(),
+        &[post, "scenery.lantern-post, which is missing"],
+    );
+}
+
+#[test]
+fn a_props_scene_needs_no_catapult() {
+    let c = Copy::new();
+    let scene = c.path("proof/lantern-falls.toml");
+    let text = fs::read_to_string(&scene).unwrap();
+    let kept: Vec<&str> = text
+        .split("\n\n")
+        .filter(|part| !part.contains("\"catapult."))
+        .collect();
+    fs::write(&scene, kept.join("\n\n")).unwrap();
+    pack::build(&c.good()).unwrap();
+    preview::write_all(&c.root()).unwrap();
+    let picture = |name: &str| c.path("preview/lantern-falls").join(name).exists();
+    assert!(picture("props-moonlight-still.png"));
+    assert!(!picture("props-catapult-dusk.png"));
+}
+
+#[test]
+fn a_lost_walker_falls_asleep() {
+    ugly(
+        |l| source(l, "walker.impact").frames.reverse(),
+        &["shiba", "must end lower"],
+    );
+    ugly(
+        |l| source(l, "walker.impact").asset.ticks = Some(5),
+        &["shiba", "25 ticks", "at least 60"],
+    );
+}
+
+#[test]
+fn a_level_without_dressing_is_complete() {
+    let c = Copy::new();
+    fs::remove_dir_all(c.theme("dressing")).unwrap();
+    pack::build(&c.good()).unwrap();
+    preview::write_all(&c.root()).unwrap();
+}
+
+/// The contract must fit a theme with coarser pixels, not only Lantern Falls.
+#[test]
+fn a_theme_at_art_scale_1_builds_and_previews() {
+    let c = Copy::new();
+    let coarse = c.path("themes/coarse");
+    copy(&c.path(THEME), &coarse);
+    edit(coarse.join("theme.toml"), "scale = 2", "scale = 1");
+    let lib = c.good_except("coarse");
+    let theme = lib.themes.iter().find(|t| t.name == "coarse").unwrap();
+    for s in theme.sources.iter().filter(|s| !s.asset.interface) {
+        for (path, art) in s.paths.iter().zip(&s.frames) {
+            let mut half = Image::new(art.w / 2, art.h / 2);
+            for y in 0..half.h {
+                for x in 0..half.w {
+                    // The brighter part keeps thin shapes alive.
+                    let at = |i: i32, j: i32| art.get(x as i32 * 2 + i, y as i32 * 2 + j);
+                    half.px[y * half.w + x] = [at(0, 1), at(1, 1), at(0, 0), at(1, 0)]
+                        .into_iter()
+                        .find(|n| *n != 0)
+                        .unwrap_or(0);
+                }
+            }
+            let colours =
+                (s.asset.kind != Kind::Amount).then_some(theme.colourways[0].1.as_slice());
+            image::write(path, &half, colours).unwrap();
+        }
+    }
+    pack::build(&c.good()).unwrap();
+    preview::write_all(&c.root()).unwrap();
+    let level = image::read_indexed(&c.path("preview/coarse/level-dusk.png"))
+        .unwrap()
+        .image;
+    // Walkers keep their fine pixels, so the picture has two for each cell.
+    assert_eq!((level.w, level.h), (2048, 1024));
+}
+
+impl Copy {
+    /// Loads although one theme still has faults.
+    fn good_except(&self, theme: &str) -> Library {
+        let mut problems = Vec::new();
+        let lib = model::load(&self.root(), &mut problems).unwrap();
+        problems.extend(check::sources(&lib));
+        assert!(problems.iter().all(|p| p.contains(theme)), "{problems:?}");
+        lib
+    }
+}
+
+// ── Build ───────────────────────────────────────────────────────────────
+
+fn files(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            out.extend(files(&path));
+        } else {
+            out.insert(path.clone(), fs::read(&path).unwrap());
+        }
+    }
+    out
+}
+
+fn relative(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let strip = |p: PathBuf| p.strip_prefix(dir).unwrap().to_path_buf();
+    files(dir).into_iter().map(|(p, b)| (strip(p), b)).collect()
+}
+
+#[test]
+fn two_processes_write_the_same_bytes() {
+    let (a, b) = (Copy::new(), Copy::new());
+    for c in [&a, &b] {
+        let out = c.run("build");
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let (a, b) = (relative(&a.path("build")), relative(&b.path("build")));
+    assert!(a.len() > 20);
+    assert!(a == b);
+}
+
+#[test]
+fn a_faulty_source_leaves_the_old_output() {
+    let c = Copy::new();
+    assert!(c.run("build").status.success());
+    let before = files(&c.path("build"));
+    fs::write(c.set("sources/walker/stand/00.png"), b"not a picture").unwrap();
+    let out = c.run("build");
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("walker/stand/00.png"));
+    assert!(before == files(&c.path("build")));
+}
+
+#[test]
+fn a_list_that_cannot_be_written_leaves_the_old_output() {
+    let c = Copy::new();
+    assert!(c.run("build").status.success());
+    let before = files(&c.path("build"));
+    edit(
+        c.theme("colourways/moonlight.toml"),
+        "\"#0a1030\"",
+        "\"#0a1131\"",
+    );
+    // A folder in the place of the list makes the last step fail.
+    let list = pack::list_path(&c.root());
+    fs::remove_file(&list).unwrap();
+    fs::create_dir_all(list.join("full")).unwrap();
+    let out = c.run("build");
+    assert!(!out.status.success());
+    assert!(before == files(&c.path("build")));
+    let left = |dir: &Path, start: &str| {
+        fs::read_dir(dir)
+            .unwrap()
+            .any(|e| e.unwrap().file_name().to_str().unwrap().starts_with(start))
+    };
+    assert!(!left(&c.root(), ".") && !left(&c.dir.join("docs"), "assets.md-"));
+}
+
+/// The game reads only the packed files, so they must say how to use each frame.
+#[test]
+fn metadata_says_how_frames_are_used() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let atlas = |name: &str| preview::Packed::open(&build.join(name)).unwrap().atlas;
+    let theme = atlas("lantern-falls");
+    let play = |id: &str| theme.assets[id].play;
+    let walkers = atlas(SET);
+    assert_eq!(walkers.assets["walker.walk"].play, Some(Play::Loop));
+    assert_eq!(walkers.assets["walker.impact"].play, Some(Play::Once));
+    let set = fs::read_to_string(build.join(SET).join("set.json")).unwrap();
+    assert!(set.contains("\"used_by_game\": true"));
+    assert_eq!(play("catapult.arm"), Some(Play::Driven));
+    let value = theme.assets["catapult.arm"].value.as_deref();
+    assert_eq!(value, Some("catapult-angle"));
+    // The bucket must follow the arm, and the gear the tension.
+    let value = |id: &str| theme.assets[id].value.as_deref();
+    assert_eq!(value("catapult.sling"), Some("catapult-angle"));
+    assert_eq!(value("catapult.winding"), Some("catapult-tension"));
+    assert_eq!(theme.assets["catapult.arm"].turn, Some(0.85));
+    assert_eq!(play("scenery.boulder"), Some(Play::Variants));
+    assert_eq!(play("hud.slot"), Some(Play::States));
+    assert_eq!(theme.assets["hud.slot"].states.as_ref().unwrap().len(), 4);
+    assert!(theme.assets["hud.strip"].tiles && !walkers.assets["walker.walk"].tiles);
+    assert_eq!(atlas("shared").assets["liquid.kernel"].scale, 2);
+    let runtime = fs::read_to_string(build.join("lantern-falls/runtime.json")).unwrap();
+    assert!(runtime.contains("\"strips\"") && runtime.contains("\"lights\""));
+}
+
+#[test]
+fn too_much_art_is_refused_with_the_space_required() {
+    let c = Copy::new();
+    let mut lib = c.good();
+    let tree = source(&mut lib, "scenery.tree");
+    let mut big = Image::new(2000, 3000);
+    big.px.fill(90);
+    tree.frames = vec![big; 3];
+    let e = pack::build(&lib).unwrap_err();
+    assert!(e.contains("need") && e.contains("2 are allowed"), "{e}");
+    assert!(!c.path("build").exists());
+}
+
+#[test]
+fn every_frame_keeps_its_numbers_and_has_a_free_border() {
+    let c = Copy::new();
+    let lib = c.good();
+    let build = pack::build(&lib).unwrap();
+    for part in lib.collections() {
+        let dir = match part.walkers {
+            Some(_) => build.join("walkers").join(&part.name),
+            None => build.join(&part.name),
+        };
+        let packed = preview::Packed::open(&dir).unwrap();
+        for s in &part.sources {
+            let sprite = matches!(s.asset.kind, Kind::Sprite | Kind::Glyphs);
+            for (i, art) in s.frames.iter().enumerate().filter(|_| sprite) {
+                let id = &s.asset.id;
+                let (got, _) = packed.frame(id, i).unwrap();
+                let (x, y, w, h) = match s.asset.kind {
+                    Kind::Glyphs => (0, 0, art.w, art.h),
+                    _ => art.bounds().unwrap(),
+                };
+                assert!(got == art.crop(x as i32, y as i32, w, h), "{id} {i}");
+                let f = packed.find(id, i).unwrap();
+                let name = &packed.atlas.pages[f.page];
+                let page = image::read_indexed(&dir.join(name)).unwrap().image;
+                let [x, y, w, h] = f.rect.map(|v| v as i32);
+                for q in -1..=w {
+                    assert_eq!(
+                        (page.get(x + q, y - 1), page.get(x + q, y + h)),
+                        (0, 0),
+                        "{id} {i}"
+                    );
+                }
+                for q in -1..=h {
+                    assert_eq!(
+                        (page.get(x - 1, y + q), page.get(x + w, y + q)),
+                        (0, 0),
+                        "{id} {i}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_new_colour_changes_only_its_colourway() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let before = files(&build);
+    edit(
+        c.theme("colourways/moonlight.toml"),
+        "\"#0a1030\"",
+        "\"#0a1131\"",
+    );
+    pack::build(&c.good()).unwrap();
+    let after = files(&build);
+    let changed: Vec<_> = after
+        .iter()
+        .filter(|(p, b)| before[*p] != **b)
+        .map(|(p, _)| p)
+        .collect();
+    assert_eq!(
+        changed,
+        [&build.join("lantern-falls/palette-moonlight.png")]
+    );
+}
+
+#[test]
+fn metadata_of_another_version_is_refused() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    edit(
+        build.join("shared/atlas.json"),
+        "\"version\": 1",
+        "\"version\": 7",
+    );
+    let e = preview::write_all(&c.root()).unwrap_err();
+    assert!(e.contains("version 7") && e.contains("version 1"), "{e}");
+}
+
+// ── Previews ────────────────────────────────────────────────────────────
+
+#[test]
+fn previews_need_the_packed_files() {
+    let c = Copy::new();
+    let out = c.run("preview");
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("assets build"));
+}
+
+#[test]
+fn the_crowd_has_100_walkers_in_every_state() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let crowd = preview::crowd_states(&build).unwrap();
+    assert_eq!(crowd.len(), 100);
+    assert_eq!(crowd.iter().collect::<BTreeSet<_>>().len(), 13);
+    let out = preview::write_all(&c.root()).unwrap();
+    for way in ["dusk", "moonlight"] {
+        let n = files(&out.join("lantern-falls"))
+            .keys()
+            .filter(|p| p.to_string_lossy().contains(&format!("crowd-{way}")))
+            .count();
+        assert_eq!(n, 4);
+    }
+}
+
+// ── Art ─────────────────────────────────────────────────────────────────
+
+#[test]
+fn pivots_and_outlines() {
+    ugly(
+        |l| {
+            let f = &mut source(l, "walker.stand").frames[0];
+            *f = f.crop(0, 1, f.w, f.h);
+        },
+        &["walker.stand", "ground"],
+    );
+    ugly(
+        |l| {
+            // Two pixels wider on one side.
+            let s = source(l, "body.crate-light");
+            let mut wide = Image::new(28, 24);
+            wide.draw(&s.frames[0], 0, 0);
+            wide.fill(24, 0, 2, 24, 110);
+            s.frames[0] = wide;
+        },
+        &["body.crate-light", "pixels outside"],
+    );
+    ugly(
+        |l| source(l, "walker.stand").frames[0].fill(0, 0, 48, 26, 0),
+        &["walker.stand", "outline's top"],
+    );
+}
+
+#[test]
+fn contrast_and_interface() {
+    ugly(
+        |l| {
+            // The outline takes the brightness of deep water, and so does the body.
+            let deep = l.themes[0].colourways[0].1[142];
+            for part in [1, 2, 4] {
+                warm(l)[part] = deep;
+            }
+        },
+        &["walkers of shiba reach only", "liquid-deep", "dusk"],
+    );
+    ugly(
+        |l| warm(l)[4] = [150, 100, 60],
+        &["shiba", "the rim reaches", "warm"],
+    );
+    ugly(
+        |l| {
+            let art = &mut source(l, "walker.walk").frames[3];
+            art.px.iter_mut().filter(|n| **n == 4).for_each(|n| *n = 2);
+        },
+        &["shiba", "walker.walk frame 3 has no rim"],
+    );
+    ugly(
+        |l| l.themes[0].colourways[0].1[16] = [90, 90, 120],
+        &["lettering", "dusk", "4.5"],
+    );
+    ugly(
+        |l| {
+            let colours = &mut l.themes[0].colourways[1].1;
+            colours[20] = colours[14];
+        },
+        &["ui-warn of hud.refused", "moonlight", "3:1"],
+    );
+    ugly(
+        |l| source(l, "hud.slot").frames[0].set(20, 20, 18),
+        &["hud.slot frame 0", "plain"],
+    );
+}
+
+#[test]
+fn flashes() {
+    // One bright entry among four, for 50 ms each.
+    assert_eq!(check::flash_rate(&[1.0, 0.0, 0.0, 0.0], 0.05), 5);
+    assert_eq!(check::flash_rate(&[1.0, 0.0, 0.0, 0.0], 0.1), 3);
+    // The first value lies in the middle of the swings.
+    let foam = [0.30, 0.39, 0.30, 0.21, 0.30, 0.30];
+    assert_eq!(check::flash_rate(&foam, 0.02), 9);
+    // Changes below 0.1, or above 0.8, are not flashes.
+    assert_eq!(check::flash_rate(&[0.09, 0.0], 0.05), 0);
+    assert_eq!(check::flash_rate(&[1.0, 0.85], 0.05), 0);
+    ugly(
+        |l| {
+            let c = l.themes[0]
+                .palette
+                .cycles
+                .iter_mut()
+                .find(|c| c.name == "fall");
+            c.unwrap().step_ms = 20;
+        },
+        &["range fall flashes", "times a second"],
+    );
+}
+
+#[test]
+fn similar_states() {
+    ugly(
+        |l| {
+            let frames = source(l, "walker.float").frames.clone();
+            source(l, "walker.fall").frames = frames[..1].to_vec();
+            source(l, "walker.float").frames = frames[..1].to_vec();
+        },
+        &["walker.fall and walker.float", "15%"],
+    );
+}
+
+#[test]
+fn seams_repeats_and_materials() {
+    ugly(
+        |l| {
+            let f = &mut source(l, "terrain.diggable").frames[0];
+            for y in 0..f.h as i32 {
+                f.set(0, y, 97);
+                f.set(f.w as i32 - 1, y, 103);
+            }
+            // Keeps the inside calm, so that only the joint stands out.
+        },
+        &["terrain.diggable", "seam"],
+    );
+    ugly(
+        |l| {
+            let same = Image::new(512, 512);
+            source(l, "terrain.detail").frames[0] = same;
+        },
+        &["repeats after 256 × 256 cells"],
+    );
+    ugly(
+        |l| {
+            // The same ground, moved by 7 pixels.
+            let ground = source(l, "terrain.diggable").frames[0].clone();
+            let mut moved = ground.clone();
+            for y in 0..ground.h as i32 {
+                for x in 0..ground.w as i32 {
+                    moved.set(x, y, ground.tile(x + 7, y));
+                }
+            }
+            source(l, "terrain.solid").frames[0] = moved;
+        },
+        &["same pattern in greyscale"],
+    );
+    for id in ["terrain.diggable", "terrain.solid", "background.backdrop"] {
+        ugly(
+            |l| source(l, id).frames[0].fill(50, 60, 40, 40, 0),
+            &[id, "hole at 50, 60"],
+        );
+    }
+    ugly(
+        |l| source(l, "terrain.edge-solid").frames[4].px.fill(0),
+        &["ground 2", "Top"],
+    );
+    ugly(
+        |l| source(l, "terrain.edge-cut").frames[2].px.fill(0),
+        &["open sides", "Left"],
+    );
+}
+
+#[test]
+fn a_fresh_hole_has_no_grass_and_the_old_surface_keeps_it() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.ground().unwrap();
+    let leaf = &theme.cycles.roles["leaf"];
+    let grass = |n: u8| (leaf.first..=leaf.last).contains(&u16::from(n));
+    let mut g = Grid::new(80, 60);
+    for i in 20 * 80..60 * 80 {
+        g.now[i] = draw::DIGGABLE;
+        g.start[i] = draw::DIGGABLE;
+    }
+    g.settle();
+    for y in 20..40 {
+        for x in 30..50 {
+            g.now[y * 80 + x] = draw::AIR;
+        }
+    }
+    let row = |g: &Grid, y: i32, from: i32, to: i32| -> Vec<(u8, Option<Side>)> {
+        (from * 2..to * 2).map(|x| art.pixel(g, x, y * 2)).collect()
+    };
+    // The old surface beside the hole.
+    assert!(
+        row(&g, 20, 5, 25)
+            .iter()
+            .all(|(n, s)| grass(*n) && *s == Some(Side::Top))
+    );
+    // The floor of the hole.
+    let floor = row(&g, 40, 32, 48);
+    assert!(
+        floor
+            .iter()
+            .all(|(n, s)| !grass(*n) && *s == Some(Side::Top))
+    );
+    // Its sides, without the rows that the floor and the surface cover.
+    for x in [29, 50] {
+        for y in 28 * 2..36 * 2 {
+            let (n, side) = art.pixel(&g, x * 2 + i32::from(x == 29), y);
+            assert!(!grass(n) && matches!(side, Some(Side::Left | Side::Right)));
+        }
+    }
+    // Edges of masonry that digging uncovers have no moss either. The masonry itself has some.
+    let mut under = g.clone();
+    for i in 40 * 80..60 * 80 {
+        under.now[i] = draw::SOLID;
+        under.start[i] = draw::SOLID;
+    }
+    for y in 34..46 {
+        assert!(
+            row(&under, y, 32, 48)
+                .iter()
+                .all(|(n, s)| s.is_none() || !grass(*n))
+        );
+    }
+    // Digging does not change ground that lies further away.
+    let mut whole = g.clone();
+    whole.now = whole.start.clone();
+    assert_eq!(row(&g, 50, 0, 80), row(&whole, 50, 0, 80));
+}
+
+#[test]
+fn liquid_at_rest() {
+    ugly(
+        |l| l.themes[0].theme.as_mut().unwrap().liquid.threshold = 1.5,
+        &["holes in the liquid"],
+    );
+    ugly(
+        |l| {
+            let colours = &mut l.themes[0].colourways[0].1;
+            colours[153] = colours[133];
+        },
+        &["surface line", "dusk"],
+    );
+}
+
+/// The number of a pixel depends on place, not on which particle covers it.
+#[test]
+fn liquid_ignores_the_order_of_particles() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let shared = preview::Packed::open(&build.join("shared")).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.liquid(&shared).unwrap();
+    let mut drops: Vec<Particle> = (0..200)
+        .map(|i| Particle {
+            x: 5.0 + (i % 20) as f32 * 2.0,
+            y: 5.0 + (i / 20) as f32 * 2.0,
+            speed: 0.0,
+        })
+        .collect();
+    let paint = |drops: &[Particle]| {
+        let mut out = Image::new(100, 60);
+        art.paint(&mut out, drops, |_, _| false);
+        out
+    };
+    let one = paint(&drops);
+    drops.reverse();
+    assert!(one == paint(&drops));
+    assert!(one.px.iter().any(|n| *n != 0));
+}
+
+/// Under a ledge inside a pool the water stays deep, and has no surface line.
+#[test]
+fn only_air_makes_a_surface() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let shared = preview::Packed::open(&build.join("shared")).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    let art = theme.liquid(&shared).unwrap();
+    // A ledge from cell 20 to 30, 40 cells below the surface. Below it, the first
+    // particles leave a dry gap.
+    let ledge = |x: f32, y: f32| (20.0..30.0).contains(&x) && (45.0..50.0).contains(&y);
+    let drops: Vec<Particle> = (0..1500)
+        .map(|i| (5.0 + (i % 25) as f32 * 2.0, 5.0 + (i / 25) as f32 * 2.0))
+        .filter(|&(x, y)| !ledge(x, y) && !ledge(x, y - 3.0))
+        .map(|(x, y)| Particle { x, y, speed: 0.0 })
+        .collect();
+    let mut out = Image::new(112, 260);
+    art.paint(&mut out, &drops, |x, y| {
+        ledge(x as f32 / 2.0, y as f32 / 2.0)
+    });
+    let line = art.surface.0..art.surface.0 + art.surface.1;
+    let shallow = art.bodies[0].0..art.bodies[0].0 + art.bodies[0].1;
+    for y in 100..180 {
+        for x in 20..80 {
+            let n = out.get(x, y);
+            assert!(!line.contains(&n) && !shallow.contains(&n));
+        }
+    }
+    assert!((20..80).all(|x| (0..20).any(|y| line.contains(&out.get(x, y)))));
+}
+
+#[test]
+fn a_still_pool_cycles_without_changing_a_number() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let theme = preview::Theme::open(&build.join("lantern-falls")).unwrap();
+    // The numbers come from the particles alone, so only the palette can move.
+    let role = &theme.cycles.roles["liquid-deep"];
+    let deep = usize::from(role.first)..=usize::from(role.last);
+    let (now, later) = (theme.colours(0, 0, 0.5), theme.colours(0, 1000, 0.5));
+    assert_ne!(now[deep.clone()], later[deep]);
+    let line = usize::from(theme.cycles.roles["liquid-surface"].first);
+    assert_eq!(now[line], later[line]);
+}

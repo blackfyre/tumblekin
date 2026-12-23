@@ -15,6 +15,42 @@ What this states:
 - a proper 2D physics engine;
 - fluid dynamics.
 
+On 22 December 2026 the boss added, about the look:
+
+> I'd like the game to be less lemmings 2 in it's looks and more inspired by the Blackfyre design system, so an asset library creation seems to be in order
+
+Later on the same day the boss settled the art form:
+
+> I'd like to see pixel color cycling animations in the game, so the visuals will have to in that direction
+
+After seeing the first options page, still on 22 December 2026, the boss withdrew the design system as a guide:
+
+> Maybe the application of the design system wasn't the best of my ideas. I'd like to see a couple additional visual options.
+
+After seeing the second options page, on the same day, the boss accepted all four of its worlds:
+
+> I like all world designs (d, e,f, g) we could use all for different level themes
+
+Asked which one comes first, whether the view may scroll, and whether the first playable uses this art, the boss answered:
+
+> Lantern Falls first, scrolling is fine, use this art
+
+After seeing the finished first theme, on the same day, the boss approved it with one change, and settled the walkers:
+
+> art approved, but give the catapult more character first and we're sticking to the shiba walkers for now! But let's develop the other walkers for when we expand the lore
+
+Choosing between four story directions, on the same day, the boss said:
+
+> Back by Morning, let's go with that one
+
+Asked about the recommended options for the story, its props, texts and pictures, the loss of a Shiba, the title and the catapult, on the same day, the boss answered:
+
+> Yes to all
+
+Asked about the plan for names, texts and pictures, the boat on the bank without a ribbon, two more ending pictures, the lying Shiba in ending picture 3 and the word "Stopped", on the same day, the boss answered:
+
+> yes to all five
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -24,8 +60,32 @@ Given on 22 December 2026:
 1. The game meant is *Lemmings 2: The Tribes*. "Sandbox catapult" means its practice mode plus the catapult. Pourable sand is not part of the first playable.
 2. The physics spike is approved with the recommended stack (`rapier2d`, grid terrain, an in-house particle liquid, and Bevy as a replaceable shell) and its limits (8 ms per tick, 5,000 particles, 100 walkers).
 3. Commits stay local. There is no remote, no push and no GitHub repository.
+4. The game looks less like *Lemmings 2*. An asset library is to be created. The Blackfyre design system was named as inspiration at first and no longer constrains the game art.
+5. The game is drawn as pixel art with colour cycling: pixels keep their palette number while the palette's colours rotate.
 
-Still open: the licence and the final name.
+6. All four worlds of the second options page become level themes: Lantern Falls, Copper Coast, Toymaker's Bench and Glow Deep.
+7. Lantern Falls is built first.
+8. The camera scrolls.
+9. The first playable uses this art, not placeholder shapes.
+
+10. The walkers of Toymaker's Bench are wind-up Shiba Inus, as drawn on the comparison page, with better arm proportions. They replace the bears.
+
+11. The art of Lantern Falls is approved. The catapult gets more character first.
+12. The wind-up Shiba Inu is the walker of the game for now, in every theme, starting with the first playable. This widens decision 10.
+13. The other walkers are developed for later, when the lore grows: hooded travellers, horned hoppers and glow newts. Until the boss brings them in, the game does not use them.
+14. The story is "Back by Morning", as written in `docs/story/` for all four worlds.
+15. Lantern Falls gets four new props: a steaming mug, the toymaker's shadow in the cottage window, teal ribbons and an open work bag.
+16. The game shows level names, short texts, three opening pictures and four ending pictures.
+17. A lost Shiba winds down gently. The landing picture gets longer, every walker set gets a picture for a loss in the water, and the counter gets a softer symbol than the cross.
+18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed.
+19. Lantern Falls uses catapult A, the lantern tower.
+20. Names, texts and pictures appear as the OpenSpec change `add-story-presentation` plans it.
+21. The boat of Lantern Falls lies on the bank, at least 12 cells from the water, without a ribbon. The jetty stands on solid ground.
+22. A player who lost nobody sees two pictures of their own in the ending, 2b and 3b, in place of 2 and 3.
+23. In ending picture 3 the waiting Shiba lies with its chin on its paws, as in play.
+24. The word for lost Shibas is "Stopped", beside the moon. The count and its rule do not change.
+
+Still open: the licence.
 
 ## Which game is meant
 
@@ -74,16 +134,53 @@ The intended appeal is that these interact: drain a lake into a pit, float a cra
 
 It comes first because the boss asked for it, and because it exercises every physical system without needing level design.
 
+## Look and feel
+
+**Confirmed** by the boss: the look moves away from the look of *Lemmings 2*. It does not have to follow the Blackfyre design system. The older game remains the inspiration for how the game plays, not for how it looks. The art is pixel art with colour cycling.
+
+**Confirmed** by the boss: there are four level themes, and Lantern Falls is the first.
+
+| Theme | World |
+|---|---|
+| Lantern Falls | A painted river valley at dusk |
+| Copper Coast | A loud, chunky island in 32 colours under a copper sky |
+| Toymaker's Bench | A lamp-lit bench of wood, brass and cloth |
+| Glow Deep | A cavern lit by fungi, crystals and lava |
+
+The options pages showed each world with walkers of its own. Since decision 12 the walkers no longer belong to a world.
+
+**Proposal** for the look:
+
+- A theme is a complete, swappable set of art without the walkers: terrain, scenery, background, palettes and the look of the tool strip. Changing the theme changes neither the rules nor the level.
+- A walker set is art of its own and works in every theme. Changing it changes neither the rules nor the level.
+- What a control means never changes with the theme. Icons, cursors and lettering are shared.
+- Colours cycle where it carries meaning: liquid, the exit, the catapult's tension and status lights. How much of the background cycles depends on the theme. Walkers never cycle.
+- Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
+- Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
+
+`docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.
+
+## Story
+
+**Confirmed** by the boss: the story is "Back by Morning". The toymaker has gone out for the night on a round of repairs and left a note. The Shibas cannot read it, so they follow the trail through the worlds, always one door behind. A Shiba that is lost has a spring that stopped. At the end the toymaker walks the round again and fetches every one of them.
+
+**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 and 20 to 24 above.
+
+**Proposal**, because the boss was not asked: the new props of the other three worlds.
+
+The first playable gets only the word "Stopped" and the pictures of a lost Shiba. Names, texts and story pictures come after it, in `add-story-presentation`.
+
 ## First playable
 
-**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. Placeholder art made of simple original shapes.
+**Proposal**, except that the boss confirmed leaving out pourable sand. In scope: the sandbox level above, with walkers, three skills (dig, bridge, block), one catapult, crates, one liquid, an exit that counts rescued walkers, and recorded replays. **Confirmed:** it uses the Lantern Falls art and the Shiba walkers from the asset library, and the camera scrolls, because a level is larger than the screen.
 
 Out of scope for the first playable:
 
-- a campaign, level progression, scoring, tribes or themes;
+- a campaign, level progression, scoring or tribes;
+- the three themes after Lantern Falls, and any walkers other than the Shibas;
 - a level editor;
 - more than one liquid, and pourable sand, glue or cement;
-- final art, music and sound;
+- music and sound;
 - multiplayer, online features and accounts;
 - controller and touch input;
 - platforms other than the boss's Linux machine;

@@ -1,6 +1,6 @@
 # Tumblekin
 
-A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. "Tumblekin" is a working title, not the product name.
+A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. It still needs a proper name check before anything is published. Folders, crates and the repository keep their names.
 
 This project follows the VeryCreatives architecture framework.
 
@@ -14,14 +14,24 @@ The licence is an open decision. Do not add a `LICENSE` file or a `license` fiel
 
 ## Status
 
-The physics spike is built and measured in `spikes/physics/`. Six of its eight gates pass. F3 (smooth display) misses, and the boss has accepted that for now. F4 (small crates hang in calm liquid) misses after six more rounds. The boss has not decided on F4 yet: see `docs/physics-spike/decision.md`. The branch `spike/liquid-round-6` holds a failed experiment. Do not merge it. The second OpenSpec change has not started.
+The physics spike is finished. The boss accepted it with limits on 23 December 2026. Six of its eight gates pass. F3 (smooth display) and F4 (small crates hang in calm liquid) stay recorded as misses: see `docs/physics-spike/decision.md`. Its code is in `spikes/physics/`. The branch `spike/liquid-round-6` holds a failed experiment. Do not merge it.
+
+The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. No CI exists. OpenSpec changes:
+
+- `prove-physics-feasibility`: archived on 23 December 2026. Its specifications in `openspec/specs/` state the accepted limits.
+- `add-sandbox-level`: the boss approved the start on 23 December 2026. Its tasks show what is built.
+- `add-asset-library`: it is implemented for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
+- `add-lantern-falls-props`: the boss approved the four props on 22 December 2026. Its tasks show what is drawn.
+- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It needs `add-sandbox-level` first.
 
 Build order:
 
-1. `prove-physics-feasibility`: a spike with numeric gates F1 to F8 on the boss's machine.
-2. `add-sandbox-level`: the first playable. It is blocked until the spike's decision record states a pass and the boss accepts it.
+1. `prove-physics-feasibility`: done.
+2. `add-sandbox-level`: the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
 
-Do not plan beyond these two changes without the boss's request.
+`add-asset-library` is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It builds a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. Options pages live in `tmp/design-options/`, which Git ignores.
+
+Do not plan beyond these five changes without the boss's request.
 
 ## Workflow
 
@@ -46,6 +56,8 @@ cargo build --locked --release --workspace
 ```
 
 An exported `RUSTUP_TOOLCHAIN` overrides `rust-toolchain.toml`, so unset that variable.
+
+For changes in `assets/`, also run the asset tool from the repository's root, as `tools/assets/README.md` describes: `build`, then `check`, then `preview`. The PNG files under `assets/` are the sources. An agent may edit one with a command if the edit starts from the current file and changes only the named frames or areas. Regenerating a source from an old paint script is not allowed.
 
 ## Constraints
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-This change starts only after the boss accepts the decision record of `prove-physics-feasibility`. It assumes that the spike confirmed the recommended stack. If it did not, revise this design first. Physical behaviour and tick cost are already specified by that change.
+The boss accepted the physics spike with limits on 23 December 2026 and asked for this level. The spike confirmed the recommended stack. Physical behaviour, its limits and the tick cost are specified in `openspec/specs/`.
 
 The boss confirmed on 22 December 2026 that the first playable is a practice mode with a catapult and without pourable sand. All sizes, speeds and limits in the specs are still proposals.
 
@@ -16,7 +16,8 @@ The boss confirmed on 22 December 2026 that the first playable is a practice mod
 **Non-Goals:**
 
 - A general level format or editor. The level is defined in code.
-- Final appearance. Placeholder art is made of simple original shapes.
+- Making or changing art. The art comes from `add-asset-library`.
+- Changing the theme or the walkers during play. Only Lantern Falls exists, and the boss chose the wind-up Shibas as the walkers for now. Other walker sets exist in the library and are not loaded.
 
 ## Decisions
 
@@ -40,13 +41,54 @@ Falls and throws use the same impact speed limit. At 16 cells per metre and norm
 
 A versioned text file with a size limit, checked fully before use. Files may come from other people, so they are treated as untrusted. Saving writes a temporary file and then renames it, which protects an existing replay. The build identity includes the commit, the lockfile hash and the compiler version. Replays are not promised to work across builds.
 
+### Crates on offer
+
+The spike found that small crates hang in calm liquid unless their density is far from the liquid's. The art has crates of 12 × 12 cells only. The tool therefore offers two of that size:
+
+| Crate | Density | Evidence in `docs/physics-spike/results.md` |
+|---|---|---|
+| Light | 0.3 | Floats from the surface. In a test on 23 December 2026, rising water lifted it from a dry floor in 4 of 4 runs, one of density 0.5 in 1 of 4 |
+| Heavy | 3.0 | Sinks to the floor in 10 of 10 runs. With density 2.0 it hangs |
+
+A crate can be placed only where its square is free. Below the surface a light crate would hang, and the particles inside its square would burst out. So this is refused like any other placement that is not possible. Letting the crate appear and pushing the liquid aside was rejected, because it would still hang.
+
+**Known limit:** water that covers a crate later can still hold it under the surface. Nothing corrects this. The player can carve the ground, drain the water or reset the level.
+
 ### Dependencies and supply chain
 
 The versions come from the spike's decision record. Each direct dependency is listed and justified in `docs/dependency-inventory.md` (ADR 0044, Accepted). The lockfile is committed and the 7-day minimum release age applies (ADR 0061, Proposed, adopted as a project choice). `cargo-deny` checks licences and advisories. There is no CI, because the repository has no remote. The checks run locally until the boss decides otherwise.
 
 The bootstrap checklist of ADR 0140 (Proposed) is answered in `docs/assumptions.md`. Items about servers, containers and deployment are marked as not applicable.
 
+### Camera
+
+The boss accepted scrolling on 22 December 2026. The level is 2,048 × 1,024 art pixels at the scale of Lantern Falls. At 3440 × 1440, with each art pixel shown as 2 × 2 screen pixels and a tool strip of 48 art pixels, the view is 1720 × 672 art pixels.
+
+The camera belongs to `crates/game`. It moves by keys and when the pointer rests at an edge of the view, and it moves by whole art pixels, so the picture does not shimmer. The simulation never reads it. A click is turned into a level position before it becomes an action, so replays do not depend on the camera. Following one walker was not chosen, because the player watches a crowd.
+
+### Drawing the asset library
+
+The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in the design of `add-asset-library`. The proof pictures of that change are the reference for how the result must look.
+
+The game loads one walker set, puts its 12 colours into numbers 1 to 12 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
+
+The spike fires the catapult without winding it. Whether the player winds it, or it winds itself after each shot, is open. The art needs only the tension value.
+
+`crates/sim` takes its collision outlines from `assets/collision/`, so that there is one definition.
+
+### Scenery on ground that is dug away
+
+The producer decided on 22 December 2026 that such a piece disappears. It needs no new art, and no physics. `crates/game` finds the ground that carries each piece from the dressing file and the terrain at the start, and compares it with the current terrain. The simulation never learns about scenery. Half is the limit because a cottage over a narrow shaft is still carried, and one with less than half of its ground looks as if it hangs. The number is a proposal.
+
+### The word "Stopped"
+
+The boss chose this word on 22 December 2026. It is only what the player reads. Names in code, files and replays keep `lost`.
+
+The plate has 28 rows of art pixels inside its frame. The word needs 10 and the number 14. A trial on the approved strip had no overlap: the word starts in the first inner row, 30 art pixels from the plate's left edge, and the number stands 5 art pixels lower than on the other two plates. The contrast was 11.7:1 at dusk and 14.9:1 by moonlight. Placing the word beside the plate was rejected, because the gap to the first control is only 26 art pixels wide and the word needs 42.
+
 ## Risks / Trade-offs
+
+- [Drawing from palette numbers does not work in Bevy as planned] → It is tried first, with one of each kind. If it fails, surface it before drawing anything else.
 
 - [The level works but is not fun] → The boss plays it before any further work is planned. That is the purpose of this change.
 - [Walkers flicker between walking and floating at the waterline] → Use different thresholds for entering and leaving the floating state, and test at the boundary.

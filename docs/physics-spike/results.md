@@ -216,6 +216,14 @@ Crates lighter than the liquid, released at the surface. The value is the submer
 
 **A light crate that starts on the floor never rises**, at any of these sizes and at densities 0.3 to 0.9.
 
+**Water that comes later** (12 × 12 crate on a dry floor, 23 December 2026). A dam breaks beside it, or water enters through a small hole, each with the crate at two places. The water ends about 42 to 47 cells deep.
+
+| Density | Floats after 30 s | Otherwise |
+|---|---|---|
+| 0.3 | 4 of 4 | |
+| 0.5 | 1 of 4 | Hangs once at 12 cells, twice stays on the floor |
+| 0.8 | 1 of 4 | Hangs at 4, 12 and 31 cells |
+
 ## F5 to F8
 
 - **F5:** level 99.77 cells before the crate, 103.75 with it.
