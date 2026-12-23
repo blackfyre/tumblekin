@@ -1,4 +1,4 @@
-use assets::{check, model, pack, preview};
+use assets::{check, model, pack, preview, sound};
 use std::{path::Path, process::ExitCode, time::Instant};
 
 const USAGE: &str = "usage: assets build|check|preview [folder of the library, default `assets`]";
@@ -18,6 +18,9 @@ fn run(command: &str, root: &Path) -> Result<Vec<String>, String> {
         let report = check::art(&library);
         problems.extend(report.problems);
         notes = report.notes;
+        let report = sound::check(&library);
+        problems.extend(report.problems);
+        notes.extend(report.notes);
         problems.extend(check::generated_list(&library));
     }
     if !problems.is_empty() {

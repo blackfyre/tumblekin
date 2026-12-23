@@ -1,0 +1,47 @@
+# The first three notes of the music, quicker, and home to D.
+title = "Through the door"
+# One beat is one second.
+tempo = 60.0
+beats = 1.4
+level = 0.4
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "bell"
+wave = "fm"
+level = 0.55
+attack = 0.002
+decay = 0.22
+sustain = 0.0
+release = 0.1
+ratio = 3.5
+index = 1.3
+index_decay = 0.15
+
+[[instrument]]
+name = "lead"
+wave = "triangle"
+level = 0.35
+attack = 0.01
+decay = 0.3
+sustain = 0.2
+release = 0.12
+gate = 0.9
+
+[[track]]
+instrument = "bell"
+notes = """
+F#5:0.12*0.8 A5:0.12*0.8 B5:0.16*0.9 D6:0.85
+"""
+
+[[track]]
+instrument = "lead"
+notes = """
+F#4:0.12*0.8 A4:0.12*0.8 B4:0.16*0.9 A4+D5:0.85
+"""

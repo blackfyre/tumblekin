@@ -156,3 +156,12 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+
+## Sounds
+
+| Sound | Title | Seconds | Author | Method | Licence | Originality | Compared |
+|---|---|---:|---|---|---|---|---|
+| `sound.loss` | The spring runs down | 1.50 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.rescue` | Through the door | 1.40 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `sound.skill` | A turn of the key | 0.42 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |
+| `music.lantern-falls` | Every Lantern Lit | 27.00 | Tumblekin project | Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser | MIT | No melody was taken from another work | 2026-12-23 |

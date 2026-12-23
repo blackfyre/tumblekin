@@ -34,6 +34,8 @@ node tools/assets/pixels.mjs compare HEAD
 | `themes/<theme>/colourways/` | One colour for each entry, except the walker entries |
 | `themes/<theme>/sources/` | The theme's own art |
 | `themes/<theme>/dressing/` | Where scenery stands in a level |
+| `themes/<theme>/music.toml` | The theme's music as notes. `tools/assets/README.md` explains them |
+| `shared/sound/` | One file of notes for each effect |
 | `proof/` | The scenes that the previews draw: `sandbox.toml` in every theme, and `<theme>.toml` for the props of one theme |
 | `options/` | Finished art that nothing uses. The tool does not read it |
 | `build/`, `preview/` | Made by the tool, not committed |

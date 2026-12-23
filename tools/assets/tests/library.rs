@@ -5,7 +5,7 @@ use assets::{
     draw::{self, Canvas, Grid, Particle, Side},
     image::{self, Image},
     model::{self, Kind, Library, Play},
-    pack, preview,
+    pack, preview, sound,
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -159,6 +159,8 @@ fn the_library_passes_every_check() {
     let report = check::art(&lib);
     assert!(report.problems.is_empty(), "{}", report.problems.join("\n"));
     assert!(report.notes.iter().any(|n| n.contains("entries used")));
+    let report = sound::check(&lib);
+    assert!(report.problems.is_empty(), "{}", report.problems.join("\n"));
 }
 
 // ── Sources ─────────────────────────────────────────────────────────────
@@ -889,6 +891,7 @@ fn two_processes_write_the_same_bytes() {
     }
     let (a, b) = (relative(&a.path("build")), relative(&b.path("build")));
     assert!(a.len() > 20);
+    assert!(a.contains_key(Path::new("lantern-falls/music.wav")));
     assert!(a == b);
 }
 
@@ -1381,4 +1384,204 @@ fn a_still_pool_cycles_without_changing_a_number() {
     assert_ne!(now[deep.clone()], later[deep]);
     let line = usize::from(theme.cycles.roles["liquid-surface"].first);
     assert_eq!(now[line], later[line]);
+}
+
+// ── Sound ───────────────────────────────────────────────────────────────
+
+const MUSIC: &str = "music.toml";
+const SKILL: &str = "shared/sound/skill.toml";
+
+/// A record and a plain tone without a fade, for sounds that a test writes.
+const TONE: &str = r#"
+[record]
+author = "Test"
+method = "Test"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "tone"
+wave = "fm"
+level = 1.0
+attack = 0.0
+decay = 0.0
+sustain = 1.0
+release = 0.01
+"#;
+
+/// Checks one sound that the test wrote as a theme's music or as an effect.
+fn heard(c: &Copy, path: PathBuf, head: &str, notes: &str) -> Vec<String> {
+    let track = format!("[[track]]\ninstrument = \"tone\"\nnotes = \"{notes}\"\n");
+    fs::write(path, format!("title = \"Test\"\n{head}\n{TONE}\n{track}")).unwrap();
+    sound::check(&c.good()).problems
+}
+
+#[test]
+fn faulty_notes_name_the_file_and_leave_the_old_output() {
+    let c = Copy::new();
+    assert!(c.run("build").status.success());
+    let before = files(&c.path("build"));
+    let music = c.theme(MUSIC);
+    edit(music, "instrument = \"bell\"", "instrument = \"bugle\"");
+    let out = c.run("build");
+    assert!(!out.status.success());
+    let text = String::from_utf8_lossy(&out.stderr).into_owned();
+    says(&[text], &["lantern-falls/music.toml", "`bugle`"]);
+    assert!(before == files(&c.path("build")));
+
+    broken(
+        |c| edit(c.theme(MUSIC), "F#4:1*0.8", "H4:1*0.8"),
+        &["music.toml", "`H4:1*0.8` is not a note"],
+    );
+    broken(
+        |c| edit(c.theme(MUSIC), "F#4:1*0.8", "F#4:2*0.8"),
+        &["lead", "bar 1 ends after 4 beats"],
+    );
+    broken(
+        |c| edit(c.theme(MUSIC), "beats = 36.0", "beats = 39.0"),
+        &["lead", "take 36 beats, not 39"],
+    );
+    broken(
+        |c| edit(c.theme(MUSIC), "tempo = 80.0", "tempo = 0.0"),
+        &["music.lantern-falls", "tempo is 0"],
+    );
+    broken(
+        |c| edit(c.path(SKILL), "beats = 0.42", "beats = 0.38"),
+        &["sound.skill", "a note rings until"],
+    );
+    broken(
+        |c| fs::write(c.path("shared/sound/bark.mp3"), b"").unwrap(),
+        &["bark.mp3", "not a file of an effect"],
+    );
+}
+
+#[test]
+fn a_sound_needs_its_record() {
+    for (field, value) in [
+        ("author", "Tumblekin project"),
+        ("licence", "MIT"),
+        ("originality", "No melody was taken from another work"),
+    ] {
+        let line = format!("{field} = \"{value}\"\n");
+        broken(
+            |c| edit(c.path(SKILL), &line, ""),
+            &["sound.skill", &format!("no {field}")],
+        );
+    }
+    broken(
+        |c| edit(c.path(SKILL), "No melody was", "One melody was"),
+        &["sound.skill", "No melody was taken"],
+    );
+}
+
+#[test]
+fn sounds_have_the_form_that_the_game_reads() {
+    let c = Copy::new();
+    let build = pack::build(&c.good()).unwrap();
+    let list = fs::read_to_string(build.join("shared/sounds.json")).unwrap();
+    let list: sound::List = serde_json::from_str(&list).unwrap();
+    assert_eq!(list.sounds.len(), 4);
+    for (id, entry) in list.sounds {
+        let bytes = fs::read(build.join(&entry.file)).unwrap();
+        let short = |at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
+        let rate = u32::from_le_bytes([bytes[24], bytes[25], bytes[26], bytes[27]]);
+        let channels = if id.starts_with("music.") { 2 } else { 1 };
+        // Uncompressed, channels and bits.
+        assert_eq!([short(20), short(22), short(34)], [1, channels, 16], "{id}");
+        assert_eq!(
+            (rate, &bytes[..4], &bytes[36..40]),
+            (48_000, &b"RIFF"[..], &b"data"[..])
+        );
+        assert_eq!(entry.channels, usize::from(channels));
+        assert_eq!(bytes.len(), 44 + entry.samples * entry.channels * 2);
+    }
+}
+
+#[test]
+fn lengths_of_sounds() {
+    let c = Copy::new();
+    let effect = || c.path("shared/sound/long.toml");
+    let head = "tempo = 60.0\nlevel = 0.5\nbeats = 1.6";
+    let found = heard(&c, effect(), head, "A4:1.5");
+    says(&found, &["sound.long", "1.60 s", "at most 1.5 s"]);
+    let found = heard(&c, effect(), &head.replace("1.6", "1.5"), "A4:1.4");
+    assert!(found.is_empty(), "{found:?}");
+
+    edit(c.theme(MUSIC), "sketch = true\n", "");
+    let found = sound::check(&c.good()).problems;
+    says(&found, &["music.lantern-falls", "27.00 s", "60 to 90 s"]);
+}
+
+#[test]
+fn all_sounds_together_have_a_limit() {
+    let c = Copy::new();
+    let mut lib = c.good();
+    for _ in 0..3 {
+        lib.sounds.extend(c.good().sounds);
+    }
+    says(&sound::check(&lib).problems, &["20 MB are allowed"]);
+}
+
+#[test]
+fn unclean_effects() {
+    let c = Copy::new();
+    let effect = || c.path("shared/sound/test.toml");
+    let head = "tempo = 60.0\nbeats = 1.0\nlevel = ";
+    // The second note adds to the first and is too much.
+    let two = "A4+A4:0.5";
+    let found = heard(
+        &c,
+        effect(),
+        &format!("{head}0.6"),
+        &format!("A4:0.4 {two}"),
+    );
+    says(&found, &["sound.test", "too loud", "at 0.40"]);
+    let found = heard(
+        &c,
+        effect(),
+        &format!("{head}0.3"),
+        &format!("A4:0.4 {two}"),
+    );
+    assert!(found.is_empty(), "{found:?}");
+    let found = heard(&c, effect(), &format!("{head}0.0"), "A4:0.5");
+    says(&found, &["sound.test", "silent throughout"]);
+    // Noise without a fade is strong from its first sample.
+    let text = fs::read_to_string(effect()).unwrap();
+    let text = text.replace("level = 0.0", "level = 0.4");
+    fs::write(effect(), text.replace("\"fm\"", "\"noise\"")).unwrap();
+    says(&sound::check(&c.good()).problems, &["sound.test", "begins"]);
+}
+
+#[test]
+fn music_repeats_without_a_click() {
+    let c = Copy::new();
+    let head = "sketch = true\ntempo = 60.0\nbeats = 4.0\nlevel = 0.4";
+    let render = |c: &Copy| {
+        let lib = c.good();
+        let music = lib.sounds.iter().find(|s| s.id == "music.lantern-falls");
+        music.unwrap().render().unwrap()
+    };
+    // The end of the last note is heard at the beginning, which is a rest.
+    let found = heard(&c, c.theme(MUSIC), head, "-:2 A4:2");
+    assert!(found.is_empty(), "{found:?}");
+    let left = &render(&c).channels[0];
+    assert!(left[..480].iter().any(|s| s.abs() > 1000));
+    assert!(left[480..96_000].iter().all(|s| *s == 0));
+
+    // The last sample is changed to one far away from the first.
+    let mut samples = render(&c);
+    let music = |lib: &Library| lib.sounds.iter().position(|s| s.id.starts_with("music."));
+    let lib = c.good();
+    let sound = &lib.sounds[music(&lib).unwrap()];
+    assert!(sound::limits(sound, &samples).is_empty());
+    let cut = samples.channels[0].iter().rposition(|s| *s > 9000).unwrap();
+    for channel in &mut samples.channels {
+        channel.truncate(cut);
+        channel[..480].fill(0);
+    }
+    says(
+        &sound::limits(sound, &samples),
+        &["clicks where it repeats"],
+    );
 }

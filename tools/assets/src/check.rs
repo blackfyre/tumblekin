@@ -7,7 +7,7 @@ use crate::{
     model::{
         Asset, Collection, Contract, Kind, Library, Outline, Play, Set, Source, is_walker_role,
     },
-    pack,
+    pack, sound,
 };
 use palette::{Clock, Colour, contrast, evaluate, luminance};
 use sha2::{Digest, Sha256};
@@ -80,7 +80,7 @@ const ADDED: [Added; 4] = [
     },
 ];
 
-fn hyphenated(name: &str) -> bool {
+pub(crate) fn hyphenated(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('-')
         && !name.ends_with('-')
@@ -96,7 +96,7 @@ fn valid_id(id: &str) -> bool {
 
 /// Faults in the files. An empty list means that the library can be built.
 pub fn sources(lib: &Library) -> Vec<String> {
-    let mut p = Vec::new();
+    let mut p = sound::sources(&lib.sounds);
     contract(lib, &mut p);
     inventory(lib, &mut p);
     walker_sets(lib, &mut p);
@@ -443,7 +443,7 @@ fn theme_file(c: &Collection, theme: &crate::model::ThemeFile, lib: &Library, p:
     }
 }
 
-fn date(text: &str) -> bool {
+pub(crate) fn date(text: &str) -> bool {
     let parts: Vec<&str> = text.split('-').collect();
     let number = |i: usize, digits: usize| {
         let part = parts.get(i).filter(|q| q.len() == digits)?;

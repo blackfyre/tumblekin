@@ -4,6 +4,7 @@ use crate::{
     draw,
     image::{self, Image},
     model::{Collection, Kind, Library, Play, Set, Source, is_walker_role},
+    sound,
 };
 use palette::Colour;
 use serde::{Deserialize, Serialize};
@@ -131,7 +132,7 @@ pub struct WalkerSet {
 /// Folder of the walker sets inside the output.
 pub const WALKERS: &str = "walkers";
 
-fn json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
+pub(crate) fn json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     let mut text =
         serde_json::to_string_pretty(value).map_err(|e| format!("{}: {e}", path.display()))?;
     text.push('\n');
@@ -459,6 +460,23 @@ pub fn asset_list(lib: &Library) -> String {
             );
         }
     }
+    if !lib.sounds.is_empty() {
+        out += "\n## Sounds\n\n| Sound | Title | Seconds | Author | Method | Licence | Originality | Compared |\n|---|---|---:|---|---|---|---|---|\n";
+    }
+    for s in &lib.sounds {
+        let r = &s.score.record;
+        out += &format!(
+            "| `{}` | {} | {:.2} | {} | {} | {} | {} | {} |\n",
+            s.id,
+            s.score.title,
+            s.score.seconds(),
+            r.author,
+            r.method,
+            r.licence,
+            r.originality,
+            r.originality_reviewed
+        );
+    }
     out
 }
 
@@ -492,6 +510,7 @@ pub fn build(lib: &Library) -> Result<PathBuf, String> {
                 pack_walkers(c, &dir)?;
             }
         }
+        sound::pack(&lib.sounds, &fresh)?;
         Ok(())
     };
     // The old output stays after a fault. The incomplete one is of no use.

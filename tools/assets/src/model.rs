@@ -1,6 +1,9 @@
 //! The files that people write: contract, themes, palettes, records and outlines.
 
-use crate::image::{self, Image};
+use crate::{
+    image::{self, Image},
+    sound::{self, Sound},
+};
 use palette::{Clock, Colour, Cycle, Direction, Interpolation};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
@@ -407,6 +410,7 @@ pub struct Library {
     pub shared: Collection,
     pub themes: Vec<Collection>,
     pub walkers: Vec<Collection>,
+    pub sounds: Vec<Sound>,
 }
 
 impl Library {
@@ -520,7 +524,10 @@ fn read_sources(
     problems: &mut Vec<String>,
 ) -> Result<Vec<Source>, String> {
     let mut found = BTreeSet::new();
-    for group in list(dir).into_iter().filter(|p| p.is_dir()) {
+    // Sounds have no frames. `sound::load` reads them.
+    let sounds = Path::new("shared").join(sound::FOLDER);
+    let art = |p: &PathBuf| p.is_dir() && !p.ends_with(&sounds);
+    for group in list(dir).into_iter().filter(art) {
         for path in list(&group) {
             found.insert(format!("{}.{}", stem(&group), stem(&path)));
         }
@@ -687,5 +694,6 @@ pub fn load(root: &Path, problems: &mut Vec<String>) -> Result<Library, String> 
         shared,
         themes,
         walkers,
+        sounds: sound::load(root, problems)?,
     })
 }

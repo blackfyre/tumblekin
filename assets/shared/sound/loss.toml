@@ -1,0 +1,50 @@
+# The clicks of the key come further and further apart while three notes sink to D.
+# The last one settles, and nothing breaks.
+title = "The spring runs down"
+# One beat is one second.
+tempo = 60.0
+beats = 1.5
+level = 0.36
+
+[record]
+author = "Tumblekin project"
+method = "Composed by an AI agent, which cannot hear it, as notes for the project's synthesiser"
+licence = "MIT"
+originality = "No melody was taken from another work"
+originality_reviewed = "2026-12-23"
+
+[[instrument]]
+name = "click"
+wave = "noise"
+level = 0.12
+attack = 0.001
+decay = 0.01
+sustain = 0.0
+release = 0.03
+gate = 0.3
+
+[[instrument]]
+name = "spring"
+wave = "fm"
+level = 0.62
+attack = 0.02
+decay = 0.35
+sustain = 0.25
+release = 0.12
+gate = 0.95
+ratio = 2.0
+index = 0.9
+index_decay = 0.5
+slide = -0.3
+
+[[track]]
+instrument = "click"
+notes = """
+C8:0.08 C8:0.1*0.9 C8:0.14*0.8 C8:0.2*0.65 C8:0.3*0.5 C8:0.4*0.35
+"""
+
+[[track]]
+instrument = "spring"
+notes = """
+A4:0.24*0.9 F#4:0.36*0.85 D4:0.75*0.75
+"""
