@@ -33,7 +33,7 @@ The boss accepted the physics spike with limits on 23 December 2026: see `docs/p
 
 ## 5. Completion
 
-- [ ] 5.1 Record a solution and add the automated level check; verify that it rescues at least 10 walkers and fails when the exit is enclosed
+- [x] 5.1 Record a solution and add the automated level check; verify that it rescues at least 10 walkers and fails when the exit is enclosed
 - [ ] 5.2 Rerun the repeatability, tick cost and display gates on the boss's machine with 100 active walkers, 20 of them digging; verify that `docs/sandbox-results.md` records each limit and result
 - [ ] 5.3 Update `README.md` and `AGENTS.md` with the status and how to start the game; verify that the documented command starts it
-- [ ] 5.4 (boss) Play the sandbox and state whether to continue, change direction or stop; verify that the answer and its date are recorded in `docs/sandbox-results.md`
+- [x] 5.4 (boss) Play the sandbox and state whether to continue, change direction or stop; verify that the answer and its date are recorded in `docs/sandbox-results.md`

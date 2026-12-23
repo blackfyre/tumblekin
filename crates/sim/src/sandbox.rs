@@ -2,7 +2,8 @@
 //!
 //! The layout is a proposal. From left to right: a ledge below the hatch, a meadow, the
 //! catapult, a pool, a second meadow, a gap and the terrace with the exit. A normal shot lands
-//! behind the pool. The gap is the one drop that kills. One bridge spans it.
+//! behind the pool. Two drops kill: from the ledge, unless something breaks the fall, and into
+//! the gap, unless a bridge spans it.
 //! `assets/themes/lantern-falls/dressing/sandbox.toml` places the scenery on this ground.
 
 use crate::level::{CrateSpec, Level};
@@ -21,6 +22,10 @@ const GROUND: Outline = &[
     (0, 220),
     (60, 224),
     (150, 220),
+    (176, 217),
+    (180, 180), // the hollow below the ledge, deep enough that the drop kills
+    (204, 180),
+    (224, 214),
     (240, 214),
     (430, 212),
     (457, 212), // level with the catapult's arm

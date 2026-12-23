@@ -11,6 +11,7 @@ use crate::kernel::{self, H, HalfPlane, PARTICLE_AREA};
 use crate::terrain::Terrain;
 use rapier2d::prelude::*;
 use rayon::prelude::*;
+use std::ops::Range;
 
 /// Extra distance of the neighbour search, so that one search serves several substeps.
 const SKIN: f32 = 1.5;
@@ -169,7 +170,7 @@ impl Grid {
     }
 
     /// The particles in cells `left` to `right` of a row, both included.
-    fn span(&self, row: usize, left: usize, right: usize) -> std::ops::Range<usize> {
+    fn span(&self, row: usize, left: usize, right: usize) -> Range<usize> {
         let first = row * self.across;
         self.starts[first + left] as usize..self.starts[first + right + 1] as usize
     }
@@ -643,9 +644,9 @@ pub struct Gauge {
 
 impl Gauge {
     /// Height of a layer, in cells.
-    const LAYER: f32 = 2.0;
+    pub const LAYER: f32 = 2.0;
     /// Least number of particles in a layer that is liquid. A full layer 12 cells wide has 6.
-    const FULL: usize = 3;
+    pub const FULL: usize = 3;
 
     pub fn read(&mut self, liquid: &Liquid, terrain: &Terrain) {
         let order = self.grid.sort(&liquid.positions, terrain);
@@ -657,14 +658,18 @@ impl Gauge {
 
     /// Number of particles in the layer from `p` upwards, and the height of the highest.
     fn layer(&self, p: Vector, reach: f32) -> (usize, f32) {
-        let (left, right) = (p.x - reach, p.x + reach);
-        let (mut count, mut top) = (0, p.y);
-        for row in self.grid.row(p.y)..=self.grid.row(p.y + Self::LAYER) {
+        self.count(p.x - reach, p.x + reach, p.y)
+    }
+
+    /// The same for the layer from this height upwards, between two columns.
+    fn count(&self, left: f32, right: f32, low: f32) -> (usize, f32) {
+        let (mut count, mut top) = (0, low);
+        for row in self.grid.row(low)..=self.grid.row(low + Self::LAYER) {
             let span = self
                 .grid
                 .span(row, self.grid.column(left), self.grid.column(right));
             for q in &self.points[span] {
-                if q.x >= left && q.x < right && q.y >= p.y && q.y < p.y + Self::LAYER {
+                if q.x >= left && q.x < right && q.y >= low && q.y < low + Self::LAYER {
                     count += 1;
                     top = top.max(q.y);
                 }
@@ -676,6 +681,14 @@ impl Gauge {
     /// Whether liquid stands or flows directly above this point, within `reach` to each side.
     pub fn covers(&self, p: Vector, reach: f32) -> bool {
         !self.points.is_empty() && self.layer(p, reach).0 >= Self::FULL
+    }
+
+    /// Number of particles in the layer from this height upwards, in these columns of cells.
+    pub fn particles(&self, low: f32, columns: &Range<i32>) -> usize {
+        if self.points.is_empty() {
+            return 0;
+        }
+        self.count(columns.start as f32, columns.end as f32, low).0
     }
 
     /// Depth of the liquid above this point, without gaps, up to the height of a walker.

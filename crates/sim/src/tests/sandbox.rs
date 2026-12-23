@@ -28,11 +28,15 @@ fn contents() {
     assert!(positions.iter().all(|p| (570.0..634.0).contains(&p.x)));
 }
 
-/// Walkers reach the arm alive by themselves. A normal shot with a filled bucket carries most of
-/// them over the pool, and nobody dies.
+/// Walkers on the meadow reach the arm by themselves. A normal shot with a filled bucket carries
+/// most of them over the pool, and nobody dies.
 #[test]
 fn normal_shot_is_worth_trying() {
-    let mut sim = sandbox();
+    let mut level = Level::find("sandbox").expect("the level is known by its name");
+    level.walkers = (0..10)
+        .map(|i| Vector::new(260.0 + 7.5 * i as f32, 230.0))
+        .collect();
+    let mut sim = Simulation::new(&level, 0, THREADS);
     let on_arm = |sim: &Simulation| {
         let feet = sim.walkers().iter().map(|w| w.feet);
         feet.filter(|f| (462.0..495.0).contains(&f.x) && f.y == 212.0)
@@ -40,9 +44,7 @@ fn normal_shot_is_worth_trying() {
     };
     let mut ticks = 0;
     while on_arm(&sim) < 4 {
-        let spawn = [Action::Spawn];
-        let due = ticks % 15 == 0 && ticks < 150;
-        step(&mut sim, if due { &spawn } else { &[] });
+        run(&mut sim, 1);
         ticks += 1;
         assert!(ticks < 1800, "nobody reached the arm");
     }
@@ -57,6 +59,47 @@ fn normal_shot_is_worth_trying() {
     let over = |id: &&u32| (626.0..810.0).contains(&walker(&sim, **id).feet.x);
     assert!(thrown.iter().filter(over).count() >= 4, "{thrown:?}");
     assert_eq!(sim.lost(), 0);
+}
+
+/// Spawns 5 walkers after these actions, and lets them walk. Returns how many were lost.
+fn lost_below_the_ledge(actions: &[(u32, Action)]) -> u32 {
+    let mut sim = sandbox();
+    for tick in 0..1500 {
+        let due = actions.iter().filter(|(at, _)| *at == tick);
+        let mut now: Vec<Action> = due.map(|(_, action)| *action).collect();
+        if tick >= 600 && tick % 30 == 0 && sim.spawned() < 5 {
+            now.push(Action::Spawn);
+        }
+        // Water that is poured faster than it falls has no room for a moment.
+        let refused = step(&mut sim, &now).refused;
+        let pours = |(i, _): &(usize, Refusal)| matches!(now[*i], Action::Pour { .. });
+        assert!(refused.iter().all(pours), "tick {tick}: {refused:?}");
+    }
+    assert_eq!(sim.spawned(), 5);
+    sim.lost()
+}
+
+/// "Drop from the ledge": it kills, unless the impact is softer.
+#[test]
+fn ledge_is_deadly_until_the_impact_is_softer() {
+    assert_eq!(lost_below_the_ledge(&[]), 5);
+    let place = |y| Action::Crate {
+        kind: CrateKind::Heavy,
+        x: 188,
+        y,
+    };
+    assert_eq!(
+        lost_below_the_ledge(&[(0, place(200)), (90, place(214))]),
+        0
+    );
+    let pour = |tick| (tick, Action::Pour { x: 192, y: 242 });
+    let water: Vec<_> = (0..300).map(pour).collect();
+    assert_eq!(lost_below_the_ledge(&water), 0);
+    let dig = Action::Assign {
+        walker: 0,
+        skill: crate::Skill::Dig,
+    };
+    assert_eq!(lost_below_the_ledge(&[(715, dig)]), 0);
 }
 
 /// "Deadly drop": the gap kills whoever walks into it. A bridge laid from its edge spans it, and

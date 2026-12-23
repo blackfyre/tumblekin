@@ -82,14 +82,22 @@ fn land(speed: f32, thrown: bool) -> Option<Cause> {
 
 #[test]
 fn survivable_landing() {
-    assert_eq!(land(240.0, false), None);
-    assert_eq!(land(240.0, true), None);
+    assert_eq!(land(200.0, false), None);
+    assert_eq!(land(200.0, true), None);
 }
 
 #[test]
 fn deadly_landing() {
-    assert_eq!(land(260.0, false), Some(Cause::Impact));
-    assert_eq!(land(260.0, true), Some(Cause::Impact));
+    assert_eq!(land(215.0, false), Some(Cause::Impact));
+    assert_eq!(land(215.0, true), Some(Cause::Impact));
+}
+
+/// Where the line between the two runs, for a fall from rest.
+#[test]
+fn deadly_height() {
+    let fall = |cells: f32| land((2.0 * GRAVITY * cells).sqrt(), false);
+    assert_eq!(fall(136.0), None);
+    assert_eq!(fall(137.0), Some(Cause::Impact));
 }
 
 /// A walker that liquid rising from both sides has covered.
@@ -138,6 +146,84 @@ fn drowns_below_a_ceiling() {
         let causes: Vec<Cause> = lost.map(|loss| loss.cause).collect();
         assert_eq!(causes, [Cause::Drowned], "gap {gap}");
     }
+}
+
+/// "Buried under crates": a crate on the head pushes the liquid away, but gives no air.
+#[test]
+fn drowns_below_crates() {
+    let mut level = Level::empty("shaft", 256, 256);
+    level.ground = vec![
+        (0..256, 0..200, Rock),
+        (120..134, 40..200, crate::Material::Empty),
+    ];
+    level.walkers = vec![Vector::new(127.0, 40.0)];
+    level.crates = [58.0, 71.0, 84.0]
+        .map(|y| crate::level::CrateSpec {
+            centre: Vector::new(127.0, y),
+            size: 12.0,
+            density: 2.0,
+        })
+        .to_vec();
+    level.liquid = lattice(Vector::new(120.0, 92.0), 7, 40);
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    let reports = run(&mut sim, 900);
+    let lost = reports.iter().flat_map(|report| &report.lost);
+    let causes: Vec<Cause> = lost.map(|loss| loss.cause).collect();
+    assert_eq!(causes, [Cause::Drowned]);
+}
+
+/// Runs until a drowning would have happened, and expects that nobody drowns.
+fn breathes(level: &Level, case: &str, actions: impl Fn(u32) -> Vec<Action>) {
+    let mut sim = Simulation::new(level, 0, THREADS);
+    for tick in 0..450 {
+        step(&mut sim, &actions(tick));
+    }
+    assert_eq!(sim.lost(), 0, "{case}");
+}
+
+/// "Air beside liquid": neither the ceiling of a tunnel nor a wall lets liquid through, however
+/// thin they are.
+#[test]
+fn breathes_behind_thin_ground() {
+    for height in 10..=16 {
+        let mut level = Level::empty("tunnel", 256, 256);
+        let roof = 60 + height;
+        level.ground = vec![
+            (0..256, 0..60, Rock),
+            (0..256, roof..roof + 1, Rock),
+            (0..40, 60..200, Rock),
+            (216..256, 60..200, Rock),
+        ];
+        level.liquid = lattice(Vector::new(40.0, roof as f32 + 1.0), 88, 15);
+        level.walkers = vec![Vector::new(100.0, 60.0)];
+        breathes(&level, &format!("tunnel {height} high"), |_| vec![]);
+    }
+    let mut level = Level::empty("wall", 256, 256);
+    level.ground = vec![
+        (0..256, 0..60, Rock),
+        (120..121, 60..200, Rock),
+        (240..256, 60..200, Rock),
+    ];
+    level.liquid = lattice(Vector::new(121.0, 60.0), 59, 20);
+    level.walkers = vec![Vector::new(118.0, 60.0)];
+    let skill = crate::Skill::Block;
+    breathes(&level, "wall", |tick| match tick {
+        1 => vec![Action::Assign { walker: 0, skill }],
+        _ => vec![],
+    });
+}
+
+/// "Air beside liquid": a thin stream that falls on a walker leaves it air.
+#[test]
+fn breathes_in_a_stream() {
+    let mut level = flat(512, 256, 40);
+    level.walkers = vec![Vector::new(256.0, 40.0)];
+    let skill = crate::Skill::Block;
+    breathes(&level, "stream", |tick| match tick {
+        5 => vec![Action::Assign { walker: 0, skill }],
+        _ if tick >= 20 && tick % 4 == 0 => vec![Action::Pour { x: 258, y: 70 }],
+        _ => vec![],
+    });
 }
 
 /// "Under water": a walker paddles up from the floor of a pool 80 cells deep and from a plunge.

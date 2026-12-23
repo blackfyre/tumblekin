@@ -174,19 +174,21 @@ fn recovery_in_a_crater() {
     assert_eq!((lying, sim.lost()), (0, 0));
 }
 
-/// "Alone and in a group" and "Landing below the catapult": walkers alone and in groups, at
-/// several places in the bucket, over flat ground and over ground that lies 40 cells lower.
+/// "Alone and in a group" and "Landing far below": walkers alone and in groups, at several places
+/// in the bucket, over flat ground and over ground that lies 100 cells lower.
 #[test]
-fn every_load_flies_alike_and_survives() {
+fn every_load_flies_alike() {
     for (count, places) in [(1, 28), (5, 7), (10, 7), (20, 7)] {
-        for (place, low) in (0..places).flat_map(|place| [(place, 64), (place, 24)]) {
-            let mut level = flat(1024, 512, low);
-            level.ground.push((0..230, 0..64, Earth));
-            level.catapult = Some((200, 72));
+        for (place, drop) in (0..places).flat_map(|place| [(place, 0), (place, 100)]) {
+            let mut level = flat(1024, 512, 64);
+            level.ground.push((0..230, 0..64 + drop, Earth));
+            level.catapult = Some((200, 72 + drop as i32));
             // Between the lips there is room from 130.5 to 158.5.
             let shift = place as f32 * 28.0 / places as f32;
             let x = |k: usize| 130.5 + (shift + 27.5 * k as f32 / count as f32) % 28.0;
-            level.walkers = (0..count).map(|k| Vector::new(x(k), 74.0)).collect();
+            level.walkers = (0..count)
+                .map(|k| Vector::new(x(k), 74.0 + drop as f32))
+                .collect();
             let mut sim = start(&level);
             run(&mut sim, 1);
             act(&mut sim, Action::Fire);
@@ -195,21 +197,20 @@ fn every_load_flies_alike_and_survives() {
                 run(&mut sim, 1);
                 for walker in sim.walkers() {
                     let first = &mut landed[walker.id as usize];
-                    if first.is_none() && walker.feet.y < low as f32 + 0.5 {
+                    if first.is_none() && walker.feet.y < 64.5 {
                         *first = Some((walker.feet.x - 200.0).abs());
                     }
                 }
             }
-            let case = format!("{count} walkers, shifted by {shift}, ground at {low}");
+            let case = format!("{count} walkers, shifted by {shift}, ground {drop} lower");
+            if drop > 0 {
+                assert_eq!(sim.lost(), count as u32, "{case}");
+                continue;
+            }
             assert_eq!(sim.lost(), 0, "{case}");
             for distance in landed {
                 let distance = distance.unwrap_or_else(|| panic!("{case}: not down"));
-                let far = if low == 64 {
-                    75.0..=260.0
-                } else {
-                    75.0..=320.0
-                };
-                assert!(far.contains(&distance), "{case}: {distance}");
+                assert!((75.0..=260.0).contains(&distance), "{case}: {distance}");
             }
         }
     }

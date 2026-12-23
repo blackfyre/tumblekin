@@ -8,7 +8,7 @@
 //! - `measure play <file>` plays a recording and prints the state hash of every tick.
 
 use sim::replay::Recording;
-use sim::{Action, Level, Simulation, reference};
+use sim::{Action, CrateKind, Level, Simulation, reference};
 use std::error::Error;
 use std::io::{BufWriter, Write};
 
@@ -65,9 +65,17 @@ fn print_hashes(
     Ok(())
 }
 
-/// A walker every half a second until there are 36, and one shot of the catapult.
+/// Two crates that break the fall from the ledge, a walker every half a second until there are 36,
+/// and one shot of the catapult.
 fn sandbox() -> impl Iterator<Item = Vec<Action>> {
-    (0..1800).map(|tick| match tick {
+    let place = |y| Action::Crate {
+        kind: CrateKind::Heavy,
+        x: 188,
+        y,
+    };
+    (0..1800).map(move |tick| match tick {
+        0 => vec![Action::Spawn, place(200)],
+        90 => vec![Action::Spawn, place(214)],
         1500 => vec![Action::Fire],
         _ if tick < 36 * 30 && tick % 30 == 0 => vec![Action::Spawn],
         _ => vec![],
@@ -90,6 +98,11 @@ fn cost(
         walkers += sim.walkers().len();
         fewest = fewest.min(sim.walkers().len());
     }
+    // What a display at 26 pictures per second may have to wait for.
+    let three = times
+        .windows(3)
+        .map(|t| t.iter().map(|(time, _)| time).sum());
+    let three = three.fold(0.0, f64::max);
     times.sort_by(|a, b| a.0.total_cmp(&b.0));
     let at = |share: f64| times[((times.len() - 1) as f64 * share) as usize].0;
     let (longest, tick) = times[times.len() - 1];
@@ -104,6 +117,7 @@ fn cost(
         walkers as f64 / times.len() as f64,
         sim.crates().len(),
     );
+    println!("slowest three ticks in a row: {three:.2} ms");
     println!("spawned {}, lost {}", sim.spawned(), sim.lost());
     Ok(())
 }

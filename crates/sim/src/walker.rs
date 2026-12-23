@@ -2,7 +2,7 @@
 //! and how they are lost or rescued.
 
 use crate::hash::Hasher;
-use crate::liquid::Outline;
+use crate::liquid::{Gauge, Outline};
 use crate::occupancy::Cover;
 use crate::simulation::{
     ARM, CRATE, GRAVITY, Loss, Refusal, Report, Simulation, TERRAIN, TICKS_PER_SECOND, WALKER,
@@ -29,9 +29,10 @@ const MAX_STEP: i32 = 4;
 /// Distance at which a blocking walker turns others round: their outlines touch.
 const BLOCK_DISTANCE: f32 = 2.0 * CAPSULE_RADIUS;
 
-/// Fastest landing that a walker survives, in cells per second. What counts is the speed towards
-/// the surface that it hits, not the speed along it.
-const DEADLY_SPEED: f32 = 250.0;
+/// Hardest impact that a walker survives, in cells per second: that of a fall of about 136 cells.
+/// A normal shot of the catapult lands with up to 205. It does not matter how the walker got so
+/// fast. What counts is the speed towards the surface that it hits, not the speed along it.
+const DEADLY_SPEED: f32 = 207.0;
 /// Ticks with the head under liquid that a walker does not survive.
 const DROWNING_TICKS: u32 = 300;
 
@@ -49,6 +50,9 @@ const DEPTH_TO_SETTLE: f32 = 3.0;
 /// In liquid below this depth, a body that lies still on the ground gets up. That is less than
 /// `DEPTH_TO_LIFT`, so the liquid does not carry it away again at once.
 const DEPTH_TO_STAND: f32 = 6.0;
+
+/// How far up the search for liquid over a head goes, in cells of open space.
+const AIR: f32 = 12.0;
 
 /// Half the width of the strip in which a walker on the grid meets liquid, and the same for a
 /// body, which can lie and pushes liquid aside.
@@ -186,6 +190,8 @@ pub struct Walker {
     pub since: u32,
     /// Consecutive ticks with the head under liquid.
     pub under: u32,
+    /// Whether liquid was directly over the head at the end of the last tick. Then a body paddles.
+    covered: bool,
     /// Fastest hit against something solid in this tick.
     impact: f32,
 }
@@ -199,6 +205,7 @@ impl Walker {
             state: State::Fall { speed: 0.0 },
             since: tick,
             under: 0,
+            covered: false,
             impact: 0.0,
         }
     }
@@ -213,7 +220,7 @@ impl Walker {
     pub(crate) fn hash(&self, h: &mut Hasher) {
         h.word(u64::from(self.id));
         h.vector(self.feet);
-        h.word(u64::from(self.facing == Facing::Right));
+        h.word(u64::from(self.covered) << 1 | u64::from(self.facing == Facing::Right));
         h.word(u64::from(self.since) << 32 | u64::from(self.under));
         let pack = |kind: u64, a: u32, b: u32| kind << 56 | u64::from(a) << 28 | u64::from(b);
         let state = match self.state {
@@ -554,29 +561,20 @@ impl Simulation {
         } else {
             self.update_on_grid(i);
         }
-        let Walker {
-            feet,
-            state,
-            impact,
-            ..
-        } = self.walkers[i];
+        let impact = std::mem::take(&mut self.walkers[i].impact);
+        let Walker { feet, state, .. } = self.walkers[i];
         if impact > DEADLY_SPEED {
             return Some(End::Lost(Cause::Impact));
         }
         if self.is_out(feet) {
             return Some(End::Lost(Cause::LeftLevel));
         }
-        let (head, reach) = match state {
-            State::Body { body, .. } => {
-                let end = Vector::new(0.0, CAPSULE_HALF);
-                let head = self.world.bodies[body].position().transform_point(end);
-                (head + Vector::new(0.0, CAPSULE_RADIUS), REACH_OF_BODY)
-            }
-            _ => (feet + Vector::new(0.0, HEIGHT), REACH_ON_GRID),
-        };
-        let covered = self.gauge.covers(self.below_ceiling(head), reach);
+        let (head, reach) = self.head(i);
+        let covered = self.gauge.covers(head, reach);
+        let under = covered || self.is_under_liquid(head, reach);
         let walker = &mut self.walkers[i];
-        walker.under = if covered { walker.under + 1 } else { 0 };
+        walker.covered = covered;
+        walker.under = if under { walker.under + 1 } else { 0 };
         if walker.under >= DROWNING_TICKS {
             return Some(End::Lost(Cause::Drowned));
         }
@@ -586,6 +584,54 @@ impl Simulation {
         };
         let walks = matches!(state, State::Walk | State::Stand);
         (walks && self.exit.is_some_and(touches)).then_some(End::Rescued)
+    }
+
+    /// Where to look for liquid over a walker's head, and how far to each side.
+    fn head(&self, i: usize) -> (Vector, f32) {
+        let Walker { feet, state, .. } = self.walkers[i];
+        let (head, reach) = match state {
+            State::Body { body, .. } => {
+                let end = Vector::new(0.0, CAPSULE_HALF);
+                let head = self.world.bodies[body].position().transform_point(end);
+                (head + Vector::new(0.0, CAPSULE_RADIUS), REACH_OF_BODY)
+            }
+            _ => (feet + Vector::new(0.0, HEIGHT), REACH_ON_GRID),
+        };
+        (self.below_ceiling(head), reach)
+    }
+
+    /// Whether a head has no air although no liquid is directly over it: liquid fills at least half
+    /// of the open space from the head up to some height. So a gap counts as air only when it is
+    /// larger than the liquid over it. A layer that crates mostly fill has no air either. The
+    /// search ends at a ceiling and after `AIR` of open space.
+    fn is_under_liquid(&self, head: Vector, reach: f32) -> bool {
+        let (mut at, mut air) = (head, 0.0);
+        let (mut particles, mut open) = (0, 0);
+        while air < AIR && at.y < self.terrain.height() as f32 {
+            // Only what no wall separates from the head counts.
+            let (x, row) = (at.x.floor() as i32, at.y.floor() as i32 + 1);
+            let free = |x: &i32| !self.terrain.solid(*x, row);
+            let left = (0..=reach as i32).map(|d| x - d).take_while(free).last();
+            let right = (0..=reach as i32).map(|d| x + d).take_while(free).last();
+            let columns = left.unwrap_or(x)..right.unwrap_or(x) + 1;
+            let crates = |x: &i32| self.occupancy.at(*x, row) == Cover::Crate;
+            let blocked = columns.clone().filter(crates).count();
+            particles += self.gauge.particles(at.y, &columns);
+            open += columns.len() - blocked;
+            // A layer is 2 cells high and a particle fills 4 cells.
+            if particles >= Gauge::FULL && 4 * particles >= open {
+                return true;
+            }
+            if 2 * blocked <= columns.len() {
+                air += Gauge::LAYER;
+            }
+            let next = self.below_ceiling(at + Vector::new(0.0, Gauge::LAYER));
+            if next.y <= at.y {
+                return false;
+            }
+            at = next;
+        }
+        false
     }
 
     /// Where to look for liquid over a head: 2 cells of open space, below any ceiling.
@@ -616,7 +662,7 @@ impl Simulation {
         };
         let afloat = depth >= limit;
         let velocity = self.world.bodies[body].linvel();
-        if self.walkers[i].under > 0 && velocity.y < PADDLE_SPEED {
+        if self.walkers[i].covered && velocity.y < PADDLE_SPEED {
             let rise = (velocity.y + PADDLE_STROKE).min(PADDLE_SPEED);
             self.world.bodies[body].set_linvel(Vector::new(velocity.x, rise), true);
         }

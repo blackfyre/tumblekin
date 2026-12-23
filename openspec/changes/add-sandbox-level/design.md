@@ -35,7 +35,9 @@ Walking, climbing and the skills read and write terrain cells directly. Walkers 
 
 ### One rule for deadly impacts
 
-Falls and throws use the same impact speed limit. At 16 cells per metre and normal gravity, 250 cells per second is a fall of about 199 cells. A separate fall distance was rejected, because it could not judge a throw.
+Falls and throws use the same impact speed limit. At 16 cells per metre and normal gravity, 207 cells per second is a fall of about 136 cells. A separate fall distance was rejected, because it could not judge a throw.
+
+After the playtest of 23 December 2026 the boss asked for deadly falls, and said: "it's not the fall that kills you, but the impact". The limit was 250 before, and the ledge killed nobody. A normal shot lands at 160 to 205 cells per second on level ground, and the old drop from the ledge at 189. One limit could not tell them apart, so the limit is 207 and a hollow makes the drop from the ledge 218. A second limit for thrown walkers was rejected, because then it would matter how a walker came to move.
 
 ### Replay format
 
@@ -68,7 +70,7 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 | Pour | Up to 12 particles for each action, only where there is room | Particles that overlap would burst apart |
 | Edges of the level | What leaves at the sides or the bottom is lost. What flies over the top comes back | A high throw should not lose a walker |
 
-The game designer judged these rules on 23 December 2026, and the producer adopted the changes to the throw, the deadly speed, the water and crates below the arm. Measured on 23 December 2026 with 1, 5, 10 and 20 walkers at 112 places each in the bucket: they first touch flat ground 78 to 253 cells from the hinge. All of 4,032 survive a landing 40 cells lower. 50 cells lower, 7 of the 4,032 die, and 60 cells lower 19 die. A walker near the hinge flies much less far. All numbers stay in named constants, because the boss judges them in play.
+The game designer judged these rules on 23 December 2026, and the producer adopted the changes to the throw, the deadly speed, the water and crates below the arm. Measured on 23 December 2026 with 1, 5, 10 and 20 walkers at 112 places each in the bucket: they first touch flat ground 78 to 253 cells from the hinge. Whether they survive a lower landing was measured with the old limit of 250, and no longer holds: with 207, most die 40 cells lower. A walker near the hinge flies much less far. All numbers stay in named constants, because the boss judges them in play.
 
 **Known limits**, accepted by the producer on 23 December 2026:
 
@@ -83,9 +85,10 @@ A replay names its build by commit, lockfile, compiler, build profile and a hash
 
 A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery goes with that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool behind a rock wall, a second meadow, a gap in the ground, and the terrace with the exit.
 
-- Walkers from the hatch reach the catapult's arm by themselves.
+- Walkers on the meadow reach the catapult's arm by themselves.
 - A normal shot carries most walkers from the bucket over the pool. Those near the hinge fall into it.
-- The gap before the exit is the only drop that kills: 212 cells. The ground before it is level, so one bridge spans it from any start between 785 and 804 cells.
+- Two drops kill: about 151 cells from the ledge into the hollow, and 212 cells into the gap before the exit. Digging through the ledge lets the walkers fall about 116 cells instead, which they survive. Two heavy crates also save them, stacked where they come down: with their middle at x 186 to 190. Beside the crates they die. Deep water in the hollow softens the impact too, but the rules do not promise it: in trials it saved all of 5, but not all of 36 or 90 walkers.
+- The ground before the gap is level, so one bridge spans it from any start between 785 and 804 cells.
 - Rock kerbs at both edges turn walkers round. Without them, a walker would leave the level unseen.
 - Two crates stand behind the hatch, because walkers turn round at a crate and would never pass one on the way.
 - The pool holds about 1,100 particles at the start. The rest of the 5,000 is for the player to pour.

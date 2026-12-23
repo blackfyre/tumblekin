@@ -3,15 +3,15 @@
 ## ADDED Requirements
 
 ### Requirement: Every load flies alike
-The arm SHALL turn at the same speed whatever it carries, so that the player can learn how far a shot goes. Walkers in the bucket, the part of the arm between its lips, SHALL first touch flat ground 75 to 260 cells from the hinge, wherever they stand in it. They SHALL survive a landing on ground up to 40 cells below the ground that the catapult stands on.
+The arm SHALL turn at the same speed whatever it carries, so that the player can learn how far a shot goes. Walkers in the bucket, the part of the arm between its lips, SHALL first touch flat ground 75 to 260 cells from the hinge, wherever they stand in it. They SHALL survive a landing on ground at the height of the catapult's ground.
 
 #### Scenario: Alone and in a group
 - **WHEN** a catapult throws one walker, and in other runs groups of 5, 10 and 20, from several places in its bucket over flat ground
 - **THEN** each first touches the ground 75 to 260 cells from the hinge, and all survive
 
-#### Scenario: Landing below the catapult
-- **WHEN** the same walkers land on ground 40 cells below the catapult's ground
-- **THEN** all survive
+#### Scenario: Landing far below
+- **WHEN** the same walkers land on ground 100 cells below the catapult's ground
+- **THEN** all die
 
 ### Requirement: The arm is no obstacle from below
 The resting arm SHALL carry walkers that come onto it. No part of the arm SHALL stop or push a walker whose middle is below it, on the ground or as a physics body, while the arm rests, is raised or returns: the walker passes before the catapult. While the arm throws, it catches every walker that it meets.

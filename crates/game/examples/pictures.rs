@@ -35,6 +35,7 @@ fn play(folder: &Path, screen: [u32; 2], suffix: &str) {
     game.point(Some([900, 300]));
     game.command(Command::Press(Button::Remove));
     shoot(&mut game, "01-start");
+    way_down(&mut game);
     for _ in 0..12 {
         game.command(Command::Press(Button::Spawn));
         run(&mut game, 14);
@@ -181,6 +182,19 @@ fn until(game: &mut Game, most: u32, done: impl Fn(&Game) -> bool) {
         run(game, 1);
     }
     panic!("the scene never came");
+}
+
+/// Two crates below the ledge, which soften the impact of the walkers. Leaves the view and the
+/// tool as they were.
+fn way_down(game: &mut Game) {
+    let view = game.camera.at;
+    game.command(Command::Press(Button::Crate));
+    for pixel in [[376, 624], [376, 596]] {
+        place(game, pixel);
+        run(game, 90);
+    }
+    game.camera.at = view;
+    game.command(Command::Press(Button::Remove));
 }
 
 fn place(game: &mut Game, pixel: [i32; 2]) {

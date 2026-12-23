@@ -1266,11 +1266,11 @@ fn picture_of_a_loss_in_water_ends() {
 /// walker lands, gets up and walks, and when one steps over an edge.
 #[test]
 fn outline_does_not_jump() {
-    let mut game = game(Level::sandbox());
-    for _ in 0..6 {
-        game.command(Command::Press(Button::Spawn));
-        run(&mut game, 30);
-    }
+    let mut level = Level::sandbox();
+    level.walkers = (0..6)
+        .map(|i| Vector::new(300.0 + 15.0 * i as f32, 230.0))
+        .collect();
+    let mut game = game(level);
     let mut before: Vec<(u32, bool, Vector, [i32; 2])> = vec![];
     let mut changes = 0;
     for tick in 0..2400 {

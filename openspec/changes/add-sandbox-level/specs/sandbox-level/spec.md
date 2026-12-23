@@ -17,6 +17,10 @@ The sandbox level SHALL contain a hatch, an exit, removable ground, ground that 
 - **WHEN** walkers in the bucket of the catapult are thrown without any other help
 - **THEN** most of them land behind the pool, and none dies
 
+#### Scenario: Drop from the ledge
+- **WHEN** a walker from the hatch walks off the ledge
+- **THEN** it dies, unless it lands on two heavy crates stacked where it comes down, or falls through a hole dug in the ledge onto the higher ground below
+
 #### Scenario: Deadly drop
 - **WHEN** a walker walks into the gap before the exit
 - **THEN** it dies, and walkers that a bridge leads over the gap reach the exit

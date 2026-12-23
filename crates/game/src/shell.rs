@@ -291,7 +291,7 @@ mod tests {
             desk.frames(40);
         }
         assert_eq!(desk.game().sim().walkers().len(), 3);
-        desk.frames(200);
+        desk.frames(10);
 
         // Tab chooses the first walker, then the second. Shift turns the order round.
         for (key, skill) in [

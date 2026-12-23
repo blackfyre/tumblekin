@@ -112,6 +112,16 @@ fn advance_hidden(mut playing: ResMut<Playing>, mut frame: ResMut<Frame>) {
 
 /// As much as the level allows: 100 walkers, some of them digging, and water up to the limit.
 fn crowd(game: &mut Game) {
+    // Two crates below the ledge soften the impact of the walkers.
+    game.camera.at = [0, 352];
+    game.command(Command::Press(Button::Crate));
+    for y in [624, 596] {
+        game.point(Some([376, y - 352]));
+        game.command(Command::Use);
+        for _ in 0..90 {
+            game.update(1.0 / 60.0, Held::default());
+        }
+    }
     game.camera.at = [328, 200];
     game.command(Command::Press(Button::Pour));
     for i in 0..500 {
