@@ -84,7 +84,7 @@ at = [400, 301]
 
 [[place]]
 asset = "scenery.reeds"
-at = [566, 310]
+at = [566, 308]
 front = true
 
 # Its feet stand in the bank, so nobody expects it to carry walkers over water.

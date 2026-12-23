@@ -24,8 +24,8 @@ const GROUND: Outline = &[
     (240, 214),
     (430, 212),
     (457, 212), // level with the catapult's arm
-    (458, 202),
-    (572, 202),
+    (458, 204), // the catapult stands on it
+    (572, 204),
     (576, 182), // the pool
     (582, 92),
     (592, 80),
