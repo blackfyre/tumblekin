@@ -39,6 +39,17 @@ The toymaker's head and shoulders SHALL stand in the round window in the cottage
 - **WHEN** a pixel outside the round window differs between the two cottages
 - **THEN** the check fails and names both assets
 
+### Requirement: Dim window without the toymaker
+In `scenery.cottage` the glass of the round window SHALL be dim, with one small light inside. In each colourway its mean relative luminance SHALL be at most half that of the light in `portal.exit`. The window SHALL NOT use an entry that cycles.
+
+#### Scenario: Not taken for the exit
+- **WHEN** the cottage without the toymaker and the exit are seen side by side at real size
+- **THEN** the window is clearly darker than the exit and keeps still, and the cottage still looks like a lit home
+
+#### Scenario: Window that cycles
+- **WHEN** the round window of `scenery.cottage` uses an entry that lies in a range
+- **THEN** the check fails and names the asset
+
 ### Requirement: Teal ribbon
 A ribbon SHALL be a bow 3 to 5 cells wide and 2 to 4 cells high, in a static teal of the theme that is not a palette number of the walkers. On a lantern post its lowest pixel SHALL be at least 14 cells above the ground, and the rest of the picture SHALL equal `scenery.lantern-post`.
 

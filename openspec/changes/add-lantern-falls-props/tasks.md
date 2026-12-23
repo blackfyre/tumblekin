@@ -20,9 +20,10 @@ Do not start before the boss has approved this change and `add-asset-library` is
 
 - [x] 3.1 Add a proof scene with all five pieces, walkers in front of the mug and the bag, and a catapult with a ribbon, and draw it with `preview` in both colourways, with and without cycling; verify that the props change nothing in the sandbox preview and that the ribbon covers no part that shows the catapult's state in any of its four poses
 - [x] 3.2 Get the game designer's judgement of the proof scene against the spec; verify that each finding is resolved or listed for the boss
-  Judged once, on 23 December 2026, with 7 findings. Resolved: the catapult's bow showed no knot, the work bag looked like debris, the first post stood too deep, the bag in the window merged with the coat, the spectacles looked like shine on the hair, and a flower touched the work bag. The designer has not seen the new versions. For the boss: the empty round window is about as wide as the round exit and also golden, so a new player could take it for the goal. The designer advises a duller glass.
+  Judged once, on 23 December 2026, with 7 findings. Resolved: the catapult's bow showed no knot, the work bag looked like debris, the first post stood too deep, the bag in the window merged with the coat, the spectacles looked like shine on the hair, and a flower touched the work bag. The designer has not seen the new versions. Listed for the boss: the empty round window is about as wide as the round exit and also golden, so a new player could take it for the goal. The boss decided in 3.4 to dim it.
 - [x] 3.3 Run the four commands under "Checks" in `AGENTS.md` in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass
-- [ ] 3.4 (boss) Judge the four props in the proof scene; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+- [x] 3.4 (boss) Judge the four props in the proof scene; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+  The boss answered on 23 December 2026: "yes to both, props are fine, dim the empty window". The four props are accepted. The glass of the empty window was redrawn on the same day. The story worker keeps the brief, so the answer still has to be added there.
 
 ## Workflow follow-up
 

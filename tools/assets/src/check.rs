@@ -18,10 +18,10 @@ use std::{
 
 const RESERVED: usize = 24;
 
-/// A still part of a piece of scenery that otherwise repeats another piece.
+/// A still part of a piece of scenery, which may otherwise repeat another piece.
 struct Added {
     id: &'static str,
-    /// The piece that it repeats. A part alone repeats nothing.
+    /// The piece that it repeats, if any.
     of: Option<&'static str>,
     part: &'static str,
     area: Area,
@@ -52,7 +52,14 @@ impl Area {
     }
 }
 
-const ADDED: [Added; 3] = [
+const ADDED: [Added; 4] = [
+    // The empty window keeps still too, so that it is not taken for the exit.
+    Added {
+        id: "scenery.cottage",
+        of: None,
+        part: "window",
+        area: Area::Disc([38.0, 29.0], 7.5),
+    },
     Added {
         id: "scenery.cottage-shadow",
         of: Some("scenery.cottage"),

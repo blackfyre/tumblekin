@@ -759,10 +759,12 @@ fn the_shadow_in_the_window() {
             );
         }
     }
-    ugly(
-        |l| source(l, id).frames[0].fill(75, 57, 1, 1, 190),
-        &["the window of scenery.cottage-shadow", "the range lamp"],
-    );
+    for piece in [id, "scenery.cottage"] {
+        ugly(
+            |l| source(l, piece).frames[0].fill(75, 57, 1, 1, 190),
+            &[&format!("the window of {piece} uses"), "the range lamp"],
+        );
+    }
 }
 
 #[test]
