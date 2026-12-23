@@ -3,5 +3,6 @@ name = "draw"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish.workspace = true
 description = "Turns ground and liquid into palette numbers, for the asset tool and the game. No dependencies"

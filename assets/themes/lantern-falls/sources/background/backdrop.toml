@@ -1,6 +1,6 @@
 origin = "original"
 author = "Tumblekin project"
 method = "Painted by an AI agent, first with a script. The PNG is the source"
-licence = "project-decision-pending"
+licence = "MIT"
 roles = ["sky", "cloud-shade", "cloud-body", "cloud-lit", "sun", "star", "mountain", "lake", "lake-glint", "lamp"]
 originality_reviewed = "2026-12-22"

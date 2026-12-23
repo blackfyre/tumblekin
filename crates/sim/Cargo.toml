@@ -4,6 +4,7 @@ description = "The rules and state of the game, advanced one tick at a time. Kno
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

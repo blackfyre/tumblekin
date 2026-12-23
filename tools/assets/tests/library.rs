@@ -424,6 +424,11 @@ fn records_and_outlines() {
                 c.set(record),
                 "origin = \"original\"",
                 "origin = \"reused\"",
+            );
+            edit(
+                c.set(record),
+                "licence = \"MIT\"",
+                "licence = \"project-decision-pending\"",
             )
         },
         &["walker.stand", "must state the licence"],
