@@ -81,6 +81,8 @@ The accepted limits are in `openspec/changes/add-sandbox-level/design.md` and `d
 ## Decisions still open
 
 - The verdict on the practice level.
+- When the two requirements of 23 December 2026 are planned: the TrimUI Smart Pro as a NextUI pak, and gamepads beside keyboard and mouse (decisions 28 and 29 in `docs/game-brief.md`). No OpenSpec change covers them yet.
+- Whether the boss has a Smart Pro with NextUI to test on.
 - The licence.
 - A proper check of the title, before anything is published.
 - The order of the other themes. The producer suggested Toymaker's Bench, Copper Coast, Glow Deep.

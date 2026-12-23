@@ -59,6 +59,14 @@ Asked to judge the four new props, and whether to dim the empty window of the co
 
 > yes to both, props are fine, dim the empty window
 
+On the same day the boss added a target device:
+
+> New requirement: trimui smart pro, nextui pak compatibility
+
+Later that day the boss added, about the controls:
+
+> I'm aware of the different control scheme, but I'd like the game to be playable with gamepads as well as keyboard+mouse
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -98,6 +106,8 @@ Given on 23 December 2026:
 25. The toymaker's shadow stays. Both cottages of Lantern Falls therefore have a larger round window. The producer read this from the first answer of that day.
 26. The four new props of Lantern Falls are accepted as drawn.
 27. The round window of the cottage without the toymaker is dim, so that nobody takes it for the exit.
+28. The game is to run on the TrimUI Smart Pro as a NextUI pak. No OpenSpec change covers this yet, and nothing has been tested on the device.
+29. The game is to be playable with a gamepad as well as with keyboard and mouse. No OpenSpec change covers this yet.
 
 Still open: the licence.
 
@@ -199,6 +209,8 @@ Out of scope for the first playable:
 - controller and touch input;
 - platforms other than the boss's Linux machine;
 - packaging, distribution and a store page.
+
+Decisions 28 and 29 came after this list. **Proposal:** the first playable stays as listed, and both follow in OpenSpec changes of their own.
 
 Pourable sand was considered, because the original has a sand skill. The boss confirmed on 22 December 2026 that it is not meant.
 
