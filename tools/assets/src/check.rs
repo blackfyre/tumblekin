@@ -1258,7 +1258,7 @@ fn strips(c: &Collection, id: &str, first: usize) -> Result<draw::Strips, String
 }
 
 fn ground_art(c: &Collection) -> Result<GroundArt, String> {
-    let look = c.theme.as_ref().ok_or("not a theme")?.ground.clone();
+    let look = c.theme.as_ref().ok_or("not a theme")?.ground.look();
     Ok(GroundArt {
         scale: c.scale as i32,
         diggable: frame(c, "terrain.diggable", 0)?,
@@ -1348,7 +1348,7 @@ fn liquid_art(c: &Collection, shared: &Collection) -> Result<LiquidArt, String> 
         ],
         foam: span("liquid-foam")?,
         surface: span("liquid-surface")?,
-        look: c.theme.as_ref().ok_or("not a theme")?.liquid.clone(),
+        look: c.theme.as_ref().ok_or("not a theme")?.liquid.look(),
     })
 }
 
@@ -1363,7 +1363,7 @@ fn liquid_checks(c: &Collection, art: &LiquidArt, r: &mut Report) {
         .collect();
     let k = art.scale;
     let size = 46 * k as usize;
-    let (sum, _) = art.density(&drops, 0, 0, size, size);
+    let sum = art.density(&drops, size, size);
     let inside = (4 * k as usize)..(42 * k as usize);
     let hole = inside.clone().any(|y| {
         inside

@@ -2,7 +2,7 @@
 //! way that the game would draw it. Only the scene comes from `proof/`.
 
 use crate::{
-    draw::{self, Grid, GroundArt, LiquidArt, Particle},
+    draw::{self, Canvas, Grid, GroundArt, LiquidArt, Particle},
     image::{self, Image},
     model::{self, CycleEntry, Set},
     pack::{Atlas, Cycles, Entry, Frame, Runtime, VERSION, WALKERS, WalkerSet},
@@ -199,7 +199,7 @@ impl Theme {
             hard: p.strips("terrain-edge-solid", 0)?,
             bare: p.strips("terrain-edge-solid", 4)?,
             shade: p.amounts("shade")?.px,
-            look: self.runtime.ground.clone(),
+            look: self.runtime.ground.look(),
         })
     }
 
@@ -227,7 +227,7 @@ impl Theme {
             ],
             foam: span("liquid-foam")?,
             surface: span("liquid-surface")?,
-            look: self.runtime.liquid.clone(),
+            look: self.runtime.liquid.look(),
         })
     }
 }
@@ -622,11 +622,14 @@ impl Kit<'_> {
         self.things(&mut level, &scene.behind, [0.0; 2], tension, angle)?;
         self.ground.paint(&mut level, grid, 0, 0);
         let drops = scene.drops(grid);
-        self.liquid.paint(&mut level, &drops, |x, y| {
+        let blocked = |x: i32, y: i32| {
             let at = [x, y].map(|v| (v as f32 + 0.5) / k as f32);
             grid.now(x.div_euclid(k), y.div_euclid(k)) != draw::AIR
                 || scene.in_body(at[0], at[1], 0.0)
-        });
+        };
+        let mut canvas = Canvas::new(level.w, level.h);
+        self.liquid
+            .paint(&mut canvas, &drops, blocked, |x, y, n| level.set(x, y, n));
         self.things(&mut level, &scene.before, [0.0; 2], tension, angle)?;
         let mut level = self.up(level);
         let (fine, art) = (self.fine() as f32, &self.walkers.packed);

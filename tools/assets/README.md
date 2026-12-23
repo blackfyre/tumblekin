@@ -1,6 +1,6 @@
 # Asset tool
 
-Turns the sources in `assets/` into the files that the game loads, checks them and draws previews. It has its own Cargo workspace, so nothing here enters the game's dependencies.
+Turns the sources in `assets/` into the files that the game loads, checks them and draws previews. It has its own Cargo workspace, so its dependencies do not enter the game. The game uses only the two crates in `palette/` and `draw/`.
 
 Run it from the repository's root:
 
@@ -24,11 +24,11 @@ The toolchain is named in the command because `rust-toolchain.toml` and `.cargo/
 
 | File | Contents |
 |---|---|
-| `palette/` | Colour cycling, without dependencies. The game can use it |
+| `palette/` | Colour cycling, without dependencies. The game uses it too |
+| `draw/` | How ground and liquid become palette numbers, without dependencies. The game uses it too |
 | `src/model.rs` | The files that people write |
 | `src/check.rs` | Faults in files, and measurements of the art |
 | `src/pack.rs` | Atlas pages, palettes and metadata |
-| `src/draw.rs` | How ground and liquid become palette numbers. The reference for the game's shader |
 | `src/preview.rs`, `src/page.html` | Pictures and the cycling page |
 | `pixels.mjs` | Helper for edits by command: shows, compares and rewrites the numbers of a PNG. The tool does not use it |
 

@@ -1,0 +1,100 @@
+//! Index images: one byte for each pixel, which is a palette number.
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Image {
+    pub w: usize,
+    pub h: usize,
+    pub px: Vec<u8>,
+}
+
+impl Image {
+    pub fn new(w: usize, h: usize) -> Image {
+        Image {
+            w,
+            h,
+            px: vec![0; w * h],
+        }
+    }
+
+    pub fn get(&self, x: i32, y: i32) -> u8 {
+        match (usize::try_from(x), usize::try_from(y)) {
+            (Ok(x), Ok(y)) if x < self.w && y < self.h => self.px[y * self.w + x],
+            _ => 0,
+        }
+    }
+
+    pub fn set(&mut self, x: i32, y: i32, n: u8) {
+        if let (Ok(x), Ok(y)) = (usize::try_from(x), usize::try_from(y))
+            && x < self.w
+            && y < self.h
+        {
+            self.px[y * self.w + x] = n;
+        }
+    }
+
+    /// The pixel at a level position of an image that repeats in both directions.
+    pub fn tile(&self, x: i32, y: i32) -> u8 {
+        let x = x.rem_euclid(self.w as i32) as usize;
+        let y = y.rem_euclid(self.h as i32) as usize;
+        self.px[y * self.w + x]
+    }
+
+    pub fn fill(&mut self, x: i32, y: i32, w: i32, h: i32, n: u8) {
+        for j in y..y + h {
+            for i in x..x + w {
+                self.set(i, j, n);
+            }
+        }
+    }
+
+    /// Draws `from` with its left top corner at `x`, `y`. Number 0 is not drawn.
+    pub fn draw(&mut self, from: &Image, x: i32, y: i32) {
+        for j in 0..from.h as i32 {
+            for i in 0..from.w as i32 {
+                let n = from.get(i, j);
+                if n != 0 {
+                    self.set(x + i, y + j, n);
+                }
+            }
+        }
+    }
+
+    pub fn crop(&self, x: i32, y: i32, w: usize, h: usize) -> Image {
+        let mut out = Image::new(w, h);
+        for j in 0..h as i32 {
+            for i in 0..w as i32 {
+                out.set(i, j, self.get(x + i, y + j));
+            }
+        }
+        out
+    }
+
+    pub fn mirrored(&self) -> Image {
+        let mut out = self.clone();
+        for row in out.px.chunks_mut(self.w.max(1)) {
+            row.reverse();
+        }
+        out
+    }
+
+    pub fn enlarged(&self, z: usize) -> Image {
+        let mut out = Image::new(self.w * z, self.h * z);
+        for y in 0..out.h {
+            for x in 0..out.w {
+                out.px[y * out.w + x] = self.px[(y / z) * self.w + x / z];
+            }
+        }
+        out
+    }
+
+    /// Smallest rectangle that holds every drawn pixel: x, y, width, height.
+    pub fn bounds(&self) -> Option<(usize, usize, usize, usize)> {
+        let (mut x0, mut y0, mut x1, mut y1) = (self.w, self.h, 0, 0);
+        for (i, _) in self.px.iter().enumerate().filter(|(_, n)| **n != 0) {
+            let (x, y) = (i % self.w, i / self.w);
+            (x0, y0) = (x0.min(x), y0.min(y));
+            (x1, y1) = (x1.max(x + 1), y1.max(y + 1));
+        }
+        (x1 > x0).then(|| (x0, y0, x1 - x0, y1 - y0))
+    }
+}

@@ -1,5 +1,5 @@
 [workspace]
-members = ["palette"]
+members = ["draw", "palette"]
 resolver = "3"
 
 [workspace.package]
@@ -17,6 +17,7 @@ publish.workspace = true
 description = "Builds, checks and previews the game's asset library"
 
 [dependencies]
+draw = { path = "draw" }
 palette = { path = "palette" }
 png = "0.18.1"
 serde = { version = "1.0.230", features = ["derive"] }

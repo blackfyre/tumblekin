@@ -2,7 +2,7 @@
 
 use assets::{
     check,
-    draw::{self, Grid, Particle, Side},
+    draw::{self, Canvas, Grid, Particle, Side},
     image::{self, Image},
     model::{self, Kind, Library, Play},
     pack, preview,
@@ -1319,12 +1319,15 @@ fn liquid_ignores_the_order_of_particles() {
             speed: 0.0,
         })
         .collect();
-    let paint = |drops: &[Particle]| {
+    // One canvas for all pictures: nothing of an earlier one may stay.
+    let mut canvas = Canvas::new(100, 60);
+    let mut paint = |drops: &[Particle]| {
         let mut out = Image::new(100, 60);
-        art.paint(&mut out, drops, |_, _| false);
+        art.paint(&mut canvas, drops, |_, _| false, |x, y, n| out.set(x, y, n));
         out
     };
     let one = paint(&drops);
+    assert!(paint(&[]).px.iter().all(|n| *n == 0));
     drops.reverse();
     assert!(one == paint(&drops));
     assert!(one.px.iter().any(|n| *n != 0));
@@ -1347,9 +1350,9 @@ fn only_air_makes_a_surface() {
         .map(|(x, y)| Particle { x, y, speed: 0.0 })
         .collect();
     let mut out = Image::new(112, 260);
-    art.paint(&mut out, &drops, |x, y| {
-        ledge(x as f32 / 2.0, y as f32 / 2.0)
-    });
+    let mut canvas = Canvas::new(out.w, out.h);
+    let blocked = |x: i32, y: i32| ledge(x as f32 / 2.0, y as f32 / 2.0);
+    art.paint(&mut canvas, &drops, blocked, |x, y, n| out.set(x, y, n));
     let line = art.surface.0..art.surface.0 + art.surface.1;
     let shallow = art.bodies[0].0..art.bodies[0].0 + art.bodies[0].1;
     for y in 100..180 {

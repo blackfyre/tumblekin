@@ -12,6 +12,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 name = "assets"
 version = "0.1.0"
 dependencies = [
+ "draw",
  "palette",
  "png",
  "serde",
@@ -84,6 +85,10 @@ dependencies = [
  "const-oid",
  "crypto-common",
 ]
+
+[[package]]
+name = "draw"
+version = "0.1.0"
 
 [[package]]
 name = "equivalent"

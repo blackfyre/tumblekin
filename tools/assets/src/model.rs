@@ -278,6 +278,26 @@ pub struct Liquid {
     pub band: f32,
 }
 
+impl Ground {
+    pub fn look(&self) -> draw::Ground {
+        draw::Ground {
+            shade_every: self.shade_every,
+            shade_steps: self.shade_steps,
+            back_steps: self.back_steps,
+        }
+    }
+}
+
+impl Liquid {
+    pub fn look(&self) -> draw::Liquid {
+        draw::Liquid {
+            threshold: self.threshold,
+            foam_speed: self.foam_speed,
+            band: self.band,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ThemeFile {
