@@ -104,8 +104,14 @@ pub struct Report {
     /// Numbers of the walkers that were rescued.
     pub rescued: Vec<u32>,
     pub lost: Vec<Loss>,
-    /// Places of the crates that the catapult's arm broke.
-    pub broken: Vec<Vector>,
+    pub broken: Vec<BrokenCrate>,
+}
+
+/// A crate that the catapult's arm broke in a tick, for the picture of its end.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BrokenCrate {
+    pub pose: Pose,
+    pub density: f32,
 }
 
 pub struct Crate {
@@ -385,12 +391,17 @@ impl Simulation {
             };
             broken.extend(self.crates.iter().filter(in_the_way).map(|c| c.body));
         }
-        for body in &broken {
-            let place = self.world.bodies[*body].translation();
-            report.broken.push(place);
-            self.world.remove_body(*body);
-        }
-        self.crates.retain(|item| !broken.contains(&item.body));
+        self.crates.retain(|item| {
+            let breaks = broken.contains(&item.body);
+            if breaks {
+                report.broken.push(BrokenCrate {
+                    pose: *self.world.bodies[item.body].position(),
+                    density: item.density,
+                });
+                self.world.remove_body(item.body);
+            }
+            !breaks
+        });
     }
 
     // ── Actions ─────────────────────────────────────────────────────────

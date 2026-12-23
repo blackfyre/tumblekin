@@ -6,7 +6,7 @@
 
 use crate::library::{Asset, Library, Place, SCALE, Sprite};
 use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
-use sim::{Facing, Material, Simulation, State, TICKS_PER_SECOND, Vector, Walker};
+use sim::{BrokenCrate, Facing, Material, Simulation, State, TICKS_PER_SECOND, Vector, Walker};
 use std::f32::consts::TAU;
 
 /// Cells around a change whose edges can look different. The strips reach 8 cells.
@@ -29,6 +29,18 @@ pub struct Ghost {
     pub fade: u32,
 }
 
+/// Ticks for which the pieces of a broken crate fly, and those after which they fade.
+pub const PIECES: u32 = 45;
+const PIECES_WHOLE: u32 = 20;
+
+/// A crate that has just broken.
+#[derive(Clone, Debug)]
+pub struct Pieces {
+    pub of: BrokenCrate,
+    /// Tick at which it broke.
+    pub since: u32,
+}
+
 /// What the picture shows.
 pub struct View<'a> {
     pub sim: &'a Simulation,
@@ -40,6 +52,7 @@ pub struct View<'a> {
     /// For each piece of scenery, whether the ground that carried it is gone.
     pub fallen: &'a [bool],
     pub ghosts: &'a [Ghost],
+    pub pieces: &'a [Pieces],
 }
 
 /// What the part of the picture that rarely changes depends on.
@@ -115,7 +128,7 @@ impl Painter {
         for item in sim.crates() {
             let (art, pose) = (crate_art(library, item.density), sim.crate_pose(item));
             let (at, angle) = (pose.translation, pose.rotation.angle());
-            pen.turned(&art.frames[0], at, angle, false);
+            pen.turned(&art.frames[0], at, angle, false, 0.0);
         }
         if let Some(catapult) = sim.catapult() {
             let raised = sim.catapult_angle();
@@ -134,6 +147,9 @@ impl Painter {
             let frame = &art.frames[once(art, age)];
             let faded = age.saturating_sub(length(art)) as f32 / ghost.fade.max(1) as f32;
             pen.faded(frame, ghost.at, ghost.mirror, faded);
+        }
+        for pieces in view.pieces {
+            draw_pieces(pen, library, pieces, sim.tick());
         }
         draw_scenery(pen, library, view, true);
     }
@@ -246,7 +262,7 @@ impl Painter {
                 height,
             };
             self.crate_areas
-                .push(pen.turned(&art.frames[0], at, angle, false));
+                .push(pen.turned(&art.frames[0], at, angle, false, 0.0));
         }
         let (positions, velocities) = (sim.liquid().positions(), sim.liquid().velocities());
         let drops: Vec<Particle> = positions
@@ -343,8 +359,16 @@ impl Pen<'_> {
         }
     }
 
-    /// Turns the sprite about its pivot, anticlockwise. Returns the area that it can cover.
-    fn turned(&mut self, sprite: &Sprite, at: Vector, angle: f32, mirror: bool) -> [i32; 4] {
+    /// Turns the sprite about its pivot, anticlockwise, and leaves out a share of the pixels.
+    /// Returns the area that it can cover.
+    fn turned(
+        &mut self,
+        sprite: &Sprite,
+        at: Vector,
+        angle: f32,
+        mirror: bool,
+        share: f32,
+    ) -> [i32; 4] {
         let [x, y] = self.place(at);
         let (art, pivot) = (&sprite.art, sprite.pivot);
         let angle = (angle / TAU * ANGLES).round() / ANGLES * TAU;
@@ -359,7 +383,7 @@ impl Pen<'_> {
                 let down = sin * dx + cos * dy;
                 let column = across.floor() as i32 + pivot[0];
                 let n = art.get(column, down.floor() as i32 + pivot[1]);
-                if n != 0 {
+                if n != 0 && (share == 0.0 || dither(x + i, y + j) > share) {
                     self.to.set(x + i, y + j, n);
                 }
             }
@@ -407,6 +431,34 @@ fn crate_art(library: &Library, density: f32) -> &Asset {
     })
 }
 
+/// The four quarters of a crate's own picture, which fly apart, turn and fade.
+fn draw_pieces(pen: &mut Pen, library: &Library, pieces: &Pieces, tick: u32) {
+    let whole = &crate_art(library, pieces.of.density).frames[0];
+    let age = tick.saturating_sub(pieces.since);
+    let faded = age.saturating_sub(PIECES_WHOLE) as f32 / (PIECES - PIECES_WHOLE) as f32;
+    let (w, h) = (whole.art.w / 2, whole.art.h / 2);
+    let t = age as f32;
+    for (column, row) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+        let corner = [(column * w) as i32, (row * h) as i32];
+        let piece = Sprite {
+            art: whole.art.crop(corner[0], corner[1], w, h),
+            pivot: [w as i32 / 2, h as i32 / 2],
+        };
+        let side = if column == 0 { -1.0 } else { 1.0 };
+        let up = if row == 0 { 1.0 } else { -1.0 };
+        let half = SCALE as f32 * 2.0;
+        let start = Vector::new(side * w as f32, up * h as f32) / half;
+        // Cells for each tick, and the simulation's gravity.
+        let flight = Vector::new(
+            side * (0.45 + 0.1 * row as f32) * t,
+            (0.95 - 0.25 * row as f32) * t - 0.0218 * t * t,
+        );
+        let at = pieces.of.pose.transform_point(start) + flight;
+        let angle = pieces.of.pose.rotation.angle() - side * 0.12 * t;
+        pen.turned(&piece, at, angle, false, faded);
+    }
+}
+
 /// The frame that a value of the simulation picks.
 fn driven(art: &Asset, angle: f32, tension: f32) -> usize {
     match art.value.as_deref() {
@@ -450,7 +502,7 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Recover { .. } => pen.sprite(&art.frames[once(art, age)], walker.feet, mirror),
         State::Body { .. } if name == "walker.thrown" => {
             let frame = &art.frames[looped(art, age)];
-            pen.turned(frame, pose.translation, pose.rotation.angle(), mirror);
+            pen.turned(frame, pose.translation, pose.rotation.angle(), mirror, 0.0);
         }
         // In water a walker stays upright, whatever its body does.
         State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),

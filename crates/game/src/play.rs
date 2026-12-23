@@ -5,7 +5,7 @@
 
 use crate::camera::Camera;
 use crate::library::{Library, SCALE};
-use crate::painter::{Ghost, Painter, Pen, View, length};
+use crate::painter::{Ghost, PIECES, Painter, Pen, Pieces, View, length};
 use crate::replay_file;
 use crate::scenery::Scenery;
 use crate::strip::{self, Button, Look, Sign, Strip};
@@ -102,6 +102,7 @@ pub struct Game {
     waiting: Vec<Action>,
     held: bool,
     ghosts: Vec<Ghost>,
+    pieces: Vec<Pieces>,
 
     pub camera: Camera,
     /// The selected tool.
@@ -139,6 +140,7 @@ impl Game {
             waiting: vec![],
             held: false,
             ghosts: vec![],
+            pieces: vec![],
             camera,
             tool: None,
             crate_kind: CrateKind::Light,
@@ -456,8 +458,14 @@ impl Game {
         self.recording.note(&actions);
         self.scenery.update(self.sim.terrain());
         self.keep_ghosts(&report, &before);
-        if let Some(place) = report.broken.last() {
-            self.refuse("The catapult's arm broke a crate.", Some(*place));
+        let now = self.sim.tick();
+        self.pieces.retain(|pieces| now < pieces.since + PIECES);
+        self.pieces.extend(report.broken.iter().map(|of| Pieces {
+            of: *of,
+            since: now,
+        }));
+        if !report.broken.is_empty() {
+            self.say(Sign::None, "The catapult's arm broke a crate.");
         }
         if let Some((i, refusal)) = report.refused.last() {
             self.explain(actions[*i], *refusal);
@@ -526,6 +534,7 @@ impl Game {
         self.run += 1;
         self.waiting.clear();
         self.ghosts.clear();
+        self.pieces.clear();
         self.chosen = None;
         self.pacer = Pacer::default();
     }
@@ -674,6 +683,7 @@ impl Game {
                 scenery: &self.scenery.places,
                 fallen: &self.scenery.fallen,
                 ghosts: &self.ghosts,
+                pieces: &self.pieces,
             },
         );
         self.paint_signs(to);

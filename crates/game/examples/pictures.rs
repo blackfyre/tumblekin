@@ -7,7 +7,7 @@ use draw::Image;
 use game::library::Library;
 use game::play::{Command, Game, Held};
 use game::strip::Button;
-use sim::{Level, State};
+use sim::{Level, Material, State, Vector};
 use std::path::{Path, PathBuf};
 
 const SIZE: [usize; 2] = [1720, 720];
@@ -88,6 +88,72 @@ fn main() {
     shoot(&mut game, "09-paused");
     game.command(Command::Help);
     shoot(&mut game, "10-help");
+    broken_crate(&folder);
+    for (name, level) in [("12-landing", landing()), ("13-water", water())] {
+        loss(&folder, name, level);
+    }
+}
+
+fn start(folder: &Path, level: Level) -> Game {
+    let library = Library::find().unwrap_or_else(|e| panic!("{e}"));
+    let mut game = Game::new(library, level, folder.join("replays"));
+    game.camera.fit([3440, 1440]);
+    game.set_cycling(false);
+    game
+}
+
+/// A crate that falls below the raised arm of the sandbox, and stops it.
+fn broken_crate(folder: &Path) {
+    let mut game = start(folder, Level::sandbox());
+    game.command(Command::Press(Button::Crate));
+    place(&mut game, [932, 224]);
+    game.camera.at = [100, 200];
+    game.point(None);
+    run(&mut game, 10);
+    game.command(Command::Press(Button::Fire));
+    let crates = game.sim().crates().len();
+    until(&mut game, 1000, |g| g.sim().crates().len() < crates);
+    for age in [0, 10, 20, 32] {
+        shoot(&mut game, folder, &format!("11-broken-crate-{age:02}"));
+        run(&mut game, if age == 20 { 12 } else { 10 });
+    }
+}
+
+fn landing() -> Level {
+    let mut level = Level::empty("landing", 1024, 512);
+    level.ground = vec![(0..1024, 0..64, Material::Earth)];
+    level.walkers = vec![Vector::new(200.0, 280.0)];
+    level
+}
+
+/// A ceiling below the surface keeps a walker under water.
+fn water() -> Level {
+    let mut level = Level::empty("water", 1024, 512);
+    let rock = Material::Rock;
+    level.ground = vec![
+        (0..1024, 0..64, Material::Earth),
+        (150..158, 64..160, rock),
+        (250..258, 64..160, rock),
+        (172..236, 90..100, rock),
+    ];
+    level.liquid = sim::lattice(Vector::new(158.0, 64.0), 46, 40);
+    let free = |p: &Vector| !((171.0..237.0).contains(&p.x) && (89.0..101.0).contains(&p.y));
+    level.liquid.retain(free);
+    level.walkers = vec![Vector::new(200.0, 79.0)];
+    level
+}
+
+/// The end of a walker: its first and last frames, and the fade.
+fn loss(folder: &Path, name: &str, level: Level) {
+    let mut game = start(folder, level);
+    game.camera.at = [0, 352];
+    until(&mut game, 900, |g| g.sim().lost() == 1);
+    let mut age = 0;
+    for next in [10, 40, 74, 82, 90, 98, 105] {
+        run(&mut game, next - age);
+        age = next;
+        shoot(&mut game, folder, &format!("{name}-{age:03}"));
+    }
 }
 
 fn run(game: &mut Game, ticks: u32) {

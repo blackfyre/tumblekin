@@ -21,7 +21,7 @@ The resting arm SHALL carry walkers that come onto it. It SHALL NOT stop walkers
 - **THEN** it gets up and walks out, and the catapult becomes ready again
 
 ### Requirement: The catapult always winds itself again
-After every shot the arm SHALL come back to rest, and the catapult SHALL become ready. When the returning arm comes down by less than 0.01 radians in 60 ticks, a crate below it that it touches SHALL break: the crate leaves the level, and the game tells the player. When liquid carries the arm, the winch SHALL pull harder. It SHALL NOT pull harder while a walker lies in the way, because the walker crawls out by itself.
+After every shot the arm SHALL come back to rest, and the catapult SHALL become ready. When the returning arm comes down by less than 0.01 radians in 60 ticks, a crate below it that it touches SHALL break: the crate leaves the level, and the game shows its pieces and a message. When liquid carries the arm, the winch SHALL pull harder. It SHALL NOT pull harder while a walker lies in the way, because the walker crawls out by itself.
 
 #### Scenario: Crate that falls below the arm
 - **WHEN** a crate is placed above the resting arm, and the catapult fires before it lands

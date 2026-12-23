@@ -570,6 +570,25 @@ fn hatch_and_broken_crates_are_told() {
         }
     }
     assert_eq!(game.message(), Some("The catapult's arm broke a crate."));
+    // Its pieces fly apart, fade and are gone.
+    let mut wide = vec![];
+    while let [pieces] = &game.pieces[..] {
+        let at = game.camera.pixel(pieces.of.pose.translation);
+        let [x, y] = [0, 1].map(|i| at[i] - game.camera.at[i]);
+        let with = picture(&mut game).crop(x - 80, y - 80, 160, 160);
+        let pieces = std::mem::take(&mut game.pieces);
+        let without = picture(&mut game).crop(x - 80, y - 80, 160, 160);
+        game.pieces = pieces;
+        let differs = |i: &usize| with.px[*i] != without.px[*i];
+        let columns: Vec<usize> = (0..160 * 160).filter(differs).map(|i| i % 160).collect();
+        let span = columns.iter().max().zip(columns.iter().min());
+        wide.push((columns.len(), span.map_or(0, |(most, least)| most - least)));
+        run(&mut game, 1);
+    }
+    assert_eq!(wide.len(), PIECES as usize);
+    assert!(wide[0].0 > 300, "{wide:?}");
+    assert!(wide[20].1 > wide[0].1 + 20, "{wide:?}");
+    assert!(wide[44].0 < wide[20].0 / 4, "{wide:?}");
 }
 
 // ── Replays ─────────────────────────────────────────────────────────────
@@ -816,6 +835,7 @@ fn loss_ends(level: &Level, asset: &str, most: u32) {
                 scenery: &[],
                 fallen: &[],
                 ghosts,
+                pieces: &[],
             };
             game.painter.paint(to, &game.library, &view);
         }
