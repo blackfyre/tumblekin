@@ -59,6 +59,16 @@ The game remembers whether the last input came from the mouse, the keyboard or a
 
 Bevy's feature `bevy_gilrs` is preferred to a second gamepad library, because Bevy already wraps it and the version comes with the pinned Bevy. It is justified under ADR 0044 (Accepted): reading gamepads and their button maps needs deep knowledge of many devices. The lockfile and the 7-day release age follow ADR 0061 (Proposed, adopted here as a project choice).
 
+### Note: the menu
+
+`add-game-menu` is built before this change (decision 65). Whoever carries this change adds the following to its specification before building:
+
+- **On a page of the menu:** D-pad or left stick moves and changes values, the bottom button chooses, the right button goes back. Triggers, shoulders and the other buttons do nothing.
+- **In the level:** the right button is Escape. It opens the menu when nothing is left to close, stop or put away.
+- **"Deliberate commands":** starting again, opening a replay and quitting need no pair of buttons in the menu, because opening the menu is already the first step.
+- **Sound:** V and B have no button. The options page covers both.
+- **Texts:** the menu names no keys of the keyboard while a gamepad gave the last input.
+
 ## Risks / Trade-offs
 
 - **Many commands, few buttons.** Four pairs with Select have to be learnt. The help page shows them, and none is needed in the middle of play.

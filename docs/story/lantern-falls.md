@@ -42,7 +42,7 @@ The arc: they set out, find signs, miss the toymaker by one window, meet the wat
 | 9 | One Door Behind | Somebody went through a moment ago. It smells of tea. | They reach the round door, just too late |
 
 - Five texts for nine levels. The longest has 56 characters.
-- No text mentions a rule. Whether the levels suit these places is the game designer's decision, and names can move.
+- No text mentions a rule. Whether the levels suit these places is the level designer's decision, and names can move.
 - The game designer attached two conditions to names: level 8 has no time limit, because its name suggests one. In level 7 floating across fails, and the current is not the solution.
 - The sandbox level is a place to practise. It has no story and needs no name from this list.
 

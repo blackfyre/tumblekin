@@ -52,3 +52,4 @@ Return what changed, the check results, the hash and tick cost results where the
 - The checks in `AGENTS.md` pass.
 - Repeatability holds across separate processes and thread counts, if you touched simulation state.
 - The tick cost is measured against its limit, if you touched a hot path.
+- New measurements are in the results document of their subject, such as `docs/sandbox-results.md`, with the command, the machine and the date. `docs/dependency-inventory.md` lists every direct dependency that you changed, and `docs/assumptions.md` still holds.

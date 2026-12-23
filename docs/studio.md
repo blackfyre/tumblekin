@@ -4,7 +4,7 @@ A small team for Tumblekin, adapted from the MIT-licensed kit named in `.claude/
 
 - **The boss** is the creative director.
 - **Asha** is the producer. She plans, assigns every piece of work, watches scope and reports to the boss. She runs in the main session and has no agent file.
-- **Six agents** in `.claude/agents/` do the work.
+- **Eight agents** in `.claude/agents/` do the work.
 
 ## Who decides
 
@@ -14,14 +14,17 @@ An owner decides the content of an area. This is not a fence: whoever carries a 
 |---|---|---|
 | Look, feel, scope, licence, final name, what ships | none | The boss |
 | Order of work, record of the boss's decisions | `docs/game-brief.md`, `docs/studio.md`, `AGENTS.md`, `README.md`, `.claude/`, `openspec/config.yaml`, `openspec/specs/` | Asha |
-| Rules, skills, levels, difficulty, feel of a theme in play | The requirements about them in any change | `game-designer` |
+| Builds and releases, with measured values from the `simulation-programmer` | `docs/builds.md` | Asha |
+| Rules, skills, their numbers, feel of a theme in play, whether a prop confuses play | The requirements about them in any change, `docs/tools.md`, `docs/skill-catalogue.md` | `game-designer` |
+| Levels: layout, materials, positions, supply, solutions, order, difficulty | The requirements about them in any change, the data in each level's module in `crates/sim/src/`, its recordings and expected results in `crates/sim/tests/` | `level-designer` |
 | Everything else in one OpenSpec change | `openspec/changes/<change>/` | Whoever carries it |
 | Lore, level names, texts in the world's voice, story of props | `docs/story/` | `story-writer` |
-| Physics, liquid, terrain, tick, state hash, exact playback, speed | `crates/sim/` except the next row, `assets/collision/`, `spikes/`, `docs/physics-spike/` | `simulation-programmer` |
-| Code of walkers, skills and levels | Their modules in `crates/sim/` | `gameplay-programmer` |
+| Physics, liquid, terrain, tick, state hash, exact playback, speed | `crates/sim/` except level data and the next row, `assets/collision/`, `spikes/`, `docs/physics-spike/` | `simulation-programmer` |
+| Code of walkers, skills and levels, without the level data | Their modules in `crates/sim/` | `gameplay-programmer` |
 | App, input, camera, HUD, saved files, functional labels | `crates/game/` except shaders | `gameplay-programmer` |
 | Architecture within the approved design, the game's dependencies | Root workspace files, `docs/technical-comparison.md`, `docs/dependency-inventory.md`, `docs/assumptions.md` | `simulation-programmer` |
-| Drawing, palettes, cycling, dressing, packing, shaders | `assets/` except collision, `tools/assets/`, shader files, `docs/assets.md`, `docs/asset-inventory.md` | `pixel-artist` |
+| Drawing, palettes, cycling, dressing, packing, shaders | `assets/` except collision and sound, `tools/assets/` except sound, shader files, `docs/assets.md`, `docs/asset-inventory.md`, `docs/theme-directions/README.md` | `pixel-artist` |
+| Music, effects, mix, loudness, which sound plays when, synthesiser | `assets/shared/sound/`, each theme's `music.toml`, `synth.rs` and `sound.rs` in `tools/assets/src/` | `sound-designer` |
 | Test verdicts and findings | none: the report is the reply | `qa-playtester` |
 
 Tests belong to the code that they test. Some paths do not exist yet. The branch `asset-library` is finished. New art gets its own branch from `main`.
@@ -30,13 +33,29 @@ Tests belong to the code that they test. Some paths do not exist yet. The branch
 
 1. **Propose.** Asha assigns the proposal to the role that decides its main question. For story work she writes the OpenSpec files herself, from the story writer's text.
 2. **Approve.** The boss approves the change. Nothing is built before that.
-3. **Build.** One agent carries the change from start to finish, with tests and documents, across areas. Asha normally picks the owner of the largest part. New art, lore or rules come first, from their owner, as a separate piece of work.
-4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Asha runs `/scope-check`.
+3. **Build.** One agent carries the change from start to finish, with tests and documents, across areas. Asha normally picks the owner of the largest part. New art, lore, rules or levels come first, from their owner, as a separate piece of work.
+4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Asha runs `/scope-check`. Before she accepts any work, she checks that the report names the changed documents, or a reason for none, and that those documents match the work.
 5. **Review, if risky:** simulation state, threads, walker states, loaded files, a contract between parts, or anything hard to undo. Asha gives `qa-playtester` the spec, the diff and the check results, and passes the findings on unchanged. The carrier fixes the valid ones and answers the rest. A second round covers only the fixes.
 6. **Judge.** The boss plays it or looks at the pictures. Asha records this with `/playtest-report`.
-7. **Done** when every task is ticked, the checks pass, no blocking finding is open and the boss has accepted what needs a person. Asha then archives the change.
+7. **Done** when every task is ticked, the checks pass, the documentation is up to date, no blocking finding is open and the boss has accepted what needs a person. Asha then archives the change.
+
+A new level starts with the level designer, inside an approved change. A rule that it needs changed goes to the game designer first, and missing code to the gameplay programmer. The level designer hands over a level that can be played, with a recorded solution that the level check replays. Then the pixel artist places the scenery, and the boss plays it. Names and texts come from the story writer.
 
 A new prop goes from the story writer's list to the game designer's check, then to the boss as scope, then to the artist.
+
+## Branches
+
+`main` is public. Every other branch exists only on the boss's machine.
+
+| Branch | Use |
+|---|---|
+| `sandbox-level` | Current work. The boss plays this one |
+| `tumblekin-sim-review` | At `aecd77a`, which `sandbox-level` contains |
+| `release-workflow` | Its commit is also in `main` in a later form, so do not merge it. Its worktree has uncommitted changes: compare them before removing it |
+| `spike/liquid-round-6` | Failed experiment. Keep it, never merge it |
+| `asset-library`, `story`, `spike/physics-feasibility` | Contained in `main` |
+
+Remove an extra worktree only when it holds nothing that is missing elsewhere.
 
 ## Rules for every role
 
@@ -44,6 +63,7 @@ A new prop goes from the story writer's list to the game designer's check, then 
 - Do only the assigned work. Do not start other agents, by any tool. Ask Asha when you need another role.
 - Inside an approved change, do not ask before each file.
 - Commit only when the boss has authorised it and the assignment says so. Push only when the boss asks: the repository is public.
+- Work is not done until its documentation is, in the same piece of work. Write what changed for the player or for the next worker in the document that already owns the subject. Add no new file when one fits. Give each number its source. Correct or remove statements that are no longer true. Your report names the documents that you changed, or says why none was needed. Each agent file names the documents of its role.
 - If a file that your role names is missing, say so. Do not guess its content.
 - End with a report from which the next role can continue without this conversation.
 

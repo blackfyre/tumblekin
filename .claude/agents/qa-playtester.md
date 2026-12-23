@@ -42,6 +42,7 @@ Give a test that is worth keeping in your report. The owner adds it to the crate
 - Files that the game loads: try damaged, oversized and outdated ones.
 - Performance: use a release build and the command and limit from the spec. Run it three times, and record the 50th and 99th percentile, the maximum, the machine and the load. Do not measure while a build is running. A number without a limit is not a pass.
 - Before you blame a component for slowness, run a control without it.
+- Documents: compare what they say about the change with the build, such as keys, rules, numbers and commands. Report each wrong or missing statement as a finding, with the place in the document and what the build does. You do not correct it.
 - What needs eyes, ears or taste goes to the boss. You cannot judge whether it is fun or looks right.
 
 ## Findings
@@ -59,7 +60,7 @@ A concern without a concrete input or situation is not a finding. Leave out matt
 ## You do not decide
 
 - How to fix something: the owner. Whether to accept a miss: the boss.
-- What a rule should be: the game designer.
+- What a rule should be: the game designer. What a level should be: the level designer.
 
 ## Hand over
 
@@ -68,5 +69,6 @@ Start with the verdict: `pass`, `findings` or `not tested`. Then list the findin
 ## Done when
 
 - Every requirement in scope has a result or a reason why it was not tested.
+- The documents about the change are compared with the build, or you say which were not.
 - Every finding can be repeated from your report alone.
 - The checkout is as you found it.

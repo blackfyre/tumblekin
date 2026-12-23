@@ -107,6 +107,13 @@ The active side SHALL be shown by the colours of the level, by the pictures of t
 - **WHEN** the player presses the control for changing sides 10 times in one second
 - **THEN** the colours change at most twice in that second
 
+### Requirement: Words of the mode
+In its texts the game SHALL call the light side "Lamp", the dark side "Moon", the meter "Owed", remains "Key", a raised walker "Echo", raise "Wake", burst "Crumble" and wall "Stay". No text SHALL use the word "necromancer" or say that the player is the toymaker.
+
+#### Scenario: Texts of the second mode
+- **WHEN** all texts that the game can show in the second mode are listed
+- **THEN** each of the eight things has its word, and none is called by its working name, "necromancer" or the toymaker
+
 ### Requirement: The strip in the second mode
 In the second mode the tool strip SHALL also hold a button for changing sides and the meter, and SHALL have at most two rows in a picture 960 art pixels wide or wider. The dark skills SHALL take the first three places of the skills. No tool SHALL change its place when the side changes.
 

@@ -95,6 +95,10 @@ Asked about the necromancer mode, whose first proposal kept it outside the story
 
 > One can turn to necromancy due to kindness and a necromancer is never careless. We're keeping the work title. Necromancer mode is to be harmonized with the new tools
 
+Asked to approve the revised rules of the necromancer mode as a first version, its story as the toymaker's second walk, and its place in the order of the work, later on 23 December 2026, the boss answered:
+
+> Approved, we'll tweak when necessary
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -141,10 +145,10 @@ Given on 23 December 2026:
 32. The repository is public on GitHub, with a full README and screenshots. This replaces decision 3.
 33. The licence is MIT.
 34. The OpenSpec change `add-gamepad-controls` is approved with its button layout. It starts when `add-sandbox-level` is complete.
-35. The game gets a necromancer mode, in which the player has two sides. The OpenSpec change `add-necromancer-mode` proposes its rules, which the boss has not approved yet.
+35. The game gets a necromancer mode, in which the player has two sides. The OpenSpec change `add-necromancer-mode` has its rules, which decision 55 approves.
 36. Two other modes are ideas for later and are not planned: gremlin mode, in which each Shiba has a dark twin, and missions with a party of named heroes. They are on a concept board outside the repository.
 37. On the TrimUI Smart Pro, 26 pictures per second are the minimum that has to hold at all times.
-38. The practice level is accepted: "yes, continue". The order of the work is now: finish `add-sandbox-level`, then tools, sound and a round of art for the landscape and the tool strip, then gamepads, then the feasibility test on the TrimUI Smart Pro, then `add-story-presentation`. This replaces decision 30.
+38. The practice level is accepted: "yes, continue". The order of the work is now: finish `add-sandbox-level`, then tools, sound and a round of art for the landscape and the tool strip, then gamepads, then the feasibility test on the TrimUI Smart Pro, then `add-story-presentation`. This replaces decision 30. *Decision 57 adds a step before the last one.*
 39. Only the impact kills a walker, not the fall.
 40. All skills of *Lemmings 2* are catalogued first. Then the boss decides which ones to adopt.
 41. Every code change that reaches `main` is built and published as a release, instead of a build every night: "nightly doesn't suit this repo's traffic".
@@ -155,12 +159,51 @@ Given on 23 December 2026:
 46. The system package `alsa-lib-devel` may be installed on the boss's machine when the game itself gets sound.
 47. The direction of the first sample of the new earth is accepted: calm, bent layers with the stones in groups.
 48. The OpenSpec change `add-skills-and-supply` is approved with its rules, the supply of skills and Clear all.
-49. At 1920 × 1080 the time, replay and sound controls of the tool strip also move beside the message.
+49. At 1920 × 1080 the time, replay and sound controls of the tool strip also move beside the message. *Changed by decision 64: the controls for replays and sound go into the menu. The time controls stay beside the message, with a button for the menu.*
 50. The first sketch of the music and the effects for skill, rescue and loss are accepted: "all fine". An agent composes the rest in the same manner.
 51. Two rules of Swim change after its trial. A swimming walker turns round only when something solid is directly ahead: a current that merely holds it up does not turn it. From the full practice pool, at least 9 of 10 swimmers get out within 30 seconds, instead of all of them.
-52. The necromancer is kind and never careless: "One can turn to necromancy due to kindness and a necromancer is never careless." This rejects the reason for which the first proposal kept the mode outside the story. How the mode enters the story **waits for approval**: `docs/story/necromancer.md` has the proposal.
+52. The necromancer is kind and never careless: "One can turn to necromancy due to kindness and a necromancer is never careless." This rejects the reason for which the first proposal kept the mode outside the story. Decision 56 settles how the mode enters the story.
 53. "Tumblekin" stays as the working title: "We're keeping the work title."
-54. The necromancer mode is fitted to the new tools: "Necromancer mode is to be harmonized with the new tools". The OpenSpec change `add-necromancer-mode` is revised for this and now depends on `add-skills-and-supply`. Its rules and numbers, and its place in the order of the work, **wait for approval**.
+54. The necromancer mode is fitted to the new tools: "Necromancer mode is to be harmonized with the new tools". The OpenSpec change `add-necromancer-mode` is revised for this and now depends on `add-skills-and-supply`. Decisions 55 and 57 approve its rules and its place in the order of the work.
+55. The revised rules of `add-necromancer-mode` are approved as a first version: "Approved, we'll tweak when necessary". Its numbers are tuned by playing.
+56. The story in `docs/story/necromancer.md` is approved: the mode is the toymaker's second walk. Its words are Lamp, Moon, Owed, Key, Echo, Wake, Crumble and Stay. An attentive player may work out on that walk that they are the toymaker. The pictures, such as the key of light, still wait for the boss's judgement. Levels for the second walk are not approved scope.
+57. `add-necromancer-mode` is built after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`. This adds a step to the order in decision 38.
+58. The whole piece of music for Lantern Falls and all eleven effects are accepted as a version that may still be tuned: "Sounds fine for now" (23 December 2026). *Decision 61 puts improved versions in their place.*
+59. The game gets a menu with an options screen: "A game menu with an options screen is in order as well" (23 December 2026). The OpenSpec change `add-game-menu` proposes how. *Approved by decisions 63 to 67.*
+60. Saving and loading belong in the game menu: "Save/load could easily go into the game menu" (23 December 2026). `add-game-menu` proposes saved games as a section that can be accepted alone. *Decision 67 settles when.*
+61. The improved versions of the music and the effects from the audio pass are used, in place of those accepted in decision 58.
+62. Rescues, losses and refusals are always heard first when many effects play.
+63. One menu serves for the start and for Escape.
+64. The buttons for replays and sound move from the tool strip into the menu. Their keys stay. This changes decision 49.
+65. The menu is built right after the sound, before the new tool strip and the gamepads. This refines the order in decision 38.
+66. Changing the keys is left out for now.
+67. Saved games are added only if a trial proves that loading is fast and exact. The menu and the options come first.
+68. Before the first beta, a saved game may work only in the exact version that made it. From the beta on, saved games must load in later versions: "Save games: acceptable for now, but from the beta it's unacceptable" (23 December 2026).
+69. Round 1 of `refine-lantern-falls-art` is judged. The boss answered "1, 2, 3: yes" (23 December 2026) to three questions: (1) accept the new earth; (2) the bottomless gap gets its own look, with no grass along its far edge and faint, still mist at the bottom, only where a fall is deadly; (3) wooden crates get slightly lighter edges, so that their outline holds by moonlight. The packed queue stays as it is. *The gap of the practice level has a floor, but its fall is deadly, so it has the look of (2).*
+70. The TrimUI Smart Pro version and the necromancer mode belong to the beta: "Trimui smart pro and necromancer mode is in the beta scope" (23 December 2026). The boss said this about the producer's draft below, which had put both after the beta.
+71. Every agent is responsible for documentation: "Let's add a responsibility for each agent! They should always make sure that documentation happens!" (23 December 2026). The rule is in `docs/studio.md`, and each file in `.claude/agents/` names the documents of its role.
+72. Round 2 of `refine-lantern-falls-art` is judged. Asked whether the calmer cliff and waterfalls and the discreet third layer are right, the boss answered "Yes" (23 December 2026). The third layer is a few near trees that move at 70% of the level's speed sideways when the player scrolls. The boss had asked for it: "A very discrete parallax effect on the background could be interesting".
+73. Swimmers do not push water aside. The specification `liquid-dynamics` gets an exception for them, in `add-skills-and-supply`.
+74. The studio gets a level designer, who starts with the trial level for Swim, `trial-swim`.
+75. The work of 23 December 2026 is committed and pushed, which also publishes a release. This covers that day's work only.
+
+**What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
+
+- a first set of levels with a beginning, an end and a win screen;
+- all ten skills, with limited numbers in the main levels;
+- sound, menu, options and gamepads work;
+- saved games survive updates (this one is also decision 68);
+- it runs on Linux and on real Windows, at a speed that the boss accepts;
+- three newcomers finish the first levels without help;
+- a crash leaves a file that a player can send.
+
+The full story stays after the beta in this draft.
+
+Decisions 73 to 75 answer three questions of the producer on 23 December 2026: "yes to all".
+
+Decisions 61 to 67 answer seven questions of the producer on 23 December 2026: "Yes to all".
+
+Decisions 55 to 57 answer three questions of the producer on the same day: "Approved, we'll tweak when necessary".
 
 Decision 51 answers a question of the producer on the same day: "Yes". Decisions 47 to 49 answer three questions of the producer on the same day: "yes to all three, go ahead". Decisions 42 to 46 answer six questions of the producer: "yes to all, go with your recommendations".
 
@@ -169,7 +212,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the full check of the title, and the rules, the story and the place in the order of the necromancer mode.
+Still open: the full check of the title, the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 

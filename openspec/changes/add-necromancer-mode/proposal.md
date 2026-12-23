@@ -10,7 +10,7 @@ The idea in one sentence: **a loss leaves something that can still help the othe
 
 **Depends on** `add-skills-and-supply`, which must be archived first, and through it on `add-sandbox-level`. This change uses the ten skills, tiring, supply, Clear all and the two rows of the tool strip as they are defined there. It changes none of them.
 
-**Status:** waits for the boss's approval. Decided are only that the mode is built, that the player has two sides, that the necromancer is kind and never careless, and that the mode fits the new tools. Every rule and number below is a **proposal**.
+**Status:** approved by the boss on 23 December 2026, "Approved, we'll tweak when necessary" (decisions 55 to 57 in `docs/game-brief.md`). The rules are a first version, and their numbers are tuned by playing. Not started. The pictures still wait for the boss's judgement.
 
 ## What Changes
 
@@ -22,7 +22,7 @@ The idea in one sentence: **a loss leaves something that can still help the othe
 - Before a dark skill is used, the game shows what it will do and what it adds to the meter.
 - Dusk and moonlight show which side is active, together with signs that do not need colour.
 
-Out of scope: story levels, puzzle levels made for this mode, a goal or a score, menus, sound, the mode in trial levels, walkers with two sides of their own, a party of heroes, dice, and gamepad controls, which `add-gamepad-controls` brings.
+Out of scope: levels for the second walk, which the boss has not approved, other story levels, puzzle levels made for this mode, a goal or a score, menus, sound, the mode in trial levels, walkers with two sides of their own, a party of heroes, dice, and gamepad controls, which `add-gamepad-controls` brings.
 
 ## Capabilities
 
@@ -40,13 +40,17 @@ None. In the first mode every requirement of `add-sandbox-level` and `add-skills
 - `crates/sim`: remains, raised walkers, three skills, the two sides and the meter. All of them are part of the state hash and of replays.
 - `crates/game`: the second mode, the changed skill buttons, a button for the side, the meter, the preview, the colours that follow the side, the help page and messages.
 - `assets/`: pictures of a raised walker, of remains, of the three skills, of the button for the side and of the meter. They need the boss's judgement, like all new art.
-- `docs/story/necromancer.md`: the story writer's proposal for the story and the words.
+- `docs/story/necromancer.md`: the approved story and words.
 - `docs/tools.md`: sheets for the three dark skills, when they are built.
 - No new dependency.
 
-## Decisions for the boss
+## Decisions by the boss
 
-1. **The rules and numbers in `design.md`.** Recommended: approve them as first values, to be tuned by playing.
-2. **What a raised walker does at the exit.** Recommended: it walks past. The alternative is that it gives its turn back there and takes 20 off the meter, still without counting as rescued. See "Only the living count" in `design.md`.
-3. **The story and the words**, as `docs/story/necromancer.md` proposes them. Recommended: the second walk.
-4. **The place in the order of the work.** Recommended: after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`, so that a second mode does not delay the test that may still change limits.
+Given on 23 December 2026:
+
+1. **The rules and numbers in `design.md`** are the first version, to be tuned by playing.
+2. **A raised walker walks past the exit**, as those rules say. The alternative in "Only the living count" in `design.md` is kept for a playtest and is not approved.
+3. **The story and the words** are those of `docs/story/necromancer.md`: the second walk.
+4. **The place in the order of the work** is after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`, so that a second mode does not delay the test that may still change limits.
+
+Still open: the pictures, which the boss judges in task 1.2.

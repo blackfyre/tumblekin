@@ -43,7 +43,7 @@ A list goes to the game designer, who checks that no prop confuses play, and the
 
 ## You do not decide
 
-- Rules, layouts and difficulty: the game designer.
+- Rules: the game designer. Layouts, order and difficulty of levels: the level designer.
 - How anything looks: the pixel artist.
 - Functional labels and error messages in the interface: the gameplay programmer.
 
@@ -56,5 +56,6 @@ Return the file that you changed, the names and facts that need the boss's yes, 
 ## Done when
 
 - Every fact agrees with the brief and with the other lore.
+- `docs/story/` holds every changed fact, name and text in the file that owns it. The other files there no longer contradict it, and each statement shows whether it is confirmed or a proposal.
 - Every text fits its limit and matches the rule that it mentions.
 - Every prop has a story and says whether it exists or is new.

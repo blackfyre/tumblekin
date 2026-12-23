@@ -19,26 +19,30 @@ The physics spike is finished. The boss accepted it with limits on 23 December 2
 The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. The boss asked on 23 December 2026 for a release of each code change that reaches `main`, in place of the nightly build. `.github/workflows/release.yml` publishes it as a pre-release, so a push to `main` can publish. No CI runs all checks for each commit: see `docs/builds.md`. OpenSpec changes:
 
 - `prove-physics-feasibility`: archived on 23 December 2026. Its specifications in `openspec/specs/` state the accepted limits.
-- `add-sandbox-level`: the boss approved the start on 23 December 2026, and accepted the practice level on the same day: "yes, continue". Only the impact kills a walker, not the fall. Its tasks show what is built and what is open, and `docs/sandbox-results.md` has the playtest.
-- `add-asset-library`: archived on 23 December 2026. It is built for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026. Its scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game, so `add-sandbox-level` verifies them.
+- `add-sandbox-level`: archived on 23 December 2026. The boss accepted the practice level on that day: "yes, continue". Only the impact kills a walker, not the fall. Tick cost and repeatability pass. The display misses F3 again, and has to be measured again after the next COSMIC or Mesa update. `docs/sandbox-results.md` has the playtests, the measurements and what the boss has not judged yet.
+- `add-asset-library`: archived on 23 December 2026. It is built for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026. Its scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game, so `add-sandbox-level` covered them.
 - `add-lantern-falls-props`: archived on 23 December 2026. The boss accepted the four props on that day. Its rules for where props stand apply to story levels, which no change adds yet.
-- `add-gamepad-controls`: the boss approved it on 23 December 2026. It has not started. It needs `add-sandbox-level` first.
-- `add-necromancer-mode`: proposed on 23 December 2026 at the boss's request. Its revised rules and its place in the build order wait for the boss's approval. It needs `add-sandbox-level` and `add-skills-and-supply` first.
-- `add-sound`: the boss approved it on 23 December 2026. The boss accepted its sketch on the same day.
-- `refine-lantern-falls-art`: the boss approved it on 23 December 2026. It needs `add-sandbox-level` first.
-- `add-skills-and-supply`: the boss approved it on 23 December 2026. It adds seven skills, tiring in water, a supply of skills and Clear all. It needs `add-sandbox-level` first.
+- `add-gamepad-controls`: the boss approved it on 23 December 2026. It has not started. It comes after step 3 of the build order below.
+- `add-necromancer-mode`: proposed on 23 December 2026 at the boss's request. The boss approved its revised rules as a first version, its story and its place in the build order on the same day. It has not started. Its pictures still wait for the boss's judgement, and levels for it are not approved scope. It needs `add-skills-and-supply` first.
+- `add-sound`: the boss approved it on 23 December 2026. On the same day the boss accepted its sketch, and then the whole piece and all eleven effects as a version that may still be tuned. The improved versions from the audio pass are used, and rescues, losses and refusals are heard first (decisions 61 and 62). Sound gets keys but no buttons on the tool strip. The playback, the keys V and B and `--mute` are in the project. Still open: the check by ear, the cost of the sound thread, the check that every event can also be seen, and the boss's judgement after playing.
+- `refine-lantern-falls-art`: the boss approved it on 23 December 2026, and accepted round 1, the ground, and round 2, the background with a third layer, on the same day (decisions 69 and 72). Round 3, the tool strip, is open.
+- `add-skills-and-supply`: the boss approved it on 23 December 2026. It adds seven skills, tiring in water, a supply of skills and Clear all. Swim and tiring are built, with their pictures. Swimmers do not push water aside (decision 73); two tests for that are missing. `trial-swim` is next, then the supply, Clear all, the strip and the other six skills.
 - `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It is the last step of the build order below.
+- `add-game-menu`: the boss approved it on 23 December 2026 (decisions 63 to 67). The menu for the start and for Escape and its options are built, and the buttons for replays are off the tool strip. Still open: a look at the pages by someone who did not build them, the boss's judgement, and saved games. Saved games are added only if a trial proves that loading is fast and exact. Do not archive it before `add-sound`.
 
-Build order, as the boss set it on 23 December 2026 (decision 38 in `docs/game-brief.md`):
+Build order, as the boss set it on 23 December 2026 (decisions 38, 57 and 65 in `docs/game-brief.md`):
 
 1. `prove-physics-feasibility`: done.
-2. Finish `add-sandbox-level`, the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
-3. `add-skills-and-supply`, `add-sound` and `refine-lantern-falls-art`: tools, sound and a round of art for the landscape and the tool strip.
+2. `add-sandbox-level`, the first playable: done. Levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
+3. Next: `add-sound`, then `add-game-menu` with its menu and options, then the new tool strip of `refine-lantern-falls-art` and `add-skills-and-supply`. The landscape rounds and the skills that do not touch the strip do not have to wait for the menu. The trial for saved games follows the menu and options.
 4. `add-gamepad-controls`: gamepads on the desktop, with a layout that also fits the TrimUI Smart Pro.
-5. A feasibility test on the TrimUI Smart Pro, as a NextUI pak. No change exists yet. 26 pictures per second are the minimum that has to hold at all times.
-6. `add-story-presentation`.
+5. A feasibility test on the TrimUI Smart Pro, as a NextUI pak. No change exists yet. 26 pictures per second are the minimum that has to hold at all times. Only a light scene was measured there. Full load is estimated at about 60 ms per tick, against 16.7 ms for full speed: see `docs/builds.md`, also for the open question.
+6. `add-necromancer-mode`: the second mode of the practice level.
+7. `add-story-presentation`.
 
 The asset library is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It has a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. `docs/theme-directions/` shows how the boss chose them to look.
+
+The beta includes the TrimUI Smart Pro version and the necromancer mode (decision 70). The rest of its content is a draft in `docs/game-brief.md` that the boss did not object to.
 
 Do not plan beyond these changes and this order without the boss's request.
 
@@ -51,7 +55,20 @@ Do not plan beyond these changes and this order without the boss's request.
 
 ## Studio
 
-`docs/studio.md` says who decides what and how work moves from an OpenSpec change to done. The six agent roles are in `.claude/agents/`.
+`docs/studio.md` says who decides what and how work moves from an OpenSpec change to done. The eight agent roles are in `.claude/agents/`. Work is not done until its documentation is: see "Rules for every role" in `docs/studio.md`.
+
+## Start the game
+
+Pack the art first, as `tools/assets/README.md` describes. Then run this in the repository's root:
+
+```sh
+env -u RUSTUP_TOOLCHAIN cargo run --locked --release -p game
+```
+
+## Working on the boss's machine
+
+- Before you update or build in the main folder, check that the game is not running: `pgrep -af release/game`. Work in a separate worktree while the boss plays.
+- Limit heavy runs: `CARGO_BUILD_JOBS=3` (2 while the boss may play), `--test-threads=4`, and `systemd-run --user --scope -p MemoryMax=4G`.
 
 ## Checks
 

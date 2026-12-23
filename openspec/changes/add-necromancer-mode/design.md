@@ -14,7 +14,7 @@ The simulation removes a lost walker at once and reports it, and the game fades 
 
 ## Decisions
 
-All rules and numbers are **proposals**, to be tuned by playing.
+The boss approved these rules and numbers on 23 December 2026 as a first version, to be tuned by playing. What is still a proposal says so.
 
 ### Which side has which skill
 
@@ -34,7 +34,7 @@ What a walker has learnt or is doing goes on when the player changes sides. Endi
 
 ### Remains
 
-| Question | Proposal | Reason |
+| Question | Rule | Reason |
 |---|---|---|
 | Which losses leave remains? | A deadly impact, drowning and tiring | These are the losses that happen at a place in the level |
 | Which do not? | Leaving the level, and Clear all | The first has no place. The second would be the cheapest source: up to 100 at once, on purpose |
@@ -103,10 +103,10 @@ Without this rule the best plan would be to lose everyone on purpose. With it, e
 `docs/story/necromancer.md` gives the same answer from the other side: what walks is an echo, and the Shiba itself sleeps safely until it is fetched. This means:
 
 - **"Only the living count" is no longer a penalty but simply true.** An echo is nobody, so it cannot be rescued or lost. "Stopped" does not go down when a walker is raised.
-- **There is nobody to bring home.** Recommended: the exit does not take a raised walker. If it were counted, the player would believe that the lost Shiba is safe because of it.
+- **There is nobody to bring home.** The exit does not take a raised walker. If it were counted, the player would believe that the lost Shiba is safe because of it.
 - **Using one up harms nobody.** That makes burst fit for a kind necromancer.
 
-**The alternative for the boss:** a raised walker that reaches the exit gives its turn back, leaves the level and takes 20 off the meter, as much as raise added. It still does not count as rescued. This rewards care instead of waiting, and nobody gains by raising and returning alone. It needs one sentence changed in the story writer's proposal ("the exit does not take it"). It is the first thing to try if waiting for the meter turns out dull.
+**An alternative, not approved:** a raised walker that reaches the exit gives its turn back, leaves the level and takes 20 off the meter, as much as raise added. It still does not count as rescued. This rewards care instead of waiting, and nobody gains by raising and returning alone. It needs the boss's decision and one sentence changed in the approved story ("the exit does not take it"). It is the first thing to try if waiting for the meter turns out dull.
 
 ### The meter
 
@@ -160,29 +160,29 @@ With a gamepad the shoulder buttons step through the skills of the active side a
 
 ### Starting the mode
 
-F2 starts the practice level again in the other mode, and a start option `--two-sides` starts the game in it. The option was `--necromancer` before. The story writer proposes that the game never uses that word. There are no menus yet. A replay stores the mode with the level.
+F2 starts the practice level again in the other mode, and a start option `--two-sides` starts the game in it. The option was `--necromancer` before. The game never uses that word. There are no menus yet. A replay stores the mode with the level.
 
 ### Pictures
 
-Remains are proposed as the key of the Shiba, made of light and standing in the ground. `docs/story/shiba.md` forbids loose parts and a resting Shiba left behind, because that could be taken for a blocking one. A key of light is small, clear and belongs to nobody else. It comes close to the rule on loose parts, so the boss judges it.
+Remains are the key of the Shiba, made of light and standing in the ground. `docs/story/shiba.md` forbids loose parts and a resting Shiba left behind, because that could be taken for a blocking one. A key of light is small, clear and belongs to nobody else. It comes close to the rule on loose parts, so the boss still judges the picture.
 
 A raised walker needs a different outline, not only different colours, and must look like an echo and not like a hurt Shiba. How is for the pixel artist. It needs every pose that a raised walker can have: walk, stand, fall, thrown, get up, wall and burst.
 
 ### The story
 
-The old reason for keeping the mode out of the story, that a kind toymaker cannot have a dark side, is withdrawn: the boss rejected it (decision 52). `docs/story/necromancer.md` proposes that the mode is the toymaker's second walk, and waits for the boss. The rules here work with or without it, and the practice level has no story either way.
+The old reason for keeping the mode out of the story, that a kind toymaker cannot have a dark side, is withdrawn: the boss rejected it (decision 52). `docs/story/necromancer.md` says that the mode is the toymaker's second walk, which the boss approved (decision 56). The practice level still has no story. Levels for the second walk are not approved scope.
 
-Its words, also proposals:
+Its words, also approved:
 
 | Here | Light side | Dark side | Meter | Remains | Raised walker | Raise | Burst | Wall |
 |---|---|---|---|---|---|---|---|---|
 | **There** | Lamp | Moon | Owed | Key | Echo | Wake | Crumble | Stay |
 
-The specifications keep the working names until the boss decides. The names "Jekyll" and "Hyde" are not used in the game.
+The specifications keep the working names for the rules, and the game shows the words of the second row. The names "Jekyll" and "Hyde" are not used in the game.
 
 **Where rule and story do not fit yet:**
 
-| Rule | Story | Proposed answer |
+| Rule | Story | Answer, still a proposal |
 |---|---|---|
 | While held, "Owed" falls faster than on the light side | Rest pays it back, but the moon side keeps the toymaker at work | The story writer finds a reason, for example that they sit down beside a sleeper |
 | Leaving the level and Clear all leave no remains | Every stopped spring keeps a last turn | The rule stays. The game need not explain it |

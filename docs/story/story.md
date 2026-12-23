@@ -21,7 +21,7 @@
 
 ## A stopped spring
 
-A Shiba that falls too hard or stays under water too long uses up its spring. It settles down and waits. For the player it is a real loss: it is out of the level and counted. In the story it is waiting to be fetched, and it always is. `shiba.md` describes this.
+A Shiba that falls too hard or stays under water too long uses up its spring, except for one last turn that is too little to walk home (see `necromancer.md`). It settles down and waits. For the player it is a real loss: it is out of the level and counted. In the story it is waiting to be fetched, and it always is. `shiba.md` describes this.
 
 ## Proof that the toymaker is well
 
@@ -57,7 +57,7 @@ So the story works without text, as long as the opening and ending pictures exis
 | The trail is a circle | Works out, when the last door opens on the bench |
 | The clock has been wrong for years | Works out: it says four at night and four in the morning |
 | Every stopped Shiba is fetched | Sees, at the end |
-| Who the player is, and why a Shiba obeys when told to dig | Never learns |
+| Who the player is, and why a Shiba obeys when told to dig | Never learns, with one exception: on the second walk an attentive player may work out that they are the toymaker (see `necromancer.md`) |
 | The toymaker's name, age and face | Never learns |
 | Who made the doors | Never learns |
 

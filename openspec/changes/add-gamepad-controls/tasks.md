@@ -2,6 +2,8 @@
 
 The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is complete.
 
+Add the points under "Note: the menu" in `design.md` to the specification first.
+
 ## 1. Mapping
 
 - [ ] 1.1 Add the module that turns a plain description of a gamepad into commands and directions, with the layout of the design; verify with a test that every `Command` and every button of the strip can be reached, and with tests for every scenario of "Deliberate commands"

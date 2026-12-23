@@ -52,4 +52,4 @@ Two moments, which must look different:
 
 - The word is **Stopped**. It stands beside a crescent moon, the symbol of this count. It is true for a spring, clear, gentle and easy to translate.
 - The rule and the count do not change: the walker dies under the rules, and is counted as lost. Names inside the code and the files, such as `lost`, stay.
-- `add-sandbox-level` says how the tool strip shows it.
+- `openspec/specs/level-view/` says how the tool strip shows it.

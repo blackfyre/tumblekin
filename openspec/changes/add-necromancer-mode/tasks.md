@@ -1,11 +1,11 @@
 # Tasks
 
-This change waits for the boss's approval. Do not start before `add-skills-and-supply` is archived.
+The boss approved this change on 23 December 2026. Do not start before `add-skills-and-supply` is archived and the feasibility test on the TrimUI Smart Pro is done. `add-story-presentation` comes after it.
 
 ## 1. Look and words first
 
 - [ ] 1.1 Draw one raised walker walking, the remains, the button for the side and the meter, in both colourways; verify with a picture of 20 raised among 80 living walkers at real size, in colour and in grey
-- [ ] 1.2 (boss) Judge these pictures, the tone and the words of `docs/story/necromancer.md`; verify that the answer and its date are recorded
+- [ ] 1.2 (boss) Judge these pictures and their tone, among them the key of light and dusk read as lamplight. The words are approved; verify that the answer and its date are recorded
 - [ ] 1.3 Get the messages from the story writer; verify that each fits its place in the strip in the shared typeface
 
 ## 2. Simulation
@@ -21,7 +21,7 @@ This change waits for the boss's approval. Do not start before `add-skills-and-s
 
 - [ ] 3.1 Start the mode with F2 and `--two-sides`; verify with tests for every scenario of "A second mode"
 - [ ] 3.2 Lay out the strip for this mode; verify with tests for every scenario of "The strip in the second mode"
-- [ ] 3.3 Show the side, the skills, the meter, the preview and refusals; verify with tests for every scenario of "The side is visible" and "Seen before it is used", and with a screenshot of each side at 1920 × 1080 and 3440 × 1440, in colour and in grey
+- [ ] 3.3 Show the side, the skills, the meter, the preview and refusals; verify with tests for every scenario of "The side is visible", "Words of the mode" and "Seen before it is used", and with a screenshot of each side at 1920 × 1080 and 3440 × 1440, in colour and in grey
 - [ ] 3.4 Describe the mode on the help page, in `README.md` and with sheets in `docs/tools.md`; verify that every key of the mode is named and that each number agrees with its constant
 - [ ] 3.5 Hand the sentence on stepping in `design.md` to whoever carries `add-gamepad-controls`; verify that its specification has it, or that the producer has recorded why not
 

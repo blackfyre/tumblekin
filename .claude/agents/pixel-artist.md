@@ -53,5 +53,6 @@ Return the changed assets, the results of `build` and `check`, and the paths of 
 ## Done when
 
 - The asset tool's `build`, `check` and `preview` pass, and you have looked at the previews.
-- The inventory and the records list every changed asset.
+- `docs/asset-inventory.md` and the records list every changed asset, and `build` has written `docs/assets.md` again. Never edit that file by hand.
+- `assets/README.md` and `tools/assets/README.md` match the art and the tool, and `docs/theme-directions/README.md` says what still holds for each world. A picture in `docs/screenshots/` that no longer shows the game is taken again.
 - For tool or shader code, the checks in `AGENTS.md` also pass.
