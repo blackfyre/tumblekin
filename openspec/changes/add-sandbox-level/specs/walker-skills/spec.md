@@ -29,7 +29,7 @@ A digging walker SHALL remove the ground below it and move down until it breaks 
 - **THEN** it falls through the hole and is a normal walker again
 
 ### Requirement: Bridge
-A bridging walker SHALL build a rising bridge of 12 solid steps in the direction it faces, then continue walking. It SHALL stop early at an obstacle.
+A bridging walker SHALL build a rising bridge of 12 solid steps in the direction it faces, then continue walking. It SHALL stop early at an obstacle, at a blocking walker, and at the place of the resting arm of a catapult. It SHALL NOT lay a step that would shut another walker in: it waits for one that passes, and turns round when one stays there.
 
 #### Scenario: Complete bridge
 - **WHEN** a walker builds without an obstacle
@@ -39,12 +39,24 @@ A bridging walker SHALL build a rising bridge of 12 solid steps in the direction
 - **WHEN** the next step would overlap solid ground
 - **THEN** no further step is added and the walker turns round
 
+#### Scenario: Somebody below the next step
+- **WHEN** a bridging walker works in a crowd of 30, or before a walker that blocks
+- **THEN** no walker is shut in by a step or becomes a physics body because of it
+
+#### Scenario: Bridge on the catapult
+- **WHEN** a walker on the catapult's arm is told to bridge
+- **THEN** no step is built there and the walker turns round
+
 ### Requirement: Block
 A blocking walker SHALL stand still and make other walkers turn round, until the ground below it is removed, a body or liquid moves it, or the player releases it.
 
 #### Scenario: Turns the crowd
-- **WHEN** another walker reaches a blocking walker
+- **WHEN** another walker, walking or bridging, reaches a blocking walker
 - **THEN** the other walker turns round
+
+#### Scenario: Liquid moves it
+- **WHEN** deep liquid reaches a blocking walker
+- **THEN** the liquid carries it like any other walker
 
 #### Scenario: Ground removed
 - **WHEN** the ground below a blocking walker is removed

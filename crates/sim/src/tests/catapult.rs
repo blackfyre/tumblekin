@@ -173,3 +173,145 @@ fn recovery_in_a_crater() {
     let lying = sim.walkers().iter().filter(|w| is_body(w)).count();
     assert_eq!((lying, sim.lost()), (0, 0));
 }
+
+/// "Load does not change the throw" and "Landing below the catapult": a walker alone and a group
+/// of ten, over flat ground and over ground that lies 60 cells lower.
+#[test]
+fn every_load_flies_alike_and_survives() {
+    for (count, low) in [(1, 64), (10, 64), (1, 4), (10, 4)] {
+        let mut level = flat(1024, 512, low);
+        level.ground.push((0..230, 0..64, Earth));
+        level.catapult = Some((200, 72));
+        level.walkers = (0..count)
+            .map(|k| Vector::new(136.0 + 2.4 * k as f32, 74.0))
+            .collect();
+        let mut sim = start(&level);
+        run(&mut sim, 1);
+        act(&mut sim, Action::Fire);
+        let mut landed = vec![None; count];
+        for _ in 0..240 {
+            run(&mut sim, 1);
+            for walker in sim.walkers() {
+                let first = &mut landed[walker.id as usize];
+                if first.is_none() && walker.feet.x > 230.0 && walker.feet.y < low as f32 + 0.5 {
+                    *first = Some(walker.feet.x - 200.0);
+                }
+            }
+        }
+        assert_eq!(sim.lost(), 0, "{count} walkers, ground at {low}");
+        for distance in landed {
+            let distance = distance.expect("a walker did not land");
+            let far = if low == 64 {
+                90.0..=250.0
+            } else {
+                90.0..=300.0
+            };
+            assert!(far.contains(&distance), "{count} walkers: {distance}");
+        }
+    }
+}
+
+/// "Crate below the raised arm": it would stop the arm for good.
+#[test]
+fn no_crate_near_the_moving_arm() {
+    let mut sim = loaded(0);
+    let place = |x, y| Action::Crate {
+        kind: crate::CrateKind::Heavy,
+        x,
+        y,
+    };
+    act(&mut sim, Action::Fire);
+    run(&mut sim, 30);
+    for (x, y) in [(140, 70), (180, 70), (205, 70), (150, 300)] {
+        let refused = step(&mut sim, &[place(x, y)]).refused;
+        assert_eq!(refused, vec![(0, Refusal::NotFree)], "at {x}, {y}");
+    }
+    act(&mut sim, place(210, 70)); // beside the arm's columns
+    run(&mut sim, 200);
+    assert!(sim.catapult().is_some_and(|c| c.is_ready()));
+    act(&mut sim, place(150, 300)); // above the resting arm
+}
+
+/// "Below the arm": a walker that lands under the returning arm gets up and walks out.
+#[test]
+fn walks_out_from_under_the_arm() {
+    for wait in [40, 80, 120, 160] {
+        for x in [140.0, 170.0] {
+            let mut sim = loaded(0);
+            act(&mut sim, Action::Fire);
+            run(&mut sim, wait);
+            sim.add_walker(Vector::new(x, 66.0));
+            sim.throw(0, Vector::ZERO);
+            run(&mut sim, 600);
+            let walker = walker(&sim, 0);
+            assert!(!is_body(walker), "after {wait}, from {x}: {walker:?}");
+            assert!(walker.feet.x > 206.0, "after {wait}, from {x}: {walker:?}");
+            assert!(sim.catapult().is_some_and(|c| c.is_ready()));
+        }
+    }
+}
+
+/// Lays a walker down as a body with its middle here.
+fn lay_down(sim: &mut Simulation, middle: Vector) {
+    sim.throw(0, Vector::ZERO);
+    let State::Body { body, .. } = sim.walkers[0].state else {
+        panic!("not a body");
+    };
+    let lying = Pose::new(middle, std::f32::consts::FRAC_PI_2);
+    sim.world.bodies[body].set_position(lying, true);
+}
+
+/// "Lying across a gap" and "No room to get up".
+#[test]
+fn gets_up_wherever_it_lies() {
+    for width in 4..=8 {
+        for off in [0.0, 0.5, 1.0] {
+            let mut level = flat(256, 256, 100);
+            level
+                .ground
+                .push((100..100 + width, 40..100, crate::Material::Empty));
+            let middle = Vector::new(100.0 + width as f32 / 2.0 + off, 103.0);
+            level.walkers = vec![middle];
+            let mut sim = start(&level);
+            lay_down(&mut sim, middle);
+            run(&mut sim, 200);
+            assert!(!is_body(walker(&sim, 0)), "width {width}, off {off}");
+        }
+    }
+    // A tunnel 8 cells high, open at one end.
+    let mut level = flat(256, 256, 64);
+    level.ground.push((0..10, 64..90, Earth)); // it stays in the level
+    level.ground.push((60..256, 72..90, Earth));
+    level.ground.push((160..256, 64..90, Earth));
+    level.walkers = vec![Vector::new(120.0, 64.0)];
+    let mut sim = start(&level);
+    lay_down(&mut sim, Vector::new(120.0, 67.0));
+    run(&mut sim, 1800);
+    let walker = walker(&sim, 0);
+    assert!(!is_body(walker) && walker.feet.x < 60.0, "{walker:?}");
+}
+
+/// Ten shots onto ground full of shafts leave nobody lying.
+#[test]
+fn shots_onto_shafts() {
+    for shift in [0, 5] {
+        let mut level = flat(1024, 512, 64);
+        level.ground.push((0..1024, 0..8, Rock));
+        for k in 0..40 {
+            let x = 300 + 18 * k + shift;
+            level
+                .ground
+                .push((x..x + 8, 30..64, crate::Material::Empty));
+        }
+        level.catapult = Some((200, 72));
+        level.walkers = (0..10)
+            .map(|k| Vector::new(133.5 + 2.9 * k as f32, 74.0))
+            .collect();
+        let mut sim = start(&level);
+        run(&mut sim, 1);
+        act(&mut sim, Action::Fire);
+        run(&mut sim, 1200);
+        let lying = sim.walkers().iter().filter(|w| is_body(w)).count();
+        assert_eq!(lying, 0, "shift {shift}");
+    }
+}

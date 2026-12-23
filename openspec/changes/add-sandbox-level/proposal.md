@@ -35,7 +35,9 @@ Out of scope: a campaign, progression, scoring, a level editor, pourable sand, g
 
 ### Modified Capabilities
 
-None. This change relies on the four capabilities in `openspec/specs/` that the physics spike added and does not alter them.
+- `launch-mechanics`: every load flies alike, the arm does not stop walkers below it, and a landed walker gets up wherever it lies.
+
+This change relies on the other three capabilities that the physics spike added and does not alter them.
 
 ## Impact
 

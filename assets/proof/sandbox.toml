@@ -7,18 +7,18 @@ tension = 1.0
 angle = 0.0
 counts = [61, 24, 3]
 # Left, top, right and bottom of the liquid at rest.
-pool = [430.0, 324.0, 640.0, 420.0]
+pool = [560.0, 332.0, 640.0, 440.0]
 
 [pour]
-from = [441.0, 283.0]
-speed = 0.55
-to = 324.0
+from = [586.0, 283.0]
+speed = 0.2
+to = 332.0
 
 # Ground at the start of the level.
 [[shape]]
 material = "diggable"
 rough = 5.0
-points = [[-9, 292], [60, 288], [150, 292], [240, 298], [293, 300], [294, 310], [426, 310], [434, 330], [444, 396], [476, 412], [596, 412], [626, 396], [634, 298], [660, 294], [742, 292], [800, 288], [810, 300], [818, 372], [846, 376], [858, 300], [864, 262], [880, 250], [1040, 246], [1040, 520], [-9, 520]]
+points = [[-9, 292], [60, 288], [150, 292], [240, 298], [457, 300], [458, 310], [572, 310], [576, 330], [582, 420], [592, 432], [612, 432], [620, 420], [626, 308], [640, 298], [742, 292], [800, 288], [809, 292], [810, 502], [836, 502], [846, 300], [850, 268], [880, 250], [1040, 250], [1040, 520], [-9, 520]]
 
 [[shape]]
 material = "diggable"
@@ -29,23 +29,11 @@ points = [[-9, 178], [150, 176], [184, 181], [172, 196], [128, 208], [80, 214], 
 [[shape]]
 material = "solid"
 rough = 8.0
-points = [[-9, 474], [200, 468], [420, 456], [640, 452], [760, 470], [1040, 462], [1040, 520], [-9, 520]]
+points = [[-9, 474], [200, 468], [420, 456], [640, 452], [760, 470], [800, 472], [809, 506], [838, 506], [854, 472], [1040, 462], [1040, 520], [-9, 520]]
 
 [[shape]]
 material = "solid"
-points = [[632, 304], [656, 304], [656, 456], [632, 456]]
-
-[[shape]]
-material = "solid"
-points = [[694, 238], [708, 238], [708, 300], [694, 300]]
-
-[[shape]]
-material = "solid"
-points = [[752, 238], [766, 238], [766, 300], [752, 300]]
-
-[[shape]]
-material = "solid"
-points = [[688, 226], [772, 226], [772, 238], [688, 238]]
+points = [[632, 312], [656, 312], [656, 456], [632, 456]]
 
 [[shape]]
 material = "solid"
@@ -103,43 +91,43 @@ at = [986, 251]
 
 [[behind]]
 asset = "liquid.spout"
-at = [441, 283]
+at = [586, 283]
 
 [[behind]]
 asset = "catapult.base"
-at = [366, 310]
+at = [530, 310]
 
 [[behind]]
 asset = "catapult.winding"
-at = [366, 310]
+at = [530, 310]
 
 [[before]]
 asset = "catapult.arm"
-at = [366, 302]
+at = [530, 302]
 
 [[before]]
 asset = "catapult.sling"
-at = [366, 302]
+at = [530, 302]
 
 [[before]]
 asset = "catapult.hinge"
-at = [366, 302]
+at = [530, 302]
 
 [[before]]
 asset = "body.crate-light"
-at = [602, 323]
+at = [612, 326]
 
 [[before]]
 asset = "body.crate-heavy"
-at = [508, 406]
+at = [602, 424]
 
 [[before]]
 asset = "body.crate-heavy"
-at = [672, 286]
+at = [30, 169]
 
 [[before]]
 asset = "body.crate-light"
-at = [672, 274]
+at = [30, 157]
 
 [[walker]]
 state = "fall"
@@ -173,7 +161,7 @@ grounded = true
 
 [[walker]]
 state = "stand"
-at = [304, 300]
+at = [468, 300]
 count = 5
 step = 5.4
 
@@ -192,27 +180,27 @@ grounded = true
 
 [[walker]]
 state = "thrown"
-at = [470, 236]
+at = [600, 236]
 count = 3
 step = 26.0
 
 [[walker]]
 state = "float"
-at = [564, 326]
-count = 3
+at = [584, 334]
+count = 2
 step = 10.0
 
 [[walker]]
 state = "drown"
-at = [532, 352]
+at = [596, 356]
 
 [[walker]]
 state = "lost-in-water"
-at = [575, 378]
+at = [604, 386]
 
 [[walker]]
 state = "recover"
-at = [648, 280]
+at = [664, 280]
 grounded = true
 
 [[walker]]

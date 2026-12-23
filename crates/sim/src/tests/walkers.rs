@@ -82,14 +82,14 @@ fn land(speed: f32, thrown: bool) -> Option<Cause> {
 
 #[test]
 fn survivable_landing() {
-    assert_eq!(land(190.0, false), None);
-    assert_eq!(land(190.0, true), None);
+    assert_eq!(land(240.0, false), None);
+    assert_eq!(land(240.0, true), None);
 }
 
 #[test]
 fn deadly_landing() {
-    assert_eq!(land(210.0, false), Some(Cause::Impact));
-    assert_eq!(land(210.0, true), Some(Cause::Impact));
+    assert_eq!(land(260.0, false), Some(Cause::Impact));
+    assert_eq!(land(260.0, true), Some(Cause::Impact));
 }
 
 /// A walker that liquid rising from both sides has covered.
@@ -117,10 +117,48 @@ fn comes_up_for_air() {
     run(&mut sim, 1);
     assert_eq!(walker(&sim, 0).under, 0);
     sim.liquid = liquid;
-    run(&mut sim, 299);
-    assert_eq!(walker(&sim, 0).under, 299);
-    run(&mut sim, 1);
-    assert_eq!(sim.lost(), 1);
+    // With the old count it would be lost in the next tick.
+    run(&mut sim, 200);
+    assert_eq!(sim.lost(), 0);
+}
+
+/// "Held under a ceiling": the ceiling does not hide the water round the head.
+#[test]
+fn drowns_below_a_ceiling() {
+    for gap in [0.2, 1.0, 3.0] {
+        let mut level = pool_level(16);
+        level.ground.push((90..230, 90..110, Rock));
+        level
+            .liquid
+            .retain(|p| !((89.0..231.0).contains(&p.x) && (89.0..111.0).contains(&p.y)));
+        level.walkers = vec![Vector::new(160.0, 80.0 - gap)];
+        let mut sim = Simulation::new(&level, 0, THREADS);
+        let reports = run(&mut sim, 600);
+        let lost = reports.iter().flat_map(|report| &report.lost);
+        let causes: Vec<Cause> = lost.map(|loss| loss.cause).collect();
+        assert_eq!(causes, [Cause::Drowned], "gap {gap}");
+    }
+}
+
+/// "Under water": a walker paddles up from the floor of a pool 80 cells deep and from a plunge.
+#[test]
+fn paddles_up() {
+    let mut level = pool_level(16);
+    level.liquid.truncate(POOL_WIDTH / 2 * 40);
+    level.walkers = vec![Vector::new(120.0, FLOOR), Vector::new(200.0, 160.0)];
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    sim.throw(1, Vector::new(0.0, -300.0));
+    let mut longest = 0;
+    for _ in 0..600 {
+        run(&mut sim, 1);
+        longest = sim.walkers().iter().fold(longest, |t, w| t.max(w.under));
+    }
+    assert_eq!(sim.lost(), 0);
+    assert!(longest > 60, "never under water: {longest}");
+    for walker in sim.walkers() {
+        assert_eq!(walker.under, 0);
+        assert!(walker.feet.y > FLOOR + 60.0, "{walker:?}");
+    }
 }
 
 /// A walker that falls into deep water floats with its head above the surface.
@@ -325,8 +363,8 @@ fn outlines_match_the_asset_library() {
     }
 }
 
-/// Liquid has to cover half of a walker to carry it away, and has to fall clearly lower before
-/// the walker stands up again.
+/// "Shallow water": a walker on the ground keeps walking up to a depth of 8 cells. One that
+/// lies in less than 6 cells gets up.
 #[test]
 fn separate_depths_for_floating_and_standing() {
     let layers = |rows: usize| crate::Liquid::new(lattice(Vector::new(40.0, 32.0), 88, rows));
@@ -340,11 +378,10 @@ fn separate_depths_for_floating_and_standing() {
     let mut sim = Simulation::new(&level, 0, THREADS);
     let mut after = |rows: usize| {
         sim.liquid = layers(rows);
-        run(&mut sim, 150);
+        run(&mut sim, 300);
         is_body(walker(&sim, 0))
     };
-    assert!(!after(2), "carried away at a depth of 4");
-    assert!(after(3), "not carried away at a depth of 6");
-    assert!(after(2), "stood up at a depth of 4");
-    assert!(!after(1), "did not stand up at a depth of 2");
+    assert!(!after(3), "carried away at a depth of 6");
+    assert!(after(5), "not carried away at a depth of 10");
+    assert!(!after(2), "did not get up at a depth of 4");
 }

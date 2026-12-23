@@ -27,7 +27,7 @@ The boss confirmed on 22 December 2026 that the first playable is a practice mod
 
 ### One entry point per tick
 
-`sim` receives a list of player actions and advances one tick. The game, replays and tests all use this entry point, so a test exercises the same rules as play. This follows ADR 0031 (Accepted). These tests run in one process without external services, so ADR 0077 (Accepted) leaves them untiered, and all of them run on every check.
+`sim` receives a list of player actions and advances one tick. The game, replays and tests all use this entry point, so a test exercises the same rules as play. This follows ADR 0031 (Accepted). These tests run in one process without external services, so ADR 0077 (Accepted) leaves them untiered. All of them run on every check, except the long repeatability test: it takes minutes, so it runs on request and before each merge into `main`, with `cargo test --locked --release -p sim -- --ignored`. The default run compares 1 and 16 threads over 1,000 ticks.
 
 ### Walkers use the grid
 
@@ -35,7 +35,7 @@ Walking, climbing and the skills read and write terrain cells directly. Walkers 
 
 ### One rule for deadly impacts
 
-Falls and throws use the same impact speed limit. At 16 cells per metre and normal gravity, 200 cells per second is a fall of about 127 cells. A separate fall distance was rejected, because it could not judge a throw.
+Falls and throws use the same impact speed limit. At 16 cells per metre and normal gravity, 250 cells per second is a fall of about 199 cells. A separate fall distance was rejected, because it could not judge a throw.
 
 ### Replay format
 
@@ -48,7 +48,8 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 | Choice | Value | Reason |
 |---|---|---|
 | Winding | The arm throws, stays up for 1 second in total, returns, and winds itself in 1 second. Firing before that is refused | It needs no further command and no further icon |
-| Getting onto the arm | A walker walks onto the resting arm as onto ground, and turns round before it while it is raised | A level puts ground at the height of the arm beside its end. The spike moved walkers there by script |
+| Throw | The arm turns at 2.5 radians per second whatever it carries | With a weaker motor, a lone walker flew three times as far as one of ten and died on flat ground |
+| Getting onto the arm | A walker walks onto the resting arm as onto ground, and turns round before it while it is raised. Walkers below the arm pass before it | A level puts ground at the height of the arm beside its end. The spike moved walkers there by script |
 | Impact speed | The speed towards the surface that is hit, not the speed along it | With the whole speed, the shot itself killed walkers on flat ground, which `launch-mechanics` forbids |
 | Walking | 30 cells per second | Not specified |
 | Low edges | A walker steps down up to 4 cells without falling | The same height as it climbs |
@@ -58,23 +59,28 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 | Getting up | 42 ticks after a landing before it walks | Length of `walker.recover` |
 | Dig | One row 8 cells wide in 6 ticks | A walker is 6 cells wide |
 | Bridge | Steps of 6 × 2 cells, each 4 further and 2 higher, 48 ticks each | Length of `walker.bridge` |
-| Liquid | Carries a walker from a depth of 5 cells, and lets go below 3 | "Half of a walker's height" is 5 |
+| Liquid | Carries a walker on the ground from a depth of 8 cells. A body that lies still gets up below 6 | The head, at 10, stays clear. The gap between the two stops a walker from changing back and forth |
+| Under water | A walker paddles up at 20 cells per second | The boss confirmed that a Shiba under water can still be saved |
+| Bridge and others | The builder waits for a walker that passes below the next step, and turns round at one that stays | A step at body height would shut a walker in |
+| No room to get up | A lying walker slips into a gap below it, or pushes itself along a low tunnel | Otherwise it stays a body for ever and takes no skill |
 | Pour | Up to 12 particles for each action, only where there is room | Particles that overlap would burst apart |
 | Edges of the level | What leaves at the sides or the bottom is lost. What flies over the top comes back | A high throw should not lose a walker |
 
-A shot of 10 walkers over flat ground hits the ground at 159 to 193 cells per second, so the deadly limit of 200 leaves little room: a landing clearly lower than the catapult kills. Whoever plays the level should judge this.
+The game designer judged these rules on 23 December 2026, and the producer adopted the changes to the throw, the deadly speed, the water and crates below the arm. Measured after the change, over flat ground: 1 to 15 walkers from the bucket land at 159 to 205 cells per second, 98 to 236 cells from the hinge. On ground 60 cells lower the fastest lands at 245, so the deadly limit of 250 leaves little room there. A walker near the hinge flies much less far. All numbers stay in named constants, because the boss judges them in play.
 
-A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
+A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, manifests and compiler flags, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
 
 ### Layout of the sandbox
 
-A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery was placed for that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool, a masonry tower, a gap in the ground, and the terrace with the exit.
+A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery goes with that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool, a masonry tower, a gap in the ground, and the terrace with the exit.
 
-- Walkers from the hatch reach the catapult's arm by themselves. The drop from the ledge ends at about 190 cells per second, so a deadly speed below that would need a lower ledge. A test fails in that case.
-- The catapult stands 10 cells lower than in the proof scene, so that its resting arm is level with the meadow.
+- Walkers from the hatch reach the catapult's arm by themselves.
+- A normal shot carries most walkers from the bucket over the pool. Those near the hinge fall into it, and float until the player drains it.
+- The gap before the exit is the only drop that kills: 210 cells. One bridge spans it, if it starts near the edge.
 - Rock kerbs at both edges turn walkers round. Without them, a walker would leave the level unseen.
-- The pool holds about 3,900 particles at the start. The rest of the 5,000 is for the player to pour.
-- A throw carries walkers over the pool. Some land on the tower, some in the gap, and few on the terrace.
+- Two crates stand behind the hatch, because walkers turn round at a crate and would never pass one on the way.
+- The pool holds about 1,100 particles at the start. The rest of the 5,000 is for the player to pour.
+- The proof scene of the asset library has the same layout, so its preview shows how the level must look.
 
 ### Crates on offer
 

@@ -208,3 +208,101 @@ fn crate_moves_a_blocker() {
     run(&mut sim, 40);
     assert!(is_body(walker(&sim, 0)), "{:?}", walker(&sim, 0));
 }
+
+/// Whether any part of a walker's outline is more than a cell deep in ground.
+fn in_ground(sim: &Simulation) -> bool {
+    sim.walkers().iter().any(|walker| {
+        let middle = sim.walker_pose(walker).translation;
+        sim.terrain().solid_at(middle) || sim.terrain().solid_at(walker.feet + Vector::Y * 1.5)
+    })
+}
+
+/// "Somebody below the next step": at any distance the bridge never shuts a walker in.
+#[test]
+fn bridge_does_not_trap_a_blocking_walker() {
+    for gap in 7..=20 {
+        let mut level = flat(512, 256, 64);
+        level.walkers = vec![
+            Vector::new(230.0, 64.0),
+            Vector::new(230.0 - gap as f32, 64.0),
+        ];
+        let mut sim = start(&level);
+        run(&mut sim, 1);
+        act(&mut sim, assign(0, Skill::Block));
+        act(&mut sim, assign(1, Skill::Bridge));
+        for _ in 0..700 {
+            run(&mut sim, 1);
+            assert!(!sim.walkers().iter().any(is_body), "gap {gap}");
+        }
+        assert!(!in_ground(&sim), "gap {gap}");
+    }
+}
+
+#[test]
+fn bridge_in_a_crowd_traps_nobody() {
+    for shift in 0..4 {
+        let mut level = flat(256, 256, 64);
+        level.ground.push((0..40, 64..200, Earth));
+        level.ground.push((200..256, 64..200, Earth));
+        level.walkers = (0..30)
+            .map(|i| Vector::new(50.0 + 4.7 * i as f32 + shift as f32, 64.0))
+            .collect();
+        let mut sim = start(&level);
+        run(&mut sim, 20);
+        act(&mut sim, assign(12, Skill::Bridge));
+        for tick in 0..1800 {
+            run(&mut sim, 1);
+            let bodies = sim.walkers().iter().filter(|w| is_body(w)).count();
+            assert_eq!(bodies, 0, "shift {shift}, tick {tick}");
+        }
+        assert!(!in_ground(&sim), "shift {shift}");
+        let built = sim.terrain().cells().contains(&Material::Bridge);
+        assert!(built, "shift {shift}: no step was laid");
+    }
+}
+
+/// "Turns the crowd" also holds for a walker that bridges.
+#[test]
+fn bridging_walker_turns_at_a_blocking_one() {
+    let mut level = flat(256, 256, 64);
+    level.walkers = vec![Vector::new(130.0, 64.0), Vector::new(114.0, 64.0)];
+    let mut sim = start(&level);
+    run(&mut sim, 1);
+    act(&mut sim, assign(0, Skill::Block));
+    act(&mut sim, assign(1, Skill::Bridge));
+    for _ in 0..240 {
+        run(&mut sim, 1);
+        assert!(walker(&sim, 1).feet.x < 130.0);
+    }
+    assert_eq!(walker(&sim, 1).facing, Facing::Left);
+    assert_eq!(walker(&sim, 0).state, State::Block);
+}
+
+/// "Bridge on the catapult": no step is built in the place of the resting arm.
+#[test]
+fn no_bridge_on_the_arm() {
+    let mut level = flat(512, 256, 64);
+    level.catapult = Some((200, 72));
+    level.walkers = vec![Vector::new(150.0, 74.0)];
+    let mut sim = start(&level);
+    run(&mut sim, 2);
+    act(&mut sim, assign(0, Skill::Bridge));
+    run(&mut sim, 60);
+    assert!(!sim.terrain().cells().contains(&Material::Bridge));
+    assert_eq!(walker(&sim, 0).facing, Facing::Left);
+}
+
+/// "Liquid moves it": a blocking walker does not hold its place against a flood.
+#[test]
+fn liquid_moves_a_blocking_walker() {
+    let mut sim = Simulation::new(&pool_level(16), 0, THREADS);
+    let liquid = std::mem::replace(&mut sim.liquid, crate::Liquid::new(vec![]));
+    sim.add_walker(Vector::new(160.0, FLOOR));
+    run(&mut sim, 2);
+    act(&mut sim, assign(0, Skill::Block));
+    run(&mut sim, 5);
+    assert_eq!(walker(&sim, 0).state, State::Block);
+    sim.liquid = liquid;
+    run(&mut sim, 5);
+    assert!(is_body(walker(&sim, 0)));
+}

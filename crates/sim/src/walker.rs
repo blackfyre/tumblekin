@@ -31,15 +31,24 @@ const BLOCK_DISTANCE: f32 = 2.0 * CAPSULE_RADIUS;
 
 /// Fastest landing that a walker survives, in cells per second. What counts is the speed towards
 /// the surface that it hits, not the speed along it.
-const DEADLY_SPEED: f32 = 200.0;
+const DEADLY_SPEED: f32 = 250.0;
 /// Ticks with the head under liquid that a walker does not survive.
 const DROWNING_TICKS: u32 = 300;
 
-/// Liquid of this depth, half of a walker's height, carries a walker away.
+/// With the head under liquid a walker paddles: it speeds up by so much in each tick, until it
+/// rises at the second speed. In cells per second.
+const PADDLE_STROKE: f32 = 10.0;
+const PADDLE_SPEED: f32 = 20.0;
+
+/// Liquid of this depth carries away a walker on the ground. Its head is still clear.
+const DEPTH_TO_LIFT: f32 = 8.0;
+/// Liquid of this depth, half of a walker's height, makes a body float, and it floats until the
+/// depth is clearly lower. The gap stops the picture from changing back and forth.
 const DEPTH_TO_FLOAT: f32 = HEIGHT / 2.0;
-/// Below this depth a walker is out of the liquid again. The gap to the other limit stops it
-/// from changing back and forth at the waterline.
-const DEPTH_TO_STAND: f32 = 3.0;
+const DEPTH_TO_SETTLE: f32 = 3.0;
+/// In liquid below this depth, a body that lies still on the ground gets up. That is less than
+/// `DEPTH_TO_LIFT`, so the liquid does not carry it away again at once.
+const DEPTH_TO_STAND: f32 = 6.0;
 
 /// Half the width of the strip in which a walker on the grid meets liquid, and the same for a
 /// body, which can lie and pushes liquid aside.
@@ -49,6 +58,8 @@ const REACH_OF_BODY: f32 = 9.0;
 /// Below this speed, for this many ticks on supporting ground, a walker gets up.
 const CALM_SPEED: f32 = 8.0;
 const CALM_TICKS: u32 = 30;
+/// Speed with which a walker that has no room to get up pushes itself along.
+const CRAWL_SPEED: f32 = 40.0;
 /// Length of `walker.recover` in the asset library.
 const RECOVER_TICKS: u32 = 42;
 
@@ -218,7 +229,13 @@ fn foot(x: f32) -> Range<i32> {
 impl Simulation {
     // ── The grid as a walker sees it ────────────────────────────────────
 
-    /// Whether ground, a crate or the resting catapult fills the cell.
+    /// Whether ground or a crate fills the cell.
+    fn massive(&self, x: i32, y: i32) -> bool {
+        self.terrain.solid(x, y) || self.occupancy.at(x, y) == Cover::Crate
+    }
+
+    /// Whether the cell can carry a walker: ground, a crate or the resting catapult. Walkers pass
+    /// before the catapult, so its arm carries them but is never an obstacle.
     fn filled(&self, x: i32, y: i32) -> bool {
         self.terrain.solid(x, y) || self.occupancy.at(x, y) != Cover::None
     }
@@ -231,7 +248,7 @@ impl Simulation {
     /// Whether a walker has room to stand here.
     fn fits(&self, feet: Vector) -> bool {
         let low = feet.y.floor() as i32;
-        foot(feet.x).all(|x| (low..low + HEIGHT as i32).all(|y| !self.filled(x, y)))
+        foot(feet.x).all(|x| (low..low + HEIGHT as i32).all(|y| !self.massive(x, y)))
     }
 
     /// The lowest place, at most one climbable step up, where a walker has room.
@@ -254,9 +271,9 @@ impl Simulation {
         let place = self.climb(ahead)?;
         let body = |feet: Vector| {
             let side = Vector::new(HALF_FOOT, 0.0);
-            // The lowest cell stands for the arm that would carry the walker.
-            let down = Vector::new(0.0, 1.0);
-            (feet - side - down, feet + side + Vector::new(0.0, HEIGHT))
+            // The cells round the feet stand for the arm that would carry the walker.
+            let up = Vector::new(0.0, 1.0);
+            (feet - side - up, feet + side + up)
         };
         let missing = |feet: Vector| self.arm_is_missing(body(feet).0, body(feet).1);
         if missing(place) && !missing(feet) {
@@ -271,17 +288,21 @@ impl Simulation {
             .or(Some(place))
     }
 
-    /// Whether a walker has to turn round: an obstacle before its body, or a blocking walker.
-    fn is_blocked(&self, feet: Vector, facing: Facing) -> bool {
-        let blocker = |other: &Walker| {
+    /// Whether a blocking walker stands directly before this place.
+    fn faces_blocker(&self, feet: Vector, facing: Facing) -> bool {
+        self.walkers.iter().any(|other| {
             let d = other.feet - feet;
             let before = d.x * facing.sign();
             other.state == State::Block
                 && before > 0.0
                 && before <= BLOCK_DISTANCE
                 && d.y.abs() < HEIGHT
-        };
-        if self.walkers.iter().any(blocker) {
+        })
+    }
+
+    /// Whether a walker has to turn round: an obstacle before its body, or a blocking walker.
+    fn is_blocked(&self, feet: Vector, facing: Facing) -> bool {
+        if self.faces_blocker(feet, facing) {
             return true;
         }
         // The feet are narrower than the body, so the walker looks two more cells ahead.
@@ -479,12 +500,9 @@ impl Simulation {
             }
             _ => (feet + Vector::new(0.0, HEIGHT), REACH_ON_GRID),
         };
+        let covered = self.gauge.covers(self.below_ceiling(head), reach);
         let walker = &mut self.walkers[i];
-        walker.under = if self.gauge.covers(head, reach) {
-            walker.under + 1
-        } else {
-            0
-        };
+        walker.under = if covered { walker.under + 1 } else { 0 };
         if walker.under >= DROWNING_TICKS {
             return Some(End::Lost(Cause::Drowned));
         }
@@ -496,38 +514,102 @@ impl Simulation {
         (walks && self.exit.is_some_and(touches)).then_some(End::Rescued)
     }
 
+    /// Where to look for liquid over a head: 2 cells of open space, below any ceiling.
+    fn below_ceiling(&self, head: Vector) -> Vector {
+        let x = head.x.floor() as i32;
+        let mut above = head.y.floor() as i32..=(head.y + 2.0).floor() as i32;
+        match above.find(|y| self.terrain.solid(x, *y)) {
+            Some(ceiling) => Vector::new(head.x, head.y.min(ceiling as f32 - 2.0)),
+            None => head,
+        }
+    }
+
     fn update_body(&mut self, i: usize, body: RigidBodyHandle, calm: u32, afloat: bool) {
         let feet = self.body_feet(body);
         self.walkers[i].feet = feet;
+        let depth = self.gauge.depth(feet, REACH_OF_BODY);
         let limit = if afloat {
-            DEPTH_TO_STAND
+            DEPTH_TO_SETTLE
         } else {
             DEPTH_TO_FLOAT
         };
-        let afloat = self.gauge.depth(feet, REACH_OF_BODY) >= limit;
-        let slow = self.world.bodies[body].linvel().length() < CALM_SPEED;
-        let footing = self.footing(feet).filter(|_| slow && !afloat);
-        let calm = if footing.is_some() { calm + 1 } else { 0 };
-        let state = match footing {
-            Some(place) if calm >= CALM_TICKS => {
+        let afloat = depth >= limit;
+        let velocity = self.world.bodies[body].linvel();
+        if self.walkers[i].under > 0 && velocity.y < PADDLE_SPEED {
+            let rise = (velocity.y + PADDLE_STROKE).min(PADDLE_SPEED);
+            self.world.bodies[body].set_linvel(Vector::new(velocity.x, rise), true);
+        }
+        let still = velocity.length() < CALM_SPEED && depth < DEPTH_TO_STAND;
+        let footing = self.footing(feet).filter(|_| still);
+        let rests = footing.is_some() || still && self.touches_support(body);
+        let mut calm = if rests { calm + 1 } else { 0 };
+        let mut upright = None;
+        if calm >= CALM_TICKS {
+            upright = match footing {
+                Some(place) => Some((
+                    place,
+                    State::Recover {
+                        left: RECOVER_TICKS,
+                    },
+                )),
+                // It lies across a gap, so it slips in with its feet first.
+                None => self
+                    .near(feet)
+                    .find(|place| self.fits(*place))
+                    .map(|place| (place, State::Fall { speed: 0.0 })),
+            };
+            if upright.is_none() {
+                self.crawl(i, body);
+                calm = 0;
+            }
+        }
+        let state = match upright {
+            Some((place, state)) => {
                 self.world.remove_body(body);
                 self.walkers[i].feet = place;
-                State::Recover {
-                    left: RECOVER_TICKS,
-                }
+                state
             }
-            _ => State::Body { body, calm, afloat },
+            None => State::Body { body, calm, afloat },
         };
         self.walkers[i].set(state, self.tick);
     }
 
-    /// The nearest place, at most one cell up or down, where a walker can stand upright.
-    fn footing(&self, feet: Vector) -> Option<Vector> {
+    /// Whether a body touches ground, a crate or the catapult.
+    fn touches_support(&self, body: RigidBodyHandle) -> bool {
+        let own = self.world.bodies[body].colliders();
+        own.iter()
+            .flat_map(|own| self.world.contact_pairs_with(*own))
+            .flat_map(|pair| pair.solver_manifolds())
+            .any(|manifold| !manifold.data.solver_contacts.is_empty())
+    }
+
+    /// Moves a lying walker on, because it has no room to get up here.
+    fn crawl(&mut self, i: usize, body: RigidBodyHandle) {
+        let middle = self.world.bodies[body].translation();
+        let facing = self.walkers[i].facing;
+        let wall = (6..=8).any(|distance| {
+            let ahead = Vector::new(facing.sign() * distance as f32, 0.0);
+            self.terrain.solid_at(middle + ahead)
+        });
+        let facing = if wall { facing.turned() } else { facing };
+        self.walkers[i].facing = facing;
+        let push = Vector::new(facing.sign() * CRAWL_SPEED, 0.0);
+        self.world.bodies[body].set_linvel(push, true);
+    }
+
+    /// Places for the feet at most one cell up or down, the nearest first.
+    fn near(&self, feet: Vector) -> impl Iterator<Item = Vector> + use<> {
         let base = feet.y.round();
         [base, base + 1.0, base - 1.0]
             .into_iter()
-            .map(|y| Vector::new(feet.x, y))
-            .find(|p| (p.y - feet.y).abs() <= 1.0 && self.fits(*p) && self.carried(*p))
+            .map(move |y| Vector::new(feet.x, y))
+            .filter(move |p| (p.y - feet.y).abs() <= 1.0)
+    }
+
+    /// The nearest place, at most one cell up or down, where a walker can stand upright.
+    fn footing(&self, feet: Vector) -> Option<Vector> {
+        self.near(feet)
+            .find(|place| self.fits(*place) && self.carried(*place))
     }
 
     fn update_on_grid(&mut self, i: usize) {
@@ -537,7 +619,7 @@ impl Simulation {
             state,
             ..
         } = self.walkers[i];
-        if self.gauge.depth(feet, REACH_ON_GRID) >= DEPTH_TO_FLOAT {
+        if self.gauge.depth(feet, REACH_ON_GRID) >= DEPTH_TO_LIFT {
             let speed = match state {
                 State::Fall { speed } => speed,
                 _ => 0.0,
@@ -653,19 +735,31 @@ impl Simulation {
 
     fn bridge(&mut self, i: usize, facing: Facing, steps: u32, worked: u32) -> State {
         let feet = self.walkers[i].feet;
+        let turn = |sim: &mut Self| {
+            sim.walkers[i].facing = facing.turned();
+            State::Walk
+        };
+        if self.faces_blocker(feet, facing) {
+            return turn(self);
+        }
         if worked < BRIDGE_LAY {
             return State::Bridge { steps, worked };
         }
-        let done = if worked == BRIDGE_LAY {
-            self.lay_step(feet, facing)
+        if worked == BRIDGE_LAY {
+            match self.lay_step(feet, facing) {
+                Step::Laid => {}
+                Step::Later => {
+                    return State::Bridge {
+                        steps,
+                        worked: worked - 1,
+                    };
+                }
+                Step::Never => return turn(self),
+            }
+        } else if let Some(place) = self.advance(feet, facing, STRIDE) {
+            self.walkers[i].feet = place;
         } else {
-            let place = self.advance(feet, facing, STRIDE);
-            self.walkers[i].feet = place.unwrap_or(feet);
-            place.is_some()
-        };
-        if !done {
-            self.walkers[i].facing = facing.turned();
-            return State::Walk;
+            return turn(self);
         }
         let steps = steps + u32::from(worked == BRIDGE_LAY);
         match worked {
@@ -676,7 +770,7 @@ impl Simulation {
     }
 
     /// Lays one step before the walker's feet, unless something is in the way.
-    fn lay_step(&mut self, feet: Vector, facing: Facing) -> bool {
+    fn lay_step(&mut self, feet: Vector, facing: Facing) -> Step {
         let x = match facing {
             Facing::Right => {
                 let first = feet.x.ceil() as i32 + 1;
@@ -693,13 +787,53 @@ impl Simulation {
         let inside =
             x.start >= 0 && x.end <= self.terrain.width() && y.end <= self.terrain.height();
         let free = y.clone().all(|cy| x.clone().all(|cx| !self.filled(cx, cy)));
-        if !inside || !free || self.arm_is_missing(low, high) {
-            return false;
+        let arm = self.catapult.as_ref().is_some_and(|c| c.needs(low, high));
+        if !inside || !free || arm {
+            return Step::Never;
+        }
+        let mut trapped = self
+            .walkers
+            .iter()
+            .filter(|w| self.is_trapped_by(w, low, high))
+            .map(|w| w.state)
+            .peekable();
+        if trapped.peek().is_some() {
+            // Walkers that stay where they are would hold up the work for ever.
+            let stays = |s| matches!(s, State::Block | State::Stand | State::Bridge { .. });
+            return if trapped.any(stays) {
+                Step::Never
+            } else {
+                Step::Later
+            };
         }
         self.terrain.build(x, y, &mut self.world);
         self.liquid.leave_ground(low, high, &self.terrain);
-        true
+        Step::Laid
     }
+
+    /// Whether new ground in this box would shut a walker in.
+    fn is_trapped_by(&self, walker: &Walker, low: Vector, high: Vector) -> bool {
+        let Walker { feet, state, .. } = walker;
+        let half = match state {
+            State::Body { .. } => HEIGHT / 2.0,
+            _ => HALF_FOOT,
+        };
+        let meets = feet.x - half < high.x
+            && feet.x + half > low.x
+            && feet.y < high.y
+            && feet.y + HEIGHT > low.y;
+        let on_top = Vector::new(feet.x, high.y);
+        let climbs = high.y - feet.y <= MAX_STEP as f32 && self.fits(on_top);
+        meets && (matches!(state, State::Body { .. }) || !climbs)
+    }
+}
+
+/// What came of laying a step of a bridge.
+enum Step {
+    Laid,
+    /// Somebody passes, so the walker waits.
+    Later,
+    Never,
 }
 
 /// How a walker leaves the level.

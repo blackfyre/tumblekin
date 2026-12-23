@@ -21,34 +21,76 @@ fn contents() {
     }
     // The pool: it stays where it is, and leaves room to pour.
     let particles = sim.liquid().positions().len();
-    assert!((3000..=4200).contains(&particles), "{particles} particles");
+    assert!((900..=1600).contains(&particles), "{particles} particles");
     run(&mut sim, 300);
     let positions = sim.liquid().positions();
     assert_eq!(positions.len(), particles);
-    assert!(positions.iter().all(|p| (425.0..640.0).contains(&p.x)));
+    assert!(positions.iter().all(|p| (570.0..634.0).contains(&p.x)));
 }
 
-/// A walker reaches the main ground alive by itself, steps onto the arm and flies over the pool.
+/// Walkers reach the arm alive by themselves. A normal shot with a filled bucket carries most of
+/// them over the pool, and nobody dies.
 #[test]
-fn way_from_the_hatch_onto_the_catapult() {
+fn normal_shot_is_worth_trying() {
     let mut sim = sandbox();
-    act(&mut sim, Action::Spawn);
+    let on_arm = |sim: &Simulation| {
+        let feet = sim.walkers().iter().map(|w| w.feet);
+        feet.filter(|f| (462.0..495.0).contains(&f.x) && f.y == 212.0)
+            .count()
+    };
     let mut ticks = 0;
-    while walker(&sim, 0).feet.x < 310.0 {
-        run(&mut sim, 1);
+    while on_arm(&sim) < 4 {
+        let spawn = [Action::Spawn];
+        let due = ticks % 15 == 0 && ticks < 150;
+        step(&mut sim, if due { &spawn } else { &[] });
         ticks += 1;
-        assert!(ticks < 1800, "stuck at {}", walker(&sim, 0).feet);
+        assert!(ticks < 1800, "nobody reached the arm");
     }
-    assert_eq!(walker(&sim, 0).feet.y, 212.0, "not on the arm");
     act(&mut sim, Action::Fire);
-    assert!(is_body(walker(&sim, 0)));
-    let mut furthest: f32 = 0.0;
-    while let Some(walker) = sim.walkers().first().filter(|_| ticks < 2100) {
-        furthest = furthest.max(walker.feet.x);
+    let thrown: Vec<u32> = sim
+        .walkers()
+        .iter()
+        .filter(|w| is_body(w))
+        .map(|w| w.id)
+        .collect();
+    run(&mut sim, 200);
+    let over = |id: &&u32| (626.0..810.0).contains(&walker(&sim, **id).feet.x);
+    assert!(thrown.iter().filter(over).count() >= 4, "{thrown:?}");
+    assert_eq!(sim.lost(), 0);
+}
+
+/// "Deadly drop": the gap kills whoever walks into it. A bridge laid from its edge spans it, and
+/// the walkers behind the builder reach the exit.
+#[test]
+fn gap_is_deadly_until_it_is_bridged() {
+    let mut level = Level::find("sandbox").expect("the level is known by its name");
+    level.walkers = vec![Vector::new(780.0, 230.0)];
+    let mut sim = start(&level);
+    let causes: Vec<_> = run(&mut sim, 400)
+        .into_iter()
+        .flat_map(|r| r.lost)
+        .map(|l| l.cause)
+        .collect();
+    assert_eq!(causes, [crate::Cause::Impact]);
+
+    level.walkers = vec![Vector::new(780.0, 230.0), Vector::new(690.0, 230.0)];
+    let mut sim = start(&level);
+    while walker(&sim, 0).feet.x < 803.0 {
         run(&mut sim, 1);
-        ticks += 1;
     }
-    assert!(furthest > 634.0, "thrown to {furthest} only, into the pool");
+    let skill = crate::Skill::Bridge;
+    act(&mut sim, Action::Assign { walker: 0, skill });
+    act(
+        &mut sim,
+        Action::Assign {
+            walker: 1,
+            skill: crate::Skill::Block,
+        },
+    );
+    run(&mut sim, 600);
+    act(&mut sim, Action::Release { walker: 1 });
+    run(&mut sim, 1100);
+    assert_eq!((sim.rescued(), sim.lost()), (2, 0), "{:?}", sim.walkers());
 }
 
 /// "All walkers gone", for the ones that are rescued.
@@ -88,7 +130,7 @@ fn limits() {
     let mut last = vec![];
     for i in 0..400 {
         let pour = Action::Pour {
-            x: 440 + 16 * (i % 32),
+            x: 360 + 14 * (i % 32),
             y: 400,
         };
         last = step(&mut sim, &[pour]).refused;
@@ -109,7 +151,7 @@ fn reset_equals_a_new_level() {
     act(
         &mut played,
         Action::Carve {
-            x: 436,
+            x: 580,
             y: 150,
             radius: 20,
         },

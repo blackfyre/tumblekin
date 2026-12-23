@@ -13,6 +13,14 @@ The sandbox level SHALL contain a hatch, an exit, removable ground, ground that 
 - **WHEN** every walker has been rescued or lost
 - **THEN** the level keeps running and the player can spawn more
 
+#### Scenario: A normal shot
+- **WHEN** walkers in the bucket of the catapult are thrown without any other help
+- **THEN** most of them land behind the pool, and none dies
+
+#### Scenario: Deadly drop
+- **WHEN** a walker walks into the gap before the exit
+- **THEN** it dies, and walkers that a bridge leads over the gap reach the exit
+
 ### Requirement: Sandbox tools
 The player SHALL be able to spawn walkers, place crates, pour liquid, remove ground and fire the catapult at any time, without a limit on uses except the population limits.
 
@@ -21,7 +29,7 @@ The player SHALL be able to spawn walkers, place crates, pour liquid, remove gro
 - **THEN** its effect is applied on the next tick that is simulated
 
 ### Requirement: Crates on offer
-The crate tool SHALL offer two crates of 12 × 12 cells: a light one with 0.3 times the liquid's density and a heavy one with 3.0 times its density. It SHALL place a crate only where the whole square lies inside the level and is free of ground, liquid, walkers, crates and the catapult. Any other placement SHALL change nothing and SHALL be shown as refused.
+The crate tool SHALL offer two crates of 12 × 12 cells: a light one with 0.3 times the liquid's density and a heavy one with 3.0 times its density. It SHALL place a crate only where the whole square lies inside the level and is free of ground, liquid, walkers, crates and the catapult. While the catapult's arm is raised or returning, every place above or below the arm's columns SHALL count as not free. Any other placement SHALL change nothing and SHALL be shown as refused.
 
 #### Scenario: Light crate above the water
 - **WHEN** the player places a light crate above the surface of the pool
@@ -34,6 +42,10 @@ The crate tool SHALL offer two crates of 12 × 12 cells: a light one with 0.3 ti
 #### Scenario: Below the surface
 - **WHEN** the player places a crate where any part of it would lie in liquid
 - **THEN** no crate is added and the game shows that the placement was refused
+
+#### Scenario: Crate below the raised arm
+- **WHEN** the player places a crate below the arm while it is raised or returning
+- **THEN** no crate is added, the game shows that the placement was refused, and the catapult becomes ready again
 
 ### Requirement: Population limits
 The level SHALL allow at most 100 active walkers, 30 crates and 5,000 liquid particles, and SHALL show when a tool is refused because a limit is reached.

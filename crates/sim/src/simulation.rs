@@ -443,8 +443,9 @@ impl Simulation {
                 }
             }
         }
-        let resting = |c: &Catapult| c.needs(centre - extent, centre + extent);
-        !self.catapult.as_ref().is_some_and(resting)
+        let (low, high) = (centre - extent, centre + extent);
+        let in_the_way = |c: &Catapult| c.needs(low, high) || c.sweeps(low.x, high.x);
+        !self.catapult.as_ref().is_some_and(in_the_way)
     }
 
     fn pour(&mut self, x: i32, y: i32) -> Result<(), Refusal> {

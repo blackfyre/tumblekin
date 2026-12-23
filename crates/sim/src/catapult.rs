@@ -11,11 +11,26 @@ const LIP_HEIGHT: f32 = 3.0;
 const LIPS: [f32; 2] = [1.0, 39.0];
 /// Angle of the raised arm, in radians.
 const RAISED: f32 = 0.85;
-/// Speed that the motor aims for when the arm throws, in radians per second.
-const THROW_SPEED: f32 = 8.0;
-const RETURN_SPEED: f32 = 0.5;
-const MOTOR_FORCE: f32 = 6.0e7;
-const MOTOR_DAMPING: f32 = 20.0;
+/// How the motor drives the arm. The speed is in radians per second.
+struct Drive {
+    speed: f32,
+    damping: f32,
+    force: f32,
+}
+
+/// Strong enough that the arm turns at the same speed whatever it carries. So every load flies
+/// equally far. The speed sets how far.
+const THROW: Drive = Drive {
+    speed: -2.5,
+    damping: 400.0,
+    force: 1.0e10,
+};
+/// Weak enough that the arm does not crush what lies below it.
+const RETURN: Drive = Drive {
+    speed: 0.5,
+    damping: 20.0,
+    force: 6.0e7,
+};
 const TICKS_RAISED: u32 = 60;
 const TICKS_WINDING: u32 = 60;
 
@@ -70,8 +85,8 @@ impl Catapult {
             .local_anchor1(Vector::ZERO)
             .local_anchor2(half)
             .limits([-RAISED, 0.0])
-            .motor_velocity(RETURN_SPEED, MOTOR_DAMPING)
-            .motor_max_force(MOTOR_FORCE);
+            .motor_velocity(RETURN.speed, RETURN.damping)
+            .motor_max_force(RETURN.force);
         Self {
             arm,
             pivot,
@@ -103,17 +118,18 @@ impl Catapult {
         world.bodies[self.arm].position().rotation.im.abs() < 0.01
     }
 
-    fn set_motor(&self, speed: f32, world: &mut PhysicsWorld) {
+    fn set_motor(&self, drive: Drive, world: &mut PhysicsWorld) {
         if let Some(joint) = world.impulse_joints.get_mut(self.joint, true) {
             joint
                 .data
-                .set_motor_velocity(JointAxis::AngX, speed, MOTOR_DAMPING);
+                .set_motor_velocity(JointAxis::AngX, drive.speed, drive.damping)
+                .set_motor_max_force(JointAxis::AngX, drive.force);
         }
     }
 
     pub(crate) fn fire(&mut self, world: &mut PhysicsWorld) {
         self.phase = Phase::Up(TICKS_RAISED);
-        self.set_motor(-THROW_SPEED, world);
+        self.set_motor(THROW, world);
     }
 
     /// Runs once in each tick, after the bodies have moved.
@@ -122,7 +138,7 @@ impl Catapult {
         self.phase = match self.phase {
             Phase::Ready => Phase::Ready,
             Phase::Up(1) => {
-                self.set_motor(RETURN_SPEED, world);
+                self.set_motor(RETURN, world);
                 Phase::Returning
             }
             Phase::Up(left) => Phase::Up(left - 1),
@@ -148,6 +164,13 @@ impl Catapult {
             && high.x > pivot.x - ARM_LENGTH
             && low.y < top
             && high.y > pivot.y - ARM_HALF_THICKNESS
+    }
+
+    /// Whether a crate between these columns would be hit by the moving arm, or would stop it on
+    /// its way back.
+    pub(crate) fn sweeps(&self, left: f32, right: f32) -> bool {
+        let pivot = self.pivot().x;
+        self.is_away() && left < pivot && right > pivot - ARM_LENGTH
     }
 
     pub(crate) fn is_away(&self) -> bool {

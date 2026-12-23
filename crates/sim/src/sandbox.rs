@@ -1,7 +1,8 @@
 //! The first playable level: a place to try every skill and tool, without a win or a loss.
 //!
 //! The layout is a proposal. From left to right: a ledge below the hatch, a meadow, the
-//! catapult, a pool, a tower of masonry, a gap in the ground and the terrace with the exit.
+//! catapult, a pool, a second meadow, a gap and the terrace with the exit. A normal shot lands
+//! behind the pool. The gap is the one drop that kills. One bridge spans it.
 //! `assets/themes/lantern-falls/dressing/sandbox.toml` places the scenery on this ground.
 
 use crate::level::{CrateSpec, Level};
@@ -21,24 +22,24 @@ const GROUND: Outline = &[
     (60, 224),
     (150, 220),
     (240, 214),
-    (270, 212),
-    (293, 212), // level with the catapult's arm
-    (294, 202),
-    (426, 202),
-    (434, 182), // the pool
-    (444, 116),
-    (476, 100),
-    (596, 100),
-    (626, 116),
-    (634, 214),
-    (660, 218),
+    (430, 212),
+    (457, 212), // level with the catapult's arm
+    (458, 202),
+    (572, 202),
+    (576, 182), // the pool
+    (582, 92),
+    (592, 80),
+    (612, 80),
+    (620, 92),
+    (626, 204),
+    (640, 214),
     (742, 220),
     (800, 224),
-    (810, 212), // the gap
-    (818, 140),
-    (846, 136),
-    (858, 212),
-    (864, 250),
+    (809, 220),
+    (810, 10), // the gap, upright on this side, so that nothing breaks the fall
+    (836, 10),
+    (846, 212),
+    (850, 244),
     (880, 262),
     (1023, 262),
 ];
@@ -57,18 +58,23 @@ const BEDROCK: Outline = &[
     (420, 56),
     (640, 60),
     (760, 42),
+    (800, 40),
+    (809, 6),
+    (838, 6),
+    (854, 40),
     (1023, 50),
 ];
 /// Columns whose ground stays as even as the outline says, for the arm and the exit.
-const EVEN: [(i32, i32); 2] = [(270, 426), (964, 1024)];
+const EVEN: [(i32, i32); 2] = [(430, 572), (964, 1024)];
 
-/// Height of the water at rest. It leaves room for about 1,000 particles that the player pours.
+/// Height of the water at rest.
 const WATER: i32 = 180;
+/// The two on land stand behind the hatch, because walkers turn round at a crate.
 const CRATES: [(CrateKind, f32, f32); 4] = [
-    (CrateKind::Light, 602.0, 189.0),
-    (CrateKind::Heavy, 508.0, 110.0),
-    (CrateKind::Heavy, 672.0, 226.0),
-    (CrateKind::Light, 672.0, 239.0),
+    (CrateKind::Light, 600.0, 189.0),
+    (CrateKind::Heavy, 602.0, 90.0),
+    (CrateKind::Heavy, 30.0, 343.0),
+    (CrateKind::Light, 30.0, 356.0),
 ];
 
 pub fn level() -> Level {
@@ -90,10 +96,7 @@ pub fn level() -> Level {
         }
     }
     let masonry = [
-        (632..656, 56..208), // the wall of the pool
-        (694..708, 212..274),
-        (752..766, 212..274),
-        (688..772, 274..286),
+        (632..656, 56..200), // the wall of the pool
         (964..1024, 212..258),
         // Kerbs, so that walkers turn round at the edges of the level.
         (0..6, 212..236),
@@ -111,8 +114,8 @@ pub fn level() -> Level {
             density: kind.density(),
         })
         .to_vec();
-    for y in (90..WATER).step_by(2) {
-        for x in (420..640).step_by(2) {
+    for y in (70..WATER).step_by(2) {
+        for x in (560..640).step_by(2) {
             let at = Vector::new(x as f32 + 1.0, y as f32 + 1.0);
             let wet = (x - 1..x + 3).all(|x| ground(x) <= y);
             let reach = CRATE_SIZE as f32 / 2.0 + 1.0;
@@ -125,7 +128,7 @@ pub fn level() -> Level {
             }
         }
     }
-    level.catapult = Some((366, 210));
+    level.catapult = Some((530, 210));
     level.hatch = Some(Vector::new(92.0, 368.0));
     level.exit = Some(Vector::new(986.0, 262.0));
     level
