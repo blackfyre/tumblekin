@@ -8,7 +8,6 @@ use crate::library::{Asset, Library, Place, SCALE, Sprite};
 use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
 use sim::{Facing, Material, Simulation, State, TICKS_PER_SECOND, Vector, Walker};
 use std::f32::consts::TAU;
-use std::ops::Range;
 
 /// Cells around a change whose edges can look different. The strips reach 8 cells.
 const EDGE: i32 = 9;
@@ -457,14 +456,4 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),
         _ => pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror),
     }
-}
-
-/// Columns of a sprite's lowest row of pixels, from its pivot.
-pub fn base(sprite: &Sprite) -> Option<Range<i32>> {
-    let art = &sprite.art;
-    let (_, y, _, h) = art.bounds()?;
-    let row = &art.px[(y + h - 1) * art.w..][..art.w];
-    let first = row.iter().position(|n| *n != 0)? as i32;
-    let last = row.iter().rposition(|n| *n != 0)? as i32;
-    Some(first - sprite.pivot[0]..last + 1 - sprite.pivot[0])
 }

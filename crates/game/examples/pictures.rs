@@ -1,0 +1,140 @@
+//! Writes pictures of the game for judging it, in both colourways and in grey, without a window.
+//! `first_picture` shows that the screen gives the same pixels.
+//!
+//! `cargo run --release -p game --example pictures -- <folder>`
+
+use draw::Image;
+use game::library::Library;
+use game::play::{Command, Game, Held};
+use game::strip::Button;
+use sim::{Level, State};
+use std::path::{Path, PathBuf};
+
+const SIZE: [usize; 2] = [1720, 720];
+const TICK: f64 = 1.0 / 60.0;
+
+fn main() {
+    let folder = PathBuf::from(
+        std::env::args()
+            .nth(1)
+            .expect("the folder for the pictures"),
+    );
+    let library = Library::find().unwrap_or_else(|e| panic!("{e}"));
+    let mut game = Game::new(library, Level::sandbox(), folder.join("replays"));
+    game.camera.fit([3440, 1440]);
+    game.set_cycling(false);
+    let shoot = |game: &mut Game, name: &str| shoot(game, &folder, name);
+
+    game.point(Some([900, 300]));
+    game.command(Command::Press(Button::Remove));
+    shoot(&mut game, "01-start");
+    for _ in 0..12 {
+        game.command(Command::Press(Button::Spawn));
+        run(&mut game, 14);
+    }
+    for spot in [[460, 560], [470, 570], [480, 580], [492, 588]] {
+        place(&mut game, spot);
+    }
+    run(&mut game, 240);
+    shoot(&mut game, "02-walkers");
+
+    // The catapult's poses, with walkers in the bucket.
+    game.camera.show([1100, 600], 330);
+    until(&mut game, 1500, |g| {
+        let on_arm = |x: f32| (462.0..495.0).contains(&x);
+        g.sim()
+            .walkers()
+            .iter()
+            .filter(|w| on_arm(w.feet.x))
+            .count()
+            >= 4
+    });
+    shoot(&mut game, "03-loaded");
+    game.command(Command::Press(Button::Fire));
+    run(&mut game, 25);
+    shoot(&mut game, "04-released");
+    until(&mut game, 600, |g| {
+        let tension = g.sim().catapult().map_or(0.0, |c| c.tension());
+        (0.4..0.6).contains(&tension)
+    });
+    shoot(&mut game, "05-winding");
+    run(&mut game, 60);
+
+    // A highlighted walker, a refused skill and a selected tool.
+    game.command(Command::Press(Button::Dig));
+    let walks = |w: &&sim::Walker| w.state == State::Walk && w.feet.x > 200.0;
+    let walker = game.sim().walkers().iter().find(walks).expect("a walker");
+    let pixel = game
+        .camera
+        .pixel(game.sim().walker_pose(walker).translation);
+    game.camera.show(pixel, 200);
+    let at = game.camera.at;
+    game.point(Some([pixel[0] - at[0], pixel[1] - at[1]]));
+    shoot(&mut game, "06-highlighted");
+    game.command(Command::Press(Button::Fire));
+    game.command(Command::Press(Button::Fire));
+    run(&mut game, 1);
+    shoot(&mut game, "07-refused");
+
+    // The limits, and a press that they refuse.
+    for _ in 0..101 {
+        game.command(Command::Press(Button::Spawn));
+    }
+    run(&mut game, 1);
+    game.point(Some([800, 200]));
+    shoot(&mut game, "08-limit");
+    game.command(Command::Pause);
+    game.point(Some([438, 700]));
+    shoot(&mut game, "09-paused");
+    game.command(Command::Help);
+    shoot(&mut game, "10-help");
+}
+
+fn run(game: &mut Game, ticks: u32) {
+    let end = game.sim().tick() + ticks;
+    while game.sim().tick() < end {
+        game.update(TICK, Held::default());
+    }
+}
+
+fn until(game: &mut Game, most: u32, done: impl Fn(&Game) -> bool) {
+    for _ in 0..most {
+        if done(game) {
+            return;
+        }
+        run(game, 1);
+    }
+    panic!("the scene never came");
+}
+
+fn place(game: &mut Game, pixel: [i32; 2]) {
+    game.camera.show(pixel, 60);
+    let at = game.camera.at;
+    game.point(Some([pixel[0] - at[0], pixel[1] - at[1]]));
+    game.command(Command::Use);
+    run(game, 1);
+}
+
+fn shoot(game: &mut Game, folder: &Path, name: &str) {
+    let mut picture = Image::new(SIZE[0], SIZE[1]);
+    for (colourway, light) in ["dusk", "moonlight"].into_iter().enumerate() {
+        game.set_colourway(colourway);
+        game.paint(&mut picture);
+        let colours = game.colours();
+        write(folder, &format!("{name}-{light}"), &picture, |n| colours[n]);
+        let grey = |n: usize| [(palette::luminance(colours[n]).powf(1.0 / 2.2) * 255.0) as u8; 3];
+        write(folder, &format!("{name}-{light}-grey"), &picture, grey);
+    }
+    game.set_colourway(0);
+}
+
+fn write(folder: &Path, name: &str, picture: &Image, colour: impl Fn(usize) -> [u8; 3]) {
+    let path = folder.join(format!("{name}.png"));
+    let file = std::fs::File::create(path).expect("writing a picture");
+    let mut encoder = png::Encoder::new(file, picture.w as u32, picture.h as u32);
+    encoder.set_color(png::ColorType::Rgb);
+    let mut writer = encoder.write_header().expect("writing a picture");
+    let numbers = picture.px.iter().map(|n| usize::from(*n));
+    let rgb: Vec<u8> = numbers.flat_map(colour).collect();
+    writer.write_image_data(&rgb).expect("writing a picture");
+}

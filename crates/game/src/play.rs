@@ -1,0 +1,839 @@
+//! What the player sees and does, without a window.
+//!
+//! The game turns commands into actions, and only [`Simulation::step`] changes the simulation.
+//! An action holds a position in the level, so replays do not depend on the camera.
+
+use crate::camera::Camera;
+use crate::library::{Library, SCALE};
+use crate::painter::{Ghost, Painter, Pen, View, length};
+use crate::replay_file;
+use crate::scenery::Scenery;
+use crate::strip::{self, Button, Look, Sign, Strip};
+use draw::Image;
+use palette::Colour;
+use sim::replay::Recording;
+use sim::{
+    Action, Cause, CrateKind, Facing, Level, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS, Pacer,
+    Refusal, Report, Simulation, Skill, State, Vector,
+};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+/// The simulation's speed was measured with this many threads.
+const THREADS: usize = 4;
+/// Half the width of the circle that the tool removes, in cells. The cursor has this size.
+const REMOVE_RADIUS: i32 = 6;
+/// Ticks between two uses of a tool whose button is held.
+const REPEAT: u32 = 4;
+/// Most actions that wait for the next tick.
+const MAX_WAITING: usize = 200;
+/// Cells around a walker's outline in which the pointer still finds it.
+const NEAR: f32 = 3.0;
+/// Ticks in which the picture of a lost walker fades out.
+const FADE: u32 = 30;
+/// Seconds that a message stays.
+const MESSAGE: f64 = 5.0;
+/// Seconds that the sign at the place of a refused action stays.
+const SIGN: f64 = 1.0;
+/// Art pixels between the aim and the edge of the view.
+const MARGIN: i32 = 60;
+/// Art pixels that the aim moves in a second, slowly and fast.
+const AIM_SPEED: [f64; 2] = [120.0, 480.0];
+/// Where the camera starts: the hatch and the surface of the pool are in view.
+const START: [i32; 2] = [0, 118];
+/// Files looked at when the newest replay is searched.
+const MAX_FILES: usize = 10_000;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Command {
+    /// What a button of the strip or its key does.
+    Press(Button),
+    /// Uses the selected tool where the player aims.
+    Use,
+    /// Pauses, or goes on.
+    Pause,
+    /// Chooses the next or the previous walker.
+    Choose {
+        back: bool,
+    },
+    /// Changes the colours of the level.
+    Colourway,
+    /// Lets the colours move, or holds them still.
+    Cycling,
+    Help,
+    /// Closes the help, stops a replay, or puts the tool away.
+    Leave,
+}
+
+/// What the player holds down during a frame.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Held {
+    /// Directions for the camera and for the aim: -1, 0 or 1, downwards and to the right.
+    pub scroll: [i32; 2],
+    pub aim: [i32; 2],
+    pub fast: bool,
+    /// The button that uses a tool.
+    pub using: bool,
+}
+
+struct Message {
+    sign: Sign,
+    text: String,
+    left: f64,
+    /// Where in the level something was refused.
+    at: Option<Vector>,
+}
+
+pub struct Game {
+    library: Library,
+    level: Level,
+    replays: PathBuf,
+    sim: Simulation,
+    painter: Painter,
+    scenery: Scenery,
+    recording: Recording,
+    /// The recording that is played instead of the player's actions.
+    playback: Option<Recording>,
+    pacer: Pacer,
+    /// Rises with each new simulation.
+    run: u32,
+    paused: bool,
+    waiting: Vec<Action>,
+    held: bool,
+    ghosts: Vec<Ghost>,
+
+    pub camera: Camera,
+    /// The selected tool.
+    tool: Option<Button>,
+    crate_kind: CrateKind,
+    /// The pointer's place in the picture. `None` while the player aims with keys.
+    pointer: Option<[i32; 2]>,
+    /// The aim of the keys, as a pixel of the level.
+    aim: Option<[f64; 2]>,
+    /// The walker chosen with a key.
+    chosen: Option<u32>,
+    message: Option<Message>,
+    help: bool,
+
+    colourway: usize,
+    cycling: bool,
+    /// Time of the cycle clock, in nanoseconds. The simulation never reads it.
+    clock: u64,
+}
+
+impl Game {
+    /// Starts a level. `replays` is the folder for recordings.
+    pub fn new(library: Library, level: Level, replays: PathBuf) -> Self {
+        let sim = Simulation::new(&level, 0, THREADS);
+        let mut camera = Camera::new([level.width, level.height].map(|v| v as i32));
+        camera.at = START;
+        Self {
+            painter: Painter::new(&library, &sim),
+            scenery: Scenery::new(&library, library.scenery(level.name), sim.terrain()),
+            recording: Recording::new(&level, 0),
+            playback: None,
+            pacer: Pacer::default(),
+            run: 0,
+            paused: false,
+            waiting: vec![],
+            held: false,
+            ghosts: vec![],
+            camera,
+            tool: None,
+            crate_kind: CrateKind::Light,
+            pointer: None,
+            aim: None,
+            chosen: None,
+            message: None,
+            help: false,
+            colourway: 0,
+            cycling: true,
+            clock: 0,
+            sim,
+            library,
+            level,
+            replays,
+        }
+    }
+
+    pub fn sim(&self) -> &Simulation {
+        &self.sim
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.paused
+    }
+
+    pub fn recording(&self) -> &Recording {
+        &self.recording
+    }
+
+    /// The message in the strip.
+    pub fn message(&self) -> Option<&str> {
+        self.message.as_ref().map(|m| m.text.as_str())
+    }
+
+    pub fn set_cycling(&mut self, on: bool) {
+        self.cycling = on;
+    }
+
+    pub fn set_colourway(&mut self, colourway: usize) {
+        self.colourway = colourway % self.library.colourways();
+    }
+
+    // ── Commands ────────────────────────────────────────────────────────
+
+    /// The pointer moved to this place in the picture, or left it.
+    pub fn point(&mut self, place: Option<[i32; 2]>) {
+        self.pointer = place;
+        if place.is_some() {
+            self.aim = None;
+            self.chosen = None;
+        }
+    }
+
+    /// The main button of the mouse. `height` is that of the picture.
+    pub fn click(&mut self, height: i32) {
+        let Some(place) = self.pointer else { return };
+        match Button::at(place, height) {
+            Some(button) => self.command(Command::Press(button)),
+            None if self.camera.level_pixel(place).is_some() => self.command(Command::Use),
+            None => {}
+        }
+    }
+
+    pub fn command(&mut self, command: Command) {
+        match command {
+            Command::Press(button) => self.press(button),
+            Command::Use => self.use_tool(),
+            Command::Pause => self.set_paused(!self.paused),
+            Command::Choose { back } => self.choose(back),
+            Command::Colourway => self.set_colourway(self.colourway + 1),
+            Command::Cycling => self.cycling = !self.cycling,
+            Command::Help => self.help = !self.help,
+            Command::Leave => {
+                if self.help {
+                    self.help = false;
+                } else if self.playback.take().is_some() {
+                    self.say(Sign::None, "Replay stopped. You can go on.");
+                } else {
+                    self.tool = None;
+                    self.chosen = None;
+                }
+            }
+        }
+    }
+
+    fn press(&mut self, button: Button) {
+        match button {
+            Button::Crate if self.tool == Some(Button::Crate) => {
+                self.crate_kind = match self.crate_kind {
+                    CrateKind::Light => CrateKind::Heavy,
+                    CrateKind::Heavy => CrateKind::Light,
+                };
+                self.message = None;
+            }
+            Button::Dig
+            | Button::Bridge
+            | Button::Block
+            | Button::Crate
+            | Button::Pour
+            | Button::Remove => {
+                self.tool = Some(button);
+                self.message = None;
+            }
+            Button::Spawn => self.act(Action::Spawn),
+            Button::Fire => self.act(Action::Fire),
+            Button::Pause => self.set_paused(true),
+            Button::Resume => self.set_paused(false),
+            Button::Step if self.paused => self.tick(),
+            Button::Step => self.refuse("Pause first, then go tick by tick.", None),
+            Button::Reset => {
+                let level = self.level.clone();
+                self.start(level);
+                self.playback = None;
+                self.say(Sign::None, "The level starts again.");
+            }
+            Button::Save => self.save(),
+            Button::Open => self.open_newest(),
+        }
+    }
+
+    fn set_paused(&mut self, paused: bool) {
+        self.paused = paused;
+        self.pacer = Pacer::default();
+    }
+
+    /// Lets an action wait for the next tick.
+    fn act(&mut self, action: Action) {
+        if self.playback.is_some() {
+            self.refuse("A replay is playing. Esc stops it.", None);
+        } else if self.waiting.len() == MAX_WAITING {
+            self.refuse("Too many commands wait already.", None);
+        } else {
+            self.waiting.push(action);
+        }
+    }
+
+    fn use_tool(&mut self) {
+        let Some(tool) = self.tool else {
+            self.refuse("Choose a skill or a tool first.", None);
+            return;
+        };
+        if let Some(skill) = skill(tool) {
+            match self.target() {
+                Some(walker) => {
+                    let blocks = |w: &&sim::Walker| w.id == walker && w.state == State::Block;
+                    let blocks = self.sim.walkers().iter().any(|w| blocks(&w));
+                    self.act(if skill == Skill::Block && blocks {
+                        Action::Release { walker }
+                    } else {
+                        Action::Assign { walker, skill }
+                    });
+                }
+                None => self.refuse(&format!("{tool:?}: point at a walker."), self.aimed()),
+            }
+        } else if let Some(action) = self.placed(tool) {
+            self.act(action);
+        }
+    }
+
+    /// The action of a tool that works at a place.
+    fn placed(&self, tool: Button) -> Option<Action> {
+        let at = self.aimed()?;
+        let (x, y) = (at.x.floor() as i32, at.y.floor() as i32);
+        match tool {
+            Button::Crate => Some(Action::Crate {
+                kind: self.crate_kind,
+                x: at.x.round() as i32,
+                y: at.y.round() as i32,
+            }),
+            Button::Pour => Some(Action::Pour { x, y }),
+            Button::Remove => Some(Action::Carve {
+                x,
+                y,
+                radius: REMOVE_RADIUS,
+            }),
+            _ => None,
+        }
+    }
+
+    /// Where the player aims, as a pixel of the level.
+    fn aimed_pixel(&self) -> Option<[i32; 2]> {
+        if let Some(walker) = self.chosen_walker() {
+            return Some(self.camera.pixel(self.sim.walker_pose(walker).translation));
+        }
+        match self.aim {
+            Some(aim) => Some(aim.map(|v| v as i32)),
+            None => self.camera.level_pixel(self.pointer?),
+        }
+    }
+
+    fn aimed(&self) -> Option<Vector> {
+        self.aimed_pixel().map(|pixel| self.camera.position(pixel))
+    }
+
+    fn chosen_walker(&self) -> Option<&sim::Walker> {
+        let chosen = self.chosen?;
+        self.sim.walkers().iter().find(|w| w.id == chosen)
+    }
+
+    /// The walker that would receive a skill now: the chosen one, or the nearest to the aim.
+    pub fn target(&self) -> Option<u32> {
+        if let Some(walker) = self.chosen_walker() {
+            return Some(walker.id);
+        }
+        let at = self.aimed()?;
+        let away = |w: &sim::Walker| (self.sim.walker_pose(w).translation - at).abs();
+        let found = self.sim.walkers().iter().filter(|w| {
+            let away = away(w);
+            away.x <= 3.0 + NEAR && away.y <= 5.0 + NEAR
+        });
+        let nearest = found.min_by(|a, b| away(a).length().total_cmp(&away(b).length()));
+        nearest.map(|w| w.id)
+    }
+
+    fn choose(&mut self, back: bool) {
+        // Walkers are listed in the order in which they came.
+        let walkers = self.sim.walkers();
+        let last = walkers.len().checked_sub(1);
+        let now = walkers.iter().position(|w| Some(w.id) == self.chosen);
+        let next = match (now, last) {
+            (_, None) => {
+                self.refuse("There is no walker to choose.", None);
+                return;
+            }
+            (None, Some(last)) => {
+                if back {
+                    last
+                } else {
+                    0
+                }
+            }
+            (Some(now), Some(last)) if back => now.checked_sub(1).unwrap_or(last),
+            (Some(now), Some(last)) => {
+                if now == last {
+                    0
+                } else {
+                    now + 1
+                }
+            }
+        };
+        self.chosen = Some(walkers[next].id);
+        self.aim = None;
+    }
+
+    // ── Time ────────────────────────────────────────────────────────────
+
+    /// Advances everything by the length of a frame.
+    pub fn update(&mut self, seconds: f64, held: Held) {
+        self.held = held.using;
+        if self.cycling {
+            self.clock += (seconds * 1e9) as u64;
+        }
+        if let Some(message) = &mut self.message {
+            message.left -= seconds;
+            if message.left <= 0.0 {
+                self.message = None;
+            }
+        }
+        if !self.paused {
+            for _ in 0..self.pacer.ticks(seconds) {
+                self.tick();
+            }
+        }
+        self.camera.scroll(held.scroll, self.pointer, seconds);
+        self.move_aim(held, seconds);
+    }
+
+    fn move_aim(&mut self, held: Held, seconds: f64) {
+        if held.aim != [0, 0] {
+            let middle = [0, 1].map(|i| self.camera.at[i] + self.camera.size[i] / 2);
+            let from = self.aimed_pixel().unwrap_or(middle).map(f64::from);
+            let from = self.aim.unwrap_or(from);
+            self.pointer = None;
+            self.chosen = None;
+            let way = AIM_SPEED[usize::from(held.fast)] * seconds.min(0.1);
+            let last = [self.level.width, self.level.height].map(|v| v as f64 * f64::from(SCALE));
+            self.aim = Some([0, 1].map(|i| {
+                let to = from[i] + f64::from(held.aim[i]) * way;
+                to.clamp(0.0, last[i] - 1.0)
+            }));
+        }
+        // The camera keeps the aim of the keys in view, but it can still be scrolled away.
+        let moved = held.aim != [0, 0] || (self.chosen.is_some() && held.scroll == [0, 0]);
+        if moved && let Some(pixel) = self.aimed_pixel() {
+            self.camera.show(pixel, MARGIN);
+        }
+    }
+
+    /// Advances the simulation by one tick.
+    fn tick(&mut self) {
+        let tick = self.sim.tick();
+        let actions = match &self.playback {
+            Some(playback) => playback.at(tick).collect(),
+            None => {
+                let repeats = matches!(self.tool, Some(Button::Pour | Button::Remove));
+                if self.held && repeats && !self.paused && tick.is_multiple_of(REPEAT) {
+                    let over_strip = self.pointer.is_some() && self.aimed_pixel().is_none();
+                    let action = self.tool.and_then(|tool| self.placed(tool));
+                    if !over_strip && self.waiting.is_empty() {
+                        self.waiting.extend(action);
+                    }
+                }
+                std::mem::take(&mut self.waiting)
+            }
+        };
+        // A walker that is lost is no longer there after the step.
+        let before: Vec<(u32, Vector, Vector)> = self
+            .sim
+            .walkers()
+            .iter()
+            .map(|w| (w.id, self.sim.walker_pose(w).translation, w.feet))
+            .collect();
+        let report = self.sim.step(&actions);
+        self.recording.note(&actions);
+        self.scenery.update(self.sim.terrain());
+        self.keep_ghosts(&report, &before);
+        if let Some((i, refusal)) = report.refused.last() {
+            self.explain(actions[*i], *refusal);
+        }
+        let ended = |p: &Recording| self.sim.tick() >= p.ticks();
+        if self.playback.as_ref().is_some_and(ended) {
+            self.playback = None;
+            self.set_paused(true);
+            self.say(Sign::None, "The replay has ended.");
+        }
+    }
+
+    /// Keeps the pictures of walkers that have just left the simulation.
+    fn keep_ghosts(&mut self, report: &Report, before: &[(u32, Vector, Vector)]) {
+        let now = self.sim.tick();
+        let library = &self.library;
+        self.ghosts.retain(|ghost| {
+            let ends = ghost.since + length(library.sprite(ghost.asset)) + ghost.fade;
+            now < ends
+        });
+        for loss in &report.lost {
+            let middle = before.iter().find(|(id, ..)| *id == loss.walker);
+            let (asset, at) = match loss.cause {
+                Cause::Impact => ("walker.impact", loss.feet),
+                Cause::Drowned => (
+                    "walker.lost-in-water",
+                    middle.map_or(loss.feet, |(_, middle, _)| *middle),
+                ),
+                // It is outside the view.
+                Cause::LeftLevel => continue,
+            };
+            self.ghosts.push(Ghost {
+                asset,
+                at,
+                mirror: loss.facing == Facing::Left,
+                since: now,
+                fade: FADE,
+            });
+        }
+        for (_, _, feet) in before.iter().filter(|(id, ..)| report.rescued.contains(id)) {
+            self.ghosts.push(Ghost {
+                asset: "walker.rescued",
+                at: *feet,
+                mirror: false,
+                since: now,
+                fade: 0,
+            });
+        }
+    }
+
+    fn start(&mut self, level: Level) {
+        self.sim = Simulation::new(&level, 0, THREADS);
+        self.scenery = Scenery::new(
+            &self.library,
+            self.library.scenery(level.name),
+            self.sim.terrain(),
+        );
+        if level.name != self.level.name {
+            self.painter = Painter::new(&self.library, &self.sim);
+            let size = self.camera.size;
+            self.camera = Camera::new([level.width, level.height].map(|v| v as i32));
+            self.camera.size = size;
+        }
+        self.recording = Recording::new(&level, 0);
+        self.level = level;
+        self.run += 1;
+        self.waiting.clear();
+        self.ghosts.clear();
+        self.chosen = None;
+        self.pacer = Pacer::default();
+    }
+
+    // ── Replays ─────────────────────────────────────────────────────────
+
+    fn save(&mut self) {
+        let saved = fs::create_dir_all(&self.replays).and_then(|()| {
+            let names = (1..=MAX_FILES).map(|i| format!("session-{i:04}.replay"));
+            let mut free = names.filter(|name| !self.replays.join(name).exists());
+            let name = free.next().ok_or(std::io::ErrorKind::StorageFull)?;
+            replay_file::save(&self.recording, &self.replays.join(&name))?;
+            Ok(name)
+        });
+        match saved {
+            Ok(name) => self.say(Sign::None, &format!("Saved: {name}")),
+            Err(error) => self.refuse(&format!("Not saved: {}", reason(&error)), None),
+        }
+    }
+
+    fn open_newest(&mut self) {
+        let files = fs::read_dir(&self.replays).into_iter().flatten();
+        let replay = |path: &PathBuf| path.extension().is_some_and(|e| e == "replay");
+        let newest = files
+            .take(MAX_FILES)
+            .filter_map(|entry| Some(entry.ok()?.path()))
+            .filter(replay)
+            .max_by_key(|path| {
+                let changed = path.metadata().and_then(|m| m.modified());
+                (changed.unwrap_or(SystemTime::UNIX_EPOCH), path.clone())
+            });
+        match newest {
+            Some(path) => self.open(&path),
+            None => self.refuse("There is no saved replay.", None),
+        }
+    }
+
+    /// Plays a recording from its start.
+    pub fn open(&mut self, path: &Path) {
+        let opened = replay_file::load(path)
+            .map_err(|e| reason(&e))
+            .and_then(|r| Ok((r.suitable_level().map_err(|e| e.to_string())?, r)));
+        match opened {
+            Ok((level, recording)) => {
+                self.start(level);
+                self.playback = Some(recording);
+                self.set_paused(false);
+                self.message = None;
+            }
+            Err(reason) => self.refuse(&reason, None),
+        }
+    }
+
+    // ── Messages ────────────────────────────────────────────────────────
+
+    fn say(&mut self, sign: Sign, text: &str) {
+        self.message = Some(Message {
+            sign,
+            text: text.into(),
+            left: MESSAGE,
+            at: None,
+        });
+    }
+
+    fn refuse(&mut self, text: &str, at: Option<Vector>) {
+        self.say(Sign::Refused, text);
+        if let Some(message) = &mut self.message {
+            message.at = at;
+        }
+    }
+
+    /// Tells the player why an action changed nothing.
+    fn explain(&mut self, action: Action, refusal: Refusal) {
+        let walker = |id: u32| self.sim.walkers().iter().find(|w| w.id == id);
+        let (name, at) = match action {
+            Action::Spawn => ("Spawn", None),
+            Action::Crate { x, y, .. } => ("Crate", Some((x, y))),
+            Action::Pour { x, y } => ("Pour", Some((x, y))),
+            Action::Carve { x, y, .. } => ("Remove", Some((x, y))),
+            Action::Fire => ("Fire", None),
+            Action::Release { .. } => ("Block", None),
+            Action::Assign { skill, .. } => (
+                match skill {
+                    Skill::Dig => "Dig",
+                    Skill::Bridge => "Bridge",
+                    Skill::Block => "Block",
+                },
+                None,
+            ),
+        };
+        let who = match action {
+            Action::Assign { walker: id, .. } | Action::Release { walker: id } => walker(id),
+            _ => None,
+        };
+        let at = at.map(|(x, y)| Vector::new(x as f32, y as f32));
+        let at = at.or(who.map(|w| self.sim.walker_pose(w).translation));
+        let reason = match refusal {
+            Refusal::WalkerLimit => format!("{MAX_WALKERS} walkers are the limit."),
+            Refusal::CrateLimit => format!("{MAX_CRATES} crates are the limit."),
+            Refusal::LiquidLimit => format!("{MAX_PARTICLES} drops are the limit."),
+            Refusal::NotFree => "this place is not free.".into(),
+            Refusal::NothingToRemove => "nothing to remove here.".into(),
+            Refusal::NotReady => "the catapult is not ready.".into(),
+            Refusal::NoSuchWalker => "that walker is gone.".into(),
+            Refusal::NotOnGround => match who.map(|w| w.state) {
+                Some(State::Body { afloat: true, .. }) => "that walker is in the water.".into(),
+                Some(State::Recover { .. }) => "that walker is getting up.".into(),
+                _ => "that walker is in the air.".into(),
+            },
+            Refusal::NotPossible => "not possible for that walker.".into(),
+        };
+        self.refuse(&format!("{name}: {reason}"), at);
+        let limit = [
+            Refusal::WalkerLimit,
+            Refusal::CrateLimit,
+            Refusal::LiquidLimit,
+        ];
+        if limit.contains(&refusal)
+            && let Some(message) = &mut self.message
+        {
+            message.sign = Sign::Limit;
+        }
+    }
+
+    // ── The picture ─────────────────────────────────────────────────────
+
+    /// The colours of the moment.
+    pub fn colours(&self) -> Vec<Colour> {
+        let still = u64::from(self.library.still_ms) * 1_000_000;
+        let clock = if self.cycling { self.clock } else { still };
+        let tension = self.sim.catapult().map_or(0.0, |c| c.tension());
+        self.library.colours(self.colourway, clock, tension)
+    }
+
+    /// Draws everything into a picture of palette numbers.
+    pub fn paint(&mut self, to: &mut Image) {
+        let height = to.h as i32;
+        self.painter.paint(
+            to,
+            &self.library,
+            &View {
+                sim: &self.sim,
+                run: self.run,
+                camera: self.camera.at,
+                scenery: &self.scenery.places,
+                fallen: &self.scenery.fallen,
+                ghosts: &self.ghosts,
+            },
+        );
+        self.paint_signs(to);
+        self.paint_strip(to, height);
+        if self.help {
+            strip::page(to, &self.library, &self.help_lines());
+        }
+        self.paint_cursor(to);
+    }
+
+    /// The highlighted walker, and the place of a refused action.
+    fn paint_signs(&self, to: &mut Image) {
+        let mut pen = Pen {
+            to,
+            camera: self.camera.at,
+            height: self.level.height as i32,
+        };
+        let skill = self.tool.and_then(skill).is_some() || self.chosen.is_some();
+        let target = self.target().filter(|_| skill);
+        if let Some(walker) = self.sim.walkers().iter().find(|w| Some(w.id) == target) {
+            let above = self.sim.walker_pose(walker).translation + Vector::new(0.0, 7.5);
+            pen.sprite(
+                &self.library.sprite("marker.walker").frames[0],
+                above,
+                false,
+            );
+        }
+        if let Some(Message {
+            at: Some(at), left, ..
+        }) = self.message
+            && left > MESSAGE - SIGN
+        {
+            pen.sprite(&self.library.sprite("hud.refused").frames[0], at, false);
+        }
+    }
+
+    fn paint_strip(&self, to: &mut Image, height: i32) {
+        let sim = &self.sim;
+        let hovered = self.pointer.and_then(|p| Button::at(p, height));
+        let look = |button: Button| {
+            let limit = match button {
+                Button::Spawn => sim.walkers().len() >= MAX_WALKERS,
+                Button::Crate => sim.crates().len() >= MAX_CRATES,
+                Button::Pour => sim.liquid().positions().len() >= MAX_PARTICLES,
+                _ => false,
+            };
+            let unavailable = match button {
+                Button::Fire => !sim.catapult().is_some_and(|c| c.is_ready()),
+                Button::Pause => self.paused,
+                Button::Resume | Button::Step => !self.paused,
+                _ => false,
+            };
+            if limit {
+                Look::Limit
+            } else if unavailable {
+                Look::Unavailable
+            } else if self.tool == Some(button) {
+                Look::Selected
+            } else if hovered == Some(button) {
+                Look::Focused
+            } else {
+                Look::Idle
+            }
+        };
+        let (sign, text) = match (&self.message, hovered) {
+            // It can be about the button on which the pointer still rests.
+            (Some(message), _) => (message.sign, message.text.clone()),
+            (None, Some(button)) => (Sign::None, button.label().to_owned()),
+            (None, None) => (Sign::None, self.hint()),
+        };
+        let strip = Strip {
+            counts: [sim.walkers().len() as u32, sim.rescued(), sim.lost()],
+            look: &look,
+            sign,
+            text: &text,
+        };
+        strip::draw(to, &self.library, &strip);
+    }
+
+    /// What the strip says when nothing else happens.
+    fn hint(&self) -> String {
+        let paused = if self.paused { "Paused. " } else { "" };
+        if let Some(playback) = &self.playback {
+            let left = playback.ticks().saturating_sub(self.sim.tick()) / sim::TICKS_PER_SECOND;
+            return format!("{paused}Replay: {left} s left. Esc stops.");
+        }
+        let hint = match (self.tool, self.crate_kind) {
+            (Some(Button::Crate), CrateKind::Light) => "Light crate. 5: heavy crate.",
+            (Some(Button::Crate), CrateKind::Heavy) => "Heavy crate. 5: light crate.",
+            (Some(Button::Pour), _) => "Pour: hold to pour more.",
+            (Some(Button::Remove), _) => "Remove: hold to go on.",
+            (Some(Button::Dig), _) => "Dig: click on a walker.",
+            (Some(Button::Bridge), _) => "Bridge: click on a walker.",
+            (Some(Button::Block), _) => "Block: click on a walker.",
+            _ => "F1 shows all keys.",
+        };
+        format!("{paused}{hint}")
+    }
+
+    fn paint_cursor(&self, to: &mut Image) {
+        let on_strip = self
+            .pointer
+            .filter(|p| self.camera.level_pixel(*p).is_none());
+        let sprite = match self.tool {
+            _ if on_strip.is_some() => "cursor.pointer",
+            Some(tool) if skill(tool).is_some() => "cursor.assign",
+            Some(_) => "cursor.place",
+            None => "cursor.pointer",
+        };
+        let aimed = self.aimed_pixel().filter(|_| self.pointer.is_none());
+        let aimed = aimed.map(|p| [0, 1].map(|i| p[i] - self.camera.at[i]));
+        let Some([x, y]) = self.pointer.or(aimed) else {
+            return;
+        };
+        let sprite = &self.library.sprite(sprite).frames[0];
+        to.draw(&sprite.art, x - sprite.pivot[0], y - sprite.pivot[1]);
+    }
+
+    fn help_lines(&self) -> Vec<String> {
+        let mut lines: Vec<String> = [
+            "Click a skill or a tool in the strip, then click in the level.",
+            "",
+            "1 Dig   2 Bridge   3 Block, or end blocking",
+            "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
+            "7 Remove ground   8 Fire the catapult",
+            "",
+            "Space  Pause, or go on       N  One tick while paused",
+            "R      Start again           F5 Save a replay",
+            "F9     Play the newest one   Esc Stop it, or put a tool away",
+            "",
+            "Without a mouse:",
+            "W A S D  Move the aim, with Shift faster",
+            "Tab      Choose the next walker, with Shift the previous one",
+            "Enter    Use the skill or the tool",
+            "Arrows   Scroll the level",
+            "",
+            "C Dusk or moonlight   M Moving colours on or off",
+            "F11 Window or full screen   Ctrl+Q Quit   F1 Close this page",
+            "",
+            "Replays are in this folder:",
+        ]
+        .map(String::from)
+        .to_vec();
+        lines.push(self.replays.display().to_string());
+        lines
+    }
+}
+
+/// The reason without the system's number for it.
+fn reason(error: &std::io::Error) -> String {
+    match error.raw_os_error() {
+        Some(_) => format!("{}.", error.kind()),
+        None => error.to_string(),
+    }
+}
+
+fn skill(tool: Button) -> Option<Skill> {
+    match tool {
+        Button::Dig => Some(Skill::Dig),
+        Button::Bridge => Some(Skill::Bridge),
+        Button::Block => Some(Skill::Block),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests;

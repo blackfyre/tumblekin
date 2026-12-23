@@ -51,6 +51,11 @@ impl Level {
         }
     }
 
+    /// The first playable level.
+    pub fn sandbox() -> Self {
+        sandbox::level()
+    }
+
     /// The level that a recording names.
     pub fn find(name: &str) -> Option<Self> {
         match name {

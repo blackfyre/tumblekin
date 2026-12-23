@@ -79,16 +79,16 @@ impl Recording {
         self.ticks
     }
 
+    /// The actions of one tick, in order.
+    pub fn at(&self, tick: u32) -> impl Iterator<Item = Action> {
+        let first = self.actions.partition_point(|(at, _)| *at < tick);
+        let rest = self.actions[first..].iter();
+        rest.take_while(move |(at, _)| *at == tick).map(|(_, a)| *a)
+    }
+
     /// The actions of each tick, in order.
     pub fn play(&self) -> impl Iterator<Item = Vec<Action>> {
-        let mut rest = self.actions.iter().peekable();
-        (0..self.ticks).map(move |tick| {
-            let mut actions = vec![];
-            while let Some((_, action)) = rest.next_if(|(at, _)| *at == tick) {
-                actions.push(*action);
-            }
-            actions
-        })
+        (0..self.ticks).map(|tick| self.at(tick).collect())
     }
 
     /// Writes the recording as text. Fails when it would be too large to be read again.

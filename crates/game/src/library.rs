@@ -671,3 +671,167 @@ fn colours(path: &Path) -> Result<Vec<Colour>, String> {
     colours.resize(256, [0; 3]);
     Ok(colours)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    /// A copy of the packed library, in which a test replaces single files.
+    struct Copy(PathBuf);
+
+    impl Copy {
+        fn new(name: &str) -> Self {
+            let name = format!("tumblekin-library-{name}-{}", std::process::id());
+            let copy = Self(std::env::temp_dir().join(name));
+            link(&packed(), &copy.0);
+            copy
+        }
+
+        fn replace(&self, file: &str, bytes: &[u8]) {
+            let path = self.0.join(file);
+            fs::remove_file(&path).unwrap();
+            fs::write(path, bytes).unwrap();
+        }
+
+        fn error(&self) -> String {
+            let error = Library::open(&self.0, None).err().expect("it is refused");
+            assert!(error.contains(BUILD_COMMAND), "{error}");
+            error
+        }
+    }
+
+    impl Drop for Copy {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn packed() -> PathBuf {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/build");
+        folder
+            .canonicalize()
+            .unwrap_or_else(|_| panic!("Build the art first: {BUILD_COMMAND}"))
+    }
+
+    fn link(from: &Path, to: &Path) {
+        fs::create_dir(to).unwrap();
+        for entry in fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let to = to.join(entry.file_name());
+            if entry.path().is_dir() {
+                link(&entry.path(), &to);
+            } else {
+                symlink(entry.path(), to).unwrap();
+            }
+        }
+    }
+
+    /// "Library not built", and each way in which a file can be unusable.
+    #[test]
+    fn unusable_libraries_are_refused() {
+        let copy = Copy::new("refused");
+        assert!(Library::open(&copy.0, None).is_ok());
+        let atlas = "lantern-falls/atlas.json";
+        let text = fs::read_to_string(packed().join(atlas)).unwrap();
+
+        let newer = text.replacen(&format!("\"version\": {VERSION}"), "\"version\": 99", 1);
+        assert_ne!(newer, text);
+        copy.replace(atlas, newer.as_bytes());
+        assert!(copy.error().contains("It has version 99, not 1."));
+        copy.replace(atlas, &text.as_bytes()[..text.len() / 2]);
+        copy.error();
+        copy.replace(atlas, b"");
+        copy.error();
+        // Larger than any limit, and without space on the disk.
+        let huge = File::create(copy.0.join(atlas)).unwrap();
+        huge.set_len(1 << 40).unwrap();
+        assert!(copy.error().contains("The file is too large."));
+        copy.replace(atlas, text.as_bytes());
+        assert!(Library::open(&copy.0, None).is_ok());
+
+        // A picture that claims to have 60,000 × 60,000 pixels.
+        let layer = "lantern-falls/background-distant.png";
+        let mut huge = vec![];
+        let mut encoder = png::Encoder::new(&mut huge, 60_000, 60_000);
+        encoder.set_color(png::ColorType::Indexed);
+        encoder.set_palette(vec![0; 768]);
+        drop(encoder.write_header().unwrap());
+        copy.replace(layer, &huge);
+        copy.error();
+        let picture = fs::read(packed().join(layer)).unwrap();
+        copy.replace(layer, &picture[..picture.len() / 2]);
+        copy.error();
+        copy.replace(
+            layer,
+            &fs::read(packed().join("shared/liquid-kernel.png")).unwrap(),
+        );
+        assert!(copy.error().contains("another format"));
+        fs::remove_file(copy.0.join(layer)).unwrap();
+        copy.error();
+    }
+
+    /// Damaged numbers and bytes: each file is refused or can be used, and nothing crashes.
+    #[test]
+    fn damaged_libraries_do_not_crash() {
+        let copy = Copy::new("damaged");
+        let mut random = 0x2545_f491_4f6c_dd1d_u64;
+        let mut next = |below: usize| {
+            random ^= random << 13;
+            random ^= random >> 7;
+            random ^= random << 17;
+            (random % below as u64) as usize
+        };
+        let (mut refused, mut used) = (0, 0);
+        for file in [
+            "lantern-falls/atlas.json",
+            "lantern-falls/cycles.json",
+            "lantern-falls/runtime.json",
+            "lantern-falls/atlas-0.png",
+            "lantern-falls/palette-dusk.png",
+            "shared/atlas.json",
+            "shared/liquid-kernel.png",
+            "walkers/shiba/atlas.json",
+            "walkers/shiba/set.json",
+        ] {
+            let whole = fs::read(packed().join(file)).unwrap();
+            for _ in 0..12 {
+                let mut bytes = whole.clone();
+                if file.ends_with("json") {
+                    // Another digit keeps the file readable and changes a number.
+                    let digits: Vec<usize> = (0..bytes.len())
+                        .filter(|i| bytes[*i].is_ascii_digit())
+                        .collect();
+                    for _ in 0..3 {
+                        bytes[digits[next(digits.len())]] = b'0' + next(10) as u8;
+                    }
+                } else {
+                    let i = next(bytes.len());
+                    bytes[i] ^= 1 << next(8);
+                }
+                copy.replace(file, &bytes);
+                match Library::open(&copy.0, None) {
+                    Ok(library) => {
+                        used += 1;
+                        draw_all(library);
+                    }
+                    Err(_) => refused += 1,
+                }
+            }
+            copy.replace(file, &whole);
+        }
+        assert!(refused > 10 && used > 10, "{refused} refused, {used} used");
+    }
+
+    fn draw_all(library: Library) {
+        let level = sim::Level::sandbox();
+        let mut game = crate::play::Game::new(library, level, PathBuf::new());
+        game.camera.fit([1280, 720]);
+        let mut picture = Image::new(1280, 720);
+        for at in [[0, 118], [768, 304]] {
+            game.camera.at = at;
+            game.paint(&mut picture);
+        }
+        game.colours();
+    }
+}
