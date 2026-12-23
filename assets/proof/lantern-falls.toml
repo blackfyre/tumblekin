@@ -25,11 +25,11 @@ at = [160, 150]
 
 [[behind]]
 asset = "scenery.lantern-post-ribbon"
-at = [190, 150]
+at = [190, 145]
 
 [[behind]]
 asset = "scenery.work-bag"
-at = [240, 151]
+at = [237, 151]
 
 [[behind]]
 asset = "scenery.lantern-post-ribbon"
@@ -43,10 +43,10 @@ at = [286, 151]
 asset = "scenery.lantern-post-ribbon"
 at = [326, 151]
 
-# The bow comes before the catapult, so the pole crosses its middle.
+# The bow comes before the catapult, so one loop goes behind the pole.
 [[behind]]
 asset = "scenery.ribbon"
-at = [456, 59]
+at = [456.5, 60]
 
 [[behind]]
 asset = "catapult.base"

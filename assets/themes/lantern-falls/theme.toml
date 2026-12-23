@@ -130,12 +130,13 @@ id = "scenery.lantern-post-ribbon"
 size = [14.0, 36.0]
 pivot = [5.0, 36.0]
 
-# The bow alone. It stands on the pole above the catapult's roof, 6 cells right
-# of the pivot of `catapult.base` and 91 above it. The pole hides its knot.
+# The bow alone. It hangs beside the pole above the catapult's roof, 6.5 cells
+# right of the pivot of `catapult.base` and 90 above it. The pole hides the
+# outer edge of its left loop.
 [[scenery]]
 id = "scenery.ribbon"
-size = [5.0, 3.0]
-pivot = [2.0, 1.0]
+size = [5.0, 4.0]
+pivot = [0.0, 2.0]
 
 [[scenery]]
 id = "scenery.work-bag"

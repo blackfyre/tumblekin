@@ -69,7 +69,7 @@ const ADDED: [Added; 3] = [
         id: "scenery.ribbon",
         of: None,
         part: "ribbon",
-        area: Area::Box([0.0, 0.0, 5.0, 3.0]),
+        area: Area::Box([0.0, 0.0, 5.0, 4.0]),
     },
 ];
 

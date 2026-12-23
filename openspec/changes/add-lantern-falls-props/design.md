@@ -26,12 +26,12 @@ Scenery is listed in the theme's `theme.toml` and placed by a dressing file. It 
 | Mug | `scenery.mug`, with its stump and steam | Mug about 5 × 5, stump at most 4 high, steam up to about 18 above the ground |
 | Shadow | `scenery.cottage-shadow`, the whole cottage | Head and shoulders at least 8 high |
 | Ribbon on a post | `scenery.lantern-post-ribbon`, the whole post | About 4 × 3 |
-| Ribbon on the catapult | `scenery.ribbon`, the ribbon alone | About 4 × 3 |
+| Ribbon on the catapult | `scenery.ribbon`, the ribbon alone | About 5 × 4 |
 | Work bag | `scenery.work-bag` | At most 7 × 5 |
 
 - **The shadow and the ribboned post are whole pieces.** A loose shadow or ribbon would stay behind when the ground under its cottage or post is dug away and that piece disappears. Making them variants of the existing pieces was rejected, because a card in `add-story-presentation` names the scenery that it needs, and it cannot name a variant.
 - **The two copies must stay the same.** Whoever repaints `scenery.cottage` or `scenery.lantern-post` also repaints the copy. A check compares them outside the changed area.
-- **The catapult's ribbon is loose.** The catapult is contract art and stands in every level, while the ribbon belongs to one theme and to some levels. It is drawn behind the catapult, as other scenery is, so the pole crosses the middle of the bow.
+- **The catapult's ribbon is loose.** The catapult is contract art and stands in every level, while the ribbon belongs to one theme and to some levels. It is drawn behind the catapult, as other scenery is, so it covers no walker. The bow hangs beside the pole, and only the outer edge of its left loop is behind it. With the pole across the middle the knot was hidden, and the game designer saw two flags instead of a bow.
 
 ### The ribbon has the collar's hue, not its palette number
 
@@ -48,5 +48,5 @@ The sandbox scene stays as it is. A second scene shows the props, so that the bo
 ## Risks / Trade-offs
 
 - [Coat, bag, spectacles and mug may not be recognisable in the round window] → This happened with the first window, about 9 cells wide inside. The boss kept the shadow, so both cottages get a window 15 cells wide inside. The producer read this on 22 December 2026 from the answer "The shadow is nice touch". If the shadow still fails, the cottage stays as it was.
-- [The bow cannot be read behind the pole] → Show it to the game designer. Drawing it in front would also cover walkers that fly past.
+- [The bow beside the pole looks as if it does not hold] → The boss judges it in the proof scene. Drawing it in front of the pole would also cover walkers that fly past.
 - [A prop looks useful, and the player clicks it] → The designer judges the proof scene, and the boss sees it in play later.

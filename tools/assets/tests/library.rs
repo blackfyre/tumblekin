@@ -717,7 +717,7 @@ fn ribbons() {
     let c = Copy::new();
     let mut lib = c.good();
     source(&mut lib, post).frames[0].fill(5, 31, 9, 8, 209);
-    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 6, 209);
+    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 8, 209);
     let problems = check::art(&lib).problems;
     assert!(problems.is_empty(), "{problems:?}");
     // One pixel beside the bow, in either picture.
