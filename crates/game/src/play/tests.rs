@@ -546,6 +546,32 @@ fn refusals_are_told() {
     );
 }
 
+/// "Hatch is not free" and "Crate that falls below the arm": the player learns both.
+#[test]
+fn hatch_and_broken_crates_are_told() {
+    let mut game = game(meadow());
+    game.command(Command::Press(Button::Crate));
+    point_at(&mut game, Vector::new(60.0, 84.0));
+    click(&mut game);
+    run(&mut game, 1);
+    game.command(Command::Press(Button::Spawn));
+    run(&mut game, 1);
+    assert_eq!(game.message(), Some("Spawn: the hatch is not free."));
+    assert_eq!(game.sim.walkers().len(), 1);
+
+    point_at(&mut game, Vector::new(240.0, 260.0));
+    click(&mut game);
+    run(&mut game, 30);
+    game.command(Command::Press(Button::Fire));
+    for _ in 0..600 {
+        run(&mut game, 1);
+        if game.sim.crates().len() == 1 {
+            break;
+        }
+    }
+    assert_eq!(game.message(), Some("The catapult's arm broke a crate."));
+}
+
 // ── Replays ─────────────────────────────────────────────────────────────
 
 /// Saving, playing, stopping and going on. A session with a stopped replay in it plays again.

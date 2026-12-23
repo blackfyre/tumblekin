@@ -290,6 +290,62 @@ fn walker_limit() {
     assert_eq!(sim.walkers().len(), MAX_WALKERS);
 }
 
+/// "Hatch is not free": ground, a bridge or a crate in the hatch's place refuses a spawn.
+#[test]
+fn spawn_needs_a_free_hatch() {
+    let hatch = Vector::new(60.0, 80.0);
+    let mut level = flat(256, 256, 64);
+    level.hatch = Some(hatch);
+    let mut sim = start(&level);
+    act(&mut sim, Action::Spawn);
+    act(&mut sim, Action::Spawn); // other walkers are not in the way
+    run(&mut sim, 120);
+    let kind = crate::CrateKind::Heavy;
+    act(&mut sim, Action::Crate { kind, x: 60, y: 90 });
+    let refused = step(&mut sim, &[Action::Spawn]).refused;
+    assert_eq!(refused, vec![(0, Refusal::NotFree)]);
+    run(&mut sim, 120); // the crate falls to the ground
+    act(&mut sim, Action::Spawn);
+    assert_eq!(sim.walkers().len(), 3);
+
+    level.ground.push((58..66, 84..86, Earth));
+    let mut sim = start(&level);
+    let refused = step(&mut sim, &[Action::Spawn]).refused;
+    assert_eq!(refused, vec![(0, Refusal::NotFree)]);
+}
+
+/// "Bridge at the hatch": no step reaches into the hatch's place, so every walker that enters
+/// stays on the grid.
+#[test]
+fn no_bridge_through_the_hatch() {
+    let mut near = 0;
+    for from in 0..40 {
+        let mut level = flat(256, 256, 64);
+        level.ground.push((0..10, 64..200, Rock));
+        level.ground.push((246..256, 64..200, Rock));
+        level.hatch = Some(Vector::new(140.0, 74.0));
+        level.walkers = vec![Vector::new(90.0 + from as f32, 64.0)];
+        let mut sim = start(&level);
+        run(&mut sim, 2);
+        let skill = crate::Skill::Bridge;
+        act(&mut sim, Action::Assign { walker: 0, skill });
+        run(&mut sim, 700);
+        let bridge = |x, y| sim.terrain().material(x, y) == crate::Material::Bridge;
+        assert!(
+            !(74..84).any(|y| (137..143).any(|x| bridge(x, y))),
+            "{from}"
+        );
+        near += u32::from((66..90).any(|y| (125..155).any(|x| bridge(x, y))));
+        for _ in 0..5 {
+            act(&mut sim, Action::Spawn);
+            run(&mut sim, 20);
+        }
+        run(&mut sim, 300);
+        assert!(!sim.walkers().iter().any(is_body), "from {from}");
+    }
+    assert!(near > 20, "{near}");
+}
+
 /// Crates: a walker turns round before one, stands on one, and is moved by one that hits it.
 #[test]
 fn walkers_and_crates() {

@@ -32,6 +32,13 @@ The player SHALL be able to spawn walkers, place crates, pour liquid, remove gro
 - **WHEN** the player uses a tool while the game is paused
 - **THEN** its effect is applied on the next tick that is simulated
 
+### Requirement: Hatch needs room
+A spawn SHALL be refused, and SHALL be shown as refused, while ground, a bridge or a crate fills the place where walkers enter. Other walkers SHALL NOT refuse it.
+
+#### Scenario: Hatch is not free
+- **WHEN** a crate falls through the hatch's place and the player spawns a walker
+- **THEN** no walker is added, the game shows that the spawn was refused, and a spawn works again when the crate has gone
+
 ### Requirement: Crates on offer
 The crate tool SHALL offer two crates of 12 × 12 cells: a light one with 0.3 times the liquid's density and a heavy one with 3.0 times its density. It SHALL place a crate only where the whole square lies inside the level and is free of ground, liquid, walkers, crates and the catapult. While the catapult's arm is raised or returning, every place above or below the arm's columns SHALL count as not free. Any other placement SHALL change nothing and SHALL be shown as refused.
 

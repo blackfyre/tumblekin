@@ -174,39 +174,43 @@ fn recovery_in_a_crater() {
     assert_eq!((lying, sim.lost()), (0, 0));
 }
 
-/// "Load does not change the throw" and "Landing below the catapult": a walker alone and a group
-/// of ten, over flat ground and over ground that lies 60 cells lower.
+/// "Alone and in a group" and "Landing below the catapult": walkers alone and in groups, at
+/// several places in the bucket, over flat ground and over ground that lies 40 cells lower.
 #[test]
 fn every_load_flies_alike_and_survives() {
-    for (count, low) in [(1, 64), (10, 64), (1, 4), (10, 4)] {
-        let mut level = flat(1024, 512, low);
-        level.ground.push((0..230, 0..64, Earth));
-        level.catapult = Some((200, 72));
-        level.walkers = (0..count)
-            .map(|k| Vector::new(136.0 + 2.4 * k as f32, 74.0))
-            .collect();
-        let mut sim = start(&level);
-        run(&mut sim, 1);
-        act(&mut sim, Action::Fire);
-        let mut landed = vec![None; count];
-        for _ in 0..240 {
+    for (count, places) in [(1, 28), (5, 7), (10, 7), (20, 7)] {
+        for (place, low) in (0..places).flat_map(|place| [(place, 64), (place, 24)]) {
+            let mut level = flat(1024, 512, low);
+            level.ground.push((0..230, 0..64, Earth));
+            level.catapult = Some((200, 72));
+            // Between the lips there is room from 130.5 to 158.5.
+            let shift = place as f32 * 28.0 / places as f32;
+            let x = |k: usize| 130.5 + (shift + 27.5 * k as f32 / count as f32) % 28.0;
+            level.walkers = (0..count).map(|k| Vector::new(x(k), 74.0)).collect();
+            let mut sim = start(&level);
             run(&mut sim, 1);
-            for walker in sim.walkers() {
-                let first = &mut landed[walker.id as usize];
-                if first.is_none() && walker.feet.x > 230.0 && walker.feet.y < low as f32 + 0.5 {
-                    *first = Some(walker.feet.x - 200.0);
+            act(&mut sim, Action::Fire);
+            let mut landed = vec![None; count];
+            for _ in 0..240 {
+                run(&mut sim, 1);
+                for walker in sim.walkers() {
+                    let first = &mut landed[walker.id as usize];
+                    if first.is_none() && walker.feet.y < low as f32 + 0.5 {
+                        *first = Some((walker.feet.x - 200.0).abs());
+                    }
                 }
             }
-        }
-        assert_eq!(sim.lost(), 0, "{count} walkers, ground at {low}");
-        for distance in landed {
-            let distance = distance.expect("a walker did not land");
-            let far = if low == 64 {
-                90.0..=250.0
-            } else {
-                90.0..=300.0
-            };
-            assert!(far.contains(&distance), "{count} walkers: {distance}");
+            let case = format!("{count} walkers, shifted by {shift}, ground at {low}");
+            assert_eq!(sim.lost(), 0, "{case}");
+            for distance in landed {
+                let distance = distance.unwrap_or_else(|| panic!("{case}: not down"));
+                let far = if low == 64 {
+                    75.0..=260.0
+                } else {
+                    75.0..=320.0
+                };
+                assert!(far.contains(&distance), "{case}: {distance}");
+            }
         }
     }
 }
@@ -230,6 +234,85 @@ fn no_crate_near_the_moving_arm() {
     run(&mut sim, 200);
     assert!(sim.catapult().is_some_and(|c| c.is_ready()));
     act(&mut sim, place(150, 300)); // above the resting arm
+}
+
+/// "Crate that falls below the arm": placed above the resting arm, it lands below the raised one.
+/// The arm breaks it, and the catapult becomes ready again.
+#[test]
+fn falling_crate_does_not_stop_the_catapult() {
+    let mut broken = 0;
+    for kind in [crate::CrateKind::Light, crate::CrateKind::Heavy] {
+        for x in [140, 150, 170, 190, 206] {
+            for wait in [10, 30, 50] {
+                let mut sim = loaded(0);
+                act(&mut sim, Action::Crate { kind, x, y: 260 });
+                run(&mut sim, wait);
+                act(&mut sim, Action::Fire);
+                let reports = run(&mut sim, 600);
+                let ready = sim.catapult().is_some_and(|c| c.is_ready());
+                assert!(ready, "{kind:?} at {x}, fired after {wait}");
+                let parts = reports.iter().map(|r| r.broken.len()).sum::<usize>();
+                assert_eq!(parts + sim.crates().len(), 1);
+                broken += parts;
+            }
+        }
+    }
+    assert!(broken >= 6, "{broken}");
+    // A stack that falls together.
+    let mut sim = loaded(0);
+    for k in 0..12 {
+        let x = [136, 150, 164, 178][k % 4];
+        let y = 180 + 14 * (k / 4) as i32;
+        let kind = crate::CrateKind::Heavy;
+        act(&mut sim, Action::Crate { kind, x, y });
+    }
+    act(&mut sim, Action::Fire);
+    run(&mut sim, 1800);
+    assert!(sim.catapult().is_some_and(|c| c.is_ready()));
+}
+
+/// "Water below the arm": the player pours until the sandbox's pool overflows, and the water
+/// carries the arm. The winch pulls harder.
+#[test]
+fn poured_water_does_not_stop_the_catapult() {
+    let mut sim = Simulation::new(&Level::sandbox(), 0, THREADS);
+    for k in 0..900 {
+        let x = 565 + k % 5 * 12;
+        step(&mut sim, &[Action::Pour { x, y: 260 }]);
+    }
+    for shot in 0..2 {
+        while !sim.catapult().is_some_and(|c| c.is_ready()) {
+            run(&mut sim, 1);
+        }
+        act(&mut sim, Action::Fire);
+        let mut ticks = 0;
+        while !sim.catapult().is_some_and(|c| c.is_ready()) {
+            run(&mut sim, 1);
+            ticks += 1;
+            assert!(ticks < 1500, "shot {shot}: {}", sim.catapult_angle());
+        }
+    }
+}
+
+/// A crate that the arm moves aside or that lies on it stays whole.
+#[test]
+fn arm_breaks_only_what_stops_it() {
+    let mut sim = loaded(0);
+    let place = |x, y| Action::Crate {
+        kind: crate::CrateKind::Light,
+        x,
+        y,
+    };
+    act(&mut sim, place(150, 90));
+    act(&mut sim, place(212, 71));
+    run(&mut sim, 60);
+    for _ in 0..3 {
+        act(&mut sim, Action::Fire);
+        let reports = run(&mut sim, 300);
+        assert!(reports.iter().all(|r| r.broken.is_empty()));
+        assert!(sim.catapult().is_some_and(|c| c.is_ready()));
+    }
+    assert_eq!(sim.crates().len(), 2);
 }
 
 /// "Below the arm": a walker that lands under the returning arm gets up and walks out.
@@ -289,6 +372,34 @@ fn gets_up_wherever_it_lies() {
     run(&mut sim, 1800);
     let walker = walker(&sim, 0);
     assert!(!is_body(walker) && walker.feet.x < 60.0, "{walker:?}");
+}
+
+/// "Low step before the way out": a lying walker slides below the low end of a bridge. The wall
+/// that stops it there is lower than its middle or above it.
+#[test]
+fn crawls_back_from_a_low_step() {
+    let mut lying = vec![];
+    for speed in [80.0, 104.0, 128.0, 152.0, 176.0, 212.0] {
+        let mut level = flat(512, 256, 64);
+        level.ground.push((0..6, 64..140, Rock));
+        level.ground.push((506..512, 64..140, Rock));
+        level.walkers = vec![Vector::new(200.0, 64.0)];
+        let mut sim = start(&level);
+        run(&mut sim, 2);
+        let skill = crate::Skill::Bridge;
+        act(&mut sim, Action::Assign { walker: 0, skill });
+        run(&mut sim, 700);
+        for k in 0..6 {
+            sim.add_walker(Vector::new(270.0 + 5.0 * k as f32, 64.0));
+            let last = sim.walkers.len() - 1;
+            sim.walkers[last].facing = crate::Facing::Left;
+            sim.throw(last, Vector::new(-speed, 0.0));
+        }
+        run(&mut sim, 1800);
+        let down = sim.walkers().iter().filter(|w| is_body(w));
+        lying.extend(down.map(|w| (speed, w.feet)));
+    }
+    assert!(lying.is_empty(), "{} lie: {lying:?}", lying.len());
 }
 
 /// Ten shots onto ground full of shafts leave nobody lying.

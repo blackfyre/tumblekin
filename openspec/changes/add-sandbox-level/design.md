@@ -49,6 +49,7 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 |---|---|---|
 | Winding | The arm throws, stays up for 1 second in total, returns, and winds itself in 1 second. Firing before that is refused | It needs no further command and no further icon |
 | Throw | The arm turns at 2.5 radians per second whatever it carries | With a weaker motor, a lone walker flew three times as far as one of ten and died on flat ground |
+| Arm that is stopped | On its way back the arm breaks a crate below it. In liquid the winch pulls up to 32 times as hard | A crate that was in the air at the shot, and poured water below the arm, disabled the catapult for good |
 | Getting onto the arm | A walker walks onto the resting arm as onto ground, and turns round before it while it is raised. Walkers below the arm pass before it | A level puts ground at the height of the arm beside its end. The spike moved walkers there by script |
 | Impact speed | The speed towards the surface that is hit, not the speed along it | With the whole speed, the shot itself killed walkers on flat ground, which `launch-mechanics` forbids |
 | Walking | 30 cells per second | Not specified |
@@ -61,12 +62,19 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 | Bridge | Steps of 6 × 2 cells, each 4 further and 2 higher, 48 ticks each | Length of `walker.bridge` |
 | Liquid | Carries a walker on the ground from a depth of 8 cells. A body that lies still gets up below 6 | The head, at 10, stays clear. The gap between the two stops a walker from changing back and forth |
 | Under water | A walker paddles up at 20 cells per second | The boss confirmed that a Shiba under water can still be saved |
-| Bridge and others | The builder waits for a walker that passes below the next step, and turns round at one that stays. While it waits, others turn round before that place | A step at body height would shut a walker in. A steady crowd held a builder up for 1,909 of 2,400 ticks without the last rule, and 18 with it |
-| No room to get up | A lying walker slips into a gap below it, or pushes itself along a low tunnel | Otherwise it stays a body for ever and takes no skill |
+| Bridge and others | The builder waits for a walker that passes below the next step, and turns round at one that stays. While it waits, others turn round before that place | A step at body height would shut a walker in. A steady crowd held a builder up for 1,909 of 2,400 ticks without the last rule, and 18 with it. After 300 ticks without a break the builder gives up, because somebody can be shut in between a wall and the steps |
+| No room to get up | A lying walker slips into a gap below it, or pushes itself along a low tunnel. It turns round when it got less than 1 cell further | Otherwise it stays a body for ever and takes no skill |
+| Hatch | A spawn is refused while ground, a bridge or a crate fills its place, and no bridge step is laid there | Walkers that entered inside a bridge stayed there for ever |
 | Pour | Up to 12 particles for each action, only where there is room | Particles that overlap would burst apart |
 | Edges of the level | What leaves at the sides or the bottom is lost. What flies over the top comes back | A high throw should not lose a walker |
 
-The game designer judged these rules on 23 December 2026, and the producer adopted the changes to the throw, the deadly speed, the water and crates below the arm. Measured after the change, over flat ground: 1 to 15 walkers from the bucket land at 159 to 205 cells per second, 98 to 236 cells from the hinge. On ground 60 cells lower the fastest lands at 245, so the deadly limit of 250 leaves little room there. A walker near the hinge flies much less far. All numbers stay in named constants, because the boss judges them in play.
+The game designer judged these rules on 23 December 2026, and the producer adopted the changes to the throw, the deadly speed, the water and crates below the arm. Measured on 23 December 2026 with 1, 5, 10 and 20 walkers at 112 places each in the bucket: they first touch flat ground 78 to 253 cells from the hinge. All of 4,032 survive a landing 40 cells lower. 50 cells lower, 7 of the 4,032 die, and 60 cells lower 19 die. A walker near the hinge flies much less far. All numbers stay in named constants, because the boss judges them in play.
+
+**Known limits**, accepted by the producer on 23 December 2026:
+
+- A dense crowd still holds a builder up: with a new walker every 10 or 15 ticks, for 766 and 1,367 of 3,000 ticks in the review. Then the builder can also give up after 300 ticks.
+- In water 5.5 to 7.5 cells deep, a thrown walker floats while others wade past it. The boss judges this in play.
+- A lying walker cannot get over a low step. In a tunnel with such a step at both ends it stays down until the player digs.
 
 A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, manifests and compiler flags, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
 

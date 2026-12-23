@@ -33,14 +33,27 @@ const RETURN: Drive = Drive {
 };
 const TICKS_RAISED: u32 = 60;
 const TICKS_WINDING: u32 = 60;
+/// While liquid carries the arm, the winch doubles its strength up to this many times.
+const DOUBLINGS: u32 = 5;
+/// The returning arm has to come down by `PROGRESS`, in radians, in each `PATIENCE` ticks. On its
+/// slowest way, through deep water, it does five times as much.
+const PATIENCE: u32 = 60;
+const PROGRESS: f32 = 0.01;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Phase {
     /// Wound, with the arm at rest.
     Ready,
     /// Throwing or raised, for this many more ticks.
     Up(u32),
-    Returning,
+    Returning {
+        /// Ticks until its progress is looked at again.
+        left: u32,
+        /// Its angle at the last look.
+        angle: f32,
+        /// How often the winch has doubled its strength.
+        doubled: u32,
+    },
     /// At rest and being wound, for this many more ticks.
     Winding(u32),
 }
@@ -107,7 +120,7 @@ impl Catapult {
     pub fn tension(&self) -> f32 {
         match self.phase {
             Phase::Ready => 1.0,
-            Phase::Up(_) | Phase::Returning => 0.0,
+            Phase::Up(_) | Phase::Returning { .. } => 0.0,
             Phase::Winding(left) => 1.0 - left as f32 / TICKS_WINDING as f32,
         }
     }
@@ -139,11 +152,30 @@ impl Catapult {
             Phase::Ready => Phase::Ready,
             Phase::Up(1) => {
                 self.set_motor(RETURN, world);
-                Phase::Returning
+                Phase::Returning {
+                    left: PATIENCE,
+                    angle: self.angle(world),
+                    doubled: 0,
+                }
             }
             Phase::Up(left) => Phase::Up(left - 1),
-            Phase::Returning if at_rest => Phase::Winding(TICKS_WINDING),
-            Phase::Returning => Phase::Returning,
+            Phase::Returning { .. } if at_rest => Phase::Winding(TICKS_WINDING),
+            Phase::Returning {
+                left: 0, doubled, ..
+            } => Phase::Returning {
+                left: PATIENCE,
+                angle: self.angle(world),
+                doubled,
+            },
+            Phase::Returning {
+                left,
+                angle,
+                doubled,
+            } => Phase::Returning {
+                left: left - 1,
+                angle,
+                doubled,
+            },
             Phase::Winding(1) => Phase::Ready,
             Phase::Winding(left) => Phase::Winding(left - 1),
         };
@@ -174,22 +206,62 @@ impl Catapult {
     }
 
     pub(crate) fn is_away(&self) -> bool {
-        matches!(self.phase, Phase::Up(_) | Phase::Returning)
+        matches!(self.phase, Phase::Up(_) | Phase::Returning { .. })
+    }
+
+    /// Whether something has stopped the arm on its way back. True for one tick at a time.
+    pub(crate) fn is_stopped(&self, world: &PhysicsWorld) -> bool {
+        match self.phase {
+            Phase::Returning { left: 0, angle, .. } => angle - self.angle(world) < PROGRESS,
+            _ => false,
+        }
+    }
+
+    /// Lets the winch pull twice as hard. Returns false when it cannot.
+    pub(crate) fn pull_harder(&mut self, world: &mut PhysicsWorld) -> bool {
+        let Phase::Returning { doubled, .. } = &mut self.phase else {
+            return false;
+        };
+        if *doubled == DOUBLINGS {
+            return false;
+        }
+        *doubled += 1;
+        let times = (1 << *doubled) as f32;
+        self.set_motor(
+            Drive {
+                speed: RETURN.speed,
+                damping: RETURN.damping * times,
+                force: RETURN.force * times,
+            },
+            world,
+        );
+        true
+    }
+
+    /// How far the arm is raised, in radians.
+    fn angle(&self, world: &PhysicsWorld) -> f32 {
+        -world.bodies[self.arm].position().rotation.angle()
     }
 
     /// How far the arm is raised, from 0 to 1: `catapult-angle` in the asset library.
     pub(crate) fn raised(&self, world: &PhysicsWorld) -> f32 {
-        let angle = -world.bodies[self.arm].position().rotation.angle();
-        (angle / RAISED).clamp(0.0, 1.0)
+        (self.angle(world) / RAISED).clamp(0.0, 1.0)
     }
 
     /// The phase as numbers for the state hash.
-    pub(crate) fn phase_code(&self) -> u64 {
+    pub(crate) fn phase_code(&self) -> [u64; 2] {
         match self.phase {
-            Phase::Ready => 0,
-            Phase::Returning => 1,
-            Phase::Up(left) => 1 << 32 | u64::from(left),
-            Phase::Winding(left) => 2 << 32 | u64::from(left),
+            Phase::Ready => [0, 0],
+            Phase::Returning {
+                left,
+                angle,
+                doubled,
+            } => {
+                let counts = u64::from(doubled) << 16 | u64::from(left);
+                [3 << 32 | counts, u64::from(angle.to_bits())]
+            }
+            Phase::Up(left) => [1 << 32 | u64::from(left), 0],
+            Phase::Winding(left) => [2 << 32 | u64::from(left), 0],
         }
     }
 }

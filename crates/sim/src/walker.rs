@@ -73,6 +73,8 @@ const BRIDGE_STEPS: u32 = 12;
 const BRIDGE_TICKS: u32 = 48;
 /// In this tick of the cycle the step is laid. The walker spends the rest walking onto it.
 const BRIDGE_LAY: u32 = 40;
+/// A builder that has waited for this many ticks gives up. Somebody can be shut in before it.
+const BRIDGE_PATIENCE: u32 = 300;
 const BRIDGE_RISE: i32 = 2;
 /// Length of a step. Each covers the end of the one below by 2 cells.
 const BRIDGE_LENGTH: i32 = 6;
@@ -139,6 +141,8 @@ pub enum State {
         steps: u32,
         /// Ticks in the cycle of the current step.
         worked: u32,
+        /// Ticks without a break that the current step has waited for somebody.
+        waited: u32,
     },
     Block,
     /// A physics body: thrown, hit or carried by liquid.
@@ -148,6 +152,8 @@ pub enum State {
         calm: u32,
         /// Whether liquid carries it.
         afloat: bool,
+        /// Column of its middle when it last pushed itself along.
+        pushed: Option<f32>,
     },
 }
 
@@ -208,16 +214,29 @@ impl Walker {
         h.word(u64::from(self.facing == Facing::Right));
         h.word(u64::from(self.since) << 32 | u64::from(self.under));
         let pack = |kind: u64, a: u32, b: u32| kind << 56 | u64::from(a) << 28 | u64::from(b);
-        h.word(match self.state {
+        let state = match self.state {
             State::Walk => pack(1, 0, 0),
             State::Stand => pack(2, 0, 0),
             State::Fall { speed } => pack(3, 0, 0) ^ u64::from(speed.to_bits()),
             State::Recover { left } => pack(4, left, 0),
             State::Dig { worked } => pack(5, worked, 0),
-            State::Bridge { steps, worked } => pack(6, steps, worked),
+            State::Bridge {
+                steps,
+                worked,
+                waited,
+            } => pack(6, steps << 16 | waited, worked),
             State::Block => pack(7, 0, 0),
-            State::Body { calm, afloat, .. } => pack(8, calm, u32::from(afloat)),
-        });
+            State::Body {
+                calm,
+                afloat,
+                pushed,
+                ..
+            } => {
+                h.word(pushed.map_or(0, |x| 1 << 32 | u64::from(x.to_bits())));
+                pack(8, calm, u32::from(afloat))
+            }
+        };
+        h.word(state);
     }
 }
 
@@ -246,7 +265,7 @@ impl Simulation {
     }
 
     /// Whether a walker has room to stand here.
-    fn fits(&self, feet: Vector) -> bool {
+    pub(crate) fn fits(&self, feet: Vector) -> bool {
         let low = feet.y.floor() as i32;
         foot(feet.x).all(|x| (low..low + HEIGHT as i32).all(|y| !self.massive(x, y)))
     }
@@ -350,6 +369,7 @@ impl Simulation {
             Skill::Bridge => State::Bridge {
                 steps: 0,
                 worked: 0,
+                waited: 0,
             },
             Skill::Block => State::Block,
         };
@@ -388,6 +408,7 @@ impl Simulation {
             body,
             calm: 0,
             afloat: false,
+            pushed: None,
         };
         self.walkers[i].set(state, self.tick);
         debug_assert!((self.body_feet(body) - self.walkers[i].feet).length() <= 1.0);
@@ -490,8 +511,14 @@ impl Simulation {
     }
 
     fn update_walker(&mut self, i: usize) -> Option<End> {
-        if let State::Body { body, calm, afloat } = self.walkers[i].state {
-            self.update_body(i, body, calm, afloat);
+        if let State::Body {
+            body,
+            calm,
+            afloat,
+            pushed,
+        } = self.walkers[i].state
+        {
+            self.update_body(i, body, (calm, afloat, pushed));
         } else {
             self.update_on_grid(i);
         }
@@ -539,7 +566,9 @@ impl Simulation {
         }
     }
 
-    fn update_body(&mut self, i: usize, body: RigidBodyHandle, calm: u32, afloat: bool) {
+    /// `old` is what [`State::Body`] says beside the body.
+    fn update_body(&mut self, i: usize, body: RigidBodyHandle, old: (u32, bool, Option<f32>)) {
+        let (calm, afloat, mut pushed) = old;
         let feet = self.body_feet(body);
         self.walkers[i].feet = feet;
         let depth = self.gauge.depth(feet, REACH_OF_BODY);
@@ -574,7 +603,7 @@ impl Simulation {
                     .map(|place| (place, State::Fall { speed: 0.0 })),
             };
             if upright.is_none() {
-                self.crawl(i, body);
+                pushed = Some(self.crawl(i, body, pushed));
                 calm = 0;
             }
         }
@@ -584,7 +613,12 @@ impl Simulation {
                 self.walkers[i].feet = place;
                 state
             }
-            None => State::Body { body, calm, afloat },
+            None => State::Body {
+                body,
+                calm,
+                afloat,
+                pushed,
+            },
         };
         self.walkers[i].set(state, self.tick);
     }
@@ -598,18 +632,22 @@ impl Simulation {
             .any(|manifold| !manifold.data.solver_contacts.is_empty())
     }
 
-    /// Moves a lying walker on, because it has no room to get up here.
-    fn crawl(&mut self, i: usize, body: RigidBodyHandle) {
+    /// Moves a lying walker on, because it has no room to get up here. Returns its column.
+    fn crawl(&mut self, i: usize, body: RigidBodyHandle, pushed: Option<f32>) -> f32 {
         let middle = self.world.bodies[body].translation();
         let facing = self.walkers[i].facing;
         let wall = (6..=8).any(|distance| {
             let ahead = Vector::new(facing.sign() * distance as f32, 0.0);
             self.terrain.solid_at(middle + ahead)
         });
-        let facing = if wall { facing.turned() } else { facing };
+        // A low step or a low roof lies above or below the middle. It shows by stopping the walker.
+        let stopped = pushed.is_some_and(|x| (middle.x - x) * facing.sign() < 1.0);
+        let turns = wall || stopped;
+        let facing = if turns { facing.turned() } else { facing };
         self.walkers[i].facing = facing;
         let push = Vector::new(facing.sign() * CRAWL_SPEED, 0.0);
         self.world.bodies[body].set_linvel(push, true);
+        middle.x
     }
 
     /// Places for the feet at most one cell up or down, the nearest first.
@@ -667,7 +705,11 @@ impl Simulation {
             State::Recover { left: 1 } => State::Walk,
             State::Recover { left } => State::Recover { left: left - 1 },
             State::Dig { worked } => self.dig(i, worked + 1),
-            State::Bridge { steps, worked } => self.bridge(i, facing, steps, worked + 1),
+            State::Bridge {
+                steps,
+                worked,
+                waited,
+            } => self.bridge(i, facing, [steps, worked + 1, waited]),
             State::Block | State::Fall { .. } | State::Body { .. } => state,
         };
         self.walkers[i].set(next, self.tick);
@@ -748,7 +790,9 @@ impl Simulation {
         }
     }
 
-    fn bridge(&mut self, i: usize, facing: Facing, steps: u32, worked: u32) -> State {
+    /// `counts` are the counters of [`State::Bridge`].
+    fn bridge(&mut self, i: usize, facing: Facing, counts: [u32; 3]) -> State {
+        let [steps, worked, waited] = counts;
         let feet = self.walkers[i].feet;
         let turn = |sim: &mut Self| {
             sim.walkers[i].facing = facing.turned();
@@ -758,18 +802,23 @@ impl Simulation {
             return turn(self);
         }
         if worked < BRIDGE_LAY {
-            return State::Bridge { steps, worked };
+            return State::Bridge {
+                steps,
+                worked,
+                waited,
+            };
         }
         if worked == BRIDGE_LAY {
             match self.lay_step(feet, facing) {
                 Step::Laid => {}
-                Step::Later => {
+                Step::Later if waited + 1 < BRIDGE_PATIENCE => {
                     return State::Bridge {
                         steps,
                         worked: worked - 1,
+                        waited: waited + 1,
                     };
                 }
-                Step::Never => return turn(self),
+                Step::Later | Step::Never => return turn(self),
             }
         } else if let Some(place) = self.advance(feet, facing, STRIDE) {
             self.walkers[i].feet = place;
@@ -779,8 +828,16 @@ impl Simulation {
         let steps = steps + u32::from(worked == BRIDGE_LAY);
         match worked {
             BRIDGE_TICKS if steps == BRIDGE_STEPS => State::Walk,
-            BRIDGE_TICKS => State::Bridge { steps, worked: 0 },
-            _ => State::Bridge { steps, worked },
+            BRIDGE_TICKS => State::Bridge {
+                steps,
+                worked: 0,
+                waited: 0,
+            },
+            _ => State::Bridge {
+                steps,
+                worked,
+                waited: 0,
+            },
         }
     }
 
@@ -793,7 +850,11 @@ impl Simulation {
             x.start >= 0 && x.end <= self.terrain.width() && y.end <= self.terrain.height();
         let free = y.clone().all(|cy| x.clone().all(|cx| !self.filled(cx, cy)));
         let arm = self.catapult.as_ref().is_some_and(|c| c.needs(low, high));
-        if !inside || !free || arm {
+        // Whoever enters there would be shut in.
+        let hatch = self
+            .hatch()
+            .is_some_and(|h| overlaps(h, CAPSULE_RADIUS, low, high));
+        if !inside || !free || arm || hatch {
             return Step::Never;
         }
         let mut trapped = self

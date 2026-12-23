@@ -456,6 +456,9 @@ impl Game {
         self.recording.note(&actions);
         self.scenery.update(self.sim.terrain());
         self.keep_ghosts(&report, &before);
+        if let Some(place) = report.broken.last() {
+            self.refuse("The catapult's arm broke a crate.", Some(*place));
+        }
         if let Some((i, refusal)) = report.refused.last() {
             self.explain(actions[*i], *refusal);
         }
@@ -623,6 +626,7 @@ impl Game {
             Refusal::WalkerLimit => format!("{MAX_WALKERS} walkers are the limit."),
             Refusal::CrateLimit => format!("{MAX_CRATES} crates are the limit."),
             Refusal::LiquidLimit => format!("{MAX_PARTICLES} drops are the limit."),
+            Refusal::NotFree if action == Action::Spawn => "the hatch is not free.".into(),
             Refusal::NotFree => "this place is not free.".into(),
             Refusal::NothingToRemove => "nothing to remove here.".into(),
             Refusal::NotReady => "the catapult is not ready.".into(),

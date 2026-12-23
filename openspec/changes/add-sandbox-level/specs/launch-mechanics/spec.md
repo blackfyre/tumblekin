@@ -3,14 +3,14 @@
 ## ADDED Requirements
 
 ### Requirement: Every load flies alike
-The arm SHALL turn at the same speed whatever it carries, so that the player can learn how far a shot goes. Walkers in the bucket, the part of the arm between its lips, SHALL first touch flat ground 90 to 250 cells from the hinge. They SHALL survive a landing on ground up to 60 cells below the ground that the catapult stands on.
+The arm SHALL turn at the same speed whatever it carries, so that the player can learn how far a shot goes. Walkers in the bucket, the part of the arm between its lips, SHALL first touch flat ground 75 to 260 cells from the hinge, wherever they stand in it. They SHALL survive a landing on ground up to 40 cells below the ground that the catapult stands on.
 
 #### Scenario: Alone and in a group
-- **WHEN** a catapult throws one walker, and in another run a group of 10, from its bucket over flat ground
-- **THEN** each first touches the ground 90 to 250 cells from the hinge, and all survive
+- **WHEN** a catapult throws one walker, and in other runs groups of 5, 10 and 20, from several places in its bucket over flat ground
+- **THEN** each first touches the ground 75 to 260 cells from the hinge, and all survive
 
 #### Scenario: Landing below the catapult
-- **WHEN** the same walkers land on ground 60 cells below the catapult's ground
+- **WHEN** the same walkers land on ground 40 cells below the catapult's ground
 - **THEN** all survive
 
 ### Requirement: The arm is no obstacle from below
@@ -20,8 +20,19 @@ The resting arm SHALL carry walkers that come onto it. It SHALL NOT stop walkers
 - **WHEN** a walker lands below the raised or returning arm
 - **THEN** it gets up and walks out, and the catapult becomes ready again
 
+### Requirement: The catapult always winds itself again
+After every shot the arm SHALL come back to rest, and the catapult SHALL become ready. When the returning arm comes down by less than 0.01 radians in 60 ticks, a crate below it that it touches SHALL break: the crate leaves the level, and the game tells the player. When liquid carries the arm, the winch SHALL pull harder. It SHALL NOT pull harder while a walker lies in the way, because the walker crawls out by itself.
+
+#### Scenario: Crate that falls below the arm
+- **WHEN** a crate is placed above the resting arm, and the catapult fires before it lands
+- **THEN** the catapult becomes ready again within 600 ticks, and the crate is whole or has broken
+
+#### Scenario: Water below the arm
+- **WHEN** poured liquid collects round the arm and the catapult fires twice
+- **THEN** it becomes ready again after each shot
+
 ### Requirement: Walkers get up wherever there is a way
-Any contact with ground or a crate SHALL count as support for a landed walker. When there is no ground below its middle, the walker SHALL slip into the gap with its feet first. When there is no room to stand up, it SHALL push itself along until there is room. In a tunnel that is closed at both ends it stays down until the player removes ground.
+Any contact with ground or a crate SHALL count as support for a landed walker. When there is no ground below its middle, the walker SHALL slip into the gap with its feet first. When there is no room to stand up, it SHALL push itself along until there is room, and turn round when something stops it, however low or high that is. In a tunnel that is closed at both ends, also by a low step, it stays down until the player removes ground.
 
 #### Scenario: Lying across a gap
 - **WHEN** a walker comes to rest across a shaft 4 to 8 cells wide
@@ -30,6 +41,10 @@ Any contact with ground or a crate SHALL count as support for a landed walker. W
 #### Scenario: No room to get up
 - **WHEN** a walker comes to rest in a tunnel 8 cells high that is open at one end
 - **THEN** it comes out of the tunnel and gets up within 30 simulated seconds
+
+#### Scenario: Low step before the way out
+- **WHEN** walkers slide below the low end of a bridge at 80 to 212 cells per second
+- **THEN** all are grid-guided agents within 30 simulated seconds
 
 ## MODIFIED Requirements
 

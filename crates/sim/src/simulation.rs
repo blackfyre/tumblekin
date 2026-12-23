@@ -104,6 +104,8 @@ pub struct Report {
     /// Numbers of the walkers that were rescued.
     pub rescued: Vec<u32>,
     pub lost: Vec<Loss>,
+    /// Places of the crates that the catapult's arm broke.
+    pub broken: Vec<Vector>,
 }
 
 pub struct Crate {
@@ -264,6 +266,7 @@ impl Simulation {
         let Self { liquid, pool, .. } = self;
         pool.install(|| liquid.smooth());
         self.drop_lost_crates();
+        self.free_arm(&mut report);
         self.update_occupancy();
         if !self.walkers.is_empty() {
             self.gauge.read(&self.liquid, &self.terrain);
@@ -341,6 +344,55 @@ impl Simulation {
         self.crates = crates;
     }
 
+    /// Frees the arm when something stops it on its way back, so that it always comes to rest.
+    /// Liquid gives way to a stronger pull, and crates break.
+    fn free_arm(&mut self, report: &mut Report) {
+        let Some(catapult) = &mut self.catapult else {
+            return;
+        };
+        if !catapult.is_stopped(&self.world) {
+            return;
+        }
+        let bodies = &self.world.bodies;
+        let mut touched: Vec<RigidBodyHandle> = bodies[catapult.arm]
+            .colliders()
+            .iter()
+            .flat_map(|part| self.world.contact_pairs_with(*part))
+            .filter(|pair| pair.has_any_active_contact())
+            .flat_map(|pair| [pair.collider1, pair.collider2])
+            .filter_map(|collider| self.world.colliders[collider].parent())
+            .collect();
+        touched.retain(|body| *body != catapult.arm);
+        let arm = *bodies[catapult.arm].position();
+        let is_crate = |body: &RigidBodyHandle| self.crates.iter().any(|item| item.body == *body);
+        let below = |item: &Crate| {
+            let middle = bodies[item.body].translation();
+            touched.contains(&item.body) && arm.inverse_transform_point(middle).y < 0.0
+        };
+        let mut broken: Vec<RigidBodyHandle> = vec![];
+        broken.extend(self.crates.iter().filter(|c| below(c)).map(|c| c.body));
+        if broken.is_empty() {
+            // A stronger pull would crush a walker that lies there. It crawls out by itself.
+            let walker = touched.iter().any(|body| !is_crate(body));
+            if !walker && catapult.pull_harder(&mut self.world) {
+                return;
+            }
+            // The arm can also press a walker onto a crate that it does not touch.
+            let bodies = &self.world.bodies;
+            let in_the_way = |item: &&Crate| {
+                let (middle, half) = (bodies[item.body].translation(), Vector::splat(item.half));
+                touched.contains(&item.body) || catapult.needs(middle - half, middle + half)
+            };
+            broken.extend(self.crates.iter().filter(in_the_way).map(|c| c.body));
+        }
+        for body in &broken {
+            let place = self.world.bodies[*body].translation();
+            report.broken.push(place);
+            self.world.remove_body(*body);
+        }
+        self.crates.retain(|item| !broken.contains(&item.body));
+    }
+
     // ── Actions ─────────────────────────────────────────────────────────
 
     fn act(&mut self, action: Action) -> Result<(), Refusal> {
@@ -368,6 +420,9 @@ impl Simulation {
         let feet = self.hatch.ok_or(Refusal::NotReady)?;
         if self.walkers.len() >= MAX_WALKERS {
             return Err(Refusal::WalkerLimit);
+        }
+        if !self.fits(feet) {
+            return Err(Refusal::NotFree);
         }
         self.add_walker(feet);
         Ok(())
@@ -542,7 +597,7 @@ impl Simulation {
             }
         }
         if let Some(catapult) = &self.catapult {
-            h.word(catapult.phase_code());
+            catapult.phase_code().into_iter().for_each(|w| h.word(w));
             self.hash_body(&mut h, catapult.arm);
         }
         h.finish()

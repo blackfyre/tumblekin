@@ -292,6 +292,38 @@ fn steady_crowd_does_not_stop_the_builder() {
     }
 }
 
+/// "Shut in before the builder": a walker goes to and fro between a wall and the steps, always in
+/// the place of the next step. The builder gives up after 300 ticks.
+#[test]
+fn builder_does_not_wait_for_ever() {
+    let mut longest = 0;
+    for (wall, behind) in (20..=30).flat_map(|wall| (30..=40).map(move |b| (wall, b))) {
+        let mut level = flat(300, 256, 64);
+        level.ground.push((0..6, 64..120, Rock));
+        level.ground.push((108 + wall..118 + wall, 64..104, Earth));
+        level.walkers = [0, behind]
+            .map(|b| Vector::new(70.0 - b as f32, 64.0))
+            .to_vec();
+        let mut sim = start(&level);
+        while walker(&sim, 0).feet.x < 108.0 {
+            run(&mut sim, 1);
+        }
+        act(&mut sim, assign(0, Skill::Bridge));
+        for _ in 0..1200 {
+            run(&mut sim, 1);
+            if let State::Bridge { waited, .. } = walker(&sim, 0).state {
+                longest = longest.max(waited);
+            }
+        }
+        let now = walker(&sim, 0).state;
+        assert!(
+            !matches!(now, State::Bridge { .. }),
+            "wall {wall}, {behind} behind"
+        );
+    }
+    assert_eq!(longest, 299, "one of these cases waits until the end");
+}
+
 /// "Turns the crowd" also holds for a walker that bridges.
 #[test]
 fn bridging_walker_turns_at_a_blocking_one() {
