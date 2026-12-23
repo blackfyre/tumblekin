@@ -1,10 +1,10 @@
 # Tumblekin
 
-A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. It still needs a proper name check before anything is published. Folders, crates and the repository keep their names.
+A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. A full name check is still open, and a tabletop game has the same name: see `docs/story/names.md`. Folders, crates and the repository keep their names.
 
 This project follows the VeryCreatives architecture framework.
 
-The licence is an open decision. Do not add a `LICENSE` file or a `license` field until the boss decides.
+The licence is MIT (the boss, 23 December 2026). It covers code, art and documents. New assets state `licence = "MIT"` in their record.
 
 ## Source of truth
 
@@ -22,23 +22,26 @@ The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo w
 - `add-sandbox-level`: the boss approved the start on 23 December 2026. Its tasks show what is built.
 - `add-asset-library`: archived on 23 December 2026. It is built for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026. Its scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game, so `add-sandbox-level` verifies them.
 - `add-lantern-falls-props`: archived on 23 December 2026. The boss accepted the four props on that day. Its rules for where props stand apply to story levels, which no change adds yet.
-- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It needs `add-sandbox-level` first.
+- `add-gamepad-controls`: proposed on 23 December 2026 at the boss's request. It waits for the boss's approval.
+- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It comes after the build order below.
 
 Build order:
 
 1. `prove-physics-feasibility`: done.
 2. `add-sandbox-level`: the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
+3. `add-gamepad-controls`: gamepads on the desktop, with a layout that also fits the TrimUI Smart Pro.
+4. A feasibility test on the TrimUI Smart Pro, as a NextUI pak. No change exists yet.
 
 The asset library is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It has a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. `docs/theme-directions/` shows how the boss chose them to look.
 
-Do not plan beyond these five changes without the boss's request.
+Do not plan beyond these changes and the feasibility test without the boss's request.
 
 ## Workflow
 
 - The project uses **OpenSpec**. Specifications live in `openspec/specs/`, changes in `openspec/changes/`. Propose new behaviour as an OpenSpec change before implementing it.
 - Validate with `openspec validate --all --strict --no-interactive`.
 - Rust, with a committed `Cargo.lock` and a pinned `rust-toolchain.toml` in each workspace. Spike code lives in `spikes/<name>/`, a separate workspace that is never shipped.
-- Commit locally only (the boss, 22 December 2026). The repository has no remote. Do not push, add a remote or create a hosted repository.
+- The repository is public: <https://github.com/blackfyre/tumblekin> (the boss, 23 December 2026). Push only when the boss asks. Never commit anything private, and check the text of a commit as if a stranger reads it.
 
 ## Studio
 

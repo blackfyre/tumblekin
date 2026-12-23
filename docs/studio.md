@@ -43,7 +43,7 @@ A new prop goes from the story writer's list to the game designer's check, then 
 - The boss's own instructions and `AGENTS.md` come before an agent file.
 - Do only the assigned work. Do not start other agents, by any tool. Ask Asha when you need another role.
 - Inside an approved change, do not ask before each file.
-- Commit only when the boss has authorised it and the assignment says so, and only locally.
+- Commit only when the boss has authorised it and the assignment says so. Push only when the boss asks: the repository is public.
 - If a file that your role names is missing, say so. Do not guess its content.
 - End with a report from which the next role can continue without this conversation.
 

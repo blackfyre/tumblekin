@@ -1,20 +1,85 @@
-# Tumblekin
+# Tumblekin: Back by Morning
 
-A 2D puzzle game in Rust about guiding a crowd of small walkers to safety through terrain that can be destroyed, machines that throw things and liquids that flow. The title is "Tumblekin: Back by Morning". It still needs a proper name check before anything is published.
+A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you give them skills to bring them home: through ground that you can dig away, past a catapult that throws whatever stands on it, and over water that flows, pushes and floats.
 
-The game is being built. The physics spike is accepted with limits, and the art of the first level theme and the tool that packs it exist:
+![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
 
-- `docs/game-brief.md`: what the game is, and which design choices are still proposals.
-- `docs/technical-comparison.md`: the engine, physics and fluid options, with evidence and a recommendation.
-- `openspec/specs/`: what the simulation and the art are specified to do.
-- `spikes/physics/`: the spike's code, with instructions to watch it. Never shipped.
-- `docs/physics-spike/`: its results and the decision record.
-- `openspec/changes/add-sandbox-level/`: the current work, a first playable sandbox level.
-- `docs/asset-inventory.md`, and `asset-*` and `lantern-falls-props` in `openspec/specs/`: the art that the game needs, and how it is made and checked. The art is pixel art with colour cycling. The first of four level themes is Lantern Falls.
-- `assets/`: the art itself, as indexed PNG files that a person can repaint. `assets/README.md` explains how.
-- `docs/theme-directions/`: how the other three level themes should look.
-- `tools/assets/`: the tool that builds, checks and previews the art. Its README has the commands.
+**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no downloads.
+
+## What is in it
+
+- **Walkers with a mind of their own.** Up to 100 Shibas walk, turn at walls, fall, float and get thrown.
+- **Three skills:** dig, build a bridge, and block the way.
+- **Real physics.** Crates fall, stack and float. The catapult is a mechanism, not an animation.
+- **Water made of up to 5,000 particles** that flows out when you break its bank.
+- **Exact replays.** The same input gives the same result, tick by tick, in the same build.
+- **Pixel art with colour cycling.** Water, lights and the exit move because the palette's colours rotate.
+
+| The catapult throws a group | The same level by moonlight |
+|---|---|
+| ![Shibas in the bucket of the catapult as its arm swings up](docs/screenshots/catapult.png) | ![The level in cool colours, with one Shiba marked for the dig skill](docs/screenshots/moonlight.png) |
+
+The pictures are drawn by the game itself, without a window.
+
+## Play it
+
+You need Linux with a Wayland desktop, a graphics driver that Bevy supports, and [rustup](https://rustup.rs). The game is developed and tested on one Fedora machine only. Rustup installs the right Rust version by itself, because the repository names it.
+
+```sh
+git clone https://github.com/blackfyre/tumblekin.git
+cd tumblekin
+# Pack the art. Needed once, and again after a change in assets/
+cargo run --locked --release --manifest-path tools/assets/Cargo.toml -- build
+# Start the game
+cargo run --locked --release -p game
+```
+
+If Cargo reports the wrong Rust version, another tool has set `RUSTUP_TOOLCHAIN`. Unset it.
+
+The game opens in full screen. Press F1 for all keys.
+
+| Key | What it does |
+|---|---|
+| 1, 2, 3 | Dig, bridge, block |
+| 4 | Let a Shiba in |
+| 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
+| Click | Use the skill or the tool |
+| W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |
+| Arrows | Scroll |
+| Space, N, R | Pause, one tick while paused, start again |
+| F5, F9 | Save a replay, play the newest one |
+| C | Dusk or moonlight |
+| F11, Ctrl+Q | Window or full screen, quit |
+
+## Plans
+
+1. Finish the practice level.
+2. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
+3. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
+4. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
+
+## Find your way around
+
+| Path | Contents |
+|---|---|
+| `crates/sim` | The rules and the physics. Knows nothing about windows or drawing |
+| `crates/game` | Window, drawing, input and files, with Bevy |
+| `assets/`, `tools/assets/` | The art as indexed PNG files, and the tool that packs and checks it |
+| `openspec/` | What the game is specified to do, and the planned changes |
+| `docs/game-brief.md` | What the game is, and who decided what |
+| `docs/story/` | The worlds and their story |
+| `docs/technical-comparison.md`, `docs/physics-spike/` | Why these technologies, with measurements |
+
+`AGENTS.md` has the rules for working on the code, and the checks to run.
+
+## How it is made
+
+AI agents write most of the code, the art and the documents. A person directs the work and decides what the game is. The record of each asset says how it was made: `docs/assets.md`.
+
+## Name and inspiration
+
+The game is inspired by *Lemmings 2: The Tribes*. It is not connected with that game or its owners, and uses none of its art, levels or code. It is also not connected with the tabletop game *Tumblekin* by AI_Error_404.
 
 ## Licence
 
-Not decided. Until the boss chooses a licence, no permission to use, copy or distribute this work is granted.
+[MIT](LICENSE), for code, art and documents. Files under `.claude/` and the palette code are adapted from other MIT projects: see `.claude/THIRD-PARTY.md` and `tools/assets/palette/THIRD-PARTY.md`.

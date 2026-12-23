@@ -67,6 +67,10 @@ Later that day the boss added, about the controls:
 
 > I'm aware of the different control scheme, but I'd like the game to be playable with gamepads as well as keyboard+mouse
 
+Asked about the order of the work, the test device and the commit of these records, still on 23 December 2026, the boss answered:
+
+> Yes to all, and open a github repo, Public, MIT license. Fill the readme, add screenshots
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -75,7 +79,7 @@ Given on 22 December 2026:
 
 1. The game meant is *Lemmings 2: The Tribes*. "Sandbox catapult" means its practice mode plus the catapult. Pourable sand is not part of the first playable.
 2. The physics spike is approved with the recommended stack (`rapier2d`, grid terrain, an in-house particle liquid, and Bevy as a replaceable shell) and its limits (8 ms per tick, 5,000 particles, 100 walkers).
-3. Commits stay local. There is no remote, no push and no GitHub repository.
+3. Commits stay local. There is no remote, no push and no GitHub repository. *Replaced by decision 32.*
 4. The game looks less like *Lemmings 2*. An asset library is to be created. The Blackfyre design system was named as inspiration at first and no longer constrains the game art.
 5. The game is drawn as pixel art with colour cycling: pixels keep their palette number while the palette's colours rotate.
 
@@ -93,7 +97,7 @@ Given on 22 December 2026:
 15. Lantern Falls gets four new props: a steaming mug, the toymaker's shadow in the cottage window, teal ribbons and an open work bag.
 16. The game shows level names, short texts, three opening pictures and four ending pictures.
 17. A lost Shiba winds down gently. The landing picture gets longer, every walker set gets a picture for a loss in the water, and the counter gets a softer symbol than the cross.
-18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed.
+18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed. *Decision 32 published the repository before a full check: see `docs/story/names.md`.*
 19. Lantern Falls uses catapult A, the lantern tower.
 20. Names, texts and pictures appear as the OpenSpec change `add-story-presentation` plans it.
 21. The boat of Lantern Falls lies on the bank, at least 12 cells from the water, without a ribbon. The jetty stands on solid ground.
@@ -107,9 +111,13 @@ Given on 23 December 2026:
 26. The four new props of Lantern Falls are accepted as drawn.
 27. The round window of the cottage without the toymaker is dim, so that nobody takes it for the exit.
 28. The game is to run on the TrimUI Smart Pro as a NextUI pak. No OpenSpec change covers this yet, and nothing has been tested on the device.
-29. The game is to be playable with a gamepad as well as with keyboard and mouse. No OpenSpec change covers this yet.
+29. The game is to be playable with a gamepad as well as with keyboard and mouse. The OpenSpec change `add-gamepad-controls` proposes how.
+30. The order of the work: finish `add-sandbox-level`, then gamepads on the desktop, then a feasibility test on the TrimUI Smart Pro. `add-story-presentation` comes after these.
+31. The boss has a TrimUI Smart Pro with NextUI to test on.
+32. The repository is public on GitHub, with a full README and screenshots. This replaces decision 3.
+33. The licence is MIT.
 
-Still open: the licence.
+Still open: the verdict on the practice level, and the full check of the title.
 
 ## Which game is meant
 
@@ -210,7 +218,7 @@ Out of scope for the first playable:
 - platforms other than the boss's Linux machine;
 - packaging, distribution and a store page.
 
-Decisions 28 and 29 came after this list. **Proposal:** the first playable stays as listed, and both follow in OpenSpec changes of their own.
+Decisions 28 and 29 came after this list. The first playable stays as listed, and both follow in OpenSpec changes of their own (decision 30).
 
 Pourable sand was considered, because the original has a sand skill. The boss confirmed on 22 December 2026 that it is not meant.
 

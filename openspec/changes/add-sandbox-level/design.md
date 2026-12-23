@@ -108,7 +108,7 @@ A crate can be placed only where its square is free. Below the surface a light c
 
 ### Dependencies and supply chain
 
-The versions come from the spike's decision record. Each direct dependency is listed and justified in `docs/dependency-inventory.md` (ADR 0044, Accepted). The lockfile is committed and the 7-day minimum release age applies (ADR 0061, Proposed, adopted as a project choice). `cargo-deny` checks licences and advisories. There is no CI, because the repository has no remote. The checks run locally until the boss decides otherwise.
+The versions come from the spike's decision record. Each direct dependency is listed and justified in `docs/dependency-inventory.md` (ADR 0044, Accepted). The lockfile is committed and the 7-day minimum release age applies (ADR 0061, Proposed, adopted as a project choice). `cargo-deny` checks licences and advisories. There is no CI. The checks run locally until the boss decides otherwise.
 
 The bootstrap checklist of ADR 0140 (Proposed) is answered in `docs/assumptions.md`. Items about servers, containers and deployment are marked as not applicable.
 

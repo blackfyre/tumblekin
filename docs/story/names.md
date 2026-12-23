@@ -6,6 +6,16 @@ Status: 22 December 2026. Results of web searches made on this day. They show wh
 
 **Confirmed** by the boss on 22 December 2026: the title is **"Tumblekin: Back by Morning"**. It still needs a proper name check before anything is published. The repository, folders and crates keep their names. The rest of this section is the reasoning before the decision.
 
+**Second search, 23 December 2026.** The boss made the repository public on this day. A web search now found the name "Tumblekin" in use:
+
+| Name | What it is | How close |
+|---|---|---|
+| *Tumblekin* by AI_Error_404 | A tabletop role-playing game for children and beginners, on itch.io and GitHub. Its licence leaves the name and branding out | **The closest**: the same word, also for a game |
+| `tumblekin` by bryanbroll1-ai | A party game for phones, on GitHub | The same word, also for a video game. Not known to be released |
+| TUMBLEKINS | A US trade mark for toy figures and vehicles, cancelled in 2018 | Almost the same word. No longer registered |
+
+No result in the Steam store search and no crate on crates.io has the name. Trade mark databases were not searched directly. The boss still has to decide whether to keep the title before a release.
+
 No game, book, film or song called exactly "Back by Morning" was found. These come near:
 
 | Name | What it is | How close |
@@ -23,7 +33,7 @@ No game, book, film or song called exactly "Back by Morning" was found. These co
 | It is a plain phrase, which should translate easily | It must be translated, or it loses its meaning |
 | | It belongs to this story. When the other walkers arrive, the story is another one |
 
-**Recommendation:** a name of its own for the game, with this as the subtitle, for example "Tumblekin: Back by Morning". One search for "Tumblekin" found nothing with that name. A proper check of the final title is needed before anything is published.
+**Recommendation:** a name of its own for the game, with this as the subtitle, for example "Tumblekin: Back by Morning". One search for "Tumblekin" found nothing with that name (22 December 2026; the second search above found some). A proper check of the final title is needed before anything is published.
 
 ## Level names
 
