@@ -10,7 +10,7 @@ See proposal.md for the motivation and `docs/asset-inventory.md` for the assets.
 
 On 22 December 2026 the boss settled the art form, pixel art with colour cycling, and withdrew the design system as a guide for the game art. On the same day the boss accepted directions D to G as four level themes, chose D, Lantern Falls, as the first, accepted a scrolling camera, and decided that the first playable uses this art.
 
-There are two options pages, in the working copy only: `tmp/design-options/tumblekin-look/` with A to C, and `tmp/design-options/tumblekin-look-2/` with D to G. The boss asked for the second set after seeing the first.
+There were two options pages, the first with A to C and the second with D to G. The second is kept in `docs/theme-directions/`. The boss asked for the second set after seeing the first.
 
 | Direction | Art pixels per cell | Screen pixels per art pixel | Internal picture | Palette entries | Of which cycle |
 |---|---:|---:|---|---:|---:|

@@ -15,7 +15,7 @@ The boss decided on 22 December 2026 that the first playable uses the Lantern Fa
 - Three skills that the player assigns without a limit: dig, bridge and block.
 - Sandbox tools: spawn walkers, place light or heavy crates, pour liquid, remove ground, fire the catapult, pause, single step and reset.
 - A camera that scrolls, because the level is larger than the screen.
-- The Lantern Falls art from `add-asset-library`, drawn from palette numbers with colour cycling.
+- The Lantern Falls art from the asset library, drawn from palette numbers with colour cycling.
 - Recorded replays, and an automated test that proves the level's exit can be reached.
 - The shipping Cargo workspace, its checks and a dependency inventory.
 
@@ -42,5 +42,5 @@ None. This change relies on the four capabilities in `openspec/specs/` that the 
 - New Cargo workspace at the repository root: `crates/sim`, without an engine dependency, and `crates/game`.
 - New `docs/dependency-inventory.md`.
 - Spike code is not moved into the workspace. The shipping code is written again.
-- Depends on `add-asset-library` for the art, its metadata and the collision outlines.
+- Uses the finished asset library in `assets/` for the art, its metadata and the collision outlines.
 - `README.md` and `AGENTS.md` change to describe the new status.

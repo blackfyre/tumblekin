@@ -47,7 +47,7 @@ The sandbox scene stays as it is. A second scene shows the props, so that the bo
 
 ## Risks / Trade-offs
 
-- [Coat, bag, spectacles and mug may not be recognisable in the round window] → This happened with the first window, about 9 cells wide inside. The boss kept the shadow, so both cottages get a window 15 cells wide inside. The producer read this on 22 December 2026 from the answer "The shadow is nice touch". If the shadow still fails, the cottage stays as it was.
+- [Coat, bag, spectacles and mug may not be recognisable in the round window] → This happened with the first window, about 9 cells wide inside. The boss kept the shadow, so both cottages get a window 15 cells wide inside. The producer read this on 23 December 2026 from the answer "The shadow is nice touch". If the shadow still fails, the cottage stays as it was.
 - [The empty round window looks like the round exit] → On 23 December 2026 the boss decided to dim it. The glass shows a dark room with one small lamp away from the middle, in still entries of `gold`. A plain dim disc was rejected, because at dusk its orange is close to the light of the exit.
 - [The bow beside the pole looks as if it does not hold] → The boss judges it in the proof scene. Drawing it in front of the pole would also cover walkers that fly past.
 - [A prop looks useful, and the player clicks it] → The designer judges the proof scene, and the boss sees it in play later.

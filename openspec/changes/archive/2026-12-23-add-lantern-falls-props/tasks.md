@@ -23,7 +23,7 @@ Do not start before the boss has approved this change and `add-asset-library` is
   Judged once, on 23 December 2026, with 7 findings. Resolved: the catapult's bow showed no knot, the work bag looked like debris, the first post stood too deep, the bag in the window merged with the coat, the spectacles looked like shine on the hair, and a flower touched the work bag. The designer has not seen the new versions. Listed for the boss: the empty round window is about as wide as the round exit and also golden, so a new player could take it for the goal. The boss decided in 3.4 to dim it.
 - [x] 3.3 Run the four commands under "Checks" in `AGENTS.md` in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass
 - [x] 3.4 (boss) Judge the four props in the proof scene; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
-  The boss answered on 23 December 2026: "yes to both, props are fine, dim the empty window". The four props are accepted. The glass of the empty window was redrawn on the same day. The story worker keeps the brief, so the answer still has to be added there.
+  The boss answered on 23 December 2026: "yes to both, props are fine, dim the empty window". The four props are accepted. The glass of the empty window was redrawn on the same day. Decisions 25 to 27 of the brief record it.
 
 ## Workflow follow-up
 

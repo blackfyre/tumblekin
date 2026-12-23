@@ -13,6 +13,12 @@ Pixel art with colour cycling. Every PNG here is a source: open it, repaint it, 
 
 The check names the file, the pixel and the entry when something is wrong. If a frame uses a role for the first time, add that role to the `roles` list in the record beside it.
 
+To edit with a command instead, start from the current file, change only the named frames or areas, and use `read` and `write` of `tools/assets/pixels.mjs`. They keep the palette. Then compare with the last commit. This needs Node.js 22.2 or later:
+
+```sh
+node tools/assets/pixels.mjs compare HEAD
+```
+
 ## Where things are
 
 | Path | Contents |
@@ -56,5 +62,6 @@ The check names the file, the pixel and the entry when something is wrong. If a 
 | Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
 | Ground repeats after | 3,328 × 1,280 cells | 1,024 × 512 |
+| Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

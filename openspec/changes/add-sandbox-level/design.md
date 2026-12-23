@@ -16,7 +16,7 @@ The boss confirmed on 22 December 2026 that the first playable is a practice mod
 **Non-Goals:**
 
 - A general level format or editor. The level is defined in code.
-- Making or changing art. The art comes from `add-asset-library`.
+- Making or changing art. The art comes from the asset library in `assets/`.
 - Changing the theme or the walkers during play. Only Lantern Falls exists, and the boss chose the wind-up Shibas as the walkers for now. Other walker sets exist in the library and are not loaded.
 
 ## Decisions
@@ -68,7 +68,7 @@ The camera belongs to `crates/game`. It moves by keys and when the pointer rests
 
 ### Drawing the asset library
 
-The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in the design of `add-asset-library`. The proof pictures of that change are the reference for how the result must look.
+The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in `openspec/specs/asset-presentation/` and in `openspec/changes/archive/2026-12-23-add-asset-library/design.md`. The previews of the asset tool are the reference for how the result must look.
 
 The game loads one walker set, puts its 12 colours into numbers 1 to 12 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
 
