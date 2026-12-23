@@ -154,6 +154,8 @@ pub enum State {
         afloat: bool,
         /// Column of its middle when it last pushed itself along.
         pushed: Option<f32>,
+        /// Whether the catapult's arm lets it through.
+        passes: bool,
     },
 }
 
@@ -230,14 +232,21 @@ impl Walker {
                 calm,
                 afloat,
                 pushed,
+                passes,
                 ..
             } => {
                 h.word(pushed.map_or(0, |x| 1 << 32 | u64::from(x.to_bits())));
-                pack(8, calm, u32::from(afloat))
+                pack(8, calm, u32::from(passes) << 1 | u32::from(afloat))
             }
         };
         h.word(state);
     }
+}
+
+/// What a walker that is a body collides with.
+fn body_groups(passes_arm: bool) -> InteractionGroups {
+    let solid = TERRAIN | CRATE;
+    groups(WALKER, if passes_arm { solid } else { solid | ARM })
 }
 
 /// Columns of cells below a walker's feet.
@@ -394,6 +403,8 @@ impl Simulation {
     /// Turns a walker into a physics body in the same place.
     pub(crate) fn throw(&mut self, i: usize, velocity: Vector) {
         let middle = self.walkers[i].feet + Vector::new(0.0, HEIGHT / 2.0);
+        let lets_through = |c: &crate::Catapult| c.lets_through(&self.world, middle, false);
+        let passes = self.catapult.as_ref().is_some_and(lets_through);
         let (body, _) = self.world.insert(
             RigidBodyBuilder::dynamic()
                 .translation(middle)
@@ -402,16 +413,36 @@ impl Simulation {
             ColliderBuilder::capsule_y(CAPSULE_HALF, CAPSULE_RADIUS)
                 .density(0.9)
                 .friction(0.8)
-                .collision_groups(groups(WALKER, TERRAIN | CRATE | ARM)),
+                .collision_groups(body_groups(passes)),
         );
         let state = State::Body {
             body,
             calm: 0,
             afloat: false,
             pushed: None,
+            passes,
         };
         self.walkers[i].set(state, self.tick);
         debug_assert!((self.body_feet(body) - self.walkers[i].feet).length() <= 1.0);
+    }
+
+    /// Lets walkers that are below the catapult's arm through, until they are clear of it.
+    pub(crate) fn let_walkers_through(&mut self) {
+        let Some(catapult) = &self.catapult else {
+            return;
+        };
+        for walker in &mut self.walkers {
+            let State::Body { body, passes, .. } = &mut walker.state else {
+                continue;
+            };
+            let middle = self.world.bodies[*body].translation();
+            *passes = catapult.lets_through(&self.world, middle, *passes);
+            let groups = body_groups(*passes);
+            let own = self.world.bodies[*body].colliders()[0];
+            if self.world.colliders[own].collision_groups() != groups {
+                self.world.colliders[own].set_collision_groups(groups);
+            }
+        }
     }
 
     /// Turns every walker that stands on the catapult's arm into a physics body.
@@ -516,9 +547,10 @@ impl Simulation {
             calm,
             afloat,
             pushed,
+            passes,
         } = self.walkers[i].state
         {
-            self.update_body(i, body, (calm, afloat, pushed));
+            self.update_body(i, body, (calm, afloat, pushed, passes));
         } else {
             self.update_on_grid(i);
         }
@@ -567,8 +599,13 @@ impl Simulation {
     }
 
     /// `old` is what [`State::Body`] says beside the body.
-    fn update_body(&mut self, i: usize, body: RigidBodyHandle, old: (u32, bool, Option<f32>)) {
-        let (calm, afloat, mut pushed) = old;
+    fn update_body(
+        &mut self,
+        i: usize,
+        body: RigidBodyHandle,
+        old: (u32, bool, Option<f32>, bool),
+    ) {
+        let (calm, afloat, mut pushed, passes) = old;
         let feet = self.body_feet(body);
         self.walkers[i].feet = feet;
         let depth = self.gauge.depth(feet, REACH_OF_BODY);
@@ -618,6 +655,7 @@ impl Simulation {
                 calm,
                 afloat,
                 pushed,
+                passes,
             },
         };
         self.walkers[i].set(state, self.tick);

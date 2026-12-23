@@ -49,7 +49,7 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 |---|---|---|
 | Winding | The arm throws, stays up for 1 second in total, returns, and winds itself in 1 second. Firing before that is refused | It needs no further command and no further icon |
 | Throw | The arm turns at 2.5 radians per second whatever it carries | With a weaker motor, a lone walker flew three times as far as one of ten and died on flat ground |
-| Arm that is stopped | On its way back the arm breaks a crate below it. In liquid the winch pulls up to 32 times as hard | A crate that was in the air at the shot, and poured water below the arm, disabled the catapult for good |
+| Arm that is stopped | On its way back the arm breaks a crate below it. In liquid the winch pulls up to 32 times as hard. Walkers below the arm pass it, whether they stand, lie or float | A crate that was in the air at the shot, and poured water below the arm, disabled the catapult for good. So did walkers that floated below it, because the winch must not crush them |
 | Getting onto the arm | A walker walks onto the resting arm as onto ground, and turns round before it while it is raised. Walkers below the arm pass before it | A level puts ground at the height of the arm beside its end. The spike moved walkers there by script |
 | Impact speed | The speed towards the surface that is hit, not the speed along it | With the whole speed, the shot itself killed walkers on flat ground, which `launch-mechanics` forbids |
 | Walking | 30 cells per second | Not specified |
@@ -74,7 +74,8 @@ The game designer judged these rules on 23 December 2026, and the producer adopt
 
 - A dense crowd still holds a builder up: with a new walker every 10 or 15 ticks, for 766 and 1,367 of 3,000 ticks in the review. Then the builder can also give up after 300 ticks.
 - In water 5.5 to 7.5 cells deep, a thrown walker floats while others wade past it. The boss judges this in play.
-- A lying walker cannot get over a low step. In a tunnel with such a step at both ends it stays down until the player digs.
+- A lying walker cannot get over a low step. In a tunnel with such a step at both ends it stays down until the player digs. The same is true in a tunnel 7 cells high with bumps of 1 cell in its roof. A walker that pushed on without turning round came out there after up to 3,251 ticks, but it never came out before a low step. Turning round only after a smaller advance, down to 0.02 cells, did not help.
+- A replay has at most 4 MB. With a tool held down all the time, this is reached after about 4 hours of play. The session can then no longer be saved, and no replay opens before the player starts again.
 
 A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, manifests and compiler flags, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
 

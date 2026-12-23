@@ -14,14 +14,18 @@ The arm SHALL turn at the same speed whatever it carries, so that the player can
 - **THEN** all survive
 
 ### Requirement: The arm is no obstacle from below
-The resting arm SHALL carry walkers that come onto it. It SHALL NOT stop walkers that are below it: they pass before the catapult.
+The resting arm SHALL carry walkers that come onto it. No part of the arm SHALL stop or push a walker whose middle is below it, on the ground or as a physics body, while the arm rests, is raised or returns: the walker passes before the catapult. While the arm throws, it catches every walker that it meets.
 
 #### Scenario: Below the arm
 - **WHEN** a walker lands below the raised or returning arm
 - **THEN** it gets up and walks out, and the catapult becomes ready again
 
+#### Scenario: Afloat below the resting arm
+- **WHEN** liquid lifts walkers that are below the resting arm
+- **THEN** they rise past the arm to the surface, and none has its head under liquid for 100 ticks
+
 ### Requirement: The catapult always winds itself again
-After every shot the arm SHALL come back to rest, and the catapult SHALL become ready. When the returning arm comes down by less than 0.01 radians in 60 ticks, a crate below it that it touches SHALL break: the crate leaves the level, and the game shows its pieces and a message. When liquid carries the arm, the winch SHALL pull harder. It SHALL NOT pull harder while a walker lies in the way, because the walker crawls out by itself.
+After every shot the arm SHALL come back to rest, and the catapult SHALL become ready. When the returning arm comes down by less than 0.01 radians in 60 ticks, a crate below it that it touches SHALL break: the crate leaves the level, and the game shows its pieces and a message. When liquid carries the arm, the winch SHALL pull harder. Walkers SHALL NOT hold the arm, and it SHALL NOT kill them or shut them in.
 
 #### Scenario: Crate that falls below the arm
 - **WHEN** a crate is placed above the resting arm, and the catapult fires before it lands
@@ -30,6 +34,10 @@ After every shot the arm SHALL come back to rest, and the catapult SHALL become 
 #### Scenario: Water below the arm
 - **WHEN** poured liquid collects round the arm and the catapult fires twice
 - **THEN** it becomes ready again after each shot
+
+#### Scenario: Walkers afloat round the arm
+- **WHEN** water fills the ground round the catapult, a crowd floats in it, and the catapult fires 8 times
+- **THEN** it becomes ready again within 1,500 ticks after each shot, and no walker is lost at the arm
 
 ### Requirement: Walkers get up wherever there is a way
 Any contact with ground or a crate SHALL count as support for a landed walker. When there is no ground below its middle, the walker SHALL slip into the gap with its feet first. When there is no room to stand up, it SHALL push itself along until there is room, and turn round when something stops it, however low or high that is. In a tunnel that is closed at both ends, also by a low step, it stays down until the player removes ground.

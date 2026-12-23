@@ -33,6 +33,8 @@ const RETURN: Drive = Drive {
 };
 const TICKS_RAISED: u32 = 60;
 const TICKS_WINDING: u32 = 60;
+/// A walker this far from the middle of the arm's thickness cannot touch it.
+const CLEAR: f32 = 12.0;
 /// While liquid carries the arm, the winch doubles its strength up to this many times.
 const DOUBLINGS: u32 = 5;
 /// The returning arm has to come down by `PROGRESS`, in radians, in each `PATIENCE` ticks. On its
@@ -196,6 +198,17 @@ impl Catapult {
             && high.x > pivot.x - ARM_LENGTH
             && low.y < top
             && high.y > pivot.y - ARM_HALF_THICKNESS
+    }
+
+    /// Whether the arm lets a walker with its middle here through, given whether it did so before.
+    /// The arm is no obstacle from below. While it throws, it catches everybody that it meets.
+    pub(crate) fn lets_through(&self, world: &PhysicsWorld, middle: Vector, before: bool) -> bool {
+        let at = world.bodies[self.arm]
+            .position()
+            .inverse_transform_point(middle);
+        let near = at.x.abs() <= ARM_LENGTH / 2.0 + CLEAR && at.y.abs() <= CLEAR;
+        let throws = matches!(self.phase, Phase::Up(_));
+        near && (before || at.y < 0.0 && !throws)
     }
 
     /// Whether a crate between these columns would be hit by the moving arm, or would stop it on

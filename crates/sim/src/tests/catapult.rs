@@ -294,6 +294,78 @@ fn poured_water_does_not_stop_the_catapult() {
     }
 }
 
+/// Fires, and returns the ticks until the catapult is ready again. Nobody is lost near the arm.
+fn shoot(sim: &mut Simulation, most: u32) -> u32 {
+    act(sim, Action::Fire);
+    let hinge = sim.catapult().unwrap().pivot();
+    let mut ticks = 0;
+    while !sim.catapult().is_some_and(|c| c.is_ready()) {
+        for loss in step(sim, &[]).lost {
+            let away = hinge - loss.feet;
+            let near = (-10.0..90.0).contains(&away.x) && away.y > -12.0;
+            assert!(!near, "{loss:?}");
+        }
+        ticks += 1;
+        assert!(ticks < most, "stays at {}", sim.catapult_angle());
+    }
+    ticks
+}
+
+/// "Walkers afloat below the arm": the third review's session that held the arm for good. Water
+/// fills the sandbox round the catapult, and a crowd floats in it.
+#[test]
+fn floating_walkers_do_not_stop_the_catapult() {
+    let mut r = 8u64.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
+    let mut random = move |below: u32| {
+        r ^= r << 13;
+        r ^= r >> 7;
+        r ^= r << 17;
+        (r % u64::from(below)) as i32
+    };
+    let mut sim = Simulation::new(&Level::sandbox(), 0, THREADS);
+    let walkers = 30 + random(50);
+    for k in 0..220 + random(200) {
+        let (x, y) = (440 + random(90), 260 + random(60));
+        let mut actions = vec![Action::Pour { x, y }];
+        if k % 6 == 0 && k / 6 < walkers {
+            actions.push(Action::Spawn);
+        }
+        step(&mut sim, &actions);
+    }
+    run(&mut sim, 900);
+    for _ in 0..8 {
+        shoot(&mut sim, 1500);
+        run(&mut sim, 60 + random(240) as u32);
+    }
+}
+
+/// "Walkers afloat below the arm": one that floats up below the resting arm comes to the surface.
+#[test]
+fn resting_arm_holds_nobody_under_water() {
+    let mut level = flat(512, 256, 64);
+    level.ground.push((90..100, 64..140, Rock));
+    level.ground.push((240..250, 64..140, Rock));
+    level.liquid = lattice(Vector::new(100.0, 64.0), 70, 20);
+    level.catapult = Some((200, 88));
+    level.liquid.retain(|p| (p.y - 88.0).abs() > 6.0);
+    level.walkers = [140.0, 160.0, 180.0].map(|x| Vector::new(x, 66.0)).to_vec();
+    let mut sim = start(&level);
+    for tick in 0..600 {
+        run(&mut sim, 1);
+        for walker in sim.walkers() {
+            assert!(walker.under < 100, "in tick {tick}: {walker:?}");
+        }
+    }
+    for walker in sim.walkers() {
+        let middle = sim.walker_pose(walker).translation;
+        assert!(middle.y > 88.0, "still below the arm: {walker:?}");
+    }
+    // The arm has passed them, and it throws whoever lies on it.
+    for _ in 0..3 {
+        shoot(&mut sim, 1500);
+    }
+}
+
 /// A crate that the arm moves aside or that lies on it stays whole.
 #[test]
 fn arm_breaks_only_what_stops_it() {
@@ -313,6 +385,49 @@ fn arm_breaks_only_what_stops_it() {
         assert!(sim.catapult().is_some_and(|c| c.is_ready()));
     }
     assert_eq!(sim.crates().len(), 2);
+}
+
+/// A walker that has passed the arm and is clear of it lands on it like any other.
+#[test]
+fn arm_carries_a_walker_that_passed_it_before() {
+    let mut sim = loaded(0);
+    sim.add_walker(Vector::new(150.0, 64.0));
+    sim.throw(0, Vector::ZERO);
+    run(&mut sim, 1);
+    let State::Body { body, passes, .. } = sim.walkers[0].state else {
+        panic!("not a body");
+    };
+    assert!(passes);
+    let above = Pose::from_translation(Vector::new(150.0, 100.0));
+    sim.world.bodies[body].set_position(above, true);
+    for _ in 0..120 {
+        run(&mut sim, 1);
+        let feet = walker(&sim, 0).feet;
+        assert!(feet.y > 73.0, "fell through the arm to {feet}");
+    }
+}
+
+/// Of two crates that touch the stopped arm, only the one below it breaks.
+#[test]
+fn crate_on_the_arm_stays_whole() {
+    let mut sim = loaded(0);
+    act(&mut sim, Action::Fire);
+    run(&mut sim, 70);
+    sim.add_crate(Vector::new(150.0, 70.0), 12.0, 3.0);
+    let mut broken = vec![];
+    for tick in 0..900 {
+        broken.extend(step(&mut sim, &[]).broken);
+        // The upper crate comes when the lower one has stopped the arm.
+        if tick == 40 {
+            let arm = sim.catapult().unwrap().arm;
+            let above = Vector::new(6.0, 9.0);
+            let above = sim.world.bodies[arm].position().transform_point(above);
+            sim.add_crate(above, 12.0, 0.3);
+        }
+    }
+    assert_eq!(broken.len(), 1);
+    assert_eq!((broken[0].density, sim.crates().len()), (3.0, 1));
+    assert!(sim.catapult().is_some_and(|c| c.is_ready()));
 }
 
 /// "Below the arm": a walker that lands under the returning arm gets up and walks out.
@@ -342,6 +457,39 @@ fn lay_down(sim: &mut Simulation, middle: Vector) {
     };
     let lying = Pose::new(middle, std::f32::consts::FRAC_PI_2);
     sim.world.bodies[body].set_position(lying, true);
+}
+
+/// The state hash covers everything that decides how a lying walker goes on.
+#[test]
+fn hash_covers_a_lying_walker() {
+    let mut level = flat(256, 256, 64);
+    level.walkers = vec![Vector::new(100.0, 64.0)];
+    let mut sim = start(&level);
+    sim.throw(0, Vector::ZERO);
+    let State::Body { body, .. } = sim.walkers[0].state else {
+        panic!("not a body");
+    };
+    let hashes = [
+        (0, false, None, false),
+        (1, false, None, false),
+        (0, true, None, false),
+        (0, false, Some(0.0), false),
+        (0, false, Some(9.0), false),
+        (0, false, None, true),
+    ]
+    .map(|(calm, afloat, pushed, passes)| {
+        sim.walkers[0].state = State::Body {
+            body,
+            calm,
+            afloat,
+            pushed,
+            passes,
+        };
+        sim.hash()
+    });
+    for (i, one) in hashes.iter().enumerate() {
+        assert!(!hashes[..i].contains(one), "{i}");
+    }
 }
 
 /// "Lying across a gap" and "No room to get up".

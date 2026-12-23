@@ -273,6 +273,7 @@ impl Simulation {
         pool.install(|| liquid.smooth());
         self.drop_lost_crates();
         self.free_arm(&mut report);
+        self.let_walkers_through();
         self.update_occupancy();
         if !self.walkers.is_empty() {
             self.gauge.read(&self.liquid, &self.terrain);
@@ -351,7 +352,7 @@ impl Simulation {
     }
 
     /// Frees the arm when something stops it on its way back, so that it always comes to rest.
-    /// Liquid gives way to a stronger pull, and crates break.
+    /// Liquid gives way to a stronger pull, and crates break. Walkers below it pass anyway.
     fn free_arm(&mut self, report: &mut Report) {
         let Some(catapult) = &mut self.catapult else {
             return;
@@ -370,7 +371,6 @@ impl Simulation {
             .collect();
         touched.retain(|body| *body != catapult.arm);
         let arm = *bodies[catapult.arm].position();
-        let is_crate = |body: &RigidBodyHandle| self.crates.iter().any(|item| item.body == *body);
         let below = |item: &Crate| {
             let middle = bodies[item.body].translation();
             touched.contains(&item.body) && arm.inverse_transform_point(middle).y < 0.0
@@ -378,18 +378,11 @@ impl Simulation {
         let mut broken: Vec<RigidBodyHandle> = vec![];
         broken.extend(self.crates.iter().filter(|c| below(c)).map(|c| c.body));
         if broken.is_empty() {
-            // A stronger pull would crush a walker that lies there. It crawls out by itself.
-            let walker = touched.iter().any(|body| !is_crate(body));
-            if !walker && catapult.pull_harder(&mut self.world) {
+            if catapult.pull_harder(&mut self.world) {
                 return;
             }
-            // The arm can also press a walker onto a crate that it does not touch.
-            let bodies = &self.world.bodies;
-            let in_the_way = |item: &&Crate| {
-                let (middle, half) = (bodies[item.body].translation(), Vector::splat(item.half));
-                touched.contains(&item.body) || catapult.needs(middle - half, middle + half)
-            };
-            broken.extend(self.crates.iter().filter(in_the_way).map(|c| c.body));
+            let touches = |item: &&Crate| touched.contains(&item.body);
+            broken.extend(self.crates.iter().filter(touches).map(|c| c.body));
         }
         self.crates.retain(|item| {
             let breaks = broken.contains(&item.body);
