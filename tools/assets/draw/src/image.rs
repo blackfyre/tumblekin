@@ -49,12 +49,21 @@ impl Image {
 
     /// Draws `from` with its left top corner at `x`, `y`. Number 0 is not drawn.
     pub fn draw(&mut self, from: &Image, x: i32, y: i32) {
-        for j in 0..from.h as i32 {
-            for i in 0..from.w as i32 {
-                let n = from.get(i, j);
-                if n != 0 {
-                    self.set(x + i, y + j, n);
-                }
+        // The part of `from` that lies inside, along one side.
+        let inside = |at: i32, len: usize, room: usize| {
+            let first = at.min(0).unsigned_abs() as usize;
+            let end = (room as i64 - i64::from(at)).clamp(0, len as i64) as usize;
+            first..end.max(first)
+        };
+        let columns = inside(x, from.w, self.w);
+        if columns.is_empty() {
+            return;
+        }
+        for j in inside(y, from.h, self.h) {
+            let left = (y + j as i32) as usize * self.w + (x + columns.start as i32) as usize;
+            let row = &from.px[j * from.w..][columns.clone()];
+            for (to, n) in self.px[left..].iter_mut().zip(row) {
+                *to = if *n == 0 { *to } else { *n };
             }
         }
     }
@@ -96,5 +105,31 @@ impl Image {
             (x1, y1) = (x1.max(x + 1), y1.max(y + 1));
         }
         (x1 > x0).then(|| (x0, y0, x1 - x0, y1 - y0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Drawing over every border gives what drawing pixel by pixel gives.
+    #[test]
+    fn draw_clips_at_every_border() {
+        let mut from = Image::new(4, 3);
+        for (i, n) in from.px.iter_mut().enumerate() {
+            *n = (i % 5) as u8;
+        }
+        for x in -5..8 {
+            for y in -4..7 {
+                let (mut quick, mut plain) = (Image::new(6, 5), Image::new(6, 5));
+                quick.px.fill(9);
+                plain.px.fill(9);
+                quick.draw(&from, x, y);
+                for (i, n) in from.px.iter().enumerate().filter(|(_, n)| **n != 0) {
+                    plain.set(x + (i % 4) as i32, y + (i / 4) as i32, *n);
+                }
+                assert_eq!(quick, plain, "at {x}, {y}");
+            }
+        }
     }
 }

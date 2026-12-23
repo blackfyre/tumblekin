@@ -1,0 +1,470 @@
+//! Draws the level as one picture of palette numbers.
+//!
+//! The picture has one byte for each art pixel. The colours come later, in the shader, so colour
+//! cycling changes no pixel here. Positions in the art grow downwards, those of the simulation
+//! upwards. Nothing here changes the simulation.
+
+use crate::library::{Asset, Library, Place, SCALE, Sprite};
+use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
+use sim::{Facing, Material, Simulation, State, TICKS_PER_SECOND, Vector, Walker};
+use std::f32::consts::TAU;
+use std::ops::Range;
+
+/// Cells around a change whose edges can look different. The strips reach 8 cells.
+const EDGE: i32 = 9;
+/// The catapult's base stands on the ground, this far below the hinge of the arm.
+const HINGE_HEIGHT: f32 = 8.0;
+/// A turning body is drawn at one of this many angles.
+const ANGLES: f32 = 32.0;
+
+/// The picture of a walker that is no longer in the simulation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ghost {
+    pub asset: &'static str,
+    /// The pivot, as a position in the level.
+    pub at: Vector,
+    pub mirror: bool,
+    /// Tick at which it started.
+    pub since: u32,
+    /// Ticks for which it fades out after its last frame.
+    pub fade: u32,
+}
+
+/// What the picture shows.
+pub struct View<'a> {
+    pub sim: &'a Simulation,
+    /// Differs between two runs of a level, whose ticks can be equal.
+    pub run: u32,
+    /// The art pixel of the level in the left top corner.
+    pub camera: [i32; 2],
+    pub scenery: &'a [Place],
+    /// For each piece of scenery, whether the ground that carried it is gone.
+    pub fallen: &'a [bool],
+    pub ghosts: &'a [Ghost],
+}
+
+/// What the part of the picture that rarely changes depends on.
+#[derive(Clone, PartialEq)]
+struct Still {
+    camera: [i32; 2],
+    size: [usize; 2],
+    ground: u32,
+    winding: usize,
+    fallen: Vec<bool>,
+}
+
+pub struct Painter {
+    grid: Grid,
+    /// The simulation's cells that `grid` and `ground` show.
+    cells: Vec<Material>,
+    /// The ground of the whole level.
+    ground: Image,
+    /// Rises when the ground changes.
+    changes: u32,
+    /// Background, ground and everything between them, for `still_for`.
+    still: Image,
+    still_for: Option<Still>,
+    canvas: Canvas,
+    /// Pixels of the level that crates cover.
+    crates: Image,
+    crate_areas: Vec<[i32; 4]>,
+    /// The liquid's pixels in the level, for a run, tick and state of the ground.
+    liquid: Vec<(u16, u16, u8)>,
+    liquid_for: Option<(u32, u32, u32)>,
+}
+
+impl Painter {
+    /// `sim` must be at the start of its level, because grown edges are those of the start.
+    pub fn new(library: &Library, sim: &Simulation) -> Self {
+        let terrain = sim.terrain();
+        let (w, h) = (terrain.width(), terrain.height());
+        let mut grid = Grid::new(w, h);
+        for (i, cell) in terrain.cells().iter().enumerate() {
+            grid.start[flipped(i, w, h)] = number(*cell);
+        }
+        grid.now.clone_from(&grid.start);
+        grid.settle();
+        let size = [w, h].map(|v| (v * SCALE) as usize);
+        let mut ground = Image::new(size[0], size[1]);
+        library.ground.paint(&mut ground, &grid, 0, 0);
+        Self {
+            grid,
+            cells: terrain.cells().to_vec(),
+            ground,
+            changes: 0,
+            still: Image::new(0, 0),
+            still_for: None,
+            canvas: Canvas::new(size[0], size[1]),
+            crates: Image::new(size[0], size[1]),
+            crate_areas: vec![],
+            liquid: vec![],
+            liquid_for: None,
+        }
+    }
+
+    /// Fills the picture with the level.
+    pub fn paint(&mut self, to: &mut Image, library: &Library, view: &View) {
+        self.update_ground(library, view.sim);
+        self.draw_still(to, library, view);
+        self.draw_liquid(to, library, view);
+        let sim = view.sim;
+        let pen = &mut Pen {
+            to,
+            camera: view.camera,
+            height: sim.terrain().height(),
+        };
+        for item in sim.crates() {
+            let (art, pose) = (crate_art(library, item.density), sim.crate_pose(item));
+            let (at, angle) = (pose.translation, pose.rotation.angle());
+            pen.turned(&art.frames[0], at, angle, false);
+        }
+        if let Some(catapult) = sim.catapult() {
+            let raised = sim.catapult_angle();
+            for name in ["catapult.arm", "catapult.sling", "catapult.hinge"] {
+                let art = library.sprite(name);
+                let frame = &art.frames[driven(art, raised, 0.0)];
+                pen.sprite(frame, catapult.pivot(), false);
+            }
+        }
+        for walker in sim.walkers() {
+            draw_walker(pen, library, sim, walker);
+        }
+        for ghost in view.ghosts {
+            let art = library.sprite(ghost.asset);
+            let age = sim.tick().saturating_sub(ghost.since);
+            let frame = &art.frames[once(art, age)];
+            let faded = age.saturating_sub(length(art)) as f32 / ghost.fade.max(1) as f32;
+            pen.faded(frame, ghost.at, ghost.mirror, faded);
+        }
+        draw_scenery(pen, library, view, true);
+    }
+
+    /// Repaints the ground around cells that have changed.
+    fn update_ground(&mut self, library: &Library, sim: &Simulation) {
+        let cells = sim.terrain().cells();
+        if cells == self.cells {
+            return;
+        }
+        let (w, h) = (self.grid.w, self.grid.h);
+        // One area for each block of the level, so that two distant changes stay small.
+        const BLOCK: i32 = 64;
+        let across = w.div_ceil_to(BLOCK);
+        let mut areas: Vec<Option<[i32; 4]>> = vec![None; (across * h.div_ceil_to(BLOCK)) as usize];
+        for (i, (cell, old)) in cells.iter().zip(&mut self.cells).enumerate() {
+            if cell == old {
+                continue;
+            }
+            *old = *cell;
+            let at = flipped(i, w, h);
+            self.grid.now[at] = number(*cell);
+            let (x, y) = (at as i32 % w, at as i32 / w);
+            let area = &mut areas[(y / BLOCK * across + x / BLOCK) as usize];
+            let [x0, y0, x1, y1] = area.unwrap_or([x, y, x, y]);
+            *area = Some([x0.min(x), y0.min(y), x1.max(x), y1.max(y)]);
+        }
+        for [x0, y0, x1, y1] in areas.into_iter().flatten() {
+            let (x0, y0) = ((x0 - EDGE).max(0) * SCALE, (y0 - EDGE).max(0) * SCALE);
+            let x1 = (x1 + EDGE + 1).min(w) * SCALE;
+            let y1 = (y1 + EDGE + 1).min(h) * SCALE;
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    let (n, _) = library.ground.pixel(&self.grid, x, y);
+                    self.ground.set(x, y, n);
+                }
+            }
+        }
+        self.changes += 1;
+    }
+
+    /// Background, scenery behind the ground, the devices and the ground.
+    fn draw_still(&mut self, to: &mut Image, library: &Library, view: &View) {
+        let winding = library.sprite("catapult.winding");
+        let tension = view.sim.catapult().map_or(0.0, |c| c.tension());
+        let key = Still {
+            camera: view.camera,
+            size: [to.w, to.h],
+            ground: self.changes,
+            winding: driven(winding, 0.0, tension),
+            fallen: view.fallen.to_vec(),
+        };
+        if self.still_for.as_ref() != Some(&key) {
+            if [self.still.w, self.still.h] != key.size {
+                self.still = Image::new(to.w, to.h);
+            }
+            draw_layers(&mut self.still, library, view.camera);
+            let pen = &mut Pen {
+                to: &mut self.still,
+                camera: view.camera,
+                height: self.grid.h,
+            };
+            draw_scenery(pen, library, view, false);
+            if let Some(hatch) = view.sim.hatch() {
+                // A walker that has just come in has its feet 10 cells below the door.
+                let at = hatch + Vector::new(0.0, 10.0);
+                pen.sprite(&library.sprite("portal.hatch").frames[0], at, false);
+            }
+            if let Some(exit) = view.sim.exit() {
+                pen.sprite(&library.sprite("portal.exit").frames[0], exit, false);
+            }
+            if let Some(catapult) = view.sim.catapult() {
+                let foot = catapult.pivot() - Vector::new(0.0, HINGE_HEIGHT);
+                pen.sprite(&library.sprite("catapult.base").frames[0], foot, false);
+                pen.sprite(&winding.frames[key.winding], foot, false);
+            }
+            let [x, y] = view.camera;
+            self.still.draw(&self.ground, -x, -y);
+            self.still_for = Some(key);
+        }
+        to.px.copy_from_slice(&self.still.px);
+    }
+
+    fn draw_liquid(&mut self, to: &mut Image, library: &Library, view: &View) {
+        let sim = view.sim;
+        let key = (view.run, sim.tick(), self.changes);
+        if self.liquid_for != Some(key) {
+            self.liquid_for = Some(key);
+            self.find_liquid(library, sim);
+        }
+        let [left, top] = view.camera;
+        for &(x, y, n) in &self.liquid {
+            to.set(i32::from(x) - left, i32::from(y) - top, n);
+        }
+    }
+
+    /// The liquid of the whole level, because its depth counts from a surface that can lie
+    /// outside the view.
+    fn find_liquid(&mut self, library: &Library, sim: &Simulation) {
+        for [x, y, w, h] in self.crate_areas.drain(..) {
+            self.crates.fill(x, y, w, h, 0);
+        }
+        let height = self.grid.h;
+        for item in sim.crates() {
+            let (art, pose) = (crate_art(library, item.density), sim.crate_pose(item));
+            let (at, angle) = (pose.translation, pose.rotation.angle());
+            let mut pen = Pen {
+                to: &mut self.crates,
+                camera: [0, 0],
+                height,
+            };
+            self.crate_areas
+                .push(pen.turned(&art.frames[0], at, angle, false));
+        }
+        let (positions, velocities) = (sim.liquid().positions(), sim.liquid().velocities());
+        let drops: Vec<Particle> = positions
+            .iter()
+            .zip(velocities)
+            .map(|(at, velocity)| Particle {
+                x: at.x,
+                y: height as f32 - at.y,
+                speed: velocity.length() / TICKS_PER_SECOND as f32,
+            })
+            .collect();
+        let (grid, crates) = (&self.grid, &self.crates);
+        let blocked = |x: i32, y: i32| {
+            grid.now(x.div_euclid(SCALE), y.div_euclid(SCALE)) != AIR || crates.get(x, y) != 0
+        };
+        self.liquid.clear();
+        let mut found = std::mem::take(&mut self.liquid);
+        library
+            .liquid
+            .paint(&mut self.canvas, &drops, blocked, |x, y, n| {
+                found.push((x as u16, y as u16, n));
+            });
+        self.liquid = found;
+    }
+}
+
+trait DivCeil {
+    fn div_ceil_to(self, by: i32) -> i32;
+}
+
+impl DivCeil for i32 {
+    fn div_ceil_to(self, by: i32) -> i32 {
+        (self + by - 1) / by
+    }
+}
+
+/// The place of a cell in rows that start at the top.
+fn flipped(i: usize, w: i32, h: i32) -> usize {
+    let (w, h) = (w as usize, h as usize);
+    (h - 1 - i / w) * w + i % w
+}
+
+fn number(cell: Material) -> u8 {
+    match cell {
+        Material::Empty => AIR,
+        Material::Earth => DIGGABLE,
+        Material::Rock => SOLID,
+        Material::Bridge => BRIDGE,
+    }
+}
+
+/// Puts sprites at places of the level.
+pub struct Pen<'a> {
+    pub to: &'a mut Image,
+    pub camera: [i32; 2],
+    /// Height of the level in cells.
+    pub height: i32,
+}
+
+impl Pen<'_> {
+    /// The art pixel of a position in the level.
+    pub fn place(&self, at: Vector) -> [i32; 2] {
+        let x = (at.x * SCALE as f32).round() as i32;
+        let y = ((self.height as f32 - at.y) * SCALE as f32).round() as i32;
+        [x - self.camera[0], y - self.camera[1]]
+    }
+
+    pub fn sprite(&mut self, sprite: &Sprite, at: Vector, mirror: bool) {
+        let [x, y] = self.place(at);
+        let pivot = sprite.pivot;
+        if mirror {
+            self.faded(sprite, at, true, 0.0);
+        } else {
+            self.to.draw(&sprite.art, x - pivot[0], y - pivot[1]);
+        }
+    }
+
+    /// Leaves out a share of the pixels, in an even pattern.
+    fn faded(&mut self, sprite: &Sprite, at: Vector, mirror: bool, share: f32) {
+        let [x, y] = self.place(at);
+        let (art, pivot) = (&sprite.art, sprite.pivot);
+        for (i, n) in art.px.iter().enumerate().filter(|(_, n)| **n != 0) {
+            let (column, row) = ((i % art.w) as i32, (i / art.w) as i32);
+            // The pivot lies between two pixels, so a mirrored sprite turns about it.
+            let across = if mirror {
+                pivot[0] - 1 - column
+            } else {
+                column - pivot[0]
+            };
+            let (x, y) = (x + across, y + row - pivot[1]);
+            if dither(x, y) > share {
+                self.to.set(x, y, *n);
+            }
+        }
+    }
+
+    /// Turns the sprite about its pivot, anticlockwise. Returns the area that it can cover.
+    fn turned(&mut self, sprite: &Sprite, at: Vector, angle: f32, mirror: bool) -> [i32; 4] {
+        let [x, y] = self.place(at);
+        let (art, pivot) = (&sprite.art, sprite.pivot);
+        let angle = (angle / TAU * ANGLES).round() / ANGLES * TAU;
+        let (sin, cos) = angle.sin_cos();
+        let far = |pivot: i32, len: usize| pivot.abs().max(len as i32 - pivot) as f32;
+        let reach = far(pivot[0], art.w).hypot(far(pivot[1], art.h)).ceil() as i32;
+        for j in -reach..reach {
+            for i in -reach..reach {
+                let (dx, dy) = (i as f32 + 0.5, j as f32 + 0.5);
+                let across = cos * dx - sin * dy;
+                let across = if mirror { -across } else { across };
+                let down = sin * dx + cos * dy;
+                let column = across.floor() as i32 + pivot[0];
+                let n = art.get(column, down.floor() as i32 + pivot[1]);
+                if n != 0 {
+                    self.to.set(x + i, y + j, n);
+                }
+            }
+        }
+        [x - reach, y - reach, 2 * reach, 2 * reach]
+    }
+}
+
+fn draw_layers(to: &mut Image, library: &Library, camera: [i32; 2]) {
+    to.px.fill(0);
+    for (i, layer) in library.layers.iter().enumerate() {
+        let shift = [0, 1].map(|i| (camera[i] as f32 * layer.parallax[i]).round() as i32);
+        to.draw(&layer.art, -shift[0], -shift[1]);
+        if i == 0 {
+            // A view that is wider or higher than the farthest layer shows more of its border.
+            let end = |v: usize, shift: i32| (v as i32 - shift).max(1) as usize;
+            let (w, h) = (end(layer.art.w, shift[0]), end(layer.art.h, shift[1]));
+            for row in to.px.chunks_mut(to.w).filter(|_| w < to.w) {
+                let last = row[w - 1];
+                row[w..].fill(last);
+            }
+            for y in h..to.h {
+                to.px.copy_within((h - 1) * to.w..h * to.w, y * to.w);
+            }
+        }
+    }
+}
+
+fn draw_scenery(pen: &mut Pen, library: &Library, view: &View, front: bool) {
+    let height = pen.height as f32;
+    for (place, fallen) in view.scenery.iter().zip(view.fallen) {
+        if place.front == front && !fallen {
+            let at = Vector::new(place.at[0], height - place.at[1]);
+            let art = &library.sprite(&place.asset).frames;
+            pen.sprite(&art[place.frame.min(art.len() - 1)], at, place.mirror);
+        }
+    }
+}
+
+fn crate_art(library: &Library, density: f32) -> &Asset {
+    library.sprite(if density < 1.0 {
+        "body.crate-light"
+    } else {
+        "body.crate-heavy"
+    })
+}
+
+/// The frame that a value of the simulation picks.
+fn driven(art: &Asset, angle: f32, tension: f32) -> usize {
+    match art.value.as_deref() {
+        Some("catapult-angle") => art.at_value(angle),
+        Some("catapult-tension") => art.at_value(tension),
+        _ => 0,
+    }
+}
+
+/// Ticks that all frames last together.
+pub fn length(art: &Asset) -> u32 {
+    art.ticks * art.frames.len() as u32
+}
+
+fn looped(art: &Asset, age: u32) -> usize {
+    (age / art.ticks) as usize % art.frames.len()
+}
+
+fn once(art: &Asset, age: u32) -> usize {
+    ((age / art.ticks) as usize).min(art.frames.len() - 1)
+}
+
+fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker) {
+    let age = sim.tick().saturating_sub(walker.since);
+    let mirror = walker.facing == Facing::Left;
+    let pose = sim.walker_pose(walker);
+    let (name, age) = match walker.state {
+        State::Walk => ("walker.walk", age),
+        State::Stand => ("walker.stand", age),
+        State::Fall { .. } => ("walker.fall", age),
+        State::Recover { .. } => ("walker.recover", age),
+        State::Dig { .. } => ("walker.dig", age),
+        State::Bridge { worked, .. } => ("walker.bridge", worked),
+        State::Block => ("walker.block", age),
+        State::Body { .. } if walker.under > 0 => ("walker.drown", walker.under),
+        State::Body { afloat: true, .. } => ("walker.float", age),
+        State::Body { .. } => ("walker.thrown", age),
+    };
+    let art = library.sprite(name);
+    match walker.state {
+        State::Recover { .. } => pen.sprite(&art.frames[once(art, age)], walker.feet, mirror),
+        State::Body { .. } if name == "walker.thrown" => {
+            let frame = &art.frames[looped(art, age)];
+            pen.turned(frame, pose.translation, pose.rotation.angle(), mirror);
+        }
+        // In water a walker stays upright, whatever its body does.
+        State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),
+        _ => pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror),
+    }
+}
+
+/// Columns of a sprite's lowest row of pixels, from its pivot.
+pub fn base(sprite: &Sprite) -> Option<Range<i32>> {
+    let art = &sprite.art;
+    let (_, y, _, h) = art.bounds()?;
+    let row = &art.px[(y + h - 1) * art.w..][..art.w];
+    let first = row.iter().position(|n| *n != 0)? as i32;
+    let last = row.iter().rposition(|n| *n != 0)? as i32;
+    Some(first - sprite.pivot[0]..last + 1 - sprite.pivot[0])
+}

@@ -7,7 +7,17 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+draw = { path = "../../tools/assets/draw" }
+palette = { path = "../../tools/assets/palette" }
+png = "0.18.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 sim = { path = "../sim" }
+
+[dependencies.bevy]
+version = "=0.20.1"
+default-features = false
+features = ["std", "default_app", "multi_threaded", "bevy_winit", "wayland", "2d_bevy_render"]
 
 [lints]
 workspace = true

@@ -214,6 +214,16 @@ impl Simulation {
         self.catapult.as_ref()
     }
 
+    /// Feet of a walker that has just been spawned.
+    pub fn hatch(&self) -> Option<Vector> {
+        self.hatch
+    }
+
+    /// Bottom centre of the exit.
+    pub fn exit(&self) -> Option<Vector> {
+        self.exit
+    }
+
     /// How far the catapult's arm is raised, from 0 to 1.
     pub fn catapult_angle(&self) -> f32 {
         self.catapult

@@ -22,7 +22,7 @@ The boss accepted the physics spike with limits on 23 December 2026: see `docs/p
 ## 4. Sandbox level
 
 - [x] 4.1 Build the level, population limits and reset in `crates/sim`; verify with tests for contents, limits and the reset hash
-- [ ] 4.2 Draw one walker, one piece of terrain with a dug edge, and the liquid from palette numbers in Bevy, with both palettes and cycling; verify by comparing screenshots with the previews of the asset tool on the boss's machine
+- [x] 4.2 Draw one walker, one piece of terrain with a dug edge, and the liquid from palette numbers in Bevy, with both palettes and cycling; verify by comparing screenshots with the previews of the asset tool on the boss's machine
 - [ ] 4.3 Implement the camera; verify with tests for every `level-view` scenario that does not need a display, and by scrolling to all four corners with keys and with the pointer
 - [ ] 4.4 Implement display, pointer and keyboard input, tools and time controls in `crates/game`; verify by using each command once with the mouse and once with the keyboard
 - [ ] 4.5 Show walker highlighting, refusals, limits and counts without relying on colour alone; verify with a greyscale screenshot of each state

@@ -7,7 +7,8 @@ all-features = false
 yanked = "deny"
 
 [licenses]
-allow = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
+# The BSD, ISC and MIT-0 licences come with Bevy. All of them allow use with a notice at most.
+allow = ["Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "MIT-0", "Unicode-3.0", "Zlib"]
 # The project's own licence is an open decision of the boss.
 private = { ignore = true }
 

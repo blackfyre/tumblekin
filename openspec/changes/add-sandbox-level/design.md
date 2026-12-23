@@ -72,7 +72,7 @@ A replay names its build by commit, lockfile, compiler, build profile and a hash
 
 ### Layout of the sandbox
 
-A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery goes with that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool, a masonry tower, a gap in the ground, and the terrace with the exit.
+A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery goes with that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool behind a rock wall, a second meadow, a gap in the ground, and the terrace with the exit.
 
 - Walkers from the hatch reach the catapult's arm by themselves.
 - A normal shot carries most walkers from the bucket over the pool. Those near the hinge fall into it, and float until the player drains it.
@@ -110,6 +110,10 @@ The camera belongs to `crates/game`. It moves by keys and when the pointer rests
 ### Drawing the asset library
 
 The first display task draws one sprite, one piece of terrain and the liquid from palette numbers in Bevy, on the boss's machine. Nothing else in the display starts before it works. The drawing rules are in `openspec/specs/asset-presentation/` and in `openspec/changes/archive/2026-12-23-add-asset-library/design.md`. The previews of the asset tool are the reference for how the result must look.
+
+The game draws the whole view as one picture of palette numbers on the processor, with the asset tool's own code for ground and liquid. One shader turns the numbers into colours and enlarges them by a whole number. This differs from the archived asset design, which planned a material for each sprite and set a single picture aside only because Bevy offers no integer render target. Filling the picture on the processor needs none. It gives the game and the previews the same pixels, and a picture can be tested without a window. On 23 December 2026, 0 of 4,953,600 pixels differed between Bevy's output and the palette, in both colourways and at two cycle times.
+
+The packed files are read as untrusted input: every size has a limit, and every number that the drawing uses as a place is checked while loading.
 
 The game loads one walker set, puts its 12 colours into numbers 1 to 12 of the current palette, and chooses the set's warm or cool colours by the light that the colourway names. The catapult's arm, bucket, rope and winding gear have a frame for each step of two values, `catapult-angle` and `catapult-tension`, so none of them is turned at run time.
 

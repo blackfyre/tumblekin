@@ -1,13 +1,16 @@
 # Dependency inventory
 
-Every direct dependency of the game's workspace, as ADR 0044 (Accepted) asks. `Cargo.lock` lists the rest. The workspaces in `spikes/` and `tools/` are not shipped and are not listed.
+Every direct dependency of the game's workspace, as ADR 0044 (Accepted) asks. `Cargo.lock` lists the rest. The dependencies of the workspaces in `spikes/` and `tools/` are not shipped and are not listed.
 
 | Crate | Used by | Version | Licence | Why |
 |---|---|---|---|---|
 | `rapier2d` | `sim` | =0.36.1, feature `enhanced-determinism` | Apache-2.0 | Rigid bodies, joints and contacts. The physics spike proved it: `docs/physics-spike/decision.md`. The version is exact, because an upgrade can change results |
 | `rayon` | `sim` | 1 | MIT OR Apache-2.0 | Threads for the liquid. With one thread the tick misses its limit. Accepted with the spike on 23 December 2026 |
+| `bevy` | `game` | =0.20.1, features `std`, `default_app`, `multi_threaded`, `bevy_winit`, `wayland`, `2d_bevy_render` | MIT OR Apache-2.0 | Window, input and graphics card. The physics spike proved it. Only the parts that one flat picture needs are switched on |
+| `png` | `game` | 0.18.1 | MIT OR Apache-2.0 | Reads the packed pictures as palette numbers, with a limit on memory. Bevy's own loader turns them into colours |
+| `serde`, `serde_json` | `game` | 1.0.230 with `derive`, 1.0.157 | MIT OR Apache-2.0 | Read the packed library's metadata. The asset tool writes it with the same versions |
 
-`bevy` =0.20.1 is approved for `game` and comes with group 4 of `add-sandbox-level`. `deny.toml` forbids it everywhere else.
+`draw` and `palette` from `tools/assets/` are the project's own code. The game shares them, so its picture and the asset previews follow the same rules. `deny.toml` forbids `bevy` everywhere except in `game`.
 
 ## Rules
 
