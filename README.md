@@ -4,11 +4,11 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 ![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
 
-**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no releases.
+**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no finished release.
 
 ## What is in it
 
-- **Walkers with a mind of their own.** Up to 100 Shibas walk, turn at walls, fall, float and get thrown.
+- **Walkers with a mind of their own.** Up to 100 Shibas walk, turn at walls, fall, float and get thrown. A hard impact stops a Shiba for good, so a deep drop needs a bridge or another way.
 - **Three skills:** dig, build a bridge, and block the way.
 - **Real physics.** Crates fall, stack and float. The catapult is a mechanism, not an animation.
 - **Water made of up to 5,000 particles** that flows out when you break its bank.
@@ -51,14 +51,15 @@ The game opens in full screen. Press F1 for all keys.
 | C | Dusk or moonlight |
 | F11, Ctrl+Q | Window or full screen, quit |
 
-Builds of every night for Linux and Windows, without support: [nightly builds](docs/nightly-builds.md). The Windows one has not been tried on a real Windows yet.
+Ready-made builds of the newest code for Linux and Windows, without support: [releases](https://github.com/blackfyre/tumblekin/releases), [how to use them](docs/builds.md). The Windows one has not been tried on a real Windows yet.
 
 ## Plans
 
 1. Finish the practice level.
-2. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
-3. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
-4. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
+2. More tools, sound, and a round of art for the landscape and the tool strip.
+3. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
+4. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
+5. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
 
 ## Find your way around
 

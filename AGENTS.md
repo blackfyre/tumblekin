@@ -16,25 +16,31 @@ The licence is MIT (the boss, 23 December 2026). It covers code, art and documen
 
 The physics spike is finished. The boss accepted it with limits on 23 December 2026. Six of its eight gates pass. F3 (smooth display) and F4 (small crates hang in calm liquid) stay recorded as misses: see `docs/physics-spike/decision.md`. Its code is in `spikes/physics/`. The branch `spike/liquid-round-6` holds a failed experiment. Do not merge it.
 
-The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. A nightly build exists, but no CI for each commit: see `docs/nightly-builds.md`. OpenSpec changes:
+The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. The boss asked on 23 December 2026 for a release of each code change that reaches `main`, in place of the nightly build. `.github/workflows/release.yml` publishes it as a pre-release, so a push to `main` can publish. No CI runs all checks for each commit: see `docs/builds.md`. OpenSpec changes:
 
 - `prove-physics-feasibility`: archived on 23 December 2026. Its specifications in `openspec/specs/` state the accepted limits.
-- `add-sandbox-level`: the boss approved the start on 23 December 2026. Its tasks show what is built.
+- `add-sandbox-level`: the boss approved the start on 23 December 2026, and accepted the practice level on the same day: "yes, continue". Only the impact kills a walker, not the fall. Its tasks show what is built and what is open, and `docs/sandbox-results.md` has the playtest.
 - `add-asset-library`: archived on 23 December 2026. It is built for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026. Its scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game, so `add-sandbox-level` verifies them.
 - `add-lantern-falls-props`: archived on 23 December 2026. The boss accepted the four props on that day. Its rules for where props stand apply to story levels, which no change adds yet.
-- `add-gamepad-controls`: proposed on 23 December 2026 at the boss's request. It waits for the boss's approval.
-- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It comes after the build order below.
+- `add-gamepad-controls`: the boss approved it on 23 December 2026. It has not started. It needs `add-sandbox-level` first.
+- `add-necromancer-mode`: proposed on 23 December 2026 at the boss's request. Its revised rules and its place in the build order wait for the boss's approval. It needs `add-sandbox-level` and `add-skills-and-supply` first.
+- `add-sound`: the boss approved it on 23 December 2026. The boss accepted its sketch on the same day.
+- `refine-lantern-falls-art`: the boss approved it on 23 December 2026. It needs `add-sandbox-level` first.
+- `add-skills-and-supply`: the boss approved it on 23 December 2026. It adds seven skills, tiring in water, a supply of skills and Clear all. It needs `add-sandbox-level` first.
+- `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It is the last step of the build order below.
 
-Build order:
+Build order, as the boss set it on 23 December 2026 (decision 38 in `docs/game-brief.md`):
 
 1. `prove-physics-feasibility`: done.
-2. `add-sandbox-level`: the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
-3. `add-gamepad-controls`: gamepads on the desktop, with a layout that also fits the TrimUI Smart Pro.
-4. A feasibility test on the TrimUI Smart Pro, as a NextUI pak. No change exists yet.
+2. Finish `add-sandbox-level`, the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
+3. `add-skills-and-supply`, `add-sound` and `refine-lantern-falls-art`: tools, sound and a round of art for the landscape and the tool strip.
+4. `add-gamepad-controls`: gamepads on the desktop, with a layout that also fits the TrimUI Smart Pro.
+5. A feasibility test on the TrimUI Smart Pro, as a NextUI pak. No change exists yet. 26 pictures per second are the minimum that has to hold at all times.
+6. `add-story-presentation`.
 
 The asset library is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It has a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. `docs/theme-directions/` shows how the boss chose them to look.
 
-Do not plan beyond these changes and the feasibility test without the boss's request.
+Do not plan beyond these changes and this order without the boss's request.
 
 ## Workflow
 
