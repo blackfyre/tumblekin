@@ -10,14 +10,14 @@ The boss accepted the physics spike with limits on 23 December 2026: see `docs/p
 
 ## 2. Simulation base
 
-- [ ] 2.1 Implement the tick, actions, terrain, bodies, liquid and catapult in `crates/sim`; offer the two crates and refuse a placement that is not free; verify that tests for every scenario in the four specs in `openspec/specs/` pass, except the display scenarios, and tests for every scenario of "Crates on offer"
-- [ ] 2.2 Implement recording, exact playback and refusal of unsuitable files; verify with tests for every `input-replay` scenario except the automated level check
+- [x] 2.1 Implement the tick, actions, terrain, bodies, liquid and catapult in `crates/sim`; offer the two crates and refuse a placement that is not free; verify that tests for every scenario in the four specs in `openspec/specs/` pass, except the display scenarios, and tests for every scenario of "Crates on offer"
+- [x] 2.2 Implement recording, exact playback and refusal of unsuitable files; verify with tests for every `input-replay` scenario except the automated level check
 
 ## 3. Walkers and skills
 
-- [ ] 3.1 Implement walking, turning, falling, impact death and rescue; verify with tests for those `walker-behaviour` scenarios, including the count at every tick
-- [ ] 3.2 Implement floating and drowning, with separate thresholds for entering and leaving the water; verify with the remaining `walker-behaviour` tests and a test at the waterline
-- [ ] 3.3 Implement dig, bridge and block; verify with tests for every `walker-skills` scenario that does not need a display
+- [x] 3.1 Implement walking, turning, falling, impact death and rescue; verify with tests for those `walker-behaviour` scenarios, including the count at every tick
+- [x] 3.2 Implement floating and drowning, with separate thresholds for entering and leaving the water; verify with the remaining `walker-behaviour` tests and a test at the waterline
+- [x] 3.3 Implement dig, bridge and block; verify with tests for every `walker-skills` scenario that does not need a display
 
 ## 4. Sandbox level
 
