@@ -4,7 +4,9 @@
 //!   hash of every tick. With `late`, one action happens a tick later, which a comparison must
 //!   notice.
 //! - `measure cost <threads>` runs the reference scene and prints the time that ticks took.
+//! - `measure play <file>` plays a recording and prints the state hash of every tick.
 
+use sim::replay::Recording;
 use sim::{Action, Simulation, reference};
 use std::error::Error;
 use std::io::{BufWriter, Write};
@@ -16,7 +18,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         ["trace", threads, ticks] => trace(threads.parse()?, ticks.parse()?, false),
         ["trace", threads, ticks, "late"] => trace(threads.parse()?, ticks.parse()?, true),
         ["cost", threads] => cost(threads.parse()?),
-        _ => Err("usage: measure trace <threads> <ticks> [late] | cost <threads>".into()),
+        ["play", file] => play(file),
+        _ => Err(
+            "usage: measure trace <threads> <ticks> [late] | cost <threads> | play <file>".into(),
+        ),
     }
 }
 
@@ -33,6 +38,13 @@ fn trace(threads: usize, ticks: u32, late: bool) -> Result<(), Box<dyn Error>> {
         actions
     });
     print_hashes(&mut sim, ticks)
+}
+
+fn play(file: &str) -> Result<(), Box<dyn Error>> {
+    let recording = Recording::parse(&std::fs::read(file)?)?;
+    let level = recording.suitable_level()?;
+    let mut sim = Simulation::new(&level, recording.seed, 4);
+    print_hashes(&mut sim, recording.play())
 }
 
 fn print_hashes(

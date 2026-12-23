@@ -1,6 +1,6 @@
 //! The rules and state of the game, advanced one tick at a time.
 //!
-//! [`Simulation::step`] is the only entry point that changes the state. The game and the
+//! [`Simulation::step`] is the only entry point that changes the state. The game, replays and
 //! tests all use it. Lengths are in cells and y grows upwards. Nothing here reads the clock,
 //! uses randomness or knows how the game is drawn.
 
@@ -12,6 +12,7 @@ mod liquid;
 mod occupancy;
 mod pacer;
 pub mod reference;
+pub mod replay;
 mod simulation;
 mod terrain;
 #[cfg(test)]
