@@ -4,9 +4,9 @@ The boss accepted the physics spike with limits on 23 December 2026: see `docs/p
 
 ## 1. Workspace
 
-- [ ] 1.1 Create the root Cargo workspace with `crates/sim` and `crates/game`, the toolchain pin, a committed lockfile and the 7-day release-age setting; verify that the four commands under "Checks" in `AGENTS.md` pass and that `cargo tree -p sim` lists no engine crate
-- [ ] 1.2 Add `deny.toml` and `docs/dependency-inventory.md`; verify that `cargo deny --locked check` passes and that every direct dependency is listed
-- [ ] 1.3 Answer the ADR 0140 checklist in `docs/assumptions.md`; verify that each item has evidence or a reason why it does not apply
+- [x] 1.1 Create the root Cargo workspace with `crates/sim` and `crates/game`, the toolchain pin, a committed lockfile and the 7-day release-age setting; verify that the four commands under "Checks" in `AGENTS.md` pass and that `cargo tree -p sim` lists no engine crate
+- [x] 1.2 Add `deny.toml` and `docs/dependency-inventory.md`; verify that `cargo deny --locked check` passes and that every direct dependency is listed
+- [x] 1.3 Answer the ADR 0140 checklist in `docs/assumptions.md`; verify that each item has evidence or a reason why it does not apply
 
 ## 2. Simulation base
 

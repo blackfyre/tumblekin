@@ -1,0 +1,13 @@
+[package]
+name = "game"
+description = "The window, drawing, input and files around the simulation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sim = { path = "../sim" }
+
+[lints]
+workspace = true

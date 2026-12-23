@@ -1,0 +1,21 @@
+# Assumptions
+
+## Starting point
+
+Answers to the bootstrap checklist of ADR 0140 (Proposed), given on 23 December 2026. The project is a local desktop game without a server, a database or a remote repository.
+
+| # | Item | Answer | Evidence or reason |
+|---|---|---|---|
+| 1 | Pinned toolchain, services started by one command | Done; no services | `rust-toolchain.toml` in each workspace. The game uses no service |
+| 2 | Container image and health endpoints | Not applicable | The game is a desktop program. Nothing is hosted |
+| 3 | Configuration read in one place and checked at start | Not applicable yet | The game has no configuration. If options are added, this item applies |
+| 4 | Structured logs and tracing | Not applicable | `AGENTS.md` forbids telemetry. Errors go to the player and to standard error |
+| 5 | Module layout with a boundary check | Done | `crates/sim` holds rules and state, `crates/game` everything that touches the machine. `deny.toml` forbids the engine outside `game`, and `cargo tree -p sim` shows it |
+| 6 | Database migrations | Not applicable | There is no database. Replays carry a format version and belong to one build |
+| 7 | CI enforces the lockfile and scans dependencies | Deviation | There is no CI, because the repository has no remote. The commands in `AGENTS.md` use `--locked`, and `cargo deny --locked check` runs locally |
+| 8 | CI checks commit messages | Deviation | No CI. Nothing is generated from the messages |
+| 9 | Merge gate on pull requests | Deviation: not enforced | No remote, so no pull requests. `docs/studio.md` states who checks and reviews |
+| 10 | Documentation skeleton | Deviation | OpenSpec holds requirements and decisions, so there is no `docs/adr/`. Deviations from the framework stand in this file and in `docs/studio.md`. There is no glossary: the specifications define their terms |
+| 11 | Deployment and an end-to-end check before the first feature | Not applicable | Nothing is deployed. Tests run the whole simulation through the entry point that the game uses |
+
+Items 7 to 9 apply again as soon as the boss decides on a remote repository.

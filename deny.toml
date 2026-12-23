@@ -1,0 +1,23 @@
+# Licences, advisories, duplicate and forbidden crates, and sources. Run: cargo deny --locked check
+[graph]
+targets = ["x86_64-unknown-linux-gnu"]
+all-features = false
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
+# The project's own licence is an open decision of the boss.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# The simulation must not depend on the engine.
+deny = [{ crate = "bevy", wrappers = ["game"] }]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

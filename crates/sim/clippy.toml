@@ -1,0 +1,10 @@
+# Both types iterate in a random order, which makes results differ between processes.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "random iteration order; use Vec or BTreeMap" },
+    { path = "std::collections::HashSet", reason = "random iteration order; use Vec or BTreeSet" },
+]
+# The simulation does not read the clock. The measuring program may.
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "the simulation does not read the clock" },
+    { path = "std::time::SystemTime::now", reason = "the simulation does not read the clock" },
+]

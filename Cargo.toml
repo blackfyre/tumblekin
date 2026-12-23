@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/sim", "crates/game"]
+exclude = ["spikes", "tools"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# The physics tests simulate minutes of play, so they are optimised too. Assertions stay on.
+[profile.dev]
+opt-level = 3
+debug = "line-tables-only"
