@@ -1,0 +1,243 @@
+# Design
+
+## Context
+
+Read on 23 December 2026: `crates/sim/src/walker.rs`, `simulation.rs`, `catapult.rs`, `sandbox.rs`, and `crates/game/src/strip.rs` and `play.rs`. Nothing here is built, and only Swim was tried, in a copy outside the project: see "The Swim trial". Where another number is worked out, that was done by hand or with a few lines of arithmetic, not in the simulation.
+
+A walker is 6 × 10 cells and walks 30 cells per second. Gravity is 156.96 cells per second squared. An impact above 207 cells per second kills, and that does not change.
+
+## Goals / Non-Goals
+
+**Goals:** each skill opens a way that the others do not; one press without aiming; water that is dangerous and can be answered; steps that the boss can play one by one.
+
+**Non-Goals:** main levels, a win screen, more skills, new sounds, and any use of chance.
+
+## Decisions
+
+### Learnt and done
+
+| Kind | Skills | Given to | Effect on what the walker is doing |
+|---|---|---|---|
+| Learnt | Swim, Soft landing, Climb | Any active walker, also one that falls, flies or floats | None. It is kept until the walker leaves the level |
+| Done | Dig, Bridge, Block, Tunnel, Jump, Gather, Push | A walker on the ground | Replaces the skill that is being done |
+
+One rule for three skills is easier to learn than an exception for Swim alone. A walker can have all three learnt skills. Only the walker that has one is helped, so a crowd needs either many uses or a way that all can take. That is what the supply weighs.
+
+### Numbers
+
+| Rule | Value | Reason | Kind |
+|---|---|---|---|
+| Tiring | 600 ticks afloat | The boss's "about 10 seconds" | Decided, the exact number is ours |
+| Tiring counts from a depth of | 8 cells | From this depth nobody can stand. In less, a thrown walker can float where others wade, and losing it there would look wrong | Derived |
+| Warning | Last 180 ticks | Long enough to pause and give Swim | **Guess** |
+| Swimming speed | 15 cells per second | Half of walking, so water costs time | **Guess**. The trial held 14.7 to 15.2 |
+| Bank that a swimmer climbs | 4 cells above the surface | The same as a step on land, so the player learns one measure | Derived. In the trial 10 of 10 got out at 4, and 0 of 10 at 6 |
+| Turn of a swimmer | Something solid directly ahead, and less than 1 cell in 30 ticks | A current that merely holds it up does not turn it. The time is like that of the lying walker of `add-sandbox-level` | The condition is decided (decision 51). The numbers are a **guess** |
+| Swimmers out of the full practice pool | At least 9 of 10 in 30 seconds | The trial had 9 to 10 of 10 | Decided (decision 51) |
+| Soft landing opens at | 80 cells per second downwards | A fall of about 20 cells. Jumps and low steps stay as they are | **Guess** |
+| Speed while open | 60 down, sideways down to 30 | Slow enough to watch, and far below 207 | **Guess** |
+| Braking | 10 down and 2 sideways, for each tick | 10: help at the last moment comes too late. 2: worked out so that a shot over level ground lands within about 3 cells of the usual place | **Guess** and derived |
+| Tunnel | 12 high, 1 cell in 4 ticks | 2 cells of room above a walker. Half of walking speed | **Guess** |
+| Looking ahead for Tunnel and Jump | 30 cells | One second of walking. Without it, a press has to hit a few ticks, which is hard with a gamepad | **Guess** |
+| Climbing speed | 15 cells per second | Half of walking | **Guess** |
+| Jump | 56 up, 52 sideways, in cells per second | 10.0 cells high and 37.1 far. That clears a blocker but not a crate on the ground, so a crate still stops everybody | **Guess** |
+| Gather | Stops at 4, 8, 12 or 16 cells | Fits between the lips of the bucket, which are about 36 cells apart, and the crowd does not stand in one place | Derived |
+| Push | After 60 ticks, 24 cells ahead | Time to see it coming | **Guess** |
+| Speeds from Push | Crates and water 100 sideways and 40 up, walkers 50 and 30 | A crate should slide about 50 to 100 cells on rock. A walker flies about 19, half of a jump, so that Push does not replace Jump for a whole crowd | **Guess** |
+| Clear all | Two presses in 3 seconds, then 180 ticks | `docs/tools.md` | **Guess** |
+
+All stay in named constants.
+
+### The Swim trial
+
+Task 1.1, done on 23 December 2026 in a copy outside the project. That code is not part of the game and is not kept here.
+
+**What the boss accepted:** a walker that cannot swim tires after about 10 seconds afloat (decision 43), and the rules of this change (decision 48). After the trial the boss also accepted when a swimmer turns round and how many leave the full practice pool (decision 51). The other numbers in those rules stay first values to tune by playing. The trial shows that 15 cells per second and a bank of 4 cells can be built. It does not show that they play well.
+
+| Trial | Result |
+|---|---|
+| Pool 120 wide and 30 deep, banks of 4 cells, 10 starting places, one swimmer each | 10 of 10 crossed and got out, at 14.7 to 15.2 cells per second |
+| The same with banks of 6 cells | 0 of 10 got out |
+| Practice pool filled to a surface of 200 to 203, 10 swimmers, 30 seconds | 9 to 10 of 10 out. 10 of 10 with three shots of the catapult |
+| 20 swimmers in a pool 300 wide, 30 seconds | 19 out. 16 with falling crates |
+| 20 swimmers in a pool 120 wide, 30 seconds | 11 out. Water spills and the surface sinks |
+
+| Tick with 5,000 particles and 4 threads | Median | 99th percentile |
+|---|---:|---:|
+| Without swimmers | 4.17 ms | 5.76 ms |
+| With 20 swimmers | 5.60 ms | 7.69 ms |
+
+Other work was running during the measurement. The scene is not the reference scene of `simulation-timestep`, whose limit is 8.0 ms at the 99th percentile. More than 20 swimmers were not measured.
+
+**What failed:** driving the body through the particles. It reached 10 to 14 cells per second with stalls and bow waves, and crowds sank together and stuck.
+
+**What worked**, as the smallest design that did: a swimmer exchanges no forces with the liquid, keeps its height at the averaged surface, moves at the local flow plus 15 cells per second, and climbs out by rule. The programmer decides how it is built.
+
+Settings of the trial, chosen by its programmer and not accepted by anyone:
+
+| Setting | Value |
+|---|---|
+| Change of speed | At most 4 cells per second in each tick |
+| Surface | The middle one of the tops of 7 columns, each 4 cells wide. Each tick moves the average by 5% of the difference |
+| Height | The middle of the body 1.5 cells below the surface |
+| Begins to swim | When its speed against the liquid is below 60 cells per second |
+| Gives up a climb | After 120 ticks |
+
+**Advice for levels (Proposal):** where a crowd shall get out, make the banks 2 cells high, as in `trial-swim`. Waves can lift swimmers over a bank of 6 cells, so a bank of 6 does not reliably hold a crowd in.
+
+**Tiring:** a floating walker lies flat, so its depth is measured from the surface to the ground, as the rule already says, and not from its feet.
+
+**Settled after the trial.** The boss answered "Yes" to both on 23 December 2026 (decision 51):
+
+1. *Turning.* A swimmer turns round only when something solid is directly ahead. Getting less than 1 cell further in 30 ticks is not enough, because a current can cause that in open water. The trial used the same condition.
+2. *Full practice pool.* At least 9 of 10 swimmers get out within 30 simulated seconds, instead of all of them. The trial had 9 to 10 of 10.
+
+**Open point.** *`trial-swim`.* Its goal is 8 of 10 in a pool 120 wide, where 11 of 20 got out. 10 swimmers with banks of 2 cells have to be tried in task 1.7. If they fail, a wider pool is the first thing to try.
+
+**Not tested:** the displayed game (`crates/game`), and a steady current, which the scenarios "Strong current" (40 cells per second) and "Held up by a current" (15) need.
+
+### How tiring fits the rule for drowning
+
+Two counters, each with one cause. The one for a head under liquid stays at 300 ticks, restarts at each breath, and applies to swimmers too. The new one counts ticks afloat and restarts only when the walker is back on its feet. One counter for both was rejected: a breath must save a walker from the first and must not save it from the second.
+
+Three scenarios of `add-sandbox-level` say that a floating walker "survives" or that nobody dies in a normal shot. Tiring makes them untrue, so this change modifies them. The picture of a loss in water serves both causes.
+
+### Meeting the rest of the level
+
+| Skill | Water | Crates | Bucket and throw |
+|---|---|---|---|
+| Swim | Works afloat. Still lost with the head under water for 300 ticks | Turns at one that stands out by more than 4 cells. A light one does | Kept. A swimmer that falls short saves itself where there is a bank |
+| Soft landing | Closes when the walker floats. It does not swim | Lands on them | Opens on the way down. Gives no protection against a wall hit sideways |
+| Tunnel | Ends when water 8 deep arrives. Lets a pool out | Turns round at one | Refused in the bucket, where no ground lies ahead |
+| Climb | A swimmer with Climb climbs out of a pool with high walls | Turns round at one | Kept. The arm is not climbed |
+| Jump | Lands in it and floats | Lands on one up to 10 higher, so also from a low bank onto one afloat, which is not tried | Can start from the resting arm. In the air the arm does not throw it |
+| Gather | Water 8 deep carries it off and ends it | One that hits it ends it | Holds a crowd in the bucket. The shot throws all of them and ends it |
+| Push | Pushes water. Cannot be given to a floating walker | Moves them, whatever they weigh | Moves walkers off the arm, but not the arm |
+
+### Combinations that count
+
+- **Swim + Climb:** out of a pool with high walls, such as the one of the practice level.
+- **Climb + Soft landing:** up one side and down the other, whatever the height.
+- **Gather + Fire:** the whole crowd in one shot.
+- **Tunnel + water:** a pool let out from the side. Whoever digs is carried back by it.
+- **Jump over a blocker:** one walker leaves a crowd that is held.
+- **Push + water:** a light crate is pushed off the bank and floats. Not tried.
+
+### Looking for the one trick
+
+- **Gather and Block** both hold a crowd. Block turns it, Gather keeps its direction, and Gather stops only those who walk.
+- **Climb** would beat most levels if it were given to everyone. Only the supply prevents that. A crate, an overhang or a blocker also stops a climber.
+- **Climb at the edge of the level** would lose walkers unseen behind the kerbs. Therefore nobody climbs in the outermost 8 cells.
+- **Push** could throw a crowd over a gap. It carries walkers about 19 cells, so a gap that shall stop it needs at least 24.
+- **Jump** carries 37 cells. A gap that shall stop it needs at least 42.
+
+### The practice pool
+
+Its water is placed up to 180 but settles near 173, about 31 cells below the lower bank at 204, so Swim alone does not lead out. Two ways should: fill the pool to at most 4 cells below that bank, which took about 360 particles in the trial, or give Climb as well, which is not tried. The level is not changed, because its shape is approved, and its solution and dressing depend on it. If the boss misses an easy way out, a low bank is a small change later.
+
+### Supply
+
+A level names what it offers. A skill or a tool that is not offered has no button, so a main level has a shorter strip and fewer steps for a gamepad. At most eight kinds of skills in a main level is a proposal from `docs/skill-catalogue.md`.
+
+There are no main levels yet, and walkers enter only when the player lets them in. The trial levels therefore prove the supply, and they offer Spawn with a number.
+
+### Clear all
+
+It ends a level that is decided, mostly blockers that are left. It destroys nothing: that suits the story, and otherwise it would be the cheapest digger in every level. Walkers that fall or fly wind down when they touch something, so the picture of a resting Shiba never hangs in the air. It needs no picture of its own: `walker.impact` ends with the Shiba asleep. The pixel artist judges whether its puff of dust disturbs.
+
+### Room in the tool strip
+
+Seven skills and Clear all are eight buttons, and `refine-lantern-falls-art` leaves room for seven at 1920 × 1080. The real gap is larger, because `add-sound` adds two more: 14 + 8 + 2 = 24 controls, for 21 places.
+
+| Way | For | Against |
+|---|---|---|
+| **Controls of the game move into the first row (chosen)** | Every button stays visible. Two rows. The second row then has skills and tools only, with about 6 places left | The first row is full: 569 for counts and message, 336 for 8 buttons and 54 for gaps make 959 of 960 art pixels |
+| A third row | No new layout | Takes 48 of 540 rows from the view |
+| Several skills behind one button | Few buttons | Hidden skills are harder to find, and a gamepad needs more presses |
+| Clear all without a button | Saves one place, not three | Nobody finds it |
+
+At 3440 × 1440 all 24 fit in one row: 1,666 of 1,720. If another control of the game is added later, Pause and Go on can share one button, because one of them is always unavailable.
+
+### Keys
+
+| Key | Tool | Key | Tool |
+|---|---|---|---|
+| 9 | Swim | J | Jump |
+| 0 | Soft landing | K | Gather |
+| G | Tunnel | L | Push |
+| H | Climb | X | Clear all |
+
+Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, also beside V and B of `add-sound`, P of `add-story-presentation` and F2 of `add-necromancer-mode`. None lies beside R, which starts the level again.
+
+### Stepping with a gamepad
+
+`add-gamepad-controls` is approved and is built after this change. Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needs these additions before it is built, by whoever carries it:
+
+- Stepping follows the order of the strip and goes round at both ends, so no tool is more than 6 presses away.
+- It leaves out what the level does not offer and what is used up. With eight skills and no tools, 4 presses are enough. A blocker or a gatherer can be ended with any device while the skill is selected, so a skill whose number is 0 stays in the steps while a walker does it.
+- Holding a shoulder button steps on, 6 times per second after 0.4 seconds. Both numbers are guesses.
+- Clear all is Select held + left button, the pair that is still free. It also needs two presses.
+
+### Trial levels
+
+Seven levels of 1,024 × 512 cells, so that every background fits. Play uses an area at most 400 cells wide, which a 1920 × 1080 screen shows at once, except in `trial-gather`, where a shot needs more room. The rest is rock. Walkers enter on the left and face right. All floors are rock unless the table says otherwise, so Dig does not get round the task. Unless the table says otherwise, the level offers Spawn 10. Sizes are in cells.
+
+| Level | Materials and shape, from hatch to exit | Supply | Goal | Intended solution | Wrong attempt that fails |
+|---|---|---|---|---|---|
+| `trial-swim` | Rock pool 120 wide and 30 deep, banks 2 above the surface, rock ceiling 16 above it. Exit on the far bank | Swim 10, Bridge 2, Block 1 | 8 of 10 | Swim for each | Bridge ends at the ceiling. Without Swim they tire |
+| `trial-soft-landing` | Rock ledge 180 above a rock floor, exit on the floor. The impact is about 238 | Soft landing 10, Bridge 1, Block 1 | 8 of 10 | Soft landing for each | Walking off the ledge, or off a bridge, which is higher still |
+| `trial-tunnel` | Wall of earth 40 thick from floor to ceiling, exit behind it | Tunnel 1, Dig 1, Block 1 | 9 of 10 | One Tunnel for all | Dig is refused on the rock floor |
+| `trial-climb` | Floor 45 long, then a rock wall 60 high, exit on top | Climb 10, Bridge 1, Block 1 | 8 of 10 | Climb for each | One bridge rises at most 24 |
+| `trial-jump` | Gap 32 wide without a floor, rock ceiling 22 above the ground, exit beyond | Jump 10, Bridge 1, Block 1 | 8 of 10 | Jump for each | Bridge ends at the ceiling after about 26 cells |
+| `trial-gather` | 10 walkers stand 20 apart from the start, because a dense group let in at once would need no Gather. No Spawn. Catapult. Behind the hinge a gap without a floor, from 10 to 70 cells from the hinge, then level rock to 270 cells from the hinge, with the exit at its end | Gather 1, Block 1, Fire 1 | 8 of 10 | Gather in the middle of the bucket, wait, fire | Firing without Gather throws only those who are on the arm at that moment |
+| `trial-push` | Rock passage 16 high with a heavy crate, exit 20 behind the crate, passage 120 longer, closed at its end | Push 2, Jump 1, Tunnel 1 | 8 of 10 | Push the crate past the exit | Jump hits the crate. Tunnel is refused in rock |
+
+They are not in the story, have no names for players and no scenery. A start option opens them, because there is no menu. One larger level for all skills was rejected: a level has one hatch and one exit, and one skill could hide the fault of another.
+
+### Pictures
+
+Every walker set must supply every state, or `check` fails. So each step draws its states for all four sets, although the game uses only the Shibas.
+
+| State | Shows | Frames | Step |
+|---|---|---:|---:|
+| `walker.swim` | Swimming, calm, head up | 6 | 1 |
+| `walker.tired` | The last 3 seconds afloat, slower and lower than `walker.float` | 4 | 1 |
+| `walker.climb` | Climbing a wall, and pulling itself out of water | 4 | 1 |
+| `walker.soft-landing` | Sinking slowly, upright. What holds it is for the artist and the story writer | 2 | 3 |
+| `walker.tunnel` | Removing ground ahead | 6 | 4 |
+| `walker.jump` | Taking off, in the air, landing | 3 | 6 |
+| `walker.gather` | Making music | 4 | 7 |
+| `walker.held` | Listening. Must not look like Block or like a stopped Shiba | 2 | 7 |
+| `walker.push` | Winding a spring, then letting go. No weapon | 5 | 8 |
+
+That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers are a proposal to the pixel artist. Shared by all sets: icons for the seven skills and Clear all, and signs for the three learnt skills.
+
+### Build order
+
+1. Swim with tiring. 2. Supply, Clear all and the strip. 3. Soft landing. 4. Tunnel. 5. Climb. 6. Jump. 7. Gather. 8. Push.
+
+Swim comes first because it answers the boss's clearest wish. Supply is second, because every later trial level uses it. Push is last, because pushing water has the least certain result. Each step ends with something that the boss can play.
+
+## Conflicts with other changes
+
+| Change | Conflict | Proposed answer |
+|---|---|---|
+| `refine-lantern-falls-art` | Has 21 places, and 24 are needed. It says that all controls stand below the first row | This change modifies that requirement after it is archived. Whoever builds its round 3 should know the layout above |
+| `add-sound` | Fixes eleven events with an effect. The release of Push and the countdown of Clear all are new events | They stay silent here, and both can be seen. New effects need an addition to that change |
+| `add-gamepad-controls` | Steps through 7 tools and has no control for Clear all | The additions above, before it is built |
+| `add-necromancer-mode` | Its light side has three skills, and it knows neither tiring, supply nor Clear all | Whoever revises it decides whether the light side gets ten, and what tiring and Clear all leave behind |
+| `docs/story/shiba.md` | Knows only a head under water as a loss in the water | One line from the story writer |
+
+## Architecture guidance
+
+The gateway of the framework was not available in this session, so no ADR was checked. The change adds no dependency, format or part. Whoever carries it checks the ADRs before step 1.
+
+## Risks / Trade-offs
+
+- **Swimmers cost time.** One swimmer works in calm water, but 20 brought the 99th percentile of the tick to 7.69 ms, and the limit is 8.0. More were not measured, and task 9.2 needs 100 walkers. Recommended: measure 100 swimmers during task 1.2, before any pictures are drawn.
+- **Crowds of swimmers are less reliable than one.** In a narrow pool they spill the water and the surface sinks below the reach of the bank.
+- **Fast water from Push** could stir the liquid, which had jets in the spike. The step has a limit for this.
+- **Looking ahead can surprise.** The player sees a walker go on for a second before it acts. A sign over it shows that the skill was accepted.
+- **Learnt skills are hard to see in a crowd.** Signs appear when they matter, not always.
+- **Many pictures.** 36 states are more than half of what the walkers have today (52).
+- **Only a playtest can settle** whether 10 seconds press without hurrying, whether giving Soft landing to a falling walker feels clever or cheap, whether Jump should wait for the edge, whether Gather makes Block pointless, and whether supply numbers can be read at real size.

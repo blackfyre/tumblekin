@@ -14,7 +14,7 @@
 
 ### Layout
 
-Buttons are named by their place, because their letters differ between makers. This layout is a **proposal** for the boss to try.
+Buttons are named by their place, because their letters differ between makers. The boss approved this layout on 23 December 2026, and judges it again by playing.
 
 | Control | Command |
 |---|---|

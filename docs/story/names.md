@@ -35,6 +35,48 @@ No game, book, film or song called exactly "Back by Morning" was found. These co
 
 **Recommendation:** a name of its own for the game, with this as the subtitle, for example "Tumblekin: Back by Morning". One search for "Tumblekin" found nothing with that name (22 December 2026; the second search above found some). A proper check of the final title is needed before anything is published.
 
+## Alternatives to the title, 23 December 2026
+
+**Decided** by the boss on the same day: "Tumblekin" stays as the working title.
+
+**Proposal.** The boss asked for alternatives, because of the uses of "Tumblekin" listed above. Nothing is renamed. Each title can keep the subtitle "Back by Morning". They are in order of preference.
+
+"Not found" means that no result of the web searches carried exactly this name for a game, toy, app or brand.
+
+| | Title | Why it fits | Exact name | Closest use found | How serious |
+|---|---|---|---|---|---|
+| 1 | **Windlepaw** | "Windle" is a [rare dialect verb](https://www.wiktionary.com/wiki/windle) that can mean to wind yarn. So the word holds the winding and the dog | Not found | Windpaw, a character name in [Redwall](https://redwall.fandom.com/wiki/Windpaw) and in [Warriors fan pages](https://warriorscharacters.fandom.com/wiki/Windpaw). [WindLeap](https://defacci.itch.io/windleap), a small browser platform game | Low |
+| 2 | **Noses Down** | It is why nobody can steer the Shibas, and the last picture of the opening. It also fits later walkers | Not found as a title. The phrase is ordinary English | [Nose Goes](https://apps.apple.com/us/app/-/id1097631363), a party app. ["Nose goes"](https://en.wikipedia.org/wiki/Nose_goes), a selection game | Low, but hard to find in a search |
+| 3 | **One Door Behind** | It is the chase in three words | Not found | [A Door Behind](https://kehosworld.itch.io/a-door-behind), a small free puzzle game on itch.io | Medium: one word apart, and also a puzzle game |
+| 4 | **A Key on Every Back** | It shows the crowd and the toys at once | Not found | Nothing close | Low, but long |
+| 5 | **Wag and Whirr** | The dog and the clockwork, as two sounds | Not found | [WAG](https://store.steampowered.com/app/2829430/WAG/), a shooter on Steam. [The Wag](https://sovereignbagel.itch.io/the-wag), a small game on itch.io | Low |
+| 6 | **Every Last Shiba** | It is the promise of the ending: every one is fetched | Not found | [The Last Shiba](https://www.amazon.ca/Last-Shiba-Harjeet-Ryatt/dp/B0FPB2XGGQ), a novel after a collapse, 2025 | Low to medium. "Shiba" is also a cryptocurrency with [games of its own](https://play.google.com/store/apps/details?id=com.shibagames.shibawoof) |
+| 7 | **Ticktrot** | The walk of a clockwork dog | Not found | [Tick Tock: A Tale for Two](https://store.steampowered.com/app/790740/Tick_Tock_A_Tale_for_Two/), a puzzle game in a clockwork world. [TickTot](https://x.com/_ticktot?lang=en), a baby sleep app | Medium: it also sounds like TikTok |
+
+**Points to weigh**
+
+- "Windlepaw", "Wag and Whirr" and "Every Last Shiba" point to dogs. They fit less well once the later walkers arrive.
+- "Noses Down" and "One Door Behind" are confirmed level names in Lantern Falls. If one becomes the title, the boss decides whether that level gets another name.
+
+**First choice: "Windlepaw: Back by Morning".** It is one unusual word, so it should be the easiest to find and to tell apart. The subtitle carries the story.
+
+**Dropped after the search**
+
+| Name | Reason |
+|---|---|
+| Ticktail | [TickTail](https://yurioglio.itch.io/ticktail) is a puzzle game with gears and clocks |
+| Snoutabout | [Snout About](https://xenononex.itch.io/snout-about) is a game on itch.io |
+| Keytails | [KEYTAILS](https://www.desertcart.nl/products/71546293) is a brand of key tags. [Keytales](https://gamedite.itch.io/keytales) is a small puzzle game |
+| Keywag | [Keywage](https://joeezzat.itch.io/keywage) is a typing game, one letter apart |
+| Trundletick, Trundlekey, Trundlewind, Trundletail | [Trundlers](https://github.com/robhogan/trundlers) is a browser puzzle game about guiding a crowd home. [Trundle](https://store.steampowered.com/app/683070/Trundle/) is a game on Steam |
+
+**Not checked**
+
+- This is not a trade mark check and not legal advice. No trade mark register was searched.
+- The findings come from a search engine's results and summaries. The linked pages were not opened, and no store was searched with its own search.
+- Domain names, social media accounts, package registries and the consoles' stores were not checked. Nor were films, books and music on purpose.
+- Meaning and sound in other languages were not checked.
+
 ## Level names
 
 The boss confirmed these names together with the story. "None" means that no game or level with exactly this name was found.

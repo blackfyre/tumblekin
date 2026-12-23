@@ -1,0 +1,36 @@
+# Tasks
+
+The boss approved this change on 23 December 2026. Nothing enters the project before `add-sandbox-level` is archived. The sample of 1.2 may be made earlier, outside the repository. Do not start a round before the boss has answered the round before it.
+
+## 1. Round 1: ground
+
+- [ ] 1.1 Draw the pictures of the practice level as they are, with `crates/game/examples/pictures.rs`, outside the repository, and repeat the measurements in `design.md`; verify that each differs from the stated value by at most 0.005, or correct `design.md`
+- [ ] 1.2 Repaint one area of 512 × 512 px of `terrain.diggable` with its stones and roots, starting from the current PNG files; verify with `node tools/assets/pixels.mjs compare HEAD` that nothing else changed, and that `check` passes
+- [ ] 1.3 (boss) Judge the sample in the level at real size, in both colourways; verify that the answer and its date are recorded in `docs/game-brief.md`
+- [ ] 1.4 Finish `terrain.diggable` and `terrain.detail` in the accepted direction, and add the measurement of "Quiet ground" to `check`; verify with one passing and one failing sample, and that the rules for seams and repeats pass
+- [ ] 1.5 Add the back of hollows to `tools/assets/draw` with its distance in `theme.toml`, and load it in the game; verify with a test for each scenario of "Back of a hollow", and that the recorded solution of the sandbox still plays with the same state hashes
+- [ ] 1.6 Repaint the side edges and the borders of the masonry; verify that the scenarios of "Terrain edges" pass and that both ground materials differ in the grey picture
+- [ ] 1.7 Move the great tree until no root hangs over the hollow, and set its neighbours clear of its door; verify in the picture, and with the tests for "Scenery goes with its ground"
+- [ ] 1.8 Find the cause of the dotted frame round the water at the start; verify with a test of the first picture if the drawing causes it, or report the cause to the producer if the level does
+- [ ] 1.9 Get the game designer's judgement of hollow, gap and masonry; verify that nothing new looks solid, diggable, dangerous or like an exit, and that each finding is resolved or listed for the boss
+- [ ] 1.10 (boss) Judge round 1 from the views before and after that `design.md` names; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+
+## 2. Round 2: depth
+
+- [ ] 2.1 Repaint cliff, falls, forest and the lower part of `background.distant`, starting from the current PNG; verify that `check` passes with the flash limit, that no cycle range changed, and that the cliff's spread of brightness is below that of the mountains in both colourways
+- [ ] 2.2 Agree the places on the empty stretch with the game designer, then add two or three existing pieces to the dressing; verify that none is higher than 12 cells and that a waiting crowd of 100 can be read in the grey picture
+- [ ] 2.3 (boss) Judge round 2 from the same views; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+
+## 3. Round 3: tool strip
+
+- [ ] 3.1 Read what the boss has decided about `docs/skill-catalogue.md` by then; verify that the number of tools fits the layout, or tell the producer before drawing
+- [ ] 3.2 Redraw the icons that `design.md` names, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, and that icons still have at least 3:1 against their slot
+- [ ] 3.3 Repaint `hud.slot` and `hud.strip`; verify that the four states can be told apart in a grey picture, with the pointer on a button and with a limit reached
+- [ ] 3.4 Change the layout in `crates/game/src/strip.rs` and draw the lines between groups; verify with tests for every scenario of "Controls stay in view", including 21 controls at 960 px, and for both scenarios of "Word for the lost count"
+- [ ] 3.5 (boss) Name each icon without its label from the grey picture, then judge round 3 at 3440 × 1440 and 1920 × 1080; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+
+## 4. Completion
+
+- [ ] 4.1 Run the four commands under "Checks" in `AGENTS.md` in the root and in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass and that the previews were looked at
+- [ ] 4.2 Measure the time for a picture with `crates/game/examples/frame_times.rs` before and after; verify that the display gate of `add-sandbox-level` still passes
+- [ ] 4.3 Update the records beside the changed assets, the measurements in `assets/README.md`, `docs/asset-inventory.md` and `docs/screenshots/`; verify that every changed asset is listed and that no walker source differs from the start of this change

@@ -1,6 +1,6 @@
 # Tasks
 
-This change waits for the boss's approval. Do not start before `add-sandbox-level` is complete.
+The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is complete.
 
 ## 1. Mapping
 

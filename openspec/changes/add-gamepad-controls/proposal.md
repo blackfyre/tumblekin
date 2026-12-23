@@ -6,7 +6,7 @@ On 23 December 2026 the boss asked for the game to be playable with gamepads as 
 
 **Depends on** `add-sandbox-level`, which must be complete first. It does not reopen that change.
 
-**Status:** waits for the boss's approval.
+**Status:** approved by the boss on 23 December 2026.
 
 ## What Changes
 

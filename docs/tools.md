@@ -1,0 +1,221 @@
+# Tool sheets
+
+One sheet for every tool of the player: what it does, what effects it has, and how to deal with them. The boss asked for this on 23 December 2026.
+
+- **Built** sheets describe the game as it is. The rules are in `openspec/changes/add-sandbox-level/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
+- **Adopted** and **approved** sheets are not built. The boss has adopted the seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`.
+- All skills of the game that inspired this one are in `docs/skill-catalogue.md`.
+- The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`.
+
+A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second has 60 ticks.
+
+## Overview
+
+| Tool | Key | Works on | Use it to | State |
+|---|---|---|---|---|
+| Dig | 1 | A walker | Go down | Built |
+| Bridge | 2 | A walker | Go up, or cross a gap | Built |
+| Block | 3 | A walker | Turn the crowd round | Built |
+| Spawn | 4 | The hatch | Add a walker | Built |
+| Crate | 5 | A free place | Block, step up, or float | Built |
+| Pour | 6 | A place | Add water | Built |
+| Remove | 7 | Ground | Open a way, or drain water | Built |
+| Fire | 8 | The catapult | Throw walkers and crates | Built |
+| Swim | 9 | A walker | Cross water, or get out of it | Adopted, not built |
+| Soft landing | 0 | A walker | Survive a long fall | Adopted, not built |
+| Tunnel | G | A walker | Go through a wall of ground | Adopted, not built |
+| Climb | H | A walker | Go up a wall | Adopted, not built |
+| Jump | J | A walker | Cross a gap below a low ceiling | Adopted, not built |
+| Gather | K | A walker | Stop a crowd and let it go on later | Adopted, not built |
+| Push | L | A walker | Move a crate | Adopted, not built |
+| Clear all | X | All walkers | End a level that is decided | Approved, not built |
+
+The keys of what is not built are proposals.
+
+Pause, single step, reset, saving and replay control the game, not the level, so they have no sheet.
+
+## Rules for all skills
+
+- A skill goes to one walker, which is highlighted before the click. It starts in the next tick.
+- It is refused for a walker that is falling, thrown, floating or getting up, and for one that has the skill already. A refusal changes nothing and is shown.
+- A new skill replaces the old one.
+- In the practice level nothing runs out. See "Supply" below for main levels.
+
+## Skills
+
+### Dig (built)
+
+| | |
+|---|---|
+| **What it does** | The walker removes the ground below itself in a shaft 8 cells wide, 10 cells deep per second |
+| **Ends when** | It breaks through and falls, or meets rock, a crate or the catapult. Then it walks on |
+| **Refused** | Also when rock is anywhere below its body |
+| **Effects** | The hole stays. Other walkers fall in. Water runs through it. Scenery that stood on the ground disappears |
+| **How to deal with it** | Stop a digger with Block or Bridge. Lead others over the hole with a bridge. A fall from rest of up to about 136 cells onto level ground is survived, because the impact stays below 207 cells per second |
+
+### Bridge (built)
+
+| | |
+|---|---|
+| **What it does** | The walker builds 12 rising steps in the direction it faces, about 50 cells long and 24 high, in about 10 seconds. Then it walks on |
+| **Ends early at** | An obstacle, a blocking walker, the catapult's arm, the hatch, or the edge of the level. The builder turns round |
+| **Effects** | The steps are solid ground: others walk on them, and they can be dug or removed |
+| **With a crowd** | It never shuts a walker in. It waits for those who pass, and gives up after 5 seconds without a break. A dense crowd therefore holds it up |
+| **How to deal with it** | Hold the crowd back with Block before you build. Remove a bridge in the wrong place with Remove or Dig |
+
+### Block (built)
+
+| | |
+|---|---|
+| **What it does** | The walker stands still and turns every walker round that reaches it |
+| **Ends when** | The player uses Block on it again, gives it another skill, removes its ground, or a body or water 8 cells deep moves it |
+| **Effects** | It is not rescued while it blocks. Builders turn round at it too |
+| **How to deal with it** | End the blocking with key 3 and a click. A thrown walker or a flood gets past it |
+
+## Tools of the level
+
+### Spawn (built)
+
+| | |
+|---|---|
+| **What it does** | One walker enters through the hatch, facing right |
+| **Refused** | With 100 active walkers, or while ground, a bridge or a crate fills the hatch |
+| **Effects** | More walkers to rescue, and a denser crowd |
+| **How to deal with it** | Clear the hatch with Remove if it is a bridge or ground. No tool removes a crate |
+
+### Crate, light or heavy (built)
+
+| | |
+|---|---|
+| **What it does** | Places a crate of 12 × 12 cells. Key 5 again changes between light and heavy |
+| **Refused** | With 30 crates, or where the square is not free of ground, water, walkers, crates and the catapult |
+| **Effects** | Walkers turn round at it, and walk on top of it when they get there. It falls, stacks and can be thrown. The light one floats, the heavy one sinks |
+| **Known limit** | Water that covers a crate later can hold it under the surface |
+| **How to deal with it** | No tool removes a crate. Take away its ground, float it off, throw it, or bridge over it. The catapult's arm breaks one that blocks its way back |
+
+### Pour (built)
+
+| | |
+|---|---|
+| **What it does** | Adds up to 12 particles of water. Hold to pour 15 times per second |
+| **Refused** | With 5,000 particles in the level |
+| **Effects** | Water flows, pushes bodies, lifts light crates, and carries a walker away from a depth of 8 cells. More water costs more computing time |
+| **How to deal with it** | Drain it: remove ground below or beside it. Rock cannot be removed. Walkers wade through up to 8 cells |
+
+### Remove (built)
+
+| | |
+|---|---|
+| **What it does** | Removes a circle of ground with a radius of 6 cells. Hold to go on |
+| **Refused** | Where there is only air or rock |
+| **Effects** | Whatever stood there falls: walkers, blockers and crates. Water runs out. Scenery on that ground disappears |
+| **How to deal with it** | Ground does not come back. Bridge over the hole, or reset the level |
+
+### Fire (built)
+
+| | |
+|---|---|
+| **What it does** | The arm throws everything that stands on it, walkers and crates alike, equally far whatever it carries |
+| **Refused** | Until the arm is back and wound, about 3 seconds |
+| **Effects** | Thrown walkers tumble, land, get up and walk on. On level ground all survive, because they land with up to 205 cells per second. On lower ground the impact is harder: 100 cells lower, all are lost. Those near the hinge fly much less far, and can fall into the pool |
+| **How to deal with it** | Wait until the walkers stand in the bucket. Use Block to gather them there |
+
+## Dangers
+
+| Danger | What happens now | How to deal with it |
+|---|---|---|
+| Hard impact | Only the impact kills, not the fall. A walker is lost when it hits something solid at more than 207 cells per second, measured towards the surface. Speed along the surface does not count, nor does how it got so fast. From rest, that is a fall of about 136 cells onto level ground | Make the impact softer: dig for a shorter fall, stack crates, or pour deep water. Bridge over a gap |
+| Water over the head | It paddles up. It is lost only when its head stays under for 5 seconds, for example below a ceiling | Drain the water, or open the ceiling |
+| Water at the surface | **It floats without end. It is neither lost nor able to leave the pool** | Nothing works reliably yet. The boss has decided that a walker which cannot swim tires after about 10 seconds afloat and is lost, and has adopted Swim as the answer. Neither is built |
+| Edge of the level | A walker that leaves at a side or at the bottom is lost | Block, or an obstacle |
+
+## Planned
+
+Nothing here is built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026, with supply and Clear all (decision 48 in `docs/game-brief.md`). Building starts after `add-sandbox-level` is archived. Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
+
+**Learnt** skills (Swim, Soft landing, Climb) go to a walker in any state, also a falling, thrown or floating one. They do not interrupt what it does, and it keeps them. The four others are **done** once and follow the rules for all skills above.
+
+### Swim (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | Learnt. In water the walker swims in the direction it faces at 15 cells per second, and climbs out at a bank up to 4 cells above the surface. It turns round only when something solid is directly ahead, such as a wall. A current that merely holds it up does not turn it. It does not tire |
+| **Refused** | For a walker that can swim already |
+| **Effects** | Water becomes an obstacle with an answer. A strong current still carries a swimmer away, and 5 seconds with the head under water still end it |
+| **How to deal with it** | A higher bank or a light crate turns it round. Fill the pool to at most 4 cells below the bank, or give Climb as well. The practice pool takes about 360 particles. Of 10 swimmers in it, at least 9 are to get out within 30 seconds |
+| **Tried** | On 23 December 2026, in a copy outside the project. One swimmer crossed a calm pool and got out at a bank of 4 cells from 10 of 10 places, and from 0 of 10 at 6 cells. Crowds do worse: of 20, 19 got out of a pool 300 cells wide and 11 out of one 120 wide, in 30 seconds. A strong steady current was not tried. The boss accepted the rules, and after the trial also when a swimmer turns round and how many leave the full practice pool. The speed of 15 is still a first value |
+
+### Soft landing (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | Learnt. In a fall of more than about 20 cells the walker slows down to 60 cells per second and survives the landing, whatever the height |
+| **Refused** | For a walker that has it already |
+| **Effects** | Works after a shot of the catapult too. Given too late, it does not slow the fall enough. It does not help against a wall hit sideways, or in water |
+| **How to deal with it** | It helps only the walker that has it. For a crowd, make the fall shorter |
+
+### Tunnel (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | The walker removes a level passage 12 cells high ahead of it, 15 cells per second. It walks up to 30 cells to reach the ground first |
+| **Ends when** | It comes out on the other side. At rock, a crate or a blocking walker it turns round. It also ends when it falls or floats |
+| **Refused** | When no removable ground too high for a step lies within 30 cells ahead |
+| **Effects** | The passage stays, and all others can use it. Water runs through it. Crates above it fall |
+| **How to deal with it** | Give another skill to stop it. Before a pool, expect the water to carry the walker back |
+
+### Climb (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | Learnt. The walker climbs walls of ground and rock at 15 cells per second and walks on at the top |
+| **Ends when** | An overhang of more than 2 cells makes it let go, turn round and fall |
+| **Refused** | For a walker that has it already |
+| **Effects** | A swimmer that can climb gets out of any pool with open walls. A climber can fall from a great height |
+| **How to deal with it** | A crate or a blocking walker turns it round. Nobody climbs in the outermost 8 cells of the level |
+
+### Jump (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | The walker jumps once, about 10 cells high and 37 far. It waits up to 30 cells for an edge or an obstacle, and otherwise jumps at once |
+| **Refused** | For a walker that is not on the ground |
+| **Effects** | Clears a gap or a blocking walker, but not a crate on the ground. Landing more than about 126 cells below is deadly |
+| **How to deal with it** | A gap of 42 cells is too wide. Against a wall it falls down and turns round |
+
+### Gather (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | The walker stands and makes music. Whoever walks within 16 cells stops, and later goes on in the same direction |
+| **Ends when** | The player uses Gather on it again, gives it another skill that is done, removes its ground, fires the catapult below it, or a body or water moves it |
+| **Refused** | For a walker that is not on the ground |
+| **Effects** | Holds a crowd, also in the bucket. Walkers that do a skill go on. The one that makes music is not rescued meanwhile |
+| **How to deal with it** | End it with its key and a click. Give a held walker a skill to send it off alone |
+
+### Push (adopted, not built)
+
+| | |
+|---|---|
+| **What it does** | After 1 second the walker pushes crates, water and walkers up to 24 cells ahead, once |
+| **Refused** | For a walker that is not on the ground |
+| **Effects** | Heavy and light crates fly equally far. Walkers fly about 19 cells. It removes no ground and kills nobody by itself, but a pushed walker can fall to its loss |
+| **How to deal with it** | Keep the crowd behind the walker. Ground in between protects |
+
+### Clear all (approved, not built)
+
+| | |
+|---|---|
+| **What it does** | All active walkers wind down after a countdown of 3 seconds. Mostly for blockers that are left at the end |
+| **Protection** | It needs two presses within 3 seconds. Another press during the countdown calls it off |
+| **Refused** | When no walker is active |
+| **Effects** | Every walker that is left counts as "Stopped". Those in the air wind down when they land. No ground is lost, and nobody new enters until all are gone |
+| **How to deal with it** | First end the blocking of those that can still be rescued. Whoever reaches the exit during the countdown is rescued |
+
+### Supply (approved, not built)
+
+- A main level gives a number for each skill, from 1 to 99, shown on its button, and offers at most eight kinds (the limit of eight is still a proposal). At 0 the button says so, not by colour alone, and the skill is refused.
+- Only an accepted assignment uses one up. Ending a block or a gathering uses none and gives none back.
+- What a level does not offer has no button. Crate, Pour, Remove, Spawn and Fire appear in a main level only when it says so.
+- Clear all is always there and has no number.
+- The practice level stays without limits.

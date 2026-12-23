@@ -71,6 +71,30 @@ Asked about the order of the work, the test device and the commit of these recor
 
 > Yes to all, and open a github repo, Public, MIT license. Fill the readme, add screenshots
 
+Later on the same day the boss approved the gamepad proposal, and thought about other modes:
+
+> Approved, and I'm thinking of an alternative dungeons and dragons inspired game mode as well
+
+> I was thinking of an alternative, necromancy oriented toolset, but all those are solid ideas
+
+> I was thinking of a dr jekyll and mr hyde vibe
+
+> By default the player is the one with 2 sides, but the gremlin mode opens up another avenue for later. Let's open a concept board for these ideas
+
+> The necromancer mode gets implemented, the shiba's gremlin mode goes onto the concept board, next to the named heroes party mission mode
+
+About the speed test on the TrimUI Smart Pro, and after playing the practice level, still on 23 December 2026, the boss said:
+
+> anything up from 26 FPS should be good
+
+> gameplay was good
+
+The boss's other notes from that session are quoted in `docs/sandbox-results.md`.
+
+Asked about the necromancer mode, whose first proposal kept it outside the story because a kind toymaker could not have a dark side, still on 23 December 2026, the boss answered:
+
+> One can turn to necromancy due to kindness and a necromancer is never careless. We're keeping the work title. Necromancer mode is to be harmonized with the new tools
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -116,8 +140,36 @@ Given on 23 December 2026:
 31. The boss has a TrimUI Smart Pro with NextUI to test on.
 32. The repository is public on GitHub, with a full README and screenshots. This replaces decision 3.
 33. The licence is MIT.
+34. The OpenSpec change `add-gamepad-controls` is approved with its button layout. It starts when `add-sandbox-level` is complete.
+35. The game gets a necromancer mode, in which the player has two sides. The OpenSpec change `add-necromancer-mode` proposes its rules, which the boss has not approved yet.
+36. Two other modes are ideas for later and are not planned: gremlin mode, in which each Shiba has a dark twin, and missions with a party of named heroes. They are on a concept board outside the repository.
+37. On the TrimUI Smart Pro, 26 pictures per second are the minimum that has to hold at all times.
+38. The practice level is accepted: "yes, continue". The order of the work is now: finish `add-sandbox-level`, then tools, sound and a round of art for the landscape and the tool strip, then gamepads, then the feasibility test on the TrimUI Smart Pro, then `add-story-presentation`. This replaces decision 30.
+39. Only the impact kills a walker, not the fall.
+40. All skills of *Lemmings 2* are catalogued first. Then the boss decides which ones to adopt.
+41. Every code change that reaches `main` is built and published as a release, instead of a build every night: "nightly doesn't suit this repo's traffic".
+42. Seven skills are adopted from `docs/skill-catalogue.md`, with these working names: Swim, Soft landing, Tunnel, Climb, Jump, Gather and Push. They need an OpenSpec change before they are built.
+43. A walker that cannot swim tires after about 10 seconds afloat and is lost.
+44. The OpenSpec change `refine-lantern-falls-art` is approved. The earth is repainted in calmer layers. At 1920 × 1080 the counts of the tool strip move beside the message.
+45. The OpenSpec change `add-sound` is approved. An agent composes the music. If two rounds of the sketch fail, composing stops.
+46. The system package `alsa-lib-devel` may be installed on the boss's machine when the game itself gets sound.
+47. The direction of the first sample of the new earth is accepted: calm, bent layers with the stones in groups.
+48. The OpenSpec change `add-skills-and-supply` is approved with its rules, the supply of skills and Clear all.
+49. At 1920 × 1080 the time, replay and sound controls of the tool strip also move beside the message.
+50. The first sketch of the music and the effects for skill, rescue and loss are accepted: "all fine". An agent composes the rest in the same manner.
+51. Two rules of Swim change after its trial. A swimming walker turns round only when something solid is directly ahead: a current that merely holds it up does not turn it. From the full practice pool, at least 9 of 10 swimmers get out within 30 seconds, instead of all of them.
+52. The necromancer is kind and never careless: "One can turn to necromancy due to kindness and a necromancer is never careless." This rejects the reason for which the first proposal kept the mode outside the story. How the mode enters the story **waits for approval**: `docs/story/necromancer.md` has the proposal.
+53. "Tumblekin" stays as the working title: "We're keeping the work title."
+54. The necromancer mode is fitted to the new tools: "Necromancer mode is to be harmonized with the new tools". The OpenSpec change `add-necromancer-mode` is revised for this and now depends on `add-skills-and-supply`. Its rules and numbers, and its place in the order of the work, **wait for approval**.
 
-Still open: the verdict on the practice level, and the full check of the title.
+Decision 51 answers a question of the producer on the same day: "Yes". Decisions 47 to 49 answer three questions of the producer on the same day: "yes to all three, go ahead". Decisions 42 to 46 answer six questions of the producer: "yes to all, go with your recommendations".
+
+The boss also expects a supply of tools in main levels and a tool that clears all walkers. `docs/tools.md` has the proposals. The OpenSpec change `add-skills-and-supply` covers both.
+
+
+For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
+
+Still open: the full check of the title, and the rules, the story and the place in the order of the necromancer mode.
 
 ## Which game is meant
 
@@ -147,7 +199,7 @@ Sources, read on 22 December 2026:
 1. Walkers enter the level from a hatch, one after another. They walk on their own, turn at walls and fall off edges.
 2. The player cannot steer them. The player assigns a skill to one walker at a time, from a limited supply.
 3. Skills change the level or the walker: dig, build a bridge, block the way.
-4. The level is won when enough walkers reach the exit. Walkers can die by falling too far, drowning or being crushed.
+4. The level is won when enough walkers reach the exit. Walkers can die by a hard impact (decision 39) or by drowning. Being crushed is an earlier proposal that is not built.
 
 ## What the physics adds
 
