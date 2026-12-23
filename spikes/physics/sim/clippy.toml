@@ -1,0 +1,5 @@
+# Both types iterate in a random order, which makes results differ between processes.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "random iteration order; use Vec or BTreeMap" },
+    { path = "std::collections::HashSet", reason = "random iteration order; use Vec or BTreeSet" },
+]

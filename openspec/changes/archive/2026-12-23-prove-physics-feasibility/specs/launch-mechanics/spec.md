@@ -23,7 +23,7 @@ A walker SHALL behave as a physics body from the tick in which it is thrown, and
 
 #### Scenario: Handover keeps position
 - **WHEN** a walker changes to a physics body or back
-- **THEN** its position changes by at most 1 cell because of the handover
+- **THEN** the position of its feet changes by at most 1 cell because of the handover
 
 ### Requirement: Landed walkers recover
 A thrown walker SHALL return to being a grid-guided agent after it has stayed below 8 cells per second on supporting ground for 30 consecutive ticks. Verified by F8.
