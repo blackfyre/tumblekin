@@ -29,7 +29,7 @@ The mug SHALL be 4 to 6 cells wide and high, in a dull colour that is neither go
 - **THEN** no part of the steam is a dot that stands apart from its curl
 
 ### Requirement: Shadow in the round window
-The toymaker's head and shoulders SHALL stand in the round window in the cottage's roof, at least 8 cells high, with no window bar across the figure. The coat, the bag, the spectacles on the forehead and the mug SHALL each be at least 2 art pixels thick. The window SHALL NOT use an entry that cycles. The rest of the picture SHALL equal `scenery.cottage`.
+The toymaker's head and shoulders SHALL stand in the round window in the cottage's roof, at least 8 cells high, with no window bar across the figure. Both cottages SHALL have the same round window, 15 cells wide inside its frame. The coat, the bag, the spectacles on the forehead and the mug SHALL each be at least 2 art pixels thick. The window SHALL NOT use an entry that cycles. The rest of the picture SHALL equal `scenery.cottage`.
 
 #### Scenario: Recognised at real size
 - **WHEN** the boss looks at the cottage at real size

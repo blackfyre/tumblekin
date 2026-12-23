@@ -18,25 +18,58 @@ use std::{
 
 const RESERVED: usize = 24;
 
-/// A piece of scenery that repeats another and adds a bow to it.
-struct Ribboned {
+/// A still part of a piece of scenery that otherwise repeats another piece.
+struct Added {
     id: &'static str,
-    /// The piece that it repeats. A bow alone repeats nothing.
+    /// The piece that it repeats. A part alone repeats nothing.
     of: Option<&'static str>,
-    /// Left, top, right and bottom of the bow, in cells.
-    bow: [f32; 4],
+    part: &'static str,
+    area: Area,
 }
 
-const RIBBONS: [Ribboned; 2] = [
-    Ribboned {
+/// In cells.
+enum Area {
+    /// Left, top, right and bottom.
+    Box([f32; 4]),
+    /// Middle and radius.
+    Disc([f32; 2], f32),
+}
+
+impl Area {
+    fn holds(&self, x: usize, y: usize, scale: f32) -> bool {
+        let (x, y) = (x as f32, y as f32);
+        match self {
+            Area::Box(b) => {
+                let [left, top] = [b[0], b[1]].map(|v| (v * scale).floor());
+                let [right, bottom] = [b[2], b[3]].map(|v| (v * scale).ceil());
+                (left..right).contains(&x) && (top..bottom).contains(&y)
+            }
+            Area::Disc(at, radius) => {
+                let [dx, dy] = [x + 0.5 - at[0] * scale, y + 0.5 - at[1] * scale];
+                dx.hypot(dy) <= radius * scale + 0.5
+            }
+        }
+    }
+}
+
+const ADDED: [Added; 3] = [
+    Added {
+        id: "scenery.cottage-shadow",
+        of: Some("scenery.cottage"),
+        part: "window",
+        area: Area::Disc([38.0, 29.0], 7.5),
+    },
+    Added {
         id: "scenery.lantern-post-ribbon",
         of: Some("scenery.lantern-post"),
-        bow: [2.5, 15.5, 7.0, 19.5],
+        part: "ribbon",
+        area: Area::Box([2.5, 15.5, 7.0, 19.5]),
     },
-    Ribboned {
+    Added {
         id: "scenery.ribbon",
         of: None,
-        bow: [0.0, 0.0, 5.0, 3.0],
+        part: "ribbon",
+        area: Area::Box([0.0, 0.0, 5.0, 3.0]),
     },
 ];
 
@@ -603,7 +636,7 @@ pub fn art(lib: &Library) -> Report {
         }
         interface(c, lib, &mut r);
         catapult(c, &mut r);
-        ribbons(c, &mut r);
+        added(c, &mut r);
         flashes(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
         match ground_art(c) {
@@ -994,23 +1027,19 @@ fn landing(c: &Collection, contract: &Contract, r: &mut Report) {
     }
 }
 
-/// A ribbon keeps its colour, and the piece that carries it stays the same as
-/// the piece without one.
-fn ribbons(c: &Collection, r: &mut Report) {
-    for Ribboned { id, of, bow } in RIBBONS {
+/// What a story prop adds to a piece keeps its colour, and the rest stays the
+/// same as the piece without it.
+fn added(c: &Collection, r: &mut Report) {
+    for Added { id, of, part, area } in ADDED {
         let Some(s) = c.source(id) else { continue };
-        let scale = c.scale as f32;
-        let [left, top] = [bow[0], bow[1]].map(|v| (v * scale).floor() as i32);
-        let [right, bottom] = [bow[2], bow[3]].map(|v| (v * scale).ceil() as i32);
-        let inside = |x: i32, y: i32| (left..right).contains(&x) && (top..bottom).contains(&y);
+        let inside = |i: usize, w: usize| area.holds(i % w, i / w, c.scale as f32);
         for art in &s.frames {
             for range in &c.palette.cycles {
-                let moves = (top..bottom)
-                    .flat_map(|y| (left..right).map(move |x| (x, y)))
-                    .any(|(x, y)| (range.first..=range.last).contains(&art.get(x, y).into()));
-                if moves {
+                let own = range.first..=range.last;
+                let mut pixels = art.px.iter().enumerate();
+                if pixels.any(|(i, n)| own.contains(&u16::from(*n)) && inside(i, art.w)) {
                     r.problems.push(format!(
-                        "{}: the ribbon of {id} uses the range {}, but it must not cycle",
+                        "{}: the {part} of {id} uses the range {}, but it must not cycle",
                         c.name, range.name
                     ));
                 }
@@ -1033,13 +1062,12 @@ fn ribbons(c: &Collection, r: &mut Report) {
             continue;
         }
         for (a, b) in s.frames.iter().zip(&plain.frames) {
-            let differs = (0..a.h as i32)
-                .flat_map(|y| (0..a.w as i32).map(move |x| (x, y)))
-                .filter(|&(x, y)| !inside(x, y) && a.get(x, y) != b.get(x, y))
+            let differs = (0..a.px.len())
+                .filter(|&i| a.px[i] != b.px[i] && !inside(i, a.w))
                 .count();
             if differs > 0 {
                 r.problems.push(format!(
-                    "{}: {id} differs from {of} in {differs} pixels outside the ribbon. Repaint both",
+                    "{}: {id} differs from {of} in {differs} pixels outside the {part}. Repaint both",
                     c.name
                 ));
             }

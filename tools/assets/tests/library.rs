@@ -742,6 +742,30 @@ fn ribbons() {
 }
 
 #[test]
+fn the_shadow_in_the_window() {
+    let id = "scenery.cottage-shadow";
+    // The middle of the window may show anything that keeps still.
+    let c = Copy::new();
+    let mut lib = c.good();
+    source(&mut lib, id).frames[0].fill(66, 48, 20, 20, 110);
+    let problems = check::art(&lib).problems;
+    assert!(problems.is_empty(), "{problems:?}");
+    // The frame of the window and the roof belong to both cottages.
+    for (x, y) in [(75, 40), (58, 57), (20, 60)] {
+        for piece in [id, "scenery.cottage"] {
+            ugly(
+                |l| source(l, piece).frames[0].fill(x, y, 1, 1, 100),
+                &[id, "scenery.cottage in 1 pixels outside the window"],
+            );
+        }
+    }
+    ugly(
+        |l| source(l, id).frames[0].fill(75, 57, 1, 1, 190),
+        &["the window of scenery.cottage-shadow", "the range lamp"],
+    );
+}
+
+#[test]
 fn a_props_scene_needs_no_catapult() {
     let c = Copy::new();
     let scene = c.path("proof/lantern-falls.toml");

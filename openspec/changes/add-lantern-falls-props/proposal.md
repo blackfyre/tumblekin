@@ -11,7 +11,7 @@ On 22 December 2026 the boss approved four new props for Lantern Falls. They let
 ## What Changes
 
 - A steaming mug on a tree stump.
-- The cottage with the toymaker's shadow in its round window.
+- The cottage with the toymaker's shadow in its round window. The window is larger than before, in `scenery.cottage` too, so that both cottages stay the same outside it.
 - A teal ribbon, on a lantern post and on the catapult's roof pole.
 - An open work bag with a spanner and an oil can.
 - Rules for where these props, the boat and the jetty may stand in a story level. The boat has no ribbon and lies on the bank. The rule for the boat and the jetty also holds for the sandbox level.

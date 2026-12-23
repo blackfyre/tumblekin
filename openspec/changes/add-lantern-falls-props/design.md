@@ -47,6 +47,6 @@ The sandbox scene stays as it is. A second scene shows the props, so that the bo
 
 ## Risks / Trade-offs
 
-- [The round window is only about 9 cells wide inside, so coat, bag, spectacles and mug may not be recognisable in it] → Draw this prop first. If it fails at real size, stop and tell the boss. A cottage with a larger window is new scope.
+- [Coat, bag, spectacles and mug may not be recognisable in the round window] → This happened with the first window, about 9 cells wide inside. The boss kept the shadow, so both cottages get a window 15 cells wide inside. The producer read this on 22 December 2026 from the answer "The shadow is nice touch". If the shadow still fails, the cottage stays as it was.
 - [The bow cannot be read behind the pole] → Show it to the game designer. Drawing it in front would also cover walkers that fly past.
 - [A prop looks useful, and the player clicks it] → The designer judges the proof scene, and the boss sees it in play later.
