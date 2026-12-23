@@ -2,7 +2,7 @@
 
 ## Context
 
-This change starts only after the boss accepts the decision record of `prove-physics-feasibility`. It assumes that the spike confirmed the recommended stack. If it did not, revise this design first. Physical behaviour and tick cost are already specified by that change.
+The boss accepted the physics spike with limits on 23 December 2026 and asked for this level. The spike confirmed the recommended stack. Physical behaviour, its limits and the tick cost are specified in `openspec/specs/`.
 
 The boss confirmed on 22 December 2026 that the first playable is a practice mode with a catapult and without pourable sand. All sizes, speeds and limits in the specs are still proposals.
 
@@ -40,6 +40,19 @@ Falls and throws use the same impact speed limit. At 16 cells per metre and norm
 ### Replay format
 
 A versioned text file with a size limit, checked fully before use. Files may come from other people, so they are treated as untrusted. Saving writes a temporary file and then renames it, which protects an existing replay. The build identity includes the commit, the lockfile hash and the compiler version. Replays are not promised to work across builds.
+
+### Crates on offer
+
+The spike found that small crates hang in calm liquid unless their density is far from the liquid's. The art has crates of 12 × 12 cells only. The tool therefore offers two of that size:
+
+| Crate | Density | Evidence in `docs/physics-spike/results.md` |
+|---|---|---|
+| Light | 0.3 | Floats from the surface. In a test on 23 December 2026, rising water lifted it from a dry floor in 4 of 4 runs, one of density 0.5 in 1 of 4 |
+| Heavy | 3.0 | Sinks to the floor in 10 of 10 runs. With density 2.0 it hangs |
+
+A crate can be placed only where its square is free. Below the surface a light crate would hang, and the particles inside its square would burst out. So this is refused like any other placement that is not possible. Letting the crate appear and pushing the liquid aside was rejected, because it would still hang.
+
+**Known limit:** water that covers a crate later can still hold it under the surface. Nothing corrects this. The player can carve the ground, drain the water or reset the level.
 
 ### Dependencies and supply chain
 

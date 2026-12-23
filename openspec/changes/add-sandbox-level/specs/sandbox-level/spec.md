@@ -20,6 +20,21 @@ The player SHALL be able to spawn walkers, place crates, pour liquid, remove gro
 - **WHEN** the player uses a tool while the game is paused
 - **THEN** its effect is applied on the next tick that is simulated
 
+### Requirement: Crates on offer
+The crate tool SHALL offer two crates of 12 × 12 cells: a light one with 0.3 times the liquid's density and a heavy one with 3.0 times its density. It SHALL place a crate only where the whole square lies inside the level and is free of ground, liquid, walkers, crates and the catapult. Any other placement SHALL change nothing and SHALL be shown as refused.
+
+#### Scenario: Light crate above the water
+- **WHEN** the player places a light crate above the surface of the pool
+- **THEN** it floats with part of it above the surface
+
+#### Scenario: Heavy crate above the water
+- **WHEN** the player places a heavy crate above the surface of the pool
+- **THEN** it rests at most 2 cells above the floor within 10 simulated seconds
+
+#### Scenario: Below the surface
+- **WHEN** the player places a crate where any part of it would lie in liquid
+- **THEN** no crate is added and the game shows that the placement was refused
+
 ### Requirement: Population limits
 The level SHALL allow at most 100 active walkers, 30 crates and 5,000 liquid particles, and SHALL show when a tool is refused because a limit is reached.
 

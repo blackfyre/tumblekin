@@ -1,10 +1,10 @@
-# Spec Delta
+# simulation-timestep Specification
 
 ## Purpose
 
 Defines how simulated time advances, that identical input always gives an identical result, and how much time a simulation tick may take on the target machine.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Fixed timestep
 The simulation SHALL advance in ticks of exactly 1/60 of a simulated second, with the same number of internal substeps in every tick. When the machine cannot keep up, the simulation SHALL run slower than real time and SHALL NOT change the tick length or skip ticks. Verified by F1.
@@ -41,9 +41,13 @@ On the target machine, a release build running the reference scene without a win
 - **THEN** the 99th percentile tick time is at most 8.0 ms and the maximum is at most 16.0 ms
 
 ### Requirement: Smooth presentation
-On the target machine, the displayed reference scene SHALL run as a native Wayland client at 3440 × 1440 on the 60 Hz mode, and at most 18 of 3,600 consecutive frame intervals SHALL exceed 25 ms. Verified by F3.
+On the target machine, the displayed scene SHALL run as a native Wayland client at 3440 × 1440 on the 60 Hz mode, without stutter that the boss sees. Its frame intervals SHALL be measured against the target of F3, at most 18 of 3,600 over 25 ms, and a miss SHALL be recorded as a miss. The target was missed on 22 December 2026 with 120, also with the simulation stopped. The boss saw no stutter and accepted the miss for now.
 
 #### Scenario: One minute on the target display
 - **WHEN** the displayed reference scene runs in fullscreen for 3,600 frames after a 5-second warm-up
-- **THEN** at most 18 frame intervals exceed 25 ms
+- **THEN** the number of frame intervals over 25 ms is recorded beside the target of 18, with pass or miss
 - **AND** the record shows that the window used Wayland and the Intel Arc Pro B50
+
+#### Scenario: Update of the display system
+- **WHEN** COSMIC or Mesa has been updated since the last measurement
+- **THEN** F3 is measured again before the display is called smooth

@@ -1,6 +1,6 @@
 # Tasks
 
-Do not start before `docs/physics-spike/decision.md` states a pass and records the boss's acceptance. Group 4 also needs the output of `add-asset-library`.
+The boss accepted the physics spike with limits on 23 December 2026: see `docs/physics-spike/decision.md`. Group 4 needs the output of `add-asset-library`.
 
 ## 1. Workspace
 
@@ -10,7 +10,7 @@ Do not start before `docs/physics-spike/decision.md` states a pass and records t
 
 ## 2. Simulation base
 
-- [ ] 2.1 Implement the tick, actions, terrain, bodies, liquid and catapult in `crates/sim`; verify that tests for every scenario in the four specs of `prove-physics-feasibility` pass, except the display scenario
+- [ ] 2.1 Implement the tick, actions, terrain, bodies, liquid and catapult in `crates/sim`; offer the two crates and refuse a placement that is not free; verify that tests for every scenario in the four specs in `openspec/specs/` pass, except the display scenarios, and tests for every scenario of "Crates on offer"
 - [ ] 2.2 Implement recording, exact playback and refusal of unsuitable files; verify with tests for every `input-replay` scenario except the automated level check
 
 ## 3. Walkers and skills
