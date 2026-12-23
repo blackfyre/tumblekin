@@ -29,7 +29,7 @@ A digging walker SHALL remove the ground below it and move down until it breaks 
 - **THEN** it falls through the hole and is a normal walker again
 
 ### Requirement: Bridge
-A bridging walker SHALL build a rising bridge of 12 solid steps in the direction it faces, then continue walking. It SHALL stop early at an obstacle, at a blocking walker, and at the place of the resting arm of a catapult. It SHALL NOT lay a step that would shut another walker in: it waits for one that passes, and turns round when one stays there.
+A bridging walker SHALL build a rising bridge of 12 solid steps in the direction it faces, then continue walking. It SHALL stop early at an obstacle, at a blocking walker, and at the place of the resting arm of a catapult. It SHALL NOT lay a step that would shut another walker in: it waits for one that passes, and turns round when one stays there. While it waits, walkers outside the place of that step SHALL turn round before it, and those inside SHALL walk out.
 
 #### Scenario: Complete bridge
 - **WHEN** a walker builds without an obstacle
@@ -42,6 +42,10 @@ A bridging walker SHALL build a rising bridge of 12 solid steps in the direction
 #### Scenario: Somebody below the next step
 - **WHEN** a bridging walker works in a crowd of 30, or before a walker that blocks
 - **THEN** no walker is shut in by a step or becomes a physics body because of it
+
+#### Scenario: Steady crowd
+- **WHEN** a walker bridges near a wall while a new walker enters every 30 ticks, until there are 30
+- **THEN** the builder waits at most 60 ticks in total
 
 #### Scenario: Bridge on the catapult
 - **WHEN** a walker on the catapult's arm is told to bridge

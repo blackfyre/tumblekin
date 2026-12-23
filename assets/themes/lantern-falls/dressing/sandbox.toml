@@ -105,7 +105,7 @@ front = true
 
 [[place]]
 asset = "scenery.mushrooms"
-at = [771, 291]
+at = [771, 290]
 front = true
 
 [[place]]
@@ -127,7 +127,7 @@ front = true
 
 [[place]]
 asset = "scenery.lantern-post"
-at = [872, 255]
+at = [872, 252]
 
 [[place]]
 asset = "scenery.signpost"

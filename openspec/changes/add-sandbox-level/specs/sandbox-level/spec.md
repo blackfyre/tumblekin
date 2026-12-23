@@ -21,6 +21,10 @@ The sandbox level SHALL contain a hatch, an exit, removable ground, ground that 
 - **WHEN** a walker walks into the gap before the exit
 - **THEN** it dies, and walkers that a bridge leads over the gap reach the exit
 
+#### Scenario: Bridge over the gap
+- **WHEN** a walker starts a bridge 785, 795 or 804 cells from the left edge of the level, and another follows it
+- **THEN** both reach the exit
+
 ### Requirement: Sandbox tools
 The player SHALL be able to spawn walkers, place crates, pour liquid, remove ground and fire the catapult at any time, without a limit on uses except the population limits.
 

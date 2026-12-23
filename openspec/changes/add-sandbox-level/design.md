@@ -61,7 +61,7 @@ The specs left these open. Each is a proposal, held in one constant or one funct
 | Bridge | Steps of 6 × 2 cells, each 4 further and 2 higher, 48 ticks each | Length of `walker.bridge` |
 | Liquid | Carries a walker on the ground from a depth of 8 cells. A body that lies still gets up below 6 | The head, at 10, stays clear. The gap between the two stops a walker from changing back and forth |
 | Under water | A walker paddles up at 20 cells per second | The boss confirmed that a Shiba under water can still be saved |
-| Bridge and others | The builder waits for a walker that passes below the next step, and turns round at one that stays | A step at body height would shut a walker in |
+| Bridge and others | The builder waits for a walker that passes below the next step, and turns round at one that stays. While it waits, others turn round before that place | A step at body height would shut a walker in. A steady crowd held a builder up for 1,909 of 2,400 ticks without the last rule, and 18 with it |
 | No room to get up | A lying walker slips into a gap below it, or pushes itself along a low tunnel | Otherwise it stays a body for ever and takes no skill |
 | Pour | Up to 12 particles for each action, only where there is room | Particles that overlap would burst apart |
 | Edges of the level | What leaves at the sides or the bottom is lost. What flies over the top comes back | A high throw should not lose a walker |
@@ -75,12 +75,14 @@ A replay names its build by commit, lockfile, compiler, build profile and a hash
 A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery goes with that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool behind a rock wall, a second meadow, a gap in the ground, and the terrace with the exit.
 
 - Walkers from the hatch reach the catapult's arm by themselves.
-- A normal shot carries most walkers from the bucket over the pool. Those near the hinge fall into it, and float until the player drains it.
-- The gap before the exit is the only drop that kills: 210 cells. One bridge spans it, if it starts near the edge.
+- A normal shot carries most walkers from the bucket over the pool. Those near the hinge fall into it.
+- The gap before the exit is the only drop that kills: 212 cells. The ground before it is level, so one bridge spans it from any start between 785 and 804 cells.
 - Rock kerbs at both edges turn walkers round. Without them, a walker would leave the level unseen.
 - Two crates stand behind the hatch, because walkers turn round at a crate and would never pass one on the way.
 - The pool holds about 1,100 particles at the start. The rest of the 5,000 is for the player to pour.
 - The proof scene of the asset library has the same layout, so its preview shows how the level must look.
+
+**Known limit:** the pool has no way out for a floating walker. In the game designer's trials, neither draining the pool nor pouring more water freed the walkers reliably. The boss judges in play whether this is right.
 
 ### Crates on offer
 

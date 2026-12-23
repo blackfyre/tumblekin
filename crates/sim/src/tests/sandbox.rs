@@ -73,24 +73,22 @@ fn gap_is_deadly_until_it_is_bridged() {
         .collect();
     assert_eq!(causes, [crate::Cause::Impact]);
 
-    level.walkers = vec![Vector::new(780.0, 230.0), Vector::new(690.0, 230.0)];
-    let mut sim = start(&level);
-    while walker(&sim, 0).feet.x < 803.0 {
-        run(&mut sim, 1);
+    // "Bridge over the gap": it can start anywhere on the level ground before the edge.
+    for from in [785.0, 795.0, 804.0] {
+        level.walkers = vec![Vector::new(760.0, 230.0), Vector::new(690.0, 230.0)];
+        let mut sim = start(&level);
+        while walker(&sim, 0).feet.x < from {
+            run(&mut sim, 1);
+        }
+        let assign = |walker, skill| Action::Assign { walker, skill };
+        act(&mut sim, assign(0, crate::Skill::Bridge));
+        act(&mut sim, assign(1, crate::Skill::Block));
+        run(&mut sim, 600);
+        act(&mut sim, Action::Release { walker: 1 });
+        run(&mut sim, 1100);
+        let count = (sim.rescued(), sim.lost());
+        assert_eq!(count, (2, 0), "from {from}: {:?}", sim.walkers());
     }
-    let skill = crate::Skill::Bridge;
-    act(&mut sim, Action::Assign { walker: 0, skill });
-    act(
-        &mut sim,
-        Action::Assign {
-            walker: 1,
-            skill: crate::Skill::Block,
-        },
-    );
-    run(&mut sim, 600);
-    act(&mut sim, Action::Release { walker: 1 });
-    run(&mut sim, 1100);
-    assert_eq!((sim.rescued(), sim.lost()), (2, 0), "{:?}", sim.walkers());
 }
 
 /// "All walkers gone", for the ones that are rescued.

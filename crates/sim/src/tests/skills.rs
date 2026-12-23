@@ -261,6 +261,37 @@ fn bridge_in_a_crowd_traps_nobody() {
     }
 }
 
+/// "Steady crowd": walkers turn round before the next step, so the builder is not held up.
+#[test]
+fn steady_crowd_does_not_stop_the_builder() {
+    for from in [150.0, 160.0, 170.0] {
+        let mut level = flat(256, 256, 64);
+        level.ground.push((0..20, 64..200, Earth));
+        level.ground.push((200..256, 64..200, Earth));
+        level.hatch = Some(Vector::new(40.0, 64.0));
+        let mut sim = start(&level);
+        let (mut held, mut before) = (0, None);
+        for tick in 0..2400 {
+            let spawn = tick % 30 == 0 && tick < 900;
+            step(&mut sim, if spawn { &[Action::Spawn] } else { &[] });
+            // Near the wall, the crowd comes back at once.
+            if walker(&sim, 0).feet.x >= from && before.is_none() && tick < 400 {
+                act(&mut sim, assign(0, Skill::Bridge));
+            }
+            let now = walker(&sim, 0).state;
+            held += u32::from(matches!(now, State::Bridge { .. }) && before == Some(now));
+            before = matches!(now, State::Bridge { .. }).then_some(now);
+            assert!(
+                !sim.walkers().iter().any(is_body),
+                "from {from}, tick {tick}"
+            );
+        }
+        assert!(held <= 60, "from {from}: waited {held} ticks");
+        let built = sim.terrain().cells().iter();
+        assert!(built.filter(|c| **c == Material::Bridge).count() > 60);
+    }
+}
+
 /// "Turns the crowd" also holds for a walker that bridges.
 #[test]
 fn bridging_walker_turns_at_a_blocking_one() {

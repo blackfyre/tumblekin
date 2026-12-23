@@ -33,14 +33,12 @@ const GROUND: Outline = &[
     (620, 92),
     (626, 204),
     (640, 214),
-    (742, 220),
-    (800, 224),
-    (809, 220),
+    (742, 222), // level up to the gap, so that a bridge can start anywhere
+    (809, 222),
     (810, 10), // the gap, upright on this side, so that nothing breaks the fall
-    (836, 10),
-    (846, 212),
-    (850, 244),
-    (880, 262),
+    (824, 10),
+    (834, 222),
+    (874, 262),
     (1023, 262),
 ];
 const LEDGE_TOP: Outline = &[(0, 335), (150, 336), (184, 331)];
@@ -64,8 +62,8 @@ const BEDROCK: Outline = &[
     (854, 40),
     (1023, 50),
 ];
-/// Columns whose ground stays as even as the outline says, for the arm and the exit.
-const EVEN: [(i32, i32); 2] = [(430, 572), (964, 1024)];
+/// Columns whose ground stays as even as the outline says, for the arm, the bridge and the exit.
+const EVEN: [(i32, i32); 4] = [(430, 572), (742, 810), (834, 875), (964, 1024)];
 
 /// Height of the water at rest.
 const WATER: i32 = 180;

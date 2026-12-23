@@ -20,8 +20,8 @@ The resting arm SHALL carry walkers that come onto it. It SHALL NOT stop walkers
 - **WHEN** a walker lands below the raised or returning arm
 - **THEN** it gets up and walks out, and the catapult becomes ready again
 
-### Requirement: No walker lies still for ever
-Any contact with ground or a crate SHALL count as support for a landed walker. When there is no ground below its middle, the walker SHALL slip into the gap with its feet first. When there is no room to stand up, it SHALL push itself along until there is room.
+### Requirement: Walkers get up wherever there is a way
+Any contact with ground or a crate SHALL count as support for a landed walker. When there is no ground below its middle, the walker SHALL slip into the gap with its feet first. When there is no room to stand up, it SHALL push itself along until there is room. In a tunnel that is closed at both ends it stays down until the player removes ground.
 
 #### Scenario: Lying across a gap
 - **WHEN** a walker comes to rest across a shaft 4 to 8 cells wide

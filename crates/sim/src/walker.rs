@@ -300,9 +300,24 @@ impl Simulation {
         })
     }
 
-    /// Whether a walker has to turn round: an obstacle before its body, or a blocking walker.
+    /// Whether a walker would step into the place of a step that waits until nobody is in it.
+    /// Walkers that are in it already walk out.
+    fn enters_step(&self, feet: Vector, facing: Facing) -> bool {
+        let ahead = feet + Vector::new(facing.sign() * STRIDE, 0.0);
+        let waits = |w: &&Walker| {
+            // A builder stays in this tick of its cycle only while it waits.
+            matches!(w.state, State::Bridge { worked, .. } if worked == BRIDGE_LAY - 1)
+        };
+        self.walkers.iter().filter(waits).any(|builder| {
+            let (low, high) = corners(&next_step(builder.feet, builder.facing));
+            self.is_trapped_by(ahead, low, high) && !self.is_trapped_by(feet, low, high)
+        })
+    }
+
+    /// Whether a walker has to turn round: an obstacle before its body, a blocking walker, or
+    /// the next step of a bridge.
     fn is_blocked(&self, feet: Vector, facing: Facing) -> bool {
-        if self.faces_blocker(feet, facing) {
+        if self.faces_blocker(feet, facing) || self.enters_step(feet, facing) {
             return true;
         }
         // The feet are narrower than the body, so the walker looks two more cells ahead.
@@ -771,19 +786,9 @@ impl Simulation {
 
     /// Lays one step before the walker's feet, unless something is in the way.
     fn lay_step(&mut self, feet: Vector, facing: Facing) -> Step {
-        let x = match facing {
-            Facing::Right => {
-                let first = feet.x.ceil() as i32 + 1;
-                first..first + BRIDGE_LENGTH
-            }
-            Facing::Left => {
-                let end = feet.x.floor() as i32 - 1;
-                end - BRIDGE_LENGTH..end
-            }
-        };
-        let y = feet.y as i32..feet.y as i32 + BRIDGE_RISE;
-        let low = Vector::new(x.start as f32, y.start as f32);
-        let high = Vector::new(x.end as f32, y.end as f32);
+        let step = next_step(feet, facing);
+        let (low, high) = corners(&step);
+        let (x, y) = step;
         let inside =
             x.start >= 0 && x.end <= self.terrain.width() && y.end <= self.terrain.height();
         let free = y.clone().all(|cy| x.clone().all(|cx| !self.filled(cx, cy)));
@@ -794,7 +799,10 @@ impl Simulation {
         let mut trapped = self
             .walkers
             .iter()
-            .filter(|w| self.is_trapped_by(w, low, high))
+            .filter(|w| match w.state {
+                State::Body { .. } => overlaps(w.feet, HEIGHT / 2.0, low, high),
+                _ => self.is_trapped_by(w.feet, low, high),
+            })
             .map(|w| w.state)
             .peekable();
         if trapped.peek().is_some() {
@@ -811,21 +819,38 @@ impl Simulation {
         Step::Laid
     }
 
-    /// Whether new ground in this box would shut a walker in.
-    fn is_trapped_by(&self, walker: &Walker, low: Vector, high: Vector) -> bool {
-        let Walker { feet, state, .. } = walker;
-        let half = match state {
-            State::Body { .. } => HEIGHT / 2.0,
-            _ => HALF_FOOT,
-        };
-        let meets = feet.x - half < high.x
-            && feet.x + half > low.x
-            && feet.y < high.y
-            && feet.y + HEIGHT > low.y;
+    /// Whether new ground in this box would shut in an upright walker, which cannot climb it.
+    fn is_trapped_by(&self, feet: Vector, low: Vector, high: Vector) -> bool {
         let on_top = Vector::new(feet.x, high.y);
         let climbs = high.y - feet.y <= MAX_STEP as f32 && self.fits(on_top);
-        meets && (matches!(state, State::Body { .. }) || !climbs)
+        overlaps(feet, HALF_FOOT, low, high) && !climbs
     }
+}
+
+/// Columns and rows of the next step of a bridge.
+fn next_step(feet: Vector, facing: Facing) -> (Range<i32>, Range<i32>) {
+    let x = match facing {
+        Facing::Right => {
+            let first = feet.x.ceil() as i32 + 1;
+            first..first + BRIDGE_LENGTH
+        }
+        Facing::Left => {
+            let end = feet.x.floor() as i32 - 1;
+            end - BRIDGE_LENGTH..end
+        }
+    };
+    (x, feet.y as i32..feet.y as i32 + BRIDGE_RISE)
+}
+
+/// The lower left and the upper right corner.
+fn corners((x, y): &(Range<i32>, Range<i32>)) -> (Vector, Vector) {
+    let corner = |x: i32, y: i32| Vector::new(x as f32, y as f32);
+    (corner(x.start, y.start), corner(x.end, y.end))
+}
+
+/// Whether a walker of this half width reaches into a box.
+fn overlaps(feet: Vector, half: f32, low: Vector, high: Vector) -> bool {
+    feet.x - half < high.x && feet.x + half > low.x && feet.y < high.y && feet.y + HEIGHT > low.y
 }
 
 /// What came of laying a step of a bridge.
