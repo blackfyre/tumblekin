@@ -21,7 +21,7 @@ pub const MAX_CRATES: usize = 30;
 pub const MAX_PARTICLES: usize = 5000;
 
 /// Side of the crates that the player can place.
-const CRATE_SIZE: i32 = 12;
+pub(crate) const CRATE_SIZE: i32 = 12;
 /// Largest circle that the player can remove.
 const MAX_RADIUS: i32 = 32;
 
@@ -42,7 +42,7 @@ pub enum CrateKind {
 }
 
 impl CrateKind {
-    fn density(self) -> f32 {
+    pub(crate) fn density(self) -> f32 {
         match self {
             Self::Light => 0.3,
             Self::Heavy => 3.0,

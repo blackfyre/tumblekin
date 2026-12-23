@@ -13,6 +13,7 @@ mod occupancy;
 mod pacer;
 pub mod reference;
 pub mod replay;
+pub mod sandbox;
 mod simulation;
 mod terrain;
 #[cfg(test)]

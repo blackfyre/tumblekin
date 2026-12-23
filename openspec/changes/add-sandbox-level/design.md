@@ -66,6 +66,16 @@ A shot of 10 walkers over flat ground hits the ground at 159 to 193 cells per se
 
 A replay names its build by commit, lockfile, compiler, build profile and a hash of the simulation's sources, because a commit does not show changes that are not committed yet. The stored solution of task 5.1 has to be read without this comparison, because the commit that contains it has another identity.
 
+### Layout of the sandbox
+
+A proposal, in `crates/sim/src/sandbox.rs`. It follows the proof scene of the asset library, because the scenery was placed for that ground. From left to right: a ledge under the hatch, a meadow, the catapult, a pool, a masonry tower, a gap in the ground, and the terrace with the exit.
+
+- Walkers from the hatch reach the catapult's arm by themselves. The drop from the ledge ends at about 190 cells per second, so a deadly speed below that would need a lower ledge. A test fails in that case.
+- The catapult stands 10 cells lower than in the proof scene, so that its resting arm is level with the meadow.
+- Rock kerbs at both edges turn walkers round. Without them, a walker would leave the level unseen.
+- The pool holds about 3,900 particles at the start. The rest of the 5,000 is for the player to pour.
+- A throw carries walkers over the pool. Some land on the tower, some in the gap, and few on the terrace.
+
 ### Crates on offer
 
 The spike found that small crates hang in calm liquid unless their density is far from the liquid's. The art has crates of 12 × 12 cells only. The tool therefore offers two of that size:

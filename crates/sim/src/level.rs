@@ -1,7 +1,7 @@
 //! What a level contains when it starts.
 
-use crate::reference;
 use crate::terrain::Material;
+use crate::{reference, sandbox};
 use rapier2d::prelude::Vector;
 use std::ops::Range;
 
@@ -53,7 +53,11 @@ impl Level {
 
     /// The level that a recording names.
     pub fn find(name: &str) -> Option<Self> {
-        (name == reference::NAME).then(reference::level)
+        match name {
+            sandbox::NAME => Some(sandbox::level()),
+            reference::NAME => Some(reference::level()),
+            _ => None,
+        }
     }
 }
 
