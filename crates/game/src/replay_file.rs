@@ -9,6 +9,14 @@ use std::path::Path;
 /// the reason.
 pub fn save(recording: &Recording, path: &Path) -> io::Result<()> {
     let text = recording.to_text().map_err(io::Error::other)?;
+    replace(path, |mut file| {
+        file.write_all(text.as_bytes())?;
+        file.sync_all()
+    })
+}
+
+/// Puts a new file in the place of an older one, or leaves everything as it was.
+fn replace(path: &Path, write: impl FnOnce(File) -> io::Result<()>) -> io::Result<()> {
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "This is not a file name."))?;
@@ -16,11 +24,8 @@ pub fn save(recording: &Recording, path: &Path) -> io::Result<()> {
     let mut temporary = name.to_owned();
     temporary.push(format!(".{}.tmp", std::process::id()));
     let temporary = path.with_file_name(temporary);
-    let mut file = File::create_new(&temporary)?;
-    let written = file
-        .write_all(text.as_bytes())
-        .and_then(|()| file.sync_all())
-        .and_then(|()| fs::rename(&temporary, path));
+    let file = File::create_new(&temporary)?;
+    let written = write(file).and_then(|()| fs::rename(&temporary, path));
     if written.is_err() {
         // The first error is the one to report.
         let _ = fs::remove_file(&temporary);
@@ -81,13 +86,21 @@ mod tests {
         fs::remove_dir_all(folder).unwrap();
     }
 
-    /// "Save fails" after part of the file was written: the older file stays as it was.
+    /// "Save fails" after part of the file was written, and when no new file can be created: the
+    /// older file stays as it was, and nothing else is left.
     #[test]
     fn unfinished_save_keeps_the_older_file() {
         let folder = folder("unfinished");
         let path = folder.join("session.replay");
         fs::write(&path, "an older file").unwrap();
-        // The temporary file cannot be created, because something else has its name.
+        let full = replace(&path, |mut file| {
+            file.write_all(b"half of")?;
+            Err(io::Error::other("The disk is full."))
+        });
+        assert_eq!(full.unwrap_err().to_string(), "The disk is full.");
+        assert_eq!(fs::read_to_string(&path).unwrap(), "an older file");
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+
         let temporary = format!("session.replay.{}.tmp", std::process::id());
         fs::create_dir(folder.join(temporary)).unwrap();
         assert!(save(&recording(), &path).is_err());

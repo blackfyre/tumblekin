@@ -32,6 +32,8 @@ fn main() {
     let lockfile = Path::new("../../Cargo.lock");
     println!("cargo::rerun-if-changed=src");
     println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rerun-if-changed=Cargo.toml");
+    println!("cargo::rerun-if-changed=../../Cargo.toml");
     println!("cargo::rerun-if-changed={}", lockfile.display());
     // This log changes with every commit and checkout.
     if let Some(log) = output("git", &["rev-parse", "--git-path", "logs/HEAD"]) {
@@ -43,11 +45,16 @@ fn main() {
     // The commit does not show changes that are not committed yet.
     let mut files = vec![];
     sources(Path::new("src"), &mut files);
+    files.push("Cargo.toml".into());
+    files.push("../../Cargo.toml".into());
     files.sort();
     let source = files.iter().fold(START, |h, path| {
         let bytes = fs::read(path).expect("reading a source file");
         hash(&bytes, hash(path.to_string_lossy().as_bytes(), h))
     });
+    // Cargo runs this script again when the flags change.
+    let flags = std::env::var("CARGO_ENCODED_RUSTFLAGS").unwrap_or_default();
+    let source = hash(flags.as_bytes(), source);
     let compiler = std::env::var("RUSTC").ok();
     let compiler = compiler.and_then(|rustc| output(&rustc, &["--version"]));
     let profile = std::env::var("PROFILE").unwrap_or_default();
