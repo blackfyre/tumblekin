@@ -1,0 +1,169 @@
+# Builds the game for Linux and Windows, and a speed test for the TrimUI Smart Pro, every night.
+# The results are attached to the run. Nothing is released. See docs/nightly-builds.md.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # What every package needs: the packed art and the licences of the crates in it.
+  parts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      name: ${{ steps.name.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: name
+        run: echo "name=tumblekin-nightly-$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - run: rustup toolchain install
+      - name: Pack and check the art
+        run: |
+          cargo run --locked --release --manifest-path tools/assets/Cargo.toml -- build
+          cargo run --locked --release --manifest-path tools/assets/Cargo.toml -- check
+      - name: Collect the licences
+        env:
+          VERSION: 0.9.3
+          SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+        run: |
+          name="cargo-about-$VERSION-x86_64-unknown-linux-musl"
+          curl -sSfL -o about.tar.gz "https://github.com/EmbarkStudios/cargo-about/releases/download/$VERSION/$name.tar.gz"
+          echo "$SHA256  about.tar.gz" | sha256sum --check
+          tar -xzf about.tar.gz --strip-components=1 "$name/cargo-about"
+          mkdir licences
+          for crate in game sim; do
+            ./cargo-about generate --locked --fail --manifest-path "crates/$crate/Cargo.toml" \
+              --config about.toml --output-file "licences/$crate.txt" about.hbs
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parts
+          path: |
+            assets/build
+            licences
+          retention-days: 1
+          if-no-files-found: error
+
+  linux:
+    needs: parts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NAME: ${{ needs.parts.outputs.name }}-linux-x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parts
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libwayland-dev libxkbcommon-dev pkg-config
+      - run: rustup toolchain install
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release -p game
+      - name: Package
+        run: |
+          mkdir -p "$NAME/assets"
+          cp target/release/game "$NAME/tumblekin"
+          cp -r assets/build "$NAME/assets/"
+          cp LICENSE "$NAME/"
+          cp licences/game.txt "$NAME/THIRD-PARTY-LICENCES.txt"
+          tar -czf "$NAME.tar.gz" "$NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.NAME }}.tar.gz
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+
+  windows:
+    needs: parts
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      NAME: ${{ needs.parts.outputs.name }}-windows-x86_64
+    steps:
+      - name: Keep line endings as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parts
+      - run: rustup toolchain install
+      # The tests of the game use Linux file links, so only the simulation is tested here.
+      - run: cargo test --locked -p sim
+      - run: cargo build --locked --release -p game
+      - name: Package
+        run: |
+          mkdir -p "$NAME/assets"
+          cp target/release/game.exe "$NAME/Tumblekin.exe"
+          cp -r assets/build "$NAME/assets/"
+          cp LICENSE "$NAME/LICENSE.txt"
+          cp licences/game.txt "$NAME/THIRD-PARTY-LICENCES.txt"
+          7z a "$NAME.zip" "$NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.NAME }}.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+
+  # The game cannot draw on the handheld yet, so the pak measures how fast the simulation runs.
+  pak:
+    needs: parts
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      NAME: ${{ needs.parts.outputs.name }}-trimui-smart-pro-speed-test
+      # Linked statically, because the system libraries of the device are older.
+      TARGET: aarch64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parts
+      - run: rustup toolchain install && rustup target add "$TARGET"
+      - run: cargo build --locked --release -p sim --bin measure --target "$TARGET"
+      - name: Package
+        run: |
+          pak="card/Tools/tg5040/Tumblekin Speed Test.pak"
+          mkdir -p "$pak"
+          cp packaging/trimui/launch.sh "target/$TARGET/release/measure" "$pak/"
+          chmod +x "$pak/launch.sh" "$pak/measure"
+          echo "$NAME" > "$pak/build.txt"
+          cp LICENSE "$pak/LICENSE.txt"
+          cp licences/sim.txt "$pak/THIRD-PARTY-LICENCES.txt"
+          (cd card && zip -r "../$NAME.zip" Tools)
+      - name: Start the pak as NextUI does
+        run: |
+          file "card/Tools/tg5040/Tumblekin Speed Test.pak/measure" | grep "statically linked\|static-pie"
+          SDCARD_PATH="$PWD" sh "$PWD/card/Tools/tg5040/Tumblekin Speed Test.pak/launch.sh"
+          cat "Tumblekin speed test.txt"
+          test "$(grep -c "^. threads*: median" "Tumblekin speed test.txt")" = 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.NAME }}.zip
+          archive: false
+          retention-days: 30
+          if-no-files-found: error

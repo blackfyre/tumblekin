@@ -16,7 +16,7 @@ The licence is MIT (the boss, 23 December 2026). It covers code, art and documen
 
 The physics spike is finished. The boss accepted it with limits on 23 December 2026. Six of its eight gates pass. F3 (smooth display) and F4 (small crates hang in calm liquid) stay recorded as misses: see `docs/physics-spike/decision.md`. Its code is in `spikes/physics/`. The branch `spike/liquid-round-6` holds a failed experiment. Do not merge it.
 
-The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. No CI exists. OpenSpec changes:
+The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo workspace of its own. A nightly build exists, but no CI for each commit: see `docs/nightly-builds.md`. OpenSpec changes:
 
 - `prove-physics-feasibility`: archived on 23 December 2026. Its specifications in `openspec/specs/` state the accepted limits.
 - `add-sandbox-level`: the boss approved the start on 23 December 2026. Its tasks show what is built.

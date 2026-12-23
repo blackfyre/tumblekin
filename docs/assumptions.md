@@ -12,10 +12,10 @@ Answers to the bootstrap checklist of ADR 0140 (Proposed), given on 23 December 
 | 4 | Structured logs and tracing | Not applicable | `AGENTS.md` forbids telemetry. Errors go to the player and to standard error |
 | 5 | Module layout with a boundary check | Done | `crates/sim` holds rules and state, `crates/game` everything that touches the machine. `deny.toml` forbids the engine outside `game`, and `cargo tree -p sim` shows it |
 | 6 | Database migrations | Not applicable | There is no database. Replays carry a format version and belong to one build |
-| 7 | CI enforces the lockfile and scans dependencies | Deviation | There is no CI yet. The commands in `AGENTS.md` use `--locked`, and `cargo deny --locked check` runs locally |
+| 7 | CI enforces the lockfile and scans dependencies | Partly | The nightly build uses `--locked` and refuses a crate with another licence: `docs/nightly-builds.md`. `cargo deny --locked check` runs locally |
 | 8 | CI checks commit messages | Deviation | No CI. Nothing is generated from the messages |
 | 9 | Merge gate on pull requests | Deviation: not enforced | The repository is public since 23 December 2026, but the work does not use pull requests yet. `docs/studio.md` states who checks and reviews |
 | 10 | Documentation skeleton | Deviation | OpenSpec holds requirements and decisions, so there is no `docs/adr/`. Deviations from the framework stand in this file and in `docs/studio.md`. There is no glossary: the specifications define their terms |
 | 11 | Deployment and an end-to-end check before the first feature | Not applicable | Nothing is deployed. Tests run the whole simulation through the entry point that the game uses |
 
-Items 7 to 9 apply again since the repository became public on 23 December 2026. Setting up CI and a merge gate is an open decision of the boss.
+Items 7 to 9 apply again since the repository became public on 23 December 2026. The boss asked for a nightly build on the same day. CI for each commit and a merge gate are open decisions of the boss.

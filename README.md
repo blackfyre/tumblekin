@@ -4,7 +4,7 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 ![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
 
-**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no downloads.
+**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels, no sound and no releases.
 
 ## What is in it
 
@@ -50,6 +50,8 @@ The game opens in full screen. Press F1 for all keys.
 | F5, F9 | Save a replay, play the newest one |
 | C | Dusk or moonlight |
 | F11, Ctrl+Q | Window or full screen, quit |
+
+Builds of every night for Linux and Windows, without support: [nightly builds](docs/nightly-builds.md). The Windows one has not been tried on a real Windows yet.
 
 ## Plans
 

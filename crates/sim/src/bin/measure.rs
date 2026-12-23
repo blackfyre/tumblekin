@@ -3,11 +3,12 @@
 //! - `measure trace <threads> <ticks> [late]` runs the reference scene and prints the state
 //!   hash of every tick. With `late`, one action happens a tick later, which a comparison must
 //!   notice.
-//! - `measure cost <threads>` runs the reference scene and prints the time that ticks took.
+//! - `measure cost <threads> [sandbox]` runs the reference scene and prints the time that ticks
+//!   took. With `sandbox`, it runs 30 seconds of the practice level with 36 walkers instead.
 //! - `measure play <file>` plays a recording and prints the state hash of every tick.
 
 use sim::replay::Recording;
-use sim::{Action, Simulation, reference};
+use sim::{Action, Level, Simulation, reference};
 use std::error::Error;
 use std::io::{BufWriter, Write};
 
@@ -17,10 +18,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     match words[..] {
         ["trace", threads, ticks] => trace(threads.parse()?, ticks.parse()?, false),
         ["trace", threads, ticks, "late"] => trace(threads.parse()?, ticks.parse()?, true),
-        ["cost", threads] => cost(threads.parse()?),
+        ["cost", threads] => {
+            let ticks = (0..reference::TICKS).map(reference::actions);
+            cost(threads.parse()?, &reference::level(), ticks)
+        }
+        ["cost", threads, "sandbox"] => cost(threads.parse()?, &Level::sandbox(), sandbox()),
         ["play", file] => play(file),
         _ => Err(
-            "usage: measure trace <threads> <ticks> [late] | cost <threads> | play <file>".into(),
+            "usage: measure trace <threads> <ticks> [late] | cost <threads> [sandbox] | play <file>"
+                .into(),
         ),
     }
 }
@@ -59,13 +65,25 @@ fn print_hashes(
     Ok(())
 }
 
+/// A walker every half a second until there are 36, and one shot of the catapult.
+fn sandbox() -> impl Iterator<Item = Vec<Action>> {
+    (0..1800).map(|tick| match tick {
+        1500 => vec![Action::Fire],
+        _ if tick < 36 * 30 && tick % 30 == 0 => vec![Action::Spawn],
+        _ => vec![],
+    })
+}
+
 // Only this program reads the clock, and only from outside the simulation.
 #[allow(clippy::disallowed_methods)]
-fn cost(threads: usize) -> Result<(), Box<dyn Error>> {
-    let mut sim = Simulation::new(&reference::level(), 0, threads);
+fn cost(
+    threads: usize,
+    level: &Level,
+    ticks: impl Iterator<Item = Vec<Action>>,
+) -> Result<(), Box<dyn Error>> {
+    let mut sim = Simulation::new(level, 0, threads);
     let (mut times, mut walkers, mut fewest) = (vec![], 0, usize::MAX);
-    for tick in 0..reference::TICKS {
-        let actions = reference::actions(tick);
+    for (tick, actions) in ticks.enumerate() {
         let start = std::time::Instant::now();
         sim.step(&actions);
         times.push((start.elapsed().as_secs_f64() * 1000.0, tick));

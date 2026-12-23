@@ -19,7 +19,7 @@ These follow ADR 0061 (Proposed, adopted here as a project choice).
 - `Cargo.lock` is committed, and every check runs with `--locked`.
 - Cargo refuses versions younger than 7 days: `.cargo/config.toml`.
 - `cargo deny --locked check` reports advisories, licences, forbidden crates and unknown sources. It needs `cargo-deny` 0.22 or later, and downloads the advisory database.
-- Run it when a dependency changes, and at least once a month while work continues. There is no CI that would do it.
+- Run it when a dependency changes, and at least once a month while work continues. The nightly build does not do it.
 - A new direct dependency needs a row here and a place in an approved design.
 - An upgrade of `rapier2d`, `rayon` or the compiler needs the full repeatability check and new replays: replays belong to one build.
-- No software bill of materials is made, because nothing is released yet.
+- The nightly build lists the licences of all crates in each package with `cargo-about` 0.9.3, which is downloaded with a fixed hash. It is a tool of the build and not part of the game. No software bill of materials is made, because nothing is released yet.
