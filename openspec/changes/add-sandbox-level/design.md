@@ -131,6 +131,24 @@ The catapult winds itself after each shot: see "Choices made in groups 1 to 3". 
 
 `crates/sim` takes its collision outlines from `assets/collision/`, so that there is one definition.
 
+### Choices made in group 4
+
+The specs left these open. Each is a proposal, held in one constant or one table of `crates/game`.
+
+| Choice | Value | Reason |
+|---|---|---|
+| Zoom | The largest whole number that leaves 720 rows, and at least the one that keeps the view inside the level | 3440 × 1440 shows each art pixel as 2 × 2 |
+| Scrolling by pointer | At 8 art pixels from an edge, after 0.2 seconds | Crossing the edge on the way to the strip does not scroll |
+| Aim by keyboard | W, A, S and D move the same cursor that the pointer moves, faster with Shift. The pointer takes over when it moves | Every command then works in the same way with both devices |
+| Keys | By their place on the keyboard, not by their letter | They stay together on every layout. F1 lists them |
+| Speed | One tick for each frame at about 60 Hz, up to three after a slow frame, and no picture between two ticks | The picture then moves evenly on a 60 Hz screen. A machine that falls further behind plays slower and does not try to catch up. A faster screen shows some ticks twice |
+| Refusals | A sign at the place and the reason in words in the strip | No state is told by colour alone |
+| Lost walker | Its picture fades by dots over the last 30 ticks | The palette has no transparent colours |
+| Broken crate | Four quarters of the crate's own picture fly apart for 45 ticks, and the strip says what happened | It must look like an event, and needs no new art |
+| Replays | In the desktop's folder for program data, under `tumblekin/replays` | Saving never asks for a name. F9 plays the newest one, and a file can be named at the start |
+| End of a replay | The game pauses there, and the player can continue from it | The end can be looked at |
+| Reduced motion | Read from the desktop at the start, or set with `--still` or M | A desktop that does not know the setting counts as not asking |
+
 ### Scenery on ground that is dug away
 
 The producer decided on 22 December 2026 that such a piece disappears. It needs no new art, and no physics. `crates/game` finds the ground that carries each piece from the dressing file and the terrain at the start, and compares it with the current terrain. The simulation never learns about scenery. Half is the limit because a cottage over a narrow shaft is still carried, and one with less than half of its ground looks as if it hangs. The number is a proposal.
