@@ -24,6 +24,17 @@ Playing a recording with the same build on the same machine SHALL reproduce the 
 - **WHEN** a session of 3,600 ticks is recorded and played back in a new process
 - **THEN** the state hashes are equal at every tick
 
+### Requirement: Opening a replay keeps the session
+Before a replay replaces a session with actions of the player that are in no file yet, the game SHALL save that session as a new file and say so. When this fails, the replay SHALL NOT open, and the session SHALL go on.
+
+#### Scenario: Session with new actions
+- **WHEN** the player acts and then opens the newest replay
+- **THEN** the session is saved under a new name, the message names the file, and the replay that was the newest before plays
+
+#### Scenario: Session cannot be saved
+- **WHEN** the file cannot be written
+- **THEN** the game states the reason, and the session goes on unchanged
+
 ### Requirement: Playback of unsuitable files
 The game SHALL refuse a damaged replay or one from a different build with a clear message, and SHALL NOT crash or use unbounded memory.
 

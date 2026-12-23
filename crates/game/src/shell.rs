@@ -96,7 +96,7 @@ fn input(
         game.point(place);
     }
     if clicked {
-        game.click(frame.picture.h as i32);
+        game.click([frame.picture.w as i32, frame.picture.h as i32]);
     }
     let control = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
@@ -148,7 +148,8 @@ pub fn advance(
             way(KeyCode::KeyW, KeyCode::KeyS),
         ],
         fast: keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]),
-        using: mouse.pressed(MouseButton::Left) || keys.pressed(KeyCode::Enter),
+        using: keys.any_pressed([KeyCode::Enter, KeyCode::NumpadEnter]),
+        dragging: mouse.pressed(MouseButton::Left),
     };
     let size = window.physical_size();
     let (picture, zoom) = game.camera.fit([size.x, size.y]);
@@ -402,11 +403,13 @@ mod tests {
     #[test]
     fn mouse_reaches_the_strip_and_the_level() {
         let mut desk = Desk::new("mouse");
-        let strip = 1440.0 - 40.0;
-        desk.click(2.0 * f64::from(Button::Spawn.x()), strip);
+        let place = |button: Button| button.place([1720, 720]).map(|v| 2.0 * f64::from(v));
+        let [x, y] = place(Button::Spawn);
+        desk.click(x, y);
         desk.frames(200);
         assert_eq!(desk.game().sim().walkers().len(), 1);
-        desk.click(2.0 * f64::from(Button::Block.x()), strip);
+        let [x, y] = place(Button::Block);
+        desk.click(x, y);
         let game = desk.game();
         let walker = &game.sim().walkers()[0];
         let middle: Vector = game.sim().walker_pose(walker).translation;
@@ -414,6 +417,39 @@ mod tests {
         let at = [0, 1].map(|i| 2.0 * f64::from(pixel[i] - game.camera.at[i]));
         desk.click(at[0], at[1]);
         assert_eq!(desk.state(0), State::Block);
+    }
+
+    /// A pointer that rests in the level does not take the aim away from the keys.
+    #[test]
+    fn keys_aim_while_the_pointer_rests() {
+        let mut desk = Desk::new("rest");
+        desk.press(KeyCode::Digit5);
+        desk.click(1200.0, 200.0);
+        desk.frames(2);
+        let crates = desk.game().sim().crates().len();
+        desk.hold(&[KeyCode::KeyD, KeyCode::ShiftLeft], 20);
+        desk.press(KeyCode::Enter);
+        desk.frames(2);
+        let sim = desk.game().sim();
+        assert_eq!(sim.crates().len(), crates + 1);
+        let [a, b] = [2, 1].map(|i| &sim.crates()[crates + 1 - i]);
+        let apart = sim.crate_pose(b).translation.x - sim.crate_pose(a).translation.x;
+        assert!(apart > 40.0, "{apart}");
+    }
+
+    #[test]
+    fn f11_changes_between_window_and_full_screen() {
+        let mut desk = Desk::new("full");
+        let mode = |desk: &mut Desk| {
+            let world = desk.0.world_mut();
+            let mut windows = world.query::<&Window>();
+            windows.single(world).unwrap().mode
+        };
+        assert_eq!(mode(&mut desk), WindowMode::Windowed);
+        desk.press(KeyCode::F11);
+        assert_eq!(mode(&mut desk), FULL);
+        desk.press(KeyCode::F11);
+        assert_eq!(mode(&mut desk), WindowMode::Windowed);
     }
 
     #[test]

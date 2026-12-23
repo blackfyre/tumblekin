@@ -3,6 +3,8 @@
 //!
 //! `cargo run --release -p game --example frame_times -- [--window | --hidden] [picture.png]`
 //!
+//! The picture is that of the window, taken after the measured frames.
+//!
 //! `--hidden` draws the full size into a picture on the graphics card, one frame after another,
 //! without a window. It shows how much time a frame needs, not how evenly the screen gets it.
 
@@ -175,20 +177,14 @@ fn after(
     if measured.frame > OPENING {
         measured.needed.push(needed);
     }
-    if measured.frame == OPENING + PART / 2
-        && let Some(path) = measured.picture.take()
-    {
-        commands
-            .spawn(Screenshot::primary_window())
-            .observe(move |shot: On<ScreenshotCaptured>| write(&shot.image, &path));
-    }
-    if measured.needed.len() < PARTS.len() * PART {
+    // After the last measured frame only the picture is missing.
+    if measured.needed.len() != PARTS.len() * PART {
         return;
     }
     let sim = playing.0.sim();
     println!(
         "{:?}, {} walkers, {} drops, tick {}",
-        window.map(|w| w.physical_size()),
+        window.as_ref().map(|w| w.physical_size()),
         sim.walkers().len(),
         sim.liquid().positions().len(),
         sim.tick()
@@ -209,7 +205,16 @@ fn after(
             );
         }
     }
-    exit.write(AppExit::Success);
+    let Some(path) = measured.picture.take().filter(|_| window.is_some()) else {
+        exit.write(AppExit::Success);
+        return;
+    };
+    // Taking a picture holds up a frame for about 50 ms, so it comes after the measurement.
+    let end = move |shot: On<ScreenshotCaptured>, mut exit: MessageWriter<AppExit>| {
+        write(&shot.image, &path);
+        exit.write(AppExit::Success);
+    };
+    commands.spawn(Screenshot::primary_window()).observe(end);
 }
 
 fn write(image: &Image, path: &PathBuf) {

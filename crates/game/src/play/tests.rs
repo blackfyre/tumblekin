@@ -6,6 +6,7 @@ use crate::camera::STRIP;
 use crate::library::{BUILD_COMMAND, Place};
 use crate::painter::Painter;
 use crate::scenery;
+use crate::strip::tests::Seen;
 use sim::Material::{Earth, Rock};
 use sim::lattice;
 
@@ -63,11 +64,11 @@ fn point_at(game: &mut Game, at: Vector) {
 }
 
 fn click(game: &mut Game) {
-    game.click(SIZE[1] as i32);
+    game.click(SIZE.map(|v| v as i32));
 }
 
 fn click_button(game: &mut Game, button: Button) {
-    game.point(Some([button.x(), SIZE[1] as i32 - 20]));
+    game.point(Some(button.place(SIZE.map(|v| v as i32))));
     click(game);
 }
 
@@ -431,11 +432,272 @@ fn held_tools() {
     let count = |game: &Game| game.recording.play().flatten().count();
     let used = count(&game);
     assert!((14..=16).contains(&used), "{used}");
+    // The mouse does the same when it went down in the level.
+    let drag = Held {
+        dragging: true,
+        ..Held::default()
+    };
+    click(&mut game);
+    for _ in 0..60 {
+        game.update(TICK, drag);
+    }
+    let dragged = count(&game) - used;
+    assert!((14..=16).contains(&dragged), "{dragged}");
+    let used = used + dragged;
     game.point(Some([600, 700]));
     for _ in 0..60 {
         game.update(TICK, held);
     }
     assert_eq!(count(&game), used);
+}
+
+/// "Drag from the strip": a press that began on a button never acts in the level, until the
+/// mouse goes down there.
+#[test]
+fn drag_from_the_strip_does_nothing_in_the_level() {
+    let mut game = game(meadow());
+    let drag = Held {
+        dragging: true,
+        ..Held::default()
+    };
+    let cells = |game: &Game| {
+        let cells = game.sim.terrain().cells().iter();
+        cells.filter(|c| **c != sim::Material::Empty).count()
+    };
+    let whole = cells(&game);
+    click_button(&mut game, Button::Remove);
+    for x in 0..60 {
+        point_at(&mut game, Vector::new(200.0 + x as f32, 60.0));
+        game.update(TICK, drag);
+    }
+    assert_eq!(cells(&game), whole);
+    game.update(TICK, Held::default());
+    click(&mut game);
+    game.update(TICK, drag);
+    assert!(cells(&game) < whole);
+}
+
+/// "Help is open": the game waits, a click on the page does nothing, and one beside it closes
+/// the page and does nothing else, also on a button.
+#[test]
+fn help_waits_and_takes_the_clicks() {
+    let mut game = game(meadow());
+    game.command(Command::Press(Button::Remove));
+    let size = SIZE.map(|v| v as i32);
+    let ground = Vector::new(20.0, 50.0);
+    let (hash, tick) = (game.sim.hash(), game.sim.tick());
+    let wait = |game: &mut Game| {
+        for _ in 0..60 {
+            game.update(TICK, Held::default());
+        }
+    };
+    for outside in [None, Some(Button::Spawn)] {
+        game.command(Command::Help);
+        wait(&mut game);
+        game.point(Some([size[0] / 2, (size[1] - STRIP) / 2]));
+        click(&mut game);
+        assert!(game.help);
+        wait(&mut game);
+        match outside {
+            Some(button) => click_button(&mut game, button),
+            None => {
+                point_at(&mut game, ground);
+                click(&mut game);
+            }
+        }
+        assert!(!game.help && game.waiting.is_empty());
+        assert_eq!((game.sim.tick(), game.sim.hash()), (tick, hash));
+    }
+    assert!(!game.is_paused());
+    run(&mut game, 1);
+    // A pause of the player's own stays. A key that plays closes the page and does its work.
+    game.command(Command::Pause);
+    game.command(Command::Help);
+    game.command(Command::Help);
+    assert!(game.is_paused());
+    game.command(Command::Pause);
+    game.command(Command::Help);
+    game.command(Command::Press(Button::Spawn));
+    assert!(!game.help);
+    run(&mut game, 1);
+    assert_eq!(game.sim.walkers().len(), 2);
+}
+
+/// "Small window": what the strip says can be read in the picture, at the sizes of common
+/// screens and of windows on half of them.
+#[test]
+fn strip_can_be_read_at_every_size() {
+    for window in [
+        [3440, 1440],
+        [1920, 1080],
+        [1720, 1440],
+        [1280, 1440],
+        [1280, 400],
+        [960, 1080],
+    ] {
+        let mut game = game(meadow());
+        let (size, _) = game.camera.fit(window);
+        let shown = |game: &mut Game| {
+            let mut picture = Image::new(size[0], size[1]);
+            game.paint(&mut picture);
+            picture
+        };
+        for _ in 0..=MAX_WALKERS {
+            game.command(Command::Press(Button::Spawn));
+        }
+        run(&mut game, 1);
+        let picture = shown(&mut game);
+        let seen = Seen(&picture, &game.library);
+        assert_eq!(seen.message(), "Spawn: 100 walkers are the limit.");
+        assert_eq!(seen.sign(), Sign::Limit);
+        assert_eq!(seen.counts(), ["100", "000", "000"], "{window:?}");
+        assert_eq!(seen.button(Button::Spawn), (Look::Unavailable, true));
+        assert_eq!(seen.button(Button::Open), (Look::Idle, false));
+
+        game.refuse(
+            "This replay is for a level that this game does not have.",
+            None,
+        );
+        let picture = shown(&mut game);
+        let seen = Seen(&picture, &game.library);
+        assert_eq!(Some(&*seen.message()), game.message(), "{window:?}");
+        assert_eq!(seen.sign(), Sign::Refused);
+
+        game.message = None;
+        let picture = shown(&mut game);
+        let seen = Seen(&picture, &game.library);
+        assert_eq!(seen.message(), "F1 shows all keys.");
+        assert_eq!(seen.sign(), Sign::None);
+        // Every button can be clicked where it is shown.
+        let size = size.map(|v| v as i32);
+        for button in Button::ALL {
+            assert_eq!(Button::at(button.place(size), size), Some(button));
+        }
+    }
+}
+
+/// "Fire" and "Skill selection": the buttons show what can be used and what is selected.
+#[test]
+fn buttons_show_the_state() {
+    let mut game = game(meadow());
+    let look = |game: &mut Game, button| {
+        let picture = picture(game);
+        Seen(&picture, &game.library).button(button).0
+    };
+    assert_eq!(look(&mut game, Button::Fire), Look::Idle);
+    assert_eq!(look(&mut game, Button::Resume), Look::Unavailable);
+    game.command(Command::Press(Button::Fire));
+    run(&mut game, 1);
+    assert_eq!(look(&mut game, Button::Fire), Look::Unavailable);
+    while !game.sim.catapult().unwrap().is_ready() {
+        run(&mut game, 1);
+    }
+    assert_eq!(look(&mut game, Button::Fire), Look::Idle);
+    for tool in [Button::Dig, Button::Pour] {
+        assert_eq!(look(&mut game, tool), Look::Idle);
+        game.command(Command::Press(tool));
+        assert_eq!(look(&mut game, tool), Look::Selected);
+    }
+    assert_eq!(look(&mut game, Button::Dig), Look::Idle);
+    game.command(Command::Pause);
+    assert_eq!(look(&mut game, Button::Pause), Look::Unavailable);
+    assert_eq!(look(&mut game, Button::Resume), Look::Idle);
+}
+
+/// "A walker is lost": each count stands on its own plate.
+#[test]
+fn counts_stand_on_their_plates() {
+    let mut level = meadow();
+    level.exit = Some(Vector::new(150.0, 64.0));
+    // Two walk into the exit, one falls to its death, and three stay on a high ledge.
+    level.ground.push((220..260, 64..300, Rock));
+    level.ground.push((220..223, 300..320, Rock));
+    level.ground.push((257..260, 300..320, Rock));
+    level.walkers = [(120.0, 64.0), (130.0, 64.0), (350.0, 300.0)]
+        .into_iter()
+        .chain([(230.0, 300.0), (240.0, 300.0), (250.0, 300.0)])
+        .map(|(x, y)| Vector::new(x, y))
+        .collect();
+    level.catapult = None;
+    let mut game = game(level);
+    run(&mut game, 200);
+    let picture = picture(&mut game);
+    let counts = Seen(&picture, &game.library).counts();
+    assert_eq!(counts, ["003", "002", "001"]);
+}
+
+/// The cursor, a refused place, crates and liquid are in the picture.
+#[test]
+fn level_shows_what_the_player_does() {
+    let mut game = game(meadow());
+    let place = [600, 200];
+    game.point(Some(place));
+    for (tool, cursor) in [
+        (None, "cursor.pointer"),
+        (Some(Button::Dig), "cursor.assign"),
+        (Some(Button::Crate), "cursor.place"),
+    ] {
+        game.tool = tool;
+        let picture = picture(&mut game);
+        let seen = Seen(&picture, &game.library);
+        assert!(seen.sprite(cursor, 0, place), "{cursor}");
+    }
+
+    // A crate and water, each against the same moment without it.
+    let changed = |game: &mut Game, before: &Image, at: Vector, reach: i32| {
+        let after = picture(game);
+        let at = game.camera.pixel(at);
+        let [x, y] = [0, 1].map(|i| at[i] - game.camera.at[i] - reach);
+        let side = 2 * reach as usize;
+        let (a, b) = (before.crop(x, y, side, side), after.crop(x, y, side, side));
+        a.px.iter().zip(&b.px).filter(|(a, b)| a != b).count()
+    };
+    game.set_cycling(false);
+    let free = Vector::new(180.0, 180.0);
+    point_at(&mut game, free);
+    click(&mut game);
+    game.point(None);
+    let before = picture(&mut game);
+    run(&mut game, 1);
+    let crate_pixels = changed(&mut game, &before, free, 14);
+    assert!(crate_pixels > 300, "{crate_pixels}");
+
+    game.command(Command::Press(Button::Pour));
+    let free = Vector::new(120.0, 180.0);
+    point_at(&mut game, free);
+    click(&mut game);
+    game.point(None);
+    let before = picture(&mut game);
+    run(&mut game, 1);
+    let water = changed(&mut game, &before, free, 14);
+    assert!(water > 60, "{water}");
+
+    // The sign stays for a second at the refused place.
+    game.command(Command::Press(Button::Crate));
+    let ground = Vector::new(200.0, 30.0);
+    point_at(&mut game, ground);
+    click(&mut game);
+    game.point(None);
+    run(&mut game, 1);
+    let at = game.camera.pixel(ground);
+    let at = [0, 1].map(|i| at[i] - game.camera.at[i]);
+    let signed = |game: &mut Game| {
+        let picture = picture(game);
+        Seen(&picture, &game.library).sprite("hud.refused", 0, at)
+    };
+    assert!(signed(&mut game));
+    run(&mut game, 65);
+    assert!(!signed(&mut game) && game.message().is_some());
+}
+
+/// The pointer that rests at an edge scrolls the level.
+#[test]
+fn pointer_at_the_edge_scrolls() {
+    let mut game = game(Level::sandbox());
+    game.camera.at = [0, 0];
+    game.point(Some([SIZE[0] as i32 - 1, SIZE[1] as i32 - STRIP - 1]));
+    run(&mut game, 60);
+    assert_eq!(game.camera.at, [328, 352]);
 }
 
 /// "Overlapping walkers": the marker stands over the walker that receives the skill.
@@ -658,6 +920,112 @@ fn replays() {
     assert!(message.text.starts_with("Not saved: "), "{}", message.text);
     assert!(message.sign == Sign::Refused && strip::tests::fits(&message.text));
     run(&mut game, 1);
+    fs::remove_dir_all(replays).unwrap();
+}
+
+/// "Opening keeps the session" and "The session cannot be saved".
+#[test]
+fn opening_a_replay_saves_the_session_first() {
+    let mut game = game(Level::sandbox());
+    let replays = folder("keep");
+    game.replays.clone_from(&replays);
+    let files = || fs::read_dir(&replays).unwrap().count();
+    let spawn = |game: &mut Game| {
+        game.command(Command::Press(Button::Spawn));
+        run(game, 30);
+    };
+    spawn(&mut game);
+    game.command(Command::Press(Button::Save));
+    let first = game.recording.clone();
+    // Nothing new since: the file is not written twice.
+    run(&mut game, 30);
+    game.command(Command::Press(Button::Open));
+    assert_eq!((files(), game.message()), (1, None));
+    assert_eq!(game.playback.as_ref(), Some(&first));
+    // Also not when one replay follows another.
+    game.command(Command::Press(Button::Open));
+    assert_eq!(files(), 1);
+
+    game.command(Command::Leave);
+    spawn(&mut game);
+    let second = game.recording.clone();
+    game.command(Command::Press(Button::Open));
+    assert_eq!(
+        game.message(),
+        Some("Your session was saved: session-0002.replay")
+    );
+    let kept = replay_file::load(&replays.join("session-0002.replay"));
+    assert_eq!(kept.unwrap(), second);
+    assert_eq!(game.playback.as_ref(), Some(&first), "not the new file");
+
+    // An unsuitable file changes nothing, so nothing is saved.
+    game.command(Command::Leave);
+    spawn(&mut game);
+    game.open(&replays.join("missing"));
+    assert_eq!(files(), 2);
+
+    // The folder's place is taken by a file, so the session cannot be saved.
+    let hash = game.sim.hash();
+    game.replays = replays.join("session-0001.replay");
+    game.open(&replays.join("session-0002.replay"));
+    let message = game.message.as_ref().unwrap();
+    assert!(message.text.starts_with("Not opened, session not saved: "));
+    assert!(message.sign == Sign::Refused && strip::tests::fits(&message.text));
+    assert!(game.playback.is_none());
+    assert_eq!(game.sim.hash(), hash);
+    fs::remove_dir_all(replays).unwrap();
+}
+
+/// "Different build": it is refused with its reason, and the session goes on. F9 plays the
+/// newest file, whatever its name. A replay starts with its own seed.
+#[test]
+fn which_replays_are_played() {
+    let mut game = game(Level::sandbox());
+    let replays = folder("which");
+    fs::create_dir(&replays).unwrap();
+    game.replays.clone_from(&replays);
+    let write = |name: &str, seed: u64, build: Option<&str>, age: u64| {
+        let mut recording = Recording::new(&Level::sandbox(), seed);
+        if let Some(build) = build {
+            recording.build = build.into();
+        }
+        recording.note(&[Action::Spawn]);
+        recording.note(&[]);
+        let path = replays.join(name);
+        replay_file::save(&recording, &path).unwrap();
+        let time = SystemTime::now() - std::time::Duration::from_secs(age);
+        let file = fs::File::options().write(true).open(&path).unwrap();
+        file.set_modified(time).unwrap();
+        path
+    };
+    write("session-0001.replay", 7, None, 10);
+    write("session-0002.replay", 1, None, 200);
+    write("session-0003.replay", 2, None, 100);
+    game.command(Command::Press(Button::Open));
+    assert_eq!(game.playback.as_ref().map(|p| p.seed), Some(7));
+    assert_eq!(game.recording.seed, 7);
+    run(&mut game, 1);
+    let mut same = Simulation::new(&Level::sandbox(), 7, THREADS);
+    same.step(&[Action::Spawn]);
+    assert_eq!(game.sim.hash(), same.hash());
+
+    game.command(Command::Press(Button::Reset));
+    run(&mut game, 5);
+    let hash = game.sim.hash();
+    let other = write("other.replay", 0, Some("another build"), 0);
+    for by_key in [false, true] {
+        if by_key {
+            game.command(Command::Press(Button::Open));
+        } else {
+            game.open(&other);
+        }
+        assert_eq!(
+            game.message(),
+            Some("This replay belongs to another build of the game.")
+        );
+        assert!(game.playback.is_none());
+        assert_eq!(game.sim.hash(), hash);
+    }
     fs::remove_dir_all(replays).unwrap();
 }
 

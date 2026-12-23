@@ -4,9 +4,10 @@
 
 use crate::library::SCALE;
 use crate::screen::MAX_ZOOM;
+use crate::strip::{LEAST_WIDTH, Layout};
 use sim::Vector;
 
-/// Height of the tool strip below the view.
+/// Height of each row of the tool strip below the view.
 pub const STRIP: i32 = 48;
 /// A pointer that rests this close to an edge of the view scrolls.
 const EDGE: i32 = 8;
@@ -46,11 +47,16 @@ impl Camera {
     /// level, so it never shows anything outside.
     pub fn fit(&mut self, window: [u32; 2]) -> ([usize; 2], u32) {
         let [w, h] = window.map(|v| v.max(1));
-        let [level_w, level_h] = self.level.map(|v| v as u32);
-        let least = w.div_ceil(level_w).max(h.div_ceil(level_h + STRIP as u32));
-        let zoom = (h / HEIGHT).max(least).clamp(1, MAX_ZOOM);
-        let size = [w, h].map(|v| v.div_ceil(zoom) as i32);
-        self.size = [size[0], (size[1] - STRIP).max(1)];
+        let picture = |zoom: u32| [w, h].map(|v| v.div_ceil(zoom) as i32);
+        let view = |zoom: u32| {
+            let [w, h] = picture(zoom);
+            [w, (h - Layout::new(w).height()).max(1)]
+        };
+        let inside = |zoom: &u32| (0..2).all(|i| view(*zoom)[i] <= self.level[i]);
+        let least = (h / HEIGHT).min(w / LEAST_WIDTH).clamp(1, MAX_ZOOM);
+        let zoom = (least..=MAX_ZOOM).find(inside).unwrap_or(MAX_ZOOM);
+        let size = picture(zoom);
+        self.size = view(zoom);
         self.go(self.at);
         (size.map(|v| v as usize), zoom)
     }
@@ -120,6 +126,33 @@ mod tests {
     use super::*;
 
     const LEVEL: [i32; 2] = [1024, 512];
+
+    /// Every window that the game allows is wide enough for the whole strip, and leaves a view.
+    /// The first sizes are those in which the third review missed messages or buttons.
+    #[test]
+    fn strip_is_complete_in_every_window() {
+        let found = [
+            [1920, 1080],
+            [1920, 1440],
+            [1720, 1440],
+            [1280, 1440],
+            [960, 1080],
+            [1920, 2160],
+            [2160, 1440],
+        ];
+        let sizes = (1280..6000).step_by(97);
+        let sizes = sizes.flat_map(|w| (400..=4320).step_by(40).map(move |h| [w, h]));
+        for window in found.into_iter().chain(sizes) {
+            let mut camera = Camera::new(LEVEL);
+            let ([w, h], _) = camera.fit(window);
+            assert!(w >= LEAST_WIDTH as usize, "{window:?}");
+            let strip = Layout::new(w as i32).height();
+            assert_eq!(camera.size[1] + strip, h as i32, "{window:?}");
+            // A window wider than the level needs a zoom of 2, and leaves less of a low one.
+            let least = if window[0] <= 2048 { 300 } else { 60 };
+            assert!(camera.size[1] >= least, "{window:?}: {:?}", camera.size);
+        }
+    }
 
     fn camera() -> Camera {
         let mut camera = Camera::new(LEVEL);

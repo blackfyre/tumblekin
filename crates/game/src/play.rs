@@ -8,7 +8,7 @@ use crate::library::{Library, SCALE};
 use crate::painter::{Ghost, PIECES, Painter, Pen, Pieces, View, length};
 use crate::replay_file;
 use crate::scenery::Scenery;
-use crate::strip::{self, Button, Look, Sign, Strip};
+use crate::strip::{self, Button, Look, Page, Sign, Strip};
 use draw::Image;
 use palette::Colour;
 use sim::replay::Recording;
@@ -73,8 +73,10 @@ pub struct Held {
     pub scroll: [i32; 2],
     pub aim: [i32; 2],
     pub fast: bool,
-    /// The button that uses a tool.
+    /// The key that uses a tool.
     pub using: bool,
+    /// The main button of the mouse.
+    pub dragging: bool,
 }
 
 struct Message {
@@ -100,7 +102,11 @@ pub struct Game {
     run: u32,
     paused: bool,
     waiting: Vec<Action>,
+    /// Whether the player's own actions are part of this session and in no file yet.
+    unsaved: bool,
     held: bool,
+    /// Whether the main button of the mouse went down in the level, and is still down.
+    drag: bool,
     ghosts: Vec<Ghost>,
     pieces: Vec<Pieces>,
 
@@ -138,7 +144,9 @@ impl Game {
             run: 0,
             paused: false,
             waiting: vec![],
+            unsaved: false,
             held: false,
+            drag: false,
             ghosts: vec![],
             pieces: vec![],
             camera,
@@ -195,17 +203,33 @@ impl Game {
         }
     }
 
-    /// The main button of the mouse. `height` is that of the picture.
-    pub fn click(&mut self, height: i32) {
+    /// The main button of the mouse went down. `size` is that of the picture.
+    pub fn click(&mut self, size: [i32; 2]) {
+        self.drag = false;
         let Some(place) = self.pointer else { return };
-        match Button::at(place, height) {
+        if self.help {
+            self.help = self.help_page(size).holds(place);
+            return;
+        }
+        match Button::at(place, size) {
             Some(button) => self.command(Command::Press(button)),
-            None if self.camera.level_pixel(place).is_some() => self.command(Command::Use),
+            None if self.camera.level_pixel(place).is_some() => {
+                self.drag = true;
+                self.command(Command::Use);
+            }
             None => {}
         }
     }
 
     pub fn command(&mut self, command: Command) {
+        // Whoever goes on playing has read the help.
+        let beside = [
+            Command::Help,
+            Command::Leave,
+            Command::Colourway,
+            Command::Cycling,
+        ];
+        self.help &= beside.contains(&command);
         match command {
             Command::Press(button) => self.press(button),
             Command::Use => self.use_tool(),
@@ -253,7 +277,7 @@ impl Game {
             Button::Step => self.refuse("Pause first, then go tick by tick.", None),
             Button::Reset => {
                 let level = self.level.clone();
-                self.start(level);
+                self.start(level, 0);
                 self.playback = None;
                 self.say(Sign::None, "The level starts again.");
             }
@@ -390,7 +414,8 @@ impl Game {
 
     /// Advances everything by the length of a frame.
     pub fn update(&mut self, seconds: f64, held: Held) {
-        self.held = held.using;
+        self.drag &= held.dragging;
+        self.held = held.using || self.drag;
         if self.cycling {
             self.clock += (seconds * 1e9) as u64;
         }
@@ -399,6 +424,9 @@ impl Game {
             if message.left <= 0.0 {
                 self.message = None;
             }
+        }
+        if self.help {
+            return;
         }
         if !self.paused {
             for _ in 0..self.pacer.ticks(seconds) {
@@ -454,6 +482,7 @@ impl Game {
             .iter()
             .map(|w| (w.id, self.sim.walker_pose(w).translation, w.feet))
             .collect();
+        self.unsaved |= self.playback.is_none() && !actions.is_empty();
         let report = self.sim.step(&actions);
         self.recording.note(&actions);
         self.scenery.update(self.sim.terrain());
@@ -516,8 +545,8 @@ impl Game {
         }
     }
 
-    fn start(&mut self, level: Level) {
-        self.sim = Simulation::new(&level, 0, THREADS);
+    fn start(&mut self, level: Level, seed: u64) {
+        self.sim = Simulation::new(&level, seed, THREADS);
         self.scenery = Scenery::new(
             &self.library,
             self.library.scenery(level.name),
@@ -529,7 +558,8 @@ impl Game {
             self.camera = Camera::new([level.width, level.height].map(|v| v as i32));
             self.camera.size = size;
         }
-        self.recording = Recording::new(&level, 0);
+        self.recording = Recording::new(&level, seed);
+        self.unsaved = false;
         self.level = level;
         self.run += 1;
         self.waiting.clear();
@@ -541,15 +571,19 @@ impl Game {
 
     // ── Replays ─────────────────────────────────────────────────────────
 
+    /// Writes the session into a new file, and returns its name.
+    fn store(&mut self) -> std::io::Result<String> {
+        fs::create_dir_all(&self.replays)?;
+        let names = (1..=MAX_FILES).map(|i| format!("session-{i:04}.replay"));
+        let mut free = names.filter(|name| !self.replays.join(name).exists());
+        let name = free.next().ok_or(std::io::ErrorKind::StorageFull)?;
+        replay_file::save(&self.recording, &self.replays.join(&name))?;
+        self.unsaved = false;
+        Ok(name)
+    }
+
     fn save(&mut self) {
-        let saved = fs::create_dir_all(&self.replays).and_then(|()| {
-            let names = (1..=MAX_FILES).map(|i| format!("session-{i:04}.replay"));
-            let mut free = names.filter(|name| !self.replays.join(name).exists());
-            let name = free.next().ok_or(std::io::ErrorKind::StorageFull)?;
-            replay_file::save(&self.recording, &self.replays.join(&name))?;
-            Ok(name)
-        });
-        match saved {
+        match self.store() {
             Ok(name) => self.say(Sign::None, &format!("Saved: {name}")),
             Err(error) => self.refuse(&format!("Not saved: {}", reason(&error)), None),
         }
@@ -572,19 +606,29 @@ impl Game {
         }
     }
 
-    /// Plays a recording from its start.
+    /// Plays a recording from its start. Saves the running session first, unless nothing in it is
+    /// new. When that fails, the session goes on.
     pub fn open(&mut self, path: &Path) {
         let opened = replay_file::load(path)
             .map_err(|e| reason(&e))
             .and_then(|r| Ok((r.suitable_level().map_err(|e| e.to_string())?, r)));
-        match opened {
-            Ok((level, recording)) => {
-                self.start(level);
-                self.playback = Some(recording);
-                self.set_paused(false);
-                self.message = None;
+        let (level, recording) = match opened {
+            Ok(opened) => opened,
+            Err(reason) => return self.refuse(&reason, None),
+        };
+        let kept = match self.unsaved.then(|| self.store()).transpose() {
+            Ok(kept) => kept,
+            Err(error) => {
+                let text = format!("Not opened, session not saved: {}", reason(&error));
+                return self.refuse(&text, None);
             }
-            Err(reason) => self.refuse(&reason, None),
+        };
+        self.start(level, recording.seed);
+        self.playback = Some(recording);
+        self.set_paused(false);
+        self.message = None;
+        if let Some(name) = kept {
+            self.say(Sign::None, &format!("Your session was saved: {name}"));
         }
     }
 
@@ -672,7 +716,7 @@ impl Game {
 
     /// Draws everything into a picture of palette numbers.
     pub fn paint(&mut self, to: &mut Image) {
-        let height = to.h as i32;
+        let size = [to.w as i32, to.h as i32];
         self.painter.paint(
             to,
             &self.library,
@@ -687,9 +731,9 @@ impl Game {
             },
         );
         self.paint_signs(to);
-        self.paint_strip(to, height);
+        self.paint_strip(to, size);
         if self.help {
-            strip::page(to, &self.library, &self.help_lines());
+            self.help_page(size).draw(to, &self.library);
         }
         self.paint_cursor(to);
     }
@@ -720,9 +764,9 @@ impl Game {
         }
     }
 
-    fn paint_strip(&self, to: &mut Image, height: i32) {
+    fn paint_strip(&self, to: &mut Image, size: [i32; 2]) {
         let sim = &self.sim;
-        let hovered = self.pointer.and_then(|p| Button::at(p, height));
+        let hovered = self.pointer.and_then(|p| Button::at(p, size));
         let look = |button: Button| {
             let limit = match button {
                 Button::Spawn => sim.walkers().len() >= MAX_WALKERS,
@@ -765,6 +809,9 @@ impl Game {
 
     /// What the strip says when nothing else happens.
     fn hint(&self) -> String {
+        if self.help {
+            return "The game waits while this page is open.".into();
+        }
         let paused = if self.paused { "Paused. " } else { "" };
         if let Some(playback) = &self.playback {
             let left = playback.ticks().saturating_sub(self.sim.tick()) / sim::TICKS_PER_SECOND;
@@ -800,6 +847,10 @@ impl Game {
         };
         let sprite = &self.library.sprite(sprite).frames[0];
         to.draw(&sprite.art, x - sprite.pivot[0], y - sprite.pivot[1]);
+    }
+
+    fn help_page(&self, size: [i32; 2]) -> Page {
+        Page::new(&self.library, &self.help_lines(), size)
     }
 
     fn help_lines(&self) -> Vec<String> {

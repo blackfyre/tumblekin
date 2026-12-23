@@ -83,6 +83,20 @@ Every command SHALL have a keyboard control. Skill selection, refusals and count
 - **WHEN** the player uses only the keyboard
 - **THEN** they can choose a walker, assign each skill and use each tool
 
+### Requirement: Help page
+The game SHALL have a page that names every key. While it is open, no tick SHALL be simulated. A click on the page SHALL do nothing. A click beside it SHALL close it and do nothing else. A pause of the player's own SHALL stay after the page is closed.
+
+#### Scenario: Help is open
+- **WHEN** the player selects the tool that removes ground, opens the help, waits, and clicks on the page and then beside it
+- **THEN** the page is closed, and the state hash is the same as before
+
+### Requirement: A press belongs to where it began
+A press of the mouse that begins on the tool strip SHALL NOT act in the level, wherever the pointer moves before the button is released.
+
+#### Scenario: Drag from the strip
+- **WHEN** the player presses the control that removes ground, keeps the button down and moves into the level
+- **THEN** no ground is removed until the button goes down in the level
+
 ### Requirement: Original content
 All names, art, sound and level layouts in the game SHALL be original work or carry a recorded licence that permits their use.
 

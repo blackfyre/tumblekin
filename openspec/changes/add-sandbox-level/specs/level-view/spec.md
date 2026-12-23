@@ -18,11 +18,15 @@ The camera SHALL scroll in both directions, by keyboard and by resting the point
 - **THEN** the camera can reach all four corners of the level
 
 ### Requirement: Controls stay in view
-The tool strip, the counts and messages SHALL keep their place on the screen while the camera moves.
+The tool strip, the counts and messages SHALL keep their place on the screen while the camera moves. Every control, count and message SHALL be shown completely at every window size of at least 1,280 × 400 screen pixels. Where one row is too narrow, the message SHALL get a row of its own, and the controls SHALL take as many more as they need.
 
 #### Scenario: Scroll across the level
 - **WHEN** the camera moves from one corner of the level to the opposite corner
 - **THEN** no part of the tool strip moves
+
+#### Scenario: Smaller screen
+- **WHEN** a tool is refused at 3440 × 1440, 1920 × 1080, or in a window of 1720 × 1440 or 1280 × 400
+- **THEN** the whole reason, all three counts and all controls can be read in the picture
 
 ### Requirement: Camera does not affect the simulation
 The simulation SHALL NOT read the camera. An action SHALL store a position in the level, not on the screen.

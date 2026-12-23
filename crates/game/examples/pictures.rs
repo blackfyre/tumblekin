@@ -6,11 +6,10 @@
 use draw::Image;
 use game::library::Library;
 use game::play::{Command, Game, Held};
-use game::strip::Button;
+use game::strip::{Button, Layout};
 use sim::{Level, Material, State, Vector};
 use std::path::{Path, PathBuf};
 
-const SIZE: [usize; 2] = [1720, 720];
 const TICK: f64 = 1.0 / 60.0;
 
 fn main() {
@@ -19,11 +18,19 @@ fn main() {
             .nth(1)
             .expect("the folder for the pictures"),
     );
-    let library = Library::find().unwrap_or_else(|e| panic!("{e}"));
-    let mut game = Game::new(library, Level::sandbox(), folder.join("replays"));
-    game.camera.fit([3440, 1440]);
-    game.set_cycling(false);
-    let shoot = |game: &mut Game, name: &str| shoot(game, &folder, name);
+    play(&folder, [3440, 1440], "");
+    play(&folder, [1920, 1080], "-at-1080");
+    broken_crate(&folder);
+    for (name, level) in [("12-landing", landing()), ("13-water", water())] {
+        loss(&folder, name, level);
+    }
+}
+
+/// Everything that a session shows, on a screen of this size.
+fn play(folder: &Path, screen: [u32; 2], suffix: &str) {
+    let mut game = start(folder, Level::sandbox());
+    game.camera.fit(screen);
+    let shoot = |game: &mut Game, name: &str| shoot(game, folder, &format!("{name}{suffix}"));
 
     game.point(Some([900, 300]));
     game.command(Command::Press(Button::Remove));
@@ -84,14 +91,17 @@ fn main() {
     game.point(Some([800, 200]));
     shoot(&mut game, "08-limit");
     game.command(Command::Pause);
-    game.point(Some([438, 700]));
+    let size = size(&game).map(|v| v as i32);
+    game.point(Some(Button::Spawn.place(size)));
     shoot(&mut game, "09-paused");
     game.command(Command::Help);
     shoot(&mut game, "10-help");
-    broken_crate(&folder);
-    for (name, level) in [("12-landing", landing()), ("13-water", water())] {
-        loss(&folder, name, level);
-    }
+}
+
+/// Width and height of the whole picture.
+fn size(game: &Game) -> [usize; 2] {
+    let [w, h] = game.camera.size;
+    [w, h + Layout::new(w).height()].map(|v| v as usize)
 }
 
 fn start(folder: &Path, level: Level) -> Game {
@@ -182,7 +192,8 @@ fn place(game: &mut Game, pixel: [i32; 2]) {
 }
 
 fn shoot(game: &mut Game, folder: &Path, name: &str) {
-    let mut picture = Image::new(SIZE[0], SIZE[1]);
+    let [w, h] = size(game);
+    let mut picture = Image::new(w, h);
     for (colourway, light) in ["dusk", "moonlight"].into_iter().enumerate() {
         game.set_colourway(colourway);
         game.paint(&mut picture);
