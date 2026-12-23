@@ -4,7 +4,7 @@
 
 On 22 December 2026 the boss chose the story "Back by Morning" and approved that the game shows level names, short texts, three opening pictures and four ending pictures. On the same day the boss approved this plan, with two more pictures for a player who lost nobody. No other specification says when they appear, how the player closes them, or what keeps them from getting in the way of play.
 
-**Depends on** `add-sandbox-level`, which must be complete first, and through it on `add-asset-library`. It does not change or enlarge either of them.
+**Depends on** `add-sandbox-level`, which must be complete first. It also builds on the finished asset library. It does not change or enlarge either of them.
 
 **Without story levels, players will not see this yet.** The sandbox has no story, by design, and no change adds story levels so far. This change can be built and judged before that, with two small test levels and a start option. Planning story levels needs the boss's request.
 
@@ -30,7 +30,7 @@ Out of scope: story levels and their rules for winning, saving the player's resu
 
 ### Modified Capabilities
 
-None. The capabilities of `add-sandbox-level` and `add-asset-library` keep their requirements.
+None. The capabilities of `add-sandbox-level` and of the asset library keep their requirements.
 
 ## Impact
 

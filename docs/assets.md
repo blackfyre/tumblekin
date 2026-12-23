@@ -62,6 +62,7 @@ Licence "project-decision-pending" means that the project's licence decision app
 | `scenery.branch` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.canopy` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.cottage` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
+| `scenery.cottage-shadow` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.fence` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.fern` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |
 | `scenery.flowers` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | project-decision-pending | 2026-12-22 |

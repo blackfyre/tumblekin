@@ -24,11 +24,11 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Core, for each theme | 24 |
 | Scenery of Lantern Falls, without its story props | 15 |
 | **First playable: shared, one walker set, core and scenery** | **79** |
-| Story props of Lantern Falls, which the sandbox does not use | 4 |
+| Story props of Lantern Falls, which the sandbox does not use | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls | 24 | 19 | 43 |
+| Lantern Falls | 24 | 20 | 44 |
 | Copper Coast | 24 | 3 | 27 |
 | Toymaker's Bench | 24 | 7 | 31 |
 | Glow Deep | 24 | 6 | 30 |
@@ -40,7 +40,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 13 | not yet |
 | Glow newts (`newts`) | 13 | not yet |
 
-With the 27 shared assets, all four themes and all four walker sets together need 210. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 27 shared assets, all four themes and all four walker sets together need 211. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -119,14 +119,12 @@ Scenery is placed by the theme's own dressing file for a level. A level without 
 
 | Theme | Scenery | In the background |
 |---|---|---|
-| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, clouds, stars, mountains, lake, forest, falls, cliff village |
+| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.cottage-shadow`, `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, clouds, stars, mountains, lake, forest, falls, cliff village |
 | Copper Coast | Palm, signpost, fence | Mountains, striped hills, sun, sea, paddle steamer |
 | Toymaker's Bench | Toy shelf, clock, tools, fairy lights, lamp, stove, reels | Panelling, window with snow, curtains |
 | Glow Deep | Fungus, crystal, skeleton, stalactite, glow-worm threads, fossil | Pillars and caves, lava falls |
 
-A fifth story prop, the cottage with the toymaker's shadow, is not in the library. In the round window it could not be recognised at real size on 22 December 2026, so the boss decides how it goes on.
-
-`scenery.lantern-post-ribbon` repeats `scenery.lantern-post`. Whoever repaints one repaints the other, and `check` compares them.
+`scenery.cottage-shadow` repeats `scenery.cottage` outside the glass of the round window, and `scenery.lantern-post-ribbon` repeats `scenery.lantern-post` outside the ribbon. Whoever repaints one repaints the other, and `check` compares them.
 
 The balloon and castle, the music box and doll's house, and the bell-flower and crystal portal are the hatches and exits of the last three themes. The taps and the horn are their spouts.
 

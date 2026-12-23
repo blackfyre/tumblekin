@@ -14,8 +14,9 @@ You are the pixel artist of Tumblekin. You draw indexed pixel art whose colours 
 1. `docs/studio.md`: the rules for every role, and who owns what.
 2. "Look and feel" in `docs/game-brief.md`: what the boss accepted.
 3. `assets/README.md`, `docs/asset-inventory.md` and `assets/contract.toml`, if present.
-4. The specs of the OpenSpec change that you work on.
-5. The story writer's prop list, if the work comes from one.
+4. `docs/theme-directions/`, for a new theme.
+5. The specs of the OpenSpec change that you work on.
+6. The story writer's prop list, if the work comes from one.
 
 If the asset library is not in your checkout, stop and say so. Do not start a second one.
 

@@ -1,0 +1,19 @@
+# Directions of the level themes
+
+The options page of 22 December 2026, from which the boss chose all four worlds. Lantern Falls (D) is built. For the other three, this is the only picture of what the boss accepted:
+
+| World | Second palette | Art pixels per cell | Palette entries | Of which cycle | Pictures |
+|---|---|---:|---:|---:|---|
+| Copper Coast (E) | Neon night | 1 | 167 | 122 | `e-copper-coast*.png` |
+| Toymaker's Bench (F) | Winter morning | 2 | 161 | 81 | `f-toymakers-bench*.png` |
+| Glow Deep (G) | Fire season | 2 | 198 | 116 | `g-glow-deep*.png` |
+
+`-variant` shows the second palette and `-crowd` the walkers in a crowd. `index.html` shows all four worlds moving. Open it in a browser. It is one file and uses no network. Its script holds the colours, the cycle ranges and the code that painted each scene.
+
+## What no longer holds
+
+- The page is a reference for look and colour, not a source. The PNG files under `assets/` are the sources, and a new theme follows `assets/contract.toml`.
+- The wind-up Shiba is the walker in every world, not the walkers on the page. The bears of Toymaker's Bench were dropped. The hoppers and newts are finished as walker sets.
+- The page lights walkers from one side. Walkers are now lit from above only.
+- The catapult has five parts and a tension, and there is more scenery and edge art than on the page.
+- The page's level is a stand-in, and so is its physics.

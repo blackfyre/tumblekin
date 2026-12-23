@@ -30,6 +30,7 @@ The toolchain is named in the command because `rust-toolchain.toml` and `.cargo/
 | `src/pack.rs` | Atlas pages, palettes and metadata |
 | `src/draw.rs` | How ground and liquid become palette numbers. The reference for the game's shader |
 | `src/preview.rs`, `src/page.html` | Pictures and the cycling page |
+| `pixels.mjs` | Helper for edits by command: shows, compares and rewrites the numbers of a PNG. The tool does not use it |
 
 ## Dependencies
 

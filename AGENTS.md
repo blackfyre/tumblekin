@@ -20,8 +20,8 @@ The asset library and its tool exist in `assets/` and `tools/assets/`, a Cargo w
 
 - `prove-physics-feasibility`: archived on 23 December 2026. Its specifications in `openspec/specs/` state the accepted limits.
 - `add-sandbox-level`: the boss approved the start on 23 December 2026. Its tasks show what is built.
-- `add-asset-library`: it is implemented for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026.
-- `add-lantern-falls-props`: the boss approved the four props on 22 December 2026. Its tasks show what is drawn.
+- `add-asset-library`: archived on 23 December 2026. It is built for Lantern Falls. The boss approved its art, the lantern-tower catapult and the wind-up Shibas on 22 December 2026. Its scenarios about pausing, the cycle clock, change of walker state, reduced motion at start and state hashes need a running game, so `add-sandbox-level` verifies them.
+- `add-lantern-falls-props`: archived on 23 December 2026. The boss accepted the four props on that day. Its rules for where props stand apply to story levels, which no change adds yet.
 - `add-story-presentation`: the boss approved it on 22 December 2026. It has not started. It needs `add-sandbox-level` first.
 
 Build order:
@@ -29,7 +29,7 @@ Build order:
 1. `prove-physics-feasibility`: done.
 2. `add-sandbox-level`: the first playable. Its levels and tools follow the limits in `openspec/specs/liquid-dynamics/`.
 
-`add-asset-library` is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It builds a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. Options pages live in `tmp/design-options/`, which Git ignores.
+The asset library is separate from this order. The boss asked for an asset library on 22 December 2026, and settled the art form as pixel art with colour cycling. It has a theme contract and the first theme, Lantern Falls, which the first playable uses. The other three themes each need their own later change. `docs/theme-directions/` shows how the boss chose them to look.
 
 Do not plan beyond these five changes without the boss's request.
 

@@ -1,10 +1,10 @@
-# Spec Delta
+# lantern-falls-props Specification
 
 ## Purpose
 
 Defines how the four story props of Lantern Falls look and where they may stand, so that they tell the player who passed by and are never mistaken for an obstacle, a tool or a danger.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Props stay in the background
 The mug, the cottage with the shadow, both ribbons and the work bag SHALL be scenery of Lantern Falls and SHALL be drawn behind walkers. Each SHALL be recognisable without movement and without colour cycling. None of them SHALL be placed in the sandbox level.
@@ -29,7 +29,7 @@ The mug SHALL be 4 to 6 cells wide and high, in a dull colour that is neither go
 - **THEN** no part of the steam is a dot that stands apart from its curl
 
 ### Requirement: Shadow in the round window
-The toymaker's head and shoulders SHALL stand in the round window in the cottage's roof, at least 8 cells high, with no window bar across the figure. The coat, the bag, the spectacles on the forehead and the mug SHALL each be at least 2 art pixels thick. The window SHALL NOT use an entry that cycles. The rest of the picture SHALL equal `scenery.cottage`.
+The toymaker's head and shoulders SHALL stand in the round window in the cottage's roof, at least 8 cells high, with no window bar across the figure. Both cottages SHALL have the same round window, 15 cells wide inside its frame. The coat, the bag, the spectacles on the forehead and the mug SHALL each be at least 2 art pixels thick. The window SHALL NOT use an entry that cycles. The rest of the picture SHALL equal `scenery.cottage`.
 
 #### Scenario: Recognised at real size
 - **WHEN** the boss looks at the cottage at real size
@@ -38,6 +38,17 @@ The toymaker's head and shoulders SHALL stand in the round window in the cottage
 #### Scenario: Cottage repainted
 - **WHEN** a pixel outside the round window differs between the two cottages
 - **THEN** the check fails and names both assets
+
+### Requirement: Dim window without the toymaker
+In `scenery.cottage` the glass of the round window SHALL be dim, with one small light inside. In each colourway its mean relative luminance SHALL be at most half that of the light in `portal.exit`. The window SHALL NOT use an entry that cycles.
+
+#### Scenario: Not taken for the exit
+- **WHEN** the cottage without the toymaker and the exit are seen side by side at real size
+- **THEN** the window is clearly darker than the exit and keeps still, and the cottage still looks like a lit home
+
+#### Scenario: Window that cycles
+- **WHEN** the round window of `scenery.cottage` uses an entry that lies in a range
+- **THEN** the check fails and names the asset
 
 ### Requirement: Teal ribbon
 A ribbon SHALL be a bow 3 to 5 cells wide and 2 to 4 cells high, in a static teal of the theme that is not a palette number of the walkers. On a lantern post its lowest pixel SHALL be at least 14 cells above the ground, and the rest of the picture SHALL equal `scenery.lantern-post`.

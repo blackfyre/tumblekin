@@ -5,7 +5,7 @@
 See proposal.md for the motivation. `docs/story/` holds the content, and `docs/story/pictures.md` describes each picture.
 
 - `add-sandbox-level` gives one level without a win, a paused state, a message plate in the tool strip and replays. It has no menu, no list of levels and no saved results.
-- `add-asset-library` gives indexed art, a dressing file for each level in a theme, records, checks and previews. Its dressing file holds only places for scenery, and its reader refuses unknown fields.
+- The asset library, in `assets/` and `tools/assets/`, gives indexed art, a dressing file for each level in a theme, records, checks and previews. Its dressing file holds only places for scenery, and its reader refuses unknown fields.
 - The game designer checked the story material on 22 December 2026. The rules for cards, repeats and the ending come from that check.
 
 The framework was consulted. ADR 0031 (Accepted) places tests at the smallest useful boundary. ADR 0056 (Proposed) asks for WCAG 2.2 AA in desktop applications. This change follows its points on keyboard use, contrast and reduced motion. It deviates in one: the game draws its own text and offers nothing to a screen reader, as in `add-sandbox-level`. The topic on internationalisation covers locale preferences, which a game in one language does not need yet.

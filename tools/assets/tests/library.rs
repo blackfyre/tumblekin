@@ -717,7 +717,7 @@ fn ribbons() {
     let c = Copy::new();
     let mut lib = c.good();
     source(&mut lib, post).frames[0].fill(5, 31, 9, 8, 209);
-    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 6, 209);
+    source(&mut lib, "scenery.ribbon").frames[0].fill(0, 0, 10, 8, 209);
     let problems = check::art(&lib).problems;
     assert!(problems.is_empty(), "{problems:?}");
     // One pixel beside the bow, in either picture.
@@ -739,6 +739,32 @@ fn ribbons() {
         |l| source(l, "scenery.lantern-post").asset.id = "scenery.gone".into(),
         &[post, "scenery.lantern-post, which is missing"],
     );
+}
+
+#[test]
+fn the_shadow_in_the_window() {
+    let id = "scenery.cottage-shadow";
+    // The middle of the window may show anything that keeps still.
+    let c = Copy::new();
+    let mut lib = c.good();
+    source(&mut lib, id).frames[0].fill(66, 48, 20, 20, 110);
+    let problems = check::art(&lib).problems;
+    assert!(problems.is_empty(), "{problems:?}");
+    // The frame of the window and the roof belong to both cottages.
+    for (x, y) in [(75, 40), (58, 57), (20, 60)] {
+        for piece in [id, "scenery.cottage"] {
+            ugly(
+                |l| source(l, piece).frames[0].fill(x, y, 1, 1, 100),
+                &[id, "scenery.cottage in 1 pixels outside the window"],
+            );
+        }
+    }
+    for piece in [id, "scenery.cottage"] {
+        ugly(
+            |l| source(l, piece).frames[0].fill(75, 57, 1, 1, 190),
+            &[&format!("the window of {piece} uses"), "the range lamp"],
+        );
+    }
 }
 
 #[test]

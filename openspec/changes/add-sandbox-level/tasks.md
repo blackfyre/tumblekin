@@ -1,6 +1,6 @@
 # Tasks
 
-The boss accepted the physics spike with limits on 23 December 2026: see `docs/physics-spike/decision.md`. Group 4 needs the output of `add-asset-library`.
+The boss accepted the physics spike with limits on 23 December 2026: see `docs/physics-spike/decision.md`. Group 4 needs the packed files of the asset library, which `tools/assets/README.md` says how to build.
 
 ## 1. Workspace
 
@@ -22,12 +22,12 @@ The boss accepted the physics spike with limits on 23 December 2026: see `docs/p
 ## 4. Sandbox level
 
 - [ ] 4.1 Build the level, population limits and reset in `crates/sim`; verify with tests for contents, limits and the reset hash
-- [ ] 4.2 Draw one walker, one piece of terrain with a dug edge, and the liquid from palette numbers in Bevy, with both palettes and cycling; verify by comparing screenshots with the proof pictures of `add-asset-library` on the boss's machine
+- [ ] 4.2 Draw one walker, one piece of terrain with a dug edge, and the liquid from palette numbers in Bevy, with both palettes and cycling; verify by comparing screenshots with the previews of the asset tool on the boss's machine
 - [ ] 4.3 Implement the camera; verify with tests for every `level-view` scenario that does not need a display, and by scrolling to all four corners with keys and with the pointer
 - [ ] 4.4 Implement display, pointer and keyboard input, tools and time controls in `crates/game`; verify by using each command once with the mouse and once with the keyboard
 - [ ] 4.5 Show walker highlighting, refusals, limits and counts without relying on colour alone; verify with a greyscale screenshot of each state
 - [ ] 4.6 Load the packed Lantern Falls library and the walker set that the game uses, show the catapult's angle and tension, name the build command when it is missing, and take the collision outlines from `assets/collision/`; verify with a test for the missing library, with pictures of the four catapult poses, and with the library's own `check`
-- [ ] 4.7 Remove a piece of scenery from the picture when the ground that carries it is dug away; verify with tests for both scenarios of "Scenery goes with its ground", and for a hanging lantern and a boat afloat, which stay
+- [ ] 4.7 Remove a piece of scenery from the picture when the ground that carries it is dug away; verify with tests for both scenarios of "Scenery goes with its ground", for a hanging lantern, which stays, and for a boat afloat, which stays, in a small test scene of its own, because the boat of the sandbox lies on land
 - [ ] 4.8 Keep the picture of a lost walker for its 75 ticks, fade it out and take it away; verify with a test for "Picture of a loss ends" for each of the two losses, and by looking at both fades on the boss's machine
 - [ ] 4.9 Show the word "Stopped" on the plate of the lost count; verify with tests for both scenarios of "Word for the lost count", and with a screenshot of the strip at real size in both colourways
 

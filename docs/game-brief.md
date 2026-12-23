@@ -1,6 +1,6 @@
 # Game brief
 
-Status: 22 December 2026. The boss's answers of the same day are recorded below. Choices marked **Proposal** are still open.
+Status: 23 December 2026. The boss's answers up to that day are recorded below. Choices marked **Proposal** are still open.
 
 ## The request
 
@@ -51,6 +51,14 @@ Asked about the plan for names, texts and pictures, the boat on the bank without
 
 > yes to all five
 
+About the toymaker's shadow, which could not be recognised in the small cottage window, on 23 December 2026, the boss said:
+
+> The shadow is nice touch
+
+Asked to judge the four new props, and whether to dim the empty window of the cottage, later on the same day, the boss answered:
+
+> yes to both, props are fine, dim the empty window
+
 Everything below that goes further is marked **Proposal** or **Confirmed**. A proposal is not a decision.
 
 ## Decisions by the boss
@@ -84,6 +92,12 @@ Given on 22 December 2026:
 22. A player who lost nobody sees two pictures of their own in the ending, 2b and 3b, in place of 2 and 3.
 23. In ending picture 3 the waiting Shiba lies with its chin on its paws, as in play.
 24. The word for lost Shibas is "Stopped", beside the moon. The count and its rule do not change.
+
+Given on 23 December 2026:
+
+25. The toymaker's shadow stays. Both cottages of Lantern Falls therefore have a larger round window. The producer read this from the first answer of that day.
+26. The four new props of Lantern Falls are accepted as drawn.
+27. The round window of the cottage without the toymaker is dim, so that nobody takes it for the exit.
 
 Still open: the licence.
 
@@ -158,13 +172,13 @@ The options pages showed each world with walkers of its own. Since decision 12 t
 - Cycling never affects the simulation or a replay. It stops on a still picture when the system asks for reduced motion, and nothing flashes more than three times in a second.
 - Walkers have a silhouette of their own and can be read in a crowd of about 100 at real size. When style and readability conflict, readability wins.
 
-`docs/asset-inventory.md` lists the assets for the spike scene and the first playable. The OpenSpec change `add-asset-library` describes how they are made and checked.
+`docs/asset-inventory.md` lists the assets for the spike scene and the first playable. `openspec/specs/asset-*/` and `openspec/specs/lantern-falls-props/` state how they are made and checked. `docs/theme-directions/` shows the four worlds that the boss chose.
 
 ## Story
 
 **Confirmed** by the boss: the story is "Back by Morning". The toymaker has gone out for the night on a round of repairs and left a note. The Shibas cannot read it, so they follow the trail through the worlds, always one door behind. A Shiba that is lost has a spring that stopped. At the end the toymaker walks the round again and fetches every one of them.
 
-**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 and 20 to 24 above.
+**Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 and 20 to 27 above.
 
 **Proposal**, because the boss was not asked: the new props of the other three worlds.
 

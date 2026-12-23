@@ -24,7 +24,7 @@ An owner decides the content of an area. This is not a fence: whoever carries a 
 | Drawing, palettes, cycling, dressing, packing, shaders | `assets/` except collision, `tools/assets/`, shader files, `docs/assets.md`, `docs/asset-inventory.md` | `pixel-artist` |
 | Test verdicts and findings | none: the report is the reply | `qa-playtester` |
 
-Tests belong to the code that they test. Some paths do not exist yet. New art is drawn on the branch `asset-library`.
+Tests belong to the code that they test. Some paths do not exist yet. The branch `asset-library` is finished. New art gets its own branch from `main`.
 
 ## From change to done
 

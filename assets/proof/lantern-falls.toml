@@ -1,6 +1,6 @@
 # The scene that shows the story props of Lantern Falls. It is not a level of
 # the game. Everything is in cells, and y grows downwards.
-size = [430, 180]
+size = [520, 180]
 camera = [0, 0]
 tension = 1.0
 angle = 0.0
@@ -9,78 +9,82 @@ counts = [0, 0, 0]
 [[shape]]
 material = "diggable"
 rough = 4.0
-points = [[-9, 150], [90, 148], [170, 151], [250, 150], [440, 150], [440, 190], [-9, 190]]
+points = [[-9, 150], [90, 150], [180, 148], [260, 151], [340, 150], [530, 150], [530, 190], [-9, 190]]
+
+[[behind]]
+asset = "scenery.cottage-shadow"
+at = [48, 150]
 
 [[behind]]
 asset = "scenery.mug"
-at = [30, 150]
+at = [120, 150]
 
 [[behind]]
 asset = "scenery.mug"
-at = [70, 150]
+at = [160, 150]
 
 [[behind]]
 asset = "scenery.lantern-post-ribbon"
-at = [100, 150]
+at = [190, 145]
 
 [[behind]]
 asset = "scenery.work-bag"
-at = [136, 152]
+at = [237, 151]
 
 [[behind]]
 asset = "scenery.lantern-post-ribbon"
-at = [164, 151]
+at = [254, 151]
 
 [[behind]]
 asset = "scenery.work-bag"
-at = [196, 151]
+at = [286, 151]
 
 [[behind]]
 asset = "scenery.lantern-post-ribbon"
-at = [236, 151]
+at = [326, 151]
 
-# The bow comes before the catapult, so the pole crosses its middle.
+# The bow comes before the catapult, so one loop goes behind the pole.
 [[behind]]
 asset = "scenery.ribbon"
-at = [366, 59]
+at = [456.5, 60]
 
 [[behind]]
 asset = "catapult.base"
-at = [360, 150]
+at = [450, 150]
 
 [[behind]]
 asset = "catapult.winding"
-at = [360, 150]
+at = [450, 150]
 
 [[before]]
 asset = "catapult.arm"
-at = [360, 142]
+at = [450, 142]
 
 [[before]]
 asset = "catapult.sling"
-at = [360, 142]
+at = [450, 142]
 
 [[before]]
 asset = "catapult.hinge"
-at = [360, 142]
+at = [450, 142]
 
 # In front of the second mug and the second bag. The first of each stands free.
 [[walker]]
 state = "walk"
-at = [62, 140]
+at = [152, 140]
 count = 3
 step = 8.0
 grounded = true
 
 [[walker]]
 state = "walk"
-at = [190, 140]
+at = [280, 140]
 count = 3
 step = 7.0
 grounded = true
 
 [[walker]]
 state = "stand"
-at = [298, 140]
+at = [388, 140]
 count = 5
 step = 5.4
