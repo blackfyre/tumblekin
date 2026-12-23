@@ -80,11 +80,11 @@ front = true
 
 [[place]]
 asset = "scenery.boulder"
-at = [400, 302]
+at = [400, 310]
 
 [[place]]
 asset = "scenery.reeds"
-at = [424, 306]
+at = [424, 310]
 front = true
 
 # Its feet stand in the bank, so nobody expects it to carry walkers over water.
