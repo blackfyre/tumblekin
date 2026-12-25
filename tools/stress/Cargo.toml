@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "stress"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+publish = false
+description = "Measures the simulation and the drawing under full load, for the TrimUI Smart Pro"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "stress"
+path = "src/main.rs"
+# It contains files of the game, whose own tests run in crates/game.
+test = false
+bench = false
+
+# What the device shows during a test. The speed test's package has it too, and builds it with rustc.
+[[bin]]
+name = "screen"
+path = "../../packaging/trimui/screen.rs"
+bench = false
+
+[dependencies]
+draw = { path = "../assets/draw" }
+palette = { path = "../assets/palette" }
+png = "0.18.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sim = { path = "../../crates/sim" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# As in the game's workspace.
+[profile.dev]
+opt-level = 3
+debug = "line-tables-only"

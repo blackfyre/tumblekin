@@ -1,0 +1,7 @@
+blue
+Tumblekin speed test is running
+It takes about 2 minutes.
+Leave the device on its charger. Press nothing.
+The line below changes every few seconds.
+If it stands still for 30 seconds, the test hangs.
+Then take a photo and switch the device off.

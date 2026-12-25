@@ -107,6 +107,18 @@ pub struct Report {
     pub broken: Vec<BrokenCrate>,
 }
 
+/// The parts of a tick whose cost can be measured on their own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    Liquid,
+    /// Crates, the catapult's arm, and walkers that are thrown or float.
+    Bodies,
+    /// The rules of the walkers, and what they need to know about the liquid.
+    Walkers,
+    /// The player's actions, and what lies between the other parts.
+    Rest,
+}
+
 /// A crate that the catapult's arm broke in a tick, for the picture of its end.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BrokenCrate {
@@ -260,30 +272,40 @@ impl Simulation {
 
     /// Applies the actions in order, then advances the world by exactly one tick.
     pub fn step(&mut self, actions: &[Action]) -> Report {
+        self.step_in_parts(actions, |_| {})
+    }
+
+    /// Does the same as [`Self::step`], and says when a part of the tick has ended. A measuring
+    /// program can then read its clock, which the simulation never does.
+    pub fn step_in_parts(&mut self, actions: &[Action], mut ended: impl FnMut(Part)) -> Report {
         let mut report = Report::default();
         for (place, action) in actions.iter().enumerate() {
             if let Err(refusal) = self.act(*action) {
                 report.refused.push((place, refusal));
             }
         }
+        ended(Part::Rest);
         for _ in 0..SUBSTEPS {
-            self.substep();
+            self.substep(&mut ended);
         }
         let Self { liquid, pool, .. } = self;
         pool.install(|| liquid.smooth());
+        ended(Part::Liquid);
         self.drop_lost_crates();
         self.free_arm(&mut report);
         self.let_walkers_through();
         self.update_occupancy();
+        ended(Part::Rest);
         if !self.walkers.is_empty() {
             self.gauge.read(&self.liquid, &self.terrain);
         }
         self.tick += 1;
         self.update_walkers(&mut report);
+        ended(Part::Walkers);
         report
     }
 
-    fn substep(&mut self) {
+    fn substep(&mut self, ended: &mut impl FnMut(Part)) {
         let mut handles = Vec::with_capacity(self.crates.len() + self.walkers.len() + 1);
         for item in &self.crates {
             handles.push((item.body, Outline::Box(Vector::splat(item.half))));
@@ -317,9 +339,11 @@ impl Simulation {
                 body.apply_torque_impulse(result.torque_impulse, true);
             }
         }
+        ended(Part::Liquid);
         let before = self.body_velocities();
         self.world.step();
         self.note_impacts(&before);
+        ended(Part::Bodies);
     }
 
     fn update_occupancy(&mut self) {

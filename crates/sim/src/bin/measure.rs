@@ -7,6 +7,9 @@
 //!   took. With `sandbox`, it runs 30 seconds of the practice level with 36 walkers instead.
 //! - `measure cost <threads> lake <walkers>` does the same for a lake with so many swimmers.
 //! - `measure play <file>` plays a recording and prints the state hash of every tick.
+//!
+//! `cost` calls the program that `SCREEN` names about every two seconds, always between two
+//! measured ticks, so that a device can show how far it is: see `packaging/trimui/screen.rs`.
 
 use sim::replay::Recording;
 use sim::{Action, CrateKind, Level, Simulation, Skill, reference};
@@ -107,7 +110,26 @@ fn cost(
 ) -> Result<(), Box<dyn Error>> {
     let mut sim = Simulation::new(level, 0, threads);
     let (mut times, mut walkers, mut fewest) = (vec![], 0, usize::MAX);
+    let total = ticks.size_hint().0;
+    let mut screen = std::env::var_os("SCREEN");
+    let mut shown: Option<std::time::Instant> = None;
     for (tick, actions) in ticks.enumerate() {
+        if let Some(program) = &screen
+            && shown.is_none_or(|shown| shown.elapsed().as_secs() >= 2)
+        {
+            let line = format!("Threads: {threads}, step {tick} of {total}.");
+            let percent = (tick * 100 / total.max(1)).to_string();
+            let mut call = std::process::Command::new(program);
+            // It has said why in its own words, and it is not asked again.
+            if !call
+                .args(["line", &line, &percent])
+                .status()
+                .is_ok_and(|s| s.success())
+            {
+                screen = None;
+            }
+            shown = Some(std::time::Instant::now());
+        }
         let start = std::time::Instant::now();
         sim.step(&actions);
         times.push((start.elapsed().as_secs_f64() * 1000.0, tick));

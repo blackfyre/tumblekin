@@ -85,6 +85,7 @@ Ready-made builds of the newest code for Linux and Windows, without support: [re
 | `crates/sim` | The rules and the physics. Knows nothing about windows or drawing |
 | `crates/game` | Window, drawing, input and files, with Bevy |
 | `assets/`, `tools/assets/` | The art as indexed PNG files, and the tool that packs and checks it |
+| `tools/stress/` | A stress test for the TrimUI Smart Pro: see `docs/builds.md` |
 | `openspec/` | What the game is specified to do, and the planned changes |
 | `docs/game-brief.md` | What the game is, and who decided what |
 | `docs/story/` | The worlds and their story |
@@ -102,4 +103,4 @@ The game is inspired by *Lemmings 2: The Tribes*. It is not connected with that 
 
 ## Licence
 
-[MIT](LICENSE), for code, art and documents. Files under `.claude/` and the palette code are adapted from other MIT projects: see `.claude/THIRD-PARTY.md` and `tools/assets/palette/THIRD-PARTY.md`.
+[MIT](LICENSE), for code, art and documents. Files under `.claude/` and the palette code are adapted from other MIT projects: see `.claude/THIRD-PARTY.md` and `tools/assets/palette/THIRD-PARTY.md`. The letters that the tests for the handheld show stay under the licence of their font: see `packaging/trimui/LETTERS-LICENCE.txt`.

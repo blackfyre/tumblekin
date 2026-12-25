@@ -5,6 +5,7 @@ mod catapult;
 mod crates;
 mod liquid;
 mod load;
+mod parts;
 mod replay;
 mod sandbox;
 mod skills;

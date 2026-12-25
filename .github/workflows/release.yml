@@ -172,22 +172,30 @@ jobs:
           name: parts
       - run: rustup toolchain install && rustup target add "$TARGET"
       - run: cargo build --locked --release -p sim --bin measure --target "$TARGET"
+      # What the device shows meanwhile. It needs only the standard library.
+      - run: rustc --edition 2024 -C opt-level=3 -C strip=symbols --target "$TARGET" -o screen packaging/trimui/screen.rs
       - name: Package
         run: |
           pak="card/Tools/tg5040/Tumblekin Speed Test.pak"
           mkdir -p "$pak"
-          cp packaging/trimui/launch.sh "target/$TARGET/release/measure" "$pak/"
-          chmod +x "$pak/launch.sh" "$pak/measure"
+          cp packaging/trimui/{launch,common}.sh packaging/trimui/*.txt "$pak/"
+          cp "target/$TARGET/release/measure" screen "$pak/"
+          chmod +x "$pak/launch.sh" "$pak/measure" "$pak/screen"
           echo "$NAME" > "$pak/build.txt"
           cp LICENSE "$pak/LICENSE.txt"
           cp licences/sim.txt "$pak/THIRD-PARTY-LICENCES.txt"
+          # The start script checks these before it measures.
+          (cd "$pak" && sha256sum -- * > ../files.sha256 && mv ../files.sha256 .)
           (cd card && zip -r "../$NAME.zip" Tools)
       - name: Start the pak as NextUI does
         run: |
           file "card/Tools/tg5040/Tumblekin Speed Test.pak/measure" | grep "statically linked\|static-pie"
           SDCARD_PATH="$PWD" sh "$PWD/card/Tools/tg5040/Tumblekin Speed Test.pak/launch.sh"
           cat "Tumblekin speed test.txt"
+          cat "Tumblekin speed test log.txt"
           test "$(grep -c "^. threads*: median" "Tumblekin speed test.txt")" = 3
+          grep -x finished "Tumblekin speed test.txt"
+          grep "the files are complete" "Tumblekin speed test log.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ env.NAME }}.zip

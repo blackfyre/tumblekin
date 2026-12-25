@@ -1,0 +1,5 @@
+green
+FINISHED
+The test is complete.
+The result is on the card. Its name begins with Tumblekin.
+Switch the device off before you take the card out.

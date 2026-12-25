@@ -27,8 +27,8 @@ pub use liquid::Liquid;
 pub use pacer::Pacer;
 pub use rapier2d::prelude::{Pose, Vector};
 pub use simulation::{
-    Action, BrokenCrate, Crate, CrateKind, Loss, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS, Refusal,
-    Report, Simulation, TICKS_PER_SECOND,
+    Action, BrokenCrate, Crate, CrateKind, Loss, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS, Part,
+    Refusal, Report, Simulation, TICKS_PER_SECOND,
 };
 pub use terrain::{Material, Terrain};
 pub use walker::{Cause, Facing, SURVIVABLE_FALL, Skill, State, Walker};
