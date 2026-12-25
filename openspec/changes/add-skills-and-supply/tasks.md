@@ -5,12 +5,12 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 ## 1. Swim, with tiring
 
 - [x] 1.1 Try in a test whether a swimming body holds 15 cells per second in calm liquid and gets out at a bank 4 cells high; verify with 10 starting places, and stop and report if fewer than 9 succeed. Done on 23 December 2026: 10 of 10. The code is a trial outside the project, so nothing of Swim is built. Results: "The Swim trial" in `design.md`
-- [ ] 1.2 Add learnt skills and Swim; verify with tests for every scenario of "Skill assignment" and "Swim". Swim is built. Scenarios that need another new skill wait for it. Also verify with tests for both scenarios of "Swimmers and liquid" in `liquid-dynamics`, which are missing
+- [ ] 1.2 Add learnt skills and Swim; verify with tests for every scenario of "Skill assignment" and "Swim". Swim is built. Scenarios that need another new skill wait for it. Both scenarios of "Swimmers and liquid" in `liquid-dynamics` have tests
 - [ ] 1.3 Add tiring; verify with tests for every scenario of "Tiring", "Drowning", "Sandbox contents" and "The catapult always winds itself again". Built. "Drop from the ledge" is tested without Soft landing, which it also names
 - [x] 1.4 Play the recorded solution of the practice level; verify that at least 10 walkers are rescued, or record it again. Done on 23 December 2026: it rescues 15, so it was not recorded again
 - [x] 1.5 Draw the pictures in all sets, the icon and the sign for Swim; verify with `build`, `check` and `preview` of the asset tool. Drawn on 23 December 2026
 - [ ] 1.6 Add the button, the key, the help line, the picture of tiring and the sign; verify with tests for every scenario of "Learnt skills can be seen" and "Tiring can be seen". Built. "Highlighted walker" is tested with Swim alone and waits for Climb
-- [ ] 1.7 Add the start option and `trial-swim`, first without numbers; verify with tests for every scenario of "Trial levels" that does not need the supply
+- [x] 1.7 Add the start option and `trial-swim`, first without numbers; verify with tests for every scenario of "Trial levels" that does not need the supply. Done on 23 December 2026. The game does not keep to the supply yet: that is task 2.1
 - [ ] 1.8 Get the line on tiring for `docs/story/shiba.md` from the story writer; verify that it contradicts no rule here
 - [ ] 1.9 (boss) Play `trial-swim` and the practice pool, and judge the 10 seconds; verify that the answer and its date are recorded
 

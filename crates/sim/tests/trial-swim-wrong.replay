@@ -1,0 +1,19 @@
+tumblekin-replay 1
+build 30e2e639474a/760da18ab9fbf98d/e594a7af785be5a5/rustc_1.100.1_(20ddd0171_2026-11-25)/release
+level trial-swim
+seed 0
+ticks 2400
+actions 12
+60 spawn
+120 spawn
+180 spawn
+240 spawn
+246 assign 0 bridge
+300 spawn
+354 assign 3 bridge
+360 spawn
+420 spawn
+480 spawn
+540 spawn
+600 spawn
+end 0f87aa14f797e587

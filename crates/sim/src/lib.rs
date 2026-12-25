@@ -18,6 +18,7 @@ mod simulation;
 mod terrain;
 #[cfg(test)]
 mod tests;
+pub mod trial_swim;
 mod walker;
 
 pub use catapult::Catapult;

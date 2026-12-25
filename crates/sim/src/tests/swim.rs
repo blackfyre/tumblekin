@@ -351,3 +351,69 @@ fn swimmers_are_repeatable() {
         assert!(one == crowd(threads).1, "{threads} threads");
     }
 }
+
+/// Average level of the closed pool in 5 seconds. Before that, this many walkers that can swim
+/// fall in from 40 cells above it, and have been swimming for 10 seconds.
+fn pool_with_swimmers(count: u32) -> f32 {
+    let mut sim = pool(16);
+    run(&mut sim, 540);
+    for i in 0..count {
+        let x = LEFT + 10.0 + 20.0 * i as f32;
+        sim.add_walker(Vector::new(x, FLOOR + POOL_DEPTH as f32 + 40.0));
+    }
+    teach(&mut sim);
+    let swim = |sim: &Simulation| sim.walkers().iter().all(Walker::swims);
+    // The run without walkers takes as many ticks.
+    run(&mut sim, 240);
+    for _ in 0..600 {
+        run(&mut sim, 1);
+        assert!(swim(&sim), "{:?}", sim.walkers());
+    }
+    let levels = (0..300).map(|_| {
+        run(&mut sim, 1);
+        depth(&sim, None)
+    });
+    let sum: f32 = levels.sum();
+    assert!(swim(&sim));
+    sum / 300.0
+}
+
+/// "Swimmers do not raise the level" of `liquid-dynamics`. Measured: swimmers change it by
+/// 0.05 cells, and 10 walkers that only float raise it by 2.2 to 3.2.
+#[test]
+fn swimmers_do_not_raise_the_level() {
+    let (before, after) = (pool_with_swimmers(0), pool_with_swimmers(10));
+    assert!((after - before).abs() < 1.0, "{before} to {after}");
+}
+
+/// "Swimmer that plunges in" of `liquid-dynamics`.
+#[test]
+fn a_plunging_swimmer_pushes_liquid_aside() {
+    let mut calm = pool(16);
+    run(&mut calm, 600);
+    let mut sim = pool(16);
+    run(&mut sim, 600);
+    sim.add_walker(Vector::new(160.0, FLOOR + depth(&sim, None) + 6.0));
+    sim.throw(0, Vector::new(0.0, -180.0));
+    let mut most = 0f32;
+    let mut ticks = 0;
+    let mut actions = vec![learn(0)];
+    while walker(&sim, 0).meets_liquid() {
+        step(&mut sim, &actions);
+        actions.clear();
+        run(&mut calm, 1);
+        ticks += 1;
+        assert!(ticks < 120, "it never swims: {:?}", walker(&sim, 0));
+        // The liquid keeps its particles in no fixed order, so each is compared with the nearest.
+        let others = calm.liquid().positions();
+        let moved = |p: &Vector| {
+            let far = others.iter().map(|o| (*o - *p).length_squared());
+            far.fold(f32::MAX, f32::min).sqrt()
+        };
+        let moved = sim.liquid().positions().iter().map(moved);
+        most = moved.fold(most, f32::max);
+    }
+    let speed = sim.body_velocities()[0].1.length();
+    assert!(speed < 60.0, "it swims at {speed}");
+    assert!(ticks > 3 && most > 1.0, "{most} cells in {ticks} ticks");
+}

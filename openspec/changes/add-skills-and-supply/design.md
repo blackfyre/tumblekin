@@ -95,7 +95,7 @@ Settings of the trial, chosen by its programmer and not accepted by anyone:
 
 With displacement, the rules for swimming would have to be tuned again. The price of the exception: a swimmer makes no waves.
 
-**Numbers of the scenario "Swimmers do not raise the level":** worked out, not measured. A walker's body covers about 52 cells of area at 0.9 of the liquid's density. 10 ordinary bodies afloat would raise a pool 200 wide by about 2.3 cells, so a limit of 1 cell tells the two rules apart. If the pool at rest varies by more than that, the programmer reports it.
+**Numbers of the scenario "Swimmers do not raise the level":** measured on 23 December 2026 in the pool of the tests. After 10 swimmers had fallen in from 40 cells, the level was 0.05 cells lower than without them. 10 ordinary walkers afloat raised it by 2.2 to 3.2 cells in four runs. In a run of 5 seconds without walkers it varied by at most 0.04 cells. So the limit of 1 cell tells the two rules apart. Worked out before, for comparison: a walker's body covers about 52 cells of area at 0.9 of the liquid's density, so 10 of them raise a pool 200 wide by about 2.3 cells.
 
 **Tiring:** a floating walker lies flat, so its depth is measured from the surface to the ground, as the rule already says, and not from its feet.
 
@@ -104,7 +104,22 @@ With displacement, the rules for swimming would have to be tuned again. The pric
 1. *Turning.* A swimmer turns round only when something solid is directly ahead. Getting less than 1 cell further in 30 ticks is not enough, because a current can cause that in open water. The trial used the same condition.
 2. *Full practice pool.* At least 9 of 10 swimmers get out within 30 simulated seconds, instead of all of them. The trial had 9 to 10 of 10.
 
-**Open point.** *`trial-swim`.* Its goal is 8 of 10 in a pool 120 wide, where 11 of 20 got out. 10 swimmers with banks of 2 cells have to be tried in task 1.7. If they fail, a wider pool is the first thing to try.
+**`trial-swim`, tried on 23 December 2026 (task 1.7).** 10 swimmers with banks of 2 cells get out of a pool 120 wide. The fault was another one: walkers that cannot swim got out as well, because the water carries a floating walker along.
+
+| Pool, with banks of 2 cells | Particles | Rescued without Swim | Farthest drift | Rescued with Swim |
+|---|---:|---|---:|---|
+| 120 wide, 30 deep | 900 | Up to 2 of 10, 4 of 40, in 4 of 7 runs | Out of the pool | 10 of 10 in 6 of 6 runs |
+| 140 wide, 30 deep | 1,050 | Up to 1 of 10, in 2 of 7 runs | Out of the pool | 10 of 10 in 6 of 6 runs |
+| 160 wide, 24 deep | 960 | 0 in 7 runs | 152 | 10 of 10 in 6 of 6 runs |
+| **200 wide, 20 deep (built)** | 1,000 | 0 in 48 runs with 1 to 30 walkers | 175 | 10 of 10 in 40 of 40 runs |
+
+The runs differ in how fast the walkers enter, from every 6 to every 150 ticks, and in when they learn to swim, from 40 to 700 ticks after they enter. 700 is after they fell in. These trial runs are not kept. The level check keeps the solution, the wrong attempt and four runs without Swim.
+
+**Place on the screen.** The level is 640 × 512 cells, not 1,024 × 512, and its way takes the columns 78 to 478. Because the level is narrow, the camera shows it with 3 screen pixels for each art pixel at 3440 × 1440, and its view is 574 cells wide. The way then stands about 9 cells left of the middle. It cannot stand further right, because at 1920 × 1080 the camera opens at the left edge and shows 480 cells. At that size the way fills the width.
+
+**Proposal** for every other level: a pool that shall stop walkers that cannot swim is at least 200 cells wide.
+
+A bridge at the bank ends at the ceiling and then turns round everyone who comes after it, also swimmers. Without Remove ground the player has to start the level again.
 
 **Not tested:** the displayed game (`crates/game`), and a steady current, which the scenarios "Strong current" (40 cells per second) and "Held up by a current" (15) need.
 
@@ -192,11 +207,11 @@ Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, a
 
 ### Trial levels
 
-Seven levels of 1,024 × 512 cells, so that every background fits. Play uses an area at most 400 cells wide, which a 1920 × 1080 screen shows at once, except in `trial-gather`, where a shot needs more room. The rest is rock. Walkers enter on the left and face right. All floors are rock unless the table says otherwise, so Dig does not get round the task. Unless the table says otherwise, the level offers Spawn 10. Sizes are in cells.
+Seven levels of 1,024 × 512 cells, so that every background fits, except `trial-swim`, which is 640 wide: see "Place on the screen". Play uses an area at most 400 cells wide, which a 1920 × 1080 screen shows at once, except in `trial-gather`, where a shot needs more room. The rest is rock. Walkers enter on the left and face right. All floors are rock unless the table says otherwise, so Dig does not get round the task. Unless the table says otherwise, the level offers Spawn 10. Sizes are in cells.
 
 | Level | Materials and shape, from hatch to exit | Supply | Goal | Intended solution | Wrong attempt that fails |
 |---|---|---|---|---|---|
-| `trial-swim` | Rock pool 120 wide and 30 deep, banks 2 above the surface, rock ceiling 16 above it. Exit on the far bank | Swim 10, Bridge 2, Block 1 | 8 of 10 | Swim for each | Bridge ends at the ceiling. Without Swim they tire |
+| `trial-swim` | Rock pool 200 wide and 20 deep, banks 2 above the surface, rock ceiling 16 above it. A room 100 wide with the hatch before it, and one with the exit behind it | Swim 10, Bridge 2, Block 1 | 8 of 10 | Swim for each | Bridge ends at the ceiling. Without Swim they tire |
 | `trial-soft-landing` | Rock ledge 180 above a rock floor, exit on the floor. The impact is about 238 | Soft landing 10, Bridge 1, Block 1 | 8 of 10 | Soft landing for each | Walking off the ledge, or off a bridge, which is higher still |
 | `trial-tunnel` | Wall of earth 40 thick from floor to ceiling, exit behind it | Tunnel 1, Dig 1, Block 1 | 9 of 10 | One Tunnel for all | Dig is refused on the rock floor |
 | `trial-climb` | Floor 45 long, then a rock wall 60 high, exit on top | Climb 10, Bridge 1, Block 1 | 8 of 10 | Climb for each | One bridge rises at most 24 |

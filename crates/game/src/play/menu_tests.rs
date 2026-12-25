@@ -345,7 +345,35 @@ fn replay_by_key_during_play() {
     fs::remove_dir_all(&game.replays).unwrap();
 }
 
-/// "Only the practice level", and choosing the level that is open.
+/// "Another level". It looks as it does after `--level`, with the hatch, the pool and the exit in
+/// view.
+#[test]
+fn another_level() {
+    let mut game = sandbox();
+    game.command(Command::Press(Button::Spawn));
+    run(&mut game, 30);
+    game.camera.fit([1920, 1080]);
+    game.camera.at = [900, 400];
+    game.command(Command::Leave);
+    game.menu.as_mut().unwrap().step(2, PICTURE);
+    game.command(Command::Use);
+    game.command(Command::Arrow([0, 1]));
+    game.command(Command::Use);
+    assert!(!game.has_menu());
+    assert_eq!((game.sim.tick(), game.level.name), (0, "trial-swim"));
+    assert!(game.sim.walkers().is_empty());
+    let [hatch, exit] = [game.sim.hatch(), game.sim.exit()].map(Option::unwrap);
+    for place in [hatch, exit, Vector::new(178.0, 308.0)] {
+        let [x, y] = game.camera.pixel(place);
+        let at = [x - game.camera.at[0], y - game.camera.at[1]];
+        assert!(game.camera.level_pixel(at).is_some(), "{place}");
+    }
+    run(&mut game, 5);
+    game.command(Command::Press(Button::Reset));
+    assert_eq!((game.sim.tick(), game.level.name), (0, "trial-swim"));
+}
+
+/// The practice level comes first, and choosing the level that is open starts it again.
 #[test]
 fn levels_page() {
     let mut game = sandbox();
@@ -355,7 +383,9 @@ fn levels_page() {
     click_entry(&mut game, Entry::Levels);
     assert_eq!(menu(&game).chosen(), Entry::Level(0));
     game.command(Command::Arrow([0, 1]));
-    assert_eq!(menu(&game).chosen(), Entry::Back, "it is the only level");
+    assert_eq!(menu(&game).chosen(), Entry::Level(1));
+    game.command(Command::Arrow([0, 1]));
+    assert_eq!(menu(&game).chosen(), Entry::Back);
     click_entry(&mut game, Entry::Level(0));
     assert!(!game.has_menu());
     assert_eq!((game.sim.tick(), game.level.name), (0, "sandbox"));

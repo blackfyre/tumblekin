@@ -1,7 +1,7 @@
 //! What a level contains when it starts.
 
 use crate::terrain::Material;
-use crate::{reference, sandbox};
+use crate::{reference, sandbox, trial_swim};
 use rapier2d::prelude::Vector;
 use std::ops::Range;
 
@@ -60,6 +60,7 @@ impl Level {
     pub fn find(name: &str) -> Option<Self> {
         match name {
             sandbox::NAME => Some(sandbox::level()),
+            trial_swim::NAME => Some(trial_swim::level()),
             reference::NAME => Some(reference::level()),
             _ => None,
         }

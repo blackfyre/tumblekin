@@ -20,11 +20,18 @@ pub struct Offer {
 }
 
 /// The practice level first, then each trial level.
-pub const LEVELS: [Offer; 1] = [Offer {
-    name: "sandbox",
-    title: "Practice level",
-    level: Level::sandbox,
-}];
+pub const LEVELS: [Offer; 2] = [
+    Offer {
+        name: "sandbox",
+        title: "Practice level",
+        level: Level::sandbox,
+    },
+    Offer {
+        name: "trial-swim",
+        title: "Trial: Swim",
+        level: sim::trial_swim::level,
+    },
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Entry {

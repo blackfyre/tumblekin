@@ -97,6 +97,19 @@ fn nonsense_with_a_correct_checksum() {
     }
 }
 
+/// "Replay of a trial level", and a name that no level has.
+#[test]
+fn levels_are_found_by_name() {
+    for name in ["sandbox", "trial-swim", "reference"] {
+        let mut recording = sample();
+        recording.level = name.into();
+        assert_eq!(recording.suitable_level().unwrap().name, name);
+    }
+    for name in ["", "swim", "Trial-Swim", "trial-swim "] {
+        assert!(Level::find(name).is_none(), "{name:?}");
+    }
+}
+
 #[test]
 fn different_build_or_level() {
     let mut recording = sample();
