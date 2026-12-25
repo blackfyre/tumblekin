@@ -1,6 +1,6 @@
 # Technical comparison
 
-Status: the boss approved this stack for the physics spike on 22 December 2026. The spike's results decide whether it is kept. All versions, dates and issues were read from crates.io, GitHub and project documentation on that day.
+Status: the boss approved this stack for the physics spike on 22 December 2026. The spike's results decide whether it is kept. All versions, dates and issues were read from crates.io, GitHub and project documentation on that day, except where a later date is given.
 
 ## Recommendation
 
@@ -47,6 +47,21 @@ GPU libraries were ruled out. The README of Dimforge's `nexus` (0.7.0, 11 Octobe
 ### Is `salva2d` maintained?
 
 Yes, lightly. Version 0.11.0 was released on 1 November 2026 and supports `rapier2d` `^0.36.1`, the current version. The previous releases were 0.10.0 in August 2026 and 0.9.0 in February 2024. The repository has 23 open issues and pull requests, some dating from 2019 and 2020.
+
+### Second search, 24 December 2026
+
+crates.io was searched again for a liquid that could replace the project's own. The crates were compared by their description only. **Nothing newer was tested.**
+
+| Crate | What was found |
+|---|---|
+| `salva2d` 0.11.0 | Still the closest match, with the faults measured below |
+| `liquidfun` 0.8.0 | From 2015 |
+| `libliquidfun-sys` 0.4.0, `bevy_liquidfun` 0.1.0 | From August 2024, tied to Box2D |
+| `bevy_fluid` 0.1.0, `kosm-mpm` 0.0.1 | Describe themselves as GPU simulations |
+| `tinysph` 0.1.0, `pravash` 1.3.0 | Few downloads |
+| `bevy_falling_sand` 0.8.0 | Tied to Bevy |
+
+No crate was found that can replace the liquid as it is.
 
 ### What was measured
 

@@ -33,6 +33,7 @@ Walker and skill rules also live in `crates/sim`, because all rules and state do
 - Compare state hashes at every tick, not only at the end.
 - Replay files come from other people. Check size, version and content before use.
 - Measure before and after each optimisation, with the same scene and command. Record both numbers. A faster tick that changes the hash is a change of behaviour and needs a reason.
+- A measurement on a device shows its progress on the device's screen between the measured parts, so that it does not change the numbers, and shows at the end whether it succeeded.
 - Spike code is evidence, not a source to move into the game. The shipping code is written again.
 - Check the pinned version's documentation before you use an API of `rapier2d` or another crate.
 

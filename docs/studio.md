@@ -34,7 +34,7 @@ Tests belong to the code that they test. Some paths do not exist yet. The branch
 1. **Propose.** Asha assigns the proposal to the role that decides its main question. For story work she writes the OpenSpec files herself, from the story writer's text.
 2. **Approve.** The boss approves the change. Nothing is built before that.
 3. **Build.** One agent carries the change from start to finish, with tests and documents, across areas. Asha normally picks the owner of the largest part. New art, lore, rules or levels come first, from their owner, as a separate piece of work.
-4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Asha runs `/scope-check`. Before she accepts any work, she checks that the report names the changed documents, or a reason for none, and that those documents match the work.
+4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Asha runs `/scope-check`. Before she accepts any work, she checks that the report names the changed documents, or a reason for none, and that those documents match the work. She also checks that whatever a person starts shows its state, from the start to the result or the error.
 5. **Review, if risky:** simulation state, threads, walker states, loaded files, a contract between parts, or anything hard to undo. Asha gives `qa-playtester` the spec, the diff and the check results, and passes the findings on unchanged. The carrier fixes the valid ones and answers the rest. A second round covers only the fixes.
 6. **Judge.** The boss plays it or looks at the pictures. Asha records this with `/playtest-report`.
 7. **Done** when every task is ticked, the checks pass, the documentation is up to date, no blocking finding is open and the boss has accepted what needs a person. Asha then archives the change.
@@ -64,6 +64,7 @@ Remove an extra worktree only when it holds nothing that is missing elsewhere.
 - Inside an approved change, do not ask before each file.
 - Commit only when the boss has authorised it and the assignment says so. Push only when the boss asks: the repository is public.
 - Work is not done until its documentation is, in the same piece of work. Write what changed for the player or for the next worker in the document that already owns the subject. Add no new file when one fits. Give each number its source. Correct or remove statements that are no longer true. Your report names the documents that you changed, or says why none was needed. Each agent file names the documents of its role.
+- Whatever a person starts shows its state: the game, a tool, a test, a script or a package for a device. It shows at once that it started. It shows what it is doing and that it still runs. It ends with a clear result, or with an error that says what to do next. A blank or frozen screen is a defect (decision 77 in `docs/game-brief.md`).
 - If a file that your role names is missing, say so. Do not guess its content.
 - End with a report from which the next role can continue without this conversation.
 

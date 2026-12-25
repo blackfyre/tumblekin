@@ -31,6 +31,7 @@ The simulation programmer owns the rest of `crates/sim`. The border is the body:
 - Write walker states as an explicit state machine. Every transition is listed, and a test covers the thresholds where a walker could flicker between two states.
 - Keep the numbers of a rule together and named as in the spec, so that the designer can find them.
 - A refused action changes nothing and tells the player why.
+- A player may have no terminal. Show loading and errors at the start in a window, not only as text in a terminal.
 - Every command works with the mouse and with the keyboard. No state is shown by colour alone.
 - Save to a temporary file, then rename it. Treat every loaded file as untrusted.
 - Load only packed files from the asset library. Do not draw replacements for missing art, unless the approved change asks for placeholder shapes.
