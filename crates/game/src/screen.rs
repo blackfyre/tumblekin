@@ -3,16 +3,29 @@
 //! The colours are a texture of 256 pixels of their own. Colour cycling uploads only that one.
 
 use bevy::asset::{RenderAssetUsages, embedded_asset, embedded_path};
-use bevy::camera::{CompositingSpace, RenderTarget, visibility::NoFrustumCulling};
+use bevy::camera::{
+    CameraOutputMode, CompositingSpace, RenderTarget, visibility::NoFrustumCulling,
+};
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::prelude::*;
-use bevy::render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat};
+use bevy::render::render_resource::{
+    AsBindGroup, CachedPipelineState, Extent3d, PipelineCache, PipelineDescriptor,
+    TextureDimension, TextureFormat,
+};
+use bevy::render::view::{ExtractedWindow, prepare_windows};
+use bevy::render::{Render, RenderApp, RenderSystems};
 use bevy::shader::ShaderRef;
 use bevy::sprite_render::{Material2d, Material2dPlugin};
+use bevy::window::PrimaryWindow;
 use palette::Colour;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 /// Largest number of screen pixels for each art pixel, along one side.
 pub const MAX_ZOOM: u32 = 6;
+/// Longest time without a window. A driver that never gets ready must not hide the game.
+const COVERED: Duration = Duration::from_secs(10);
 
 pub fn plugin(app: &mut App) {
     embedded_asset!(app, "screen.wesl");
@@ -21,6 +34,80 @@ pub fn plugin(app: &mut App) {
             PostUpdate,
             present.run_if(resource_exists::<Frame>.and_then(resource_exists::<Screen>)),
         );
+    let ready = Ready::default();
+    if let Some(render) = app.get_sub_app_mut(RenderApp) {
+        render
+            .insert_resource(ready.clone())
+            .add_systems(Render, hold_back.before(prepare_windows))
+            .add_systems(Render, look.in_set(RenderSystems::Cleanup));
+    }
+    app.insert_resource(ready)
+        .insert_resource(Opened(Instant::now()))
+        .add_systems(PostUpdate, uncover);
+}
+
+// ── The first picture ───────────────────────────────────────────────────
+//
+// Bevy shows a window as soon as it can, but it prepares the shader beside that, and until then a
+// picture has only the background colour. So the camera draws without showing anything until the
+// shader is ready. The window gets its first picture then, and it is a whole one.
+
+/// Whether the graphics card can draw the picture. The two halves of Bevy share it.
+#[derive(Resource, Clone, Default)]
+struct Ready(Arc<AtomicBool>);
+
+#[derive(Resource)]
+struct Opened(Instant);
+
+/// Stops the empty picture that Bevy shows to make a window appear on Wayland.
+fn hold_back(ready: Res<Ready>, mut windows: Query<&mut ExtractedWindow>) {
+    for mut window in &mut windows {
+        if !ready.0.load(Ordering::Relaxed) {
+            window.needs_initial_present = false;
+        }
+    }
+}
+
+/// The picture is the only thing with a mesh.
+fn look(ready: Res<Ready>, pipelines: Res<PipelineCache>) {
+    if ready.0.load(Ordering::Relaxed) {
+        return;
+    }
+    let drawn = pipelines.pipelines().any(|pipeline| {
+        let mesh = match &pipeline.descriptor {
+            PipelineDescriptor::RenderPipelineDescriptor(of) => {
+                of.label.as_deref() == Some("opaque_mesh2d_pipeline")
+            }
+            _ => false,
+        };
+        mesh && matches!(pipeline.state, CachedPipelineState::Ok(_))
+    });
+    if drawn {
+        ready.0.store(true, Ordering::Relaxed);
+    }
+}
+
+/// Shows what the camera draws, and the window with it.
+fn uncover(
+    ready: Res<Ready>,
+    opened: Res<Opened>,
+    mut cameras: Query<&mut Camera>,
+    mut window: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    if !ready.0.load(Ordering::Relaxed) && opened.0.elapsed() < COVERED {
+        return;
+    }
+    for mut camera in &mut cameras {
+        if matches!(camera.output_mode, CameraOutputMode::Skip) {
+            camera.output_mode = CameraOutputMode::default();
+            camera.clear_color = ClearColorConfig::Default;
+        }
+    }
+    for mut window in &mut window {
+        if !window.visible {
+            window.visible = true;
+        }
+    }
 }
 
 #[derive(AsBindGroup, Asset, Clone, TypePath)]
@@ -51,7 +138,8 @@ pub struct Screen {
 }
 
 impl Screen {
-    /// Creates a camera that shows nothing but the picture.
+    /// Creates a camera that shows nothing but the picture. On a window it begins when the first
+    /// picture is ready.
     pub fn new(world: &mut World, target: RenderTarget) -> Self {
         let mut images = world.resource_mut::<Assets<Image>>();
         let numbers = images.add(numbers(1, 1, vec![0]));
@@ -74,8 +162,15 @@ impl Screen {
             MeshMaterial2d(paper.clone()),
             NoFrustumCulling,
         ));
+        let mut camera = Camera::default();
+        if matches!(target, RenderTarget::Window(_)) {
+            camera.output_mode = CameraOutputMode::Skip;
+            // Only without a colour does Bevy draw for a camera that shows nothing.
+            camera.clear_color = ClearColorConfig::None;
+        }
         world.spawn((
             Camera2d,
+            camera,
             target,
             Msaa::Off,
             Tonemapping::None,

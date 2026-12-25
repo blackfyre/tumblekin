@@ -8,7 +8,7 @@ The boss approved this change on 23 December 2026. Do not start before the game 
 - [x] 1.2 Add the pages, their entries and their use by keyboard and mouse, in a module without Bevy; verify with tests for every scenario of "Use by keyboard alone and by mouse alone", "Other keys in the menu", "Readable pages" and "Calm pages"
 - [x] 1.3 Connect the menu to the game and to Escape; verify with tests for every scenario of "Menu during a level", "Opening the menu", "Controls page" and "Play stands still under the menu"
 - [x] 1.4 Open the menu at the start, and go past it with a level or a replay; verify with tests for every scenario of "Menu at the start" and "Start past the menu", and that the existing tests and examples of `crates/game` pass without a change to how they start
-- [x] 1.5 Add the levels page; verify with tests for every scenario of "Levels page". Scenarios with a trial level wait for the first one
+- [x] 1.5 Add the levels page; verify with tests for every scenario of "Levels page". "Another level" is tested with `trial-swim`. "Only the practice level" was tested before there was a trial level
 - [x] 1.6 Prove that the menu does not affect the simulation; verify with a test for "Same actions with and without the menu"
 
 ## 2. Tool strip
@@ -42,3 +42,15 @@ Saved games are added only if the trial in 4.1 proves that loading is fast and e
 - [ ] 5.3 Draw each page at 1280 × 400, 1920 × 1080 and 3440 × 1440, in both colourways and in grey; verify that a person who did not build it finds nothing cut, covered or unreadable. The example `menu_pictures` of `crates/game` draws them. The look by another person is open
 - [x] 5.4 Run the checks in `AGENTS.md`; verify that all pass
 - [ ] 5.5 (boss) Use the menu, with saved games if they are built, once with the mouse alone and once with the keyboard alone, set both volumes by ear, restart, and judge start, wording and steps of volume; verify that the answer and its date are recorded
+
+## 6. The game shows its state
+
+Approved by the boss on 24 December 2026 (decision 78). Sections 4 and 5 do not have to wait for it, but 5.1 to 5.5 also cover it when the change is completed.
+
+- [x] 6.1 Check what Bevy can do before the first picture, and what is left when no window opens, on Linux and as far as possible on Windows; verify that `design.md` states the time from the start of the program to the first picture, what is seen meanwhile, and how it was measured. Stop and ask when the window cannot open before the files are read
+- [x] 6.2 Open the window first and add the loading page; verify with tests for every scenario of "Window before loading", "Loading page" and "Leaving while the game loads"
+- [x] 6.3 Measure how long each level takes to start, and add the page for slow ones; verify with tests for every scenario of "Loading later on", and that `docs/sandbox-results.md` has the times
+- [x] 6.4 Add the problem page; verify with tests for every scenario of "Problem page", "Use of the problem page", "Pages without the packed files" and "Theme art", and by starting a copy of the release package with one file removed
+- [x] 6.5 Count dropped time and show "Running slow", with its line on the controls page; verify with tests for every scenario of "Slow play is shown" and "Slow play stays discreet"
+- [x] 6.6 Correct what `README.md` says about starting the game and about missing files; verify that it matches the pages
+- [ ] 6.7 (boss) See the loading page, the problem page and "Running slow", each brought about on purpose, and judge wording and discretion; verify that the answer and its date are recorded

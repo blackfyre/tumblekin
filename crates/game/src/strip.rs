@@ -14,6 +14,8 @@ pub(crate) const ACCENT: u8 = 18;
 const MESSAGE_LENGTH: usize = 39;
 const MESSAGE_LINES: usize = 2;
 const MESSAGE_WIDTH: i32 = 268;
+/// What the strip says while play does not keep up with the clock.
+pub(crate) const SLOW: &str = "Running slow";
 pub(crate) const LINE: i32 = 10;
 /// Narrowest picture that shows the whole strip.
 pub const LEAST_WIDTH: u32 = 288;
@@ -174,6 +176,12 @@ impl Layout {
     pub fn height(&self) -> i32 {
         self.rows * STRIP
     }
+
+    /// The left upper corner of [`SLOW`]: between the border of the strip and the message panel,
+    /// above the text of the message. Nothing else ever stands there.
+    fn slow(&self) -> [i32; 2] {
+        [self.message[0] + 26, self.message[1] - 13 - LINE]
+    }
 }
 
 /// Middle of a row.
@@ -207,6 +215,8 @@ pub struct Strip<'a> {
     pub look: &'a dyn Fn(Button) -> Look,
     pub sign: Sign,
     pub text: &'a str,
+    /// Whether play does not keep up with the clock.
+    pub slow: bool,
 }
 
 /// The picture of a sign.
@@ -296,6 +306,10 @@ pub fn draw(to: &mut Image, library: &Library, strip: &Strip) {
     if let Some(sign) = sprite(strip.sign) {
         put(to, &library.sprite(sign).frames[0], x + 12, mid);
     }
+    if strip.slow {
+        let [x, y] = layout.slow();
+        write(to, library, "hud.typeface", SLOW, x, top + y);
+    }
     let lines = wrap(strip.text, MESSAGE_LENGTH);
     let first = if lines.len() < 2 { mid - 4 } else { mid - 10 };
     for (i, line) in lines.iter().take(MESSAGE_LINES).enumerate() {
@@ -352,6 +366,13 @@ impl Page {
         let view = height - Layout::new(width).height();
         let area = [(width - w) / 2, (view - h).max(0) / 2, w, h];
         Self { area, lines }
+    }
+
+    /// Whether a picture of this size shows all of it.
+    #[cfg(test)]
+    pub fn is_inside(&self, size: [i32; 2]) -> bool {
+        let [x, y, w, h] = self.area;
+        x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1]
     }
 
     pub fn holds(&self, place: [i32; 2]) -> bool {
@@ -441,6 +462,18 @@ pub mod tests {
             }
         }
 
+        /// The words that stand above the message.
+        pub fn slow(&self) -> String {
+            let (layout, top) = self.origin();
+            let [x, y] = layout.slow();
+            let read = self.line("hud.typeface", [x, y + top], SLOW.len());
+            if read.contains('#') {
+                String::new()
+            } else {
+                read
+            }
+        }
+
         /// The sign before the message.
         pub fn sign(&self) -> Sign {
             let (layout, top) = self.origin();
@@ -513,6 +546,8 @@ pub mod tests {
             }
             let [x, mid] = layout.message;
             areas.push([x, x + MESSAGE_WIDTH, mid - 13, mid + 13]);
+            let [x, y] = layout.slow();
+            areas.push([x, x + SLOW.len() as i32 * 6, y, y + LINE]);
             for (i, [left, right, top, bottom]) in areas.iter().enumerate() {
                 assert!(*left >= 0 && *right <= width, "{width}: {i}");
                 assert!(*top >= 0 && *bottom <= layout.height(), "{width}: {i}");

@@ -14,6 +14,7 @@ After playing the practice level on 23 December 2026, the boss noted: "no sfx or
 - Eleven short effects accompany what the player does and what happens: skills, refusals, spawning, crates, water, removed ground, the catapult, rescues and losses.
 - The player can set the volume to full, quiet or off, and can switch off the music alone, by keyboard. The mouse gets both through `add-game-menu`, which is built next. `--mute` starts the game without sound.
 - Everything that a sound says can also be seen, so the game loses nothing without sound.
+- Without a working sound device the game plays on, and says so once and in the options (decision 78, 24 December 2026).
 - Notes and effects are text files. The project's own asset tool turns them into sound files with a small synthesiser. The game only plays those files.
 - **The boss hears a short sketch and three effects first**, before the rest is composed and before any code of the game changes.
 

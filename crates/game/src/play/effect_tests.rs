@@ -158,7 +158,8 @@ fn a_replay_has_the_same_effects() {
         assert!(heard(effect), "{effect:?}");
     }
     let recording = game.recording.clone();
-    game.start(Level::sandbox(), recording.seed);
+    assert_eq!(recording.seed, 0);
+    game.start(Level::sandbox());
     game.playback = Some(recording);
     let replayed: Vec<_> = (0..1500).map(|_| tick(&mut game, &[])).collect();
     assert!(played == replayed);

@@ -4,7 +4,7 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 ![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
 
-**Status:** in development. One practice level is playable. It has no goal to win yet, and there are no story levels and no finished release.
+**Status:** in development. A practice level and a first small trial level, for swimming, are playable. They have no goal to win yet, and there are no story levels and no finished release.
 
 ## What is in it
 
@@ -36,11 +36,15 @@ cargo run --locked --release -p game
 
 If Cargo reports the wrong Rust version, another tool has set `RUSTUP_TOOLCHAIN`. Unset it.
 
-The game opens in full screen with its menu. Enter starts the practice level, and Esc or the button with three bars opens the menu again. The menu has the levels, the options, the controls and the replays, and works by mouse alone and by keyboard alone.
+The game opens in full screen. It says what it is loading and for how long, which can be over in a blink, and then shows its menu. Enter starts the practice level, "Levels" also has "Trial: Swim", and Esc or the button with three bars opens the menu again. The menu has the levels, the options, the controls and the replays, and works by mouse alone and by keyboard alone.
+
+If a file of the art or the sound is missing or damaged, the window says "The game cannot start" and names the file. With a download, unpack all of it again into a new folder. In the repository, pack the art again with the first `cargo run` command above. The terminal shows that command too. Without a graphics driver or a Wayland desktop no window can open, and the reason is only in the terminal.
+
+"Running slow" on the tool strip means that the computer cannot keep up, so time in the level passes more slowly. The result stays the same. Without a sound device the game says so once, and on the options page.
 
 | Start option | What it does |
 |---|---|
-| `--level sandbox`, or a replay file | Opens the practice level or the replay at once, without the menu |
+| `--level sandbox`, `--level trial-swim`, or a replay file | Opens the practice level, the trial level for swimming, or the replay at once, without the menu. An unknown name lists the known ones |
 | `--window`, `--mute`, `--still` | Start in a window, with the sound off, or with the moving colours still. They win over saved settings and are not saved |
 
 Press F1 for all keys. What you change in the options is saved in `tumblekin/settings.json` in your configuration folder, `~/.config` unless `XDG_CONFIG_HOME` names another. Delete the file to get the defaults back. Replays are saved in `tumblekin/replays` in your user data folder, which `XDG_DATA_HOME` can change. A replay from another build is refused, so an update makes saved replays unusable.

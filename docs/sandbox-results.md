@@ -157,6 +157,19 @@ The boss's own run in full screen at 18:41 on 23 December 2026, at 3440 × 1440,
 
 An earlier run without a window, at 3440 × 1440 with 100 walkers and 4,926 particles, had a longest frame of 16.42 ms in 600.
 
+### Starting a level
+
+Measured on 24 December 2026 on the development machine, with a release build and without a window, for task 6.3 of `add-game-menu`. Each value is the time from the choice until the first tick can run.
+
+| Start | Runs | Time |
+|---|---|---|
+| Practice level, from another level | 5 | 125 to 128 ms |
+| Trial: Swim, from another level | 5 | 59 to 60 ms |
+| Practice level again | 5 | 34 to 35 ms |
+| Trial: Swim again | 5 | 21 to 22 ms |
+
+All stay below the 300 ms after which the game shows its loading page. With 20% of one processor core, the first start of the practice level took 0.6 s. Reading all art took 8 ms and all sound 13 ms, from the memory of the system and not from the disk.
+
 ## Not judged by the boss yet
 
 The first playtest did not cover these points. The second gave one general verdict and named none of them. On the display, the boss said on 23 December 2026: "It ran without issues".

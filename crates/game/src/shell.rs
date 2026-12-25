@@ -2,6 +2,8 @@
 
 use crate::audio::{self, Track};
 use crate::camera::STRIP;
+use crate::loading::{Loading, Problem};
+use crate::pages::{self, Page, Step};
 use crate::play::{Command, Game, Held};
 use crate::screen::{self, Frame, Screen};
 use crate::sounds::Sounds;
@@ -11,7 +13,7 @@ use bevy::camera::RenderTarget;
 use bevy::prelude::*;
 use bevy::time::Real;
 use bevy::window::{
-    CursorOptions, MonitorSelection, PresentMode, PrimaryWindow, WindowMode,
+    CursorOptions, ExitCondition, MonitorSelection, PresentMode, PrimaryWindow, WindowMode,
     WindowResizeConstraints,
 };
 
@@ -20,9 +22,21 @@ const FULL: WindowMode = WindowMode::BorderlessFullscreen(MonitorSelection::Curr
 #[derive(Resource)]
 pub struct Playing(pub Game);
 
-/// Set up for the game. Run it with `run`.
-pub fn app(mut game: Game, sounds: Sounds, windowed: bool) -> App {
-    game.set_full_screen(!windowed);
+/// The game while it is not there yet. Loading begins with the first picture of the window.
+#[derive(Resource)]
+enum Waiting {
+    Window(Option<Box<dyn FnOnce() -> Loading + Send + Sync>>),
+    Loading(Loading),
+    /// Why the game cannot start.
+    Problem(String),
+}
+
+/// Keys that went down while a level loaded. They do nothing until the player lets them go.
+#[derive(Resource, Default)]
+pub struct Stale(Vec<KeyCode>);
+
+/// A window that waits for [`load`] or [`play`]. Run it with `run`.
+pub fn app(windowed: bool) -> App {
     let mut app = App::new();
     app.add_plugins((
         DefaultPlugins.set(WindowPlugin {
@@ -37,28 +51,181 @@ pub fn app(mut game: Game, sounds: Sounds, windowed: bool) -> App {
                 },
                 present_mode: PresentMode::Fifo,
                 mode: if windowed { WindowMode::Windowed } else { FULL },
+                visible: false, // until the first picture is ready: see `screen`
                 ..default()
             }),
             primary_cursor_options: Some(CursorOptions {
                 visible: false,
                 ..default()
             }),
+            exit_condition: ExitCondition::DontExit, // `leave_without_window` does it
             ..default()
         }),
         screen::plugin,
     ));
     let screen = Screen::new(app.world_mut(), RenderTarget::default());
     app.insert_resource(screen)
-        .insert_resource(Playing(game))
         .insert_resource(Frame {
             picture: draw::Image::new(1, 1),
-            colours: vec![[0; 3]; 256],
+            colours: pages::colours(),
             zoom: 1,
         })
-        .add_systems(Update, (input, advance).chain())
         .add_audio_source::<Track>();
-    audio::add(&mut app, sounds);
+    systems(&mut app);
+    audio::find_device(&mut app);
     app
+}
+
+/// Everything that needs no graphics card and no sound device.
+fn systems(app: &mut App) {
+    let playing = resource_exists::<Playing>;
+    let waiting = resource_exists::<Waiting>;
+    app.add_systems(
+        Update,
+        (
+            (input, advance).chain().run_if(playing),
+            // Last, so that nothing pressed while the game loads can reach the game.
+            wait.run_if(waiting),
+        )
+            .chain(),
+    )
+    .add_systems(PostUpdate, leave_without_window);
+    audio::plugin(app);
+}
+
+/// Loads the game as soon as the window is there. The window shows the state until then.
+pub fn load(world: &mut World, start: impl FnOnce() -> Loading + Send + Sync + 'static) {
+    world.insert_resource(Waiting::Window(Some(Box::new(start))));
+}
+
+/// Shows a game that is ready.
+pub fn play(world: &mut World, game: Game, sounds: Sounds) {
+    let keys = world.get_resource::<ButtonInput<KeyCode>>();
+    let down = keys.map_or(vec![], |keys| keys.get_pressed().copied().collect());
+    world.remove_resource::<Waiting>();
+    world.insert_resource(Stale(down));
+    world.insert_resource(Playing(game));
+    audio::start(world, sounds);
+}
+
+/// Closing the window ends the game, and states a failure when it could not start.
+fn leave_without_window(
+    windows: Query<(), With<Window>>,
+    waiting: Option<Res<Waiting>>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if windows.is_empty() {
+        exit.write(match waiting.as_deref() {
+            Some(Waiting::Problem(_)) => AppExit::error(),
+            _ => AppExit::Success,
+        });
+    }
+}
+
+/// The pointer's place in the picture.
+fn pointer(window: &Window, zoom: u32) -> Option<[i32; 2]> {
+    let at = window.physical_cursor_position()?;
+    Some([at.x, at.y].map(|v| (v / zoom as f32) as i32))
+}
+
+/// Whether the player leaves through a page: with Ctrl+Q, or with a click on its entry.
+fn leaves(
+    page: Page,
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+    place: Option<[i32; 2]>,
+    picture: &draw::Image,
+) -> bool {
+    let size = [picture.w as i32, picture.h as i32];
+    let clicked = mouse.just_pressed(MouseButton::Left);
+    quits(keys) || (clicked && place.is_some_and(|place| page.is_quit(place, size)))
+}
+
+/// Ctrl+Q ends the game everywhere.
+fn quits(keys: &ButtonInput<KeyCode>) -> bool {
+    keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
+        && keys.just_pressed(KeyCode::KeyQ)
+}
+
+/// Shows the page for a game that is not there yet, and puts the game in its place.
+fn wait(
+    mut commands: Commands,
+    mut waiting: ResMut<Waiting>,
+    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    window: Option<Single<&Window, With<PrimaryWindow>>>,
+    mut frame: ResMut<Frame>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let Some(window) = window else { return };
+    if let Waiting::Window(start) = &mut *waiting
+        && let Some(start) = start.take()
+    {
+        *waiting = Waiting::Loading(start());
+    }
+    if let Waiting::Loading(loading) = &mut *waiting {
+        match loading.poll() {
+            None => {}
+            Some(Ok(ready)) => {
+                info!("Loading took {:.2} s.", loading.elapsed().as_secs_f64());
+                let (game, sounds) = *ready;
+                commands.queue(move |world: &mut World| play(world, game, sounds));
+            }
+            Some(Err(Problem { detail, terminal })) => {
+                eprintln!("{terminal}");
+                *waiting = Waiting::Problem(detail);
+            }
+        }
+    }
+    let page = match &*waiting {
+        Waiting::Window(_) => Page::Loading {
+            step: Step::Art,
+            seconds: 0,
+        },
+        Waiting::Loading(loading) => Page::Loading {
+            step: loading.step(),
+            seconds: loading.seconds(),
+        },
+        Waiting::Problem(detail) => Page::Problem(detail),
+    };
+    let size = window.physical_size();
+    let (picture, zoom) = pages::fit([size.x, size.y]);
+    let place = pointer(&window, zoom);
+    show_page(page, &mut frame, picture, zoom, place);
+    let failed = matches!(page, Page::Problem(_));
+    let done = [KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Escape];
+    if leaves(page, &keys, &mouse, place, &frame.picture) || (failed && keys.any_just_pressed(done))
+    {
+        exit.write(if failed {
+            AppExit::error()
+        } else {
+            AppExit::Success
+        });
+    }
+}
+
+/// Draws a page into the frame that the screen shows next.
+fn show_page(
+    page: Page,
+    frame: &mut Frame,
+    size: [usize; 2],
+    zoom: u32,
+    pointer: Option<[i32; 2]>,
+) {
+    if [frame.picture.w, frame.picture.h] != size {
+        frame.picture = draw::Image::new(size[0], size[1]);
+    }
+    frame.zoom = zoom;
+    frame.colours = pages::colours();
+    page.draw(&mut frame.picture, pointer);
+}
+
+/// The page for a level that takes long.
+fn level_page(seconds: u64) -> Page<'static> {
+    Page::Loading {
+        step: Step::Level,
+        seconds,
+    }
 }
 
 /// Keys that do one thing when they go down. The place on the keyboard counts, not the letter.
@@ -105,13 +272,18 @@ fn input(
 ) {
     let game = &mut playing.0;
     // The pointer takes over only when it moves, so that it does not disturb the keys.
-    let place = window
-        .physical_cursor_position()
-        .map(|at| [at.x, at.y].map(|v| (v / frame.zoom as f32) as i32));
+    let place = pointer(&window, frame.zoom);
     let moved = moved.read().count() > 0;
     let clicked = mouse.just_pressed(MouseButton::Left);
     if moved || clicked || place.is_none() {
         game.point(place);
+    }
+    if let Some(seconds) = game.loading() {
+        // Everything else would do nothing now, and must not act later.
+        if leaves(level_page(seconds), &keys, &mouse, place, &frame.picture) {
+            exit.write(AppExit::Success);
+        }
+        return;
     }
     if clicked {
         game.click([frame.picture.w as i32, frame.picture.h as i32]);
@@ -119,7 +291,7 @@ fn input(
     let control = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     if control {
-        if keys.just_pressed(KeyCode::KeyQ) {
+        if quits(&keys) {
             exit.write(AppExit::Success);
         }
         return;
@@ -160,11 +332,12 @@ pub fn advance(
     time: Res<Time<Real>>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut frame: ResMut<Frame>,
+    mut stale: ResMut<Stale>,
 ) {
     let game = &mut playing.0;
-    let way = |less: KeyCode, more: KeyCode| {
-        i32::from(keys.pressed(more)) - i32::from(keys.pressed(less))
-    };
+    stale.0.retain(|key| keys.pressed(*key));
+    let down = |key: KeyCode| keys.pressed(key) && !stale.0.contains(&key);
+    let way = |less: KeyCode, more: KeyCode| i32::from(down(more)) - i32::from(down(less));
     let held = Held {
         scroll: [
             way(KeyCode::ArrowLeft, KeyCode::ArrowRight),
@@ -174,13 +347,17 @@ pub fn advance(
             way(KeyCode::KeyA, KeyCode::KeyD),
             way(KeyCode::KeyW, KeyCode::KeyS),
         ],
-        fast: keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]),
-        using: keys.any_pressed([KeyCode::Enter, KeyCode::NumpadEnter]),
+        fast: down(KeyCode::ShiftLeft) || down(KeyCode::ShiftRight),
+        using: down(KeyCode::Enter) || down(KeyCode::NumpadEnter),
         dragging: mouse.pressed(MouseButton::Left),
     };
     let size = window.physical_size();
     let (picture, zoom) = game.camera.fit([size.x, size.y]);
+    let loaded = game.loading().is_some();
     game.update(time.delta_secs_f64(), held);
+    if loaded && game.loading().is_none() {
+        stale.0 = keys.get_pressed().copied().collect();
+    }
     draw_into(game, &mut frame, picture, zoom);
 }
 
@@ -188,6 +365,9 @@ pub fn advance(
 pub fn draw_into(game: &mut Game, frame: &mut Frame, size: [usize; 2], zoom: u32) {
     // A window that is lower than the strip shows only a part of it.
     let size = [size[0], size[1].max(STRIP as usize + 1)];
+    if let Some(seconds) = game.loading() {
+        return show_page(level_page(seconds), frame, size, zoom, game.pointer());
+    }
     if [frame.picture.w, frame.picture.h] != size {
         frame.picture = draw::Image::new(size[0], size[1]);
     }
@@ -209,7 +389,7 @@ pub(crate) mod tests {
     /// The systems of the game with a window that exists only as data.
     pub struct Desk(pub App);
 
-    fn packed() -> PathBuf {
+    pub fn packed() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/build")
     }
 
@@ -222,7 +402,7 @@ pub(crate) mod tests {
         pub fn new(name: &str) -> Self {
             Self::with(name, |app| {
                 app.init_asset::<Track>();
-                audio::add(app, sounds());
+                audio::start(app.world_mut(), sounds());
             })
         }
 
@@ -236,6 +416,17 @@ pub(crate) mod tests {
             let replays = std::env::temp_dir().join(replays);
             let mut game = Game::new(library, Level::sandbox(), replays);
             game.set_full_screen(false); // as the window below
+            let mut desk = Self::empty();
+            desk.0
+                .insert_resource(Playing(game))
+                .init_resource::<Stale>();
+            sound(&mut desk.0);
+            desk.frames(3);
+            desk
+        }
+
+        /// A window without a game.
+        pub fn empty() -> Self {
             let mut app = App::new();
             app.add_plugins((MinimalPlugins, AssetPlugin::default()))
                 .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_nanos(
@@ -244,14 +435,12 @@ pub(crate) mod tests {
                 .init_resource::<ButtonInput<KeyCode>>()
                 .init_resource::<ButtonInput<MouseButton>>()
                 .add_message::<CursorMoved>()
-                .insert_resource(Playing(game))
                 .insert_resource(Frame {
                     picture: draw::Image::new(1, 1),
                     colours: vec![],
                     zoom: 1,
-                })
-                .add_systems(Update, (input, advance).chain());
-            sound(&mut app);
+                });
+            systems(&mut app);
             app.world_mut().spawn((
                 Window {
                     resolution: (3440, 1440).into(),
@@ -259,9 +448,7 @@ pub(crate) mod tests {
                 },
                 PrimaryWindow,
             ));
-            let mut desk = Self(app);
-            desk.frames(3);
-            desk
+            Self(app)
         }
 
         pub fn game(&mut self) -> &mut Game {
@@ -540,3 +727,6 @@ pub(crate) mod tests {
         assert!(desk.0.should_exit().is_some());
     }
 }
+
+#[cfg(test)]
+mod loading_tests;

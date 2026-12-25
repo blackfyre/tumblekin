@@ -23,6 +23,7 @@ The boss approved this change on 23 December 2026. Section 1 needs no code of th
 - [ ] 3.6 Add the keys V and B, their messages and `--mute`, without buttons on the strip; verify with tests for every scenario of "Volume and mute", and by using each key once. Control by mouse comes with `add-game-menu`
 - [x] 3.7 Prove that sound does not affect the simulation; verify with a test for "Same inputs with and without sound"
 - [x] 3.8 Give rescue, loss and refusal their rank; verify with tests for every scenario of "Important effects first"
+- [x] 3.9 Say when there is no working sound device, once and on the options page, which `add-game-menu` has built; verify with tests for every scenario of "Missing sound is said" and "Sound may be missing", and by starting the game once without a device. Record in `design.md` whether a device that disappears during play can be noticed
 
 ## 4. Completion
 

@@ -80,12 +80,7 @@ pub struct Sounds {
 impl Sounds {
     /// Reads the packed files from the folder that holds the packed art.
     pub fn open(folder: &Path) -> Result<Self, String> {
-        read(folder).map_err(|reason| {
-            format!(
-                "The packed sound cannot be used: {reason}\n\
-                 Run this in the repository's main folder:\n{BUILD_COMMAND}"
-            )
-        })
+        read(folder).map_err(|reason| unusable(&reason))
     }
 
     pub fn effect(&self, effect: Effect) -> &Sound {
@@ -93,7 +88,16 @@ impl Sounds {
     }
 }
 
-fn read(folder: &Path) -> Result<Sounds, String> {
+/// What the terminal says about packed sound that cannot be used.
+pub(crate) fn unusable(reason: &str) -> String {
+    format!(
+        "The packed sound cannot be used: {reason}\n\
+         Run this in the repository's main folder:\n{BUILD_COMMAND}"
+    )
+}
+
+/// The error names the file and the reason.
+pub(crate) fn read(folder: &Path) -> Result<Sounds, String> {
     let path = folder.join(LIST);
     let text = bytes(&path, MAX_JSON)?;
     let head: Head = serde_json::from_slice(&text).map_err(|e| failed(&path, e))?;

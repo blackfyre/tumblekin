@@ -5,6 +5,7 @@ use super::*;
 use crate::play::tests::{folder, library};
 use crate::play::{Command, Held};
 use crate::settings::Settings;
+use crate::strip::Button;
 use std::fs;
 
 /// The files of a player, in a folder of its own for each test.
@@ -33,7 +34,9 @@ impl Player {
             replays: Some(self.0.join("replays")),
             settings: Some(self.settings()),
         };
-        let mut game = game(library(None), &options, places, less_motion);
+        let player = super::Player::new(options, places);
+        let mut game = game(library(None), player, less_motion);
+        assert!(game.loading().is_none());
         game.camera.fit([1920, 1080]);
         game
     }
@@ -57,6 +60,49 @@ fn second(game: &mut Game) {
 
 // ── The menu at the start ───────────────────────────────────────────────
 
+/// Each name that the game offers opens the level of that name, also from a recording.
+#[test]
+fn offers_have_the_names_of_their_levels() {
+    for offer in &LEVELS {
+        assert_eq!((offer.level)().name, offer.name);
+        let found = sim::Level::find(offer.name).expect("a level that recordings can name");
+        assert_eq!(found.name, offer.name);
+    }
+}
+
+/// "Known name".
+#[test]
+fn trial_level_by_name() {
+    let player = Player::new("trial");
+    let mut game = player.start(&["--level", "trial-swim"]);
+    assert!(!game.has_menu());
+    second(&mut game);
+    assert_eq!(game.level.name, "trial-swim");
+    assert!(game.sim().tick() > 50);
+    game.command(Command::Press(Button::Reset));
+    assert_eq!((game.level.name, game.sim().tick()), ("trial-swim", 0));
+}
+
+/// "Replay of a trial level": opened in the practice level, and at the start.
+#[test]
+fn replay_of_a_trial_level() {
+    let player = Player::new("trial-replay");
+    let mut game = player.start(&["--level", "trial-swim"]);
+    game.command(Command::Press(Button::Spawn));
+    second(&mut game);
+    game.command(Command::Save);
+    let path = player.0.join("replays/session-0001.replay");
+
+    let mut practice = player.start(&["--level", "sandbox"]);
+    practice.command(Command::Open);
+    let named = player.start(&[path.to_str().unwrap()]);
+    for mut game in [practice, named] {
+        assert_eq!((game.level.name, game.sim().tick()), ("trial-swim", 0));
+        second(&mut game);
+        assert_eq!(game.sim().walkers().len(), 1);
+    }
+}
+
 #[test]
 fn options() {
     let parse = |args: &[&str]| Options::parse(args.iter().map(OsString::from));
@@ -72,6 +118,8 @@ fn options() {
         replay: Some("a.replay".into()),
     };
     assert_eq!(all, Some(expected));
+    let trial = parse(&["--level", "trial-swim"]).expect("a known level");
+    assert_eq!(trial.level, Some(1));
     for wrong in [&["--level"][..], &["--level", "meadow"], &["--other"]] {
         assert_eq!(parse(wrong), None);
     }

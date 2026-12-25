@@ -88,7 +88,7 @@ The simulation SHALL NOT depend on sound, read its state or wait for it. Recordi
 - **THEN** no crate for sound is among them
 
 ### Requirement: Sound may be missing
-The game SHALL start and run without a sound device. A packed sound file that is missing, damaged or outside the limits of its form SHALL be refused before it is played, with a message that names the file and the build command.
+The game SHALL start and run without a working sound device. A packed sound file that is missing, damaged or outside the limits of its form SHALL be refused before it is played, with a message that names the file. The game SHALL then show no level.
 
 #### Scenario: No sound device
 - **WHEN** the game starts on a machine without a sound device
@@ -96,7 +96,26 @@ The game SHALL start and run without a sound device. A packed sound file that is
 
 #### Scenario: Damaged file
 - **WHEN** a packed sound file is shorter than its header states
-- **THEN** the game exits with a message that names the file and the build command, and does not crash
+- **THEN** the game shows no level, gives a message that names the file, and does not crash
+
+### Requirement: Missing sound is said
+When the game finds no working sound device, it SHALL say so in one message, once in each session, when the sound is first on. The message SHALL NOT replace another one that the player has not had time to read. The options page SHALL say it as well for as long as it holds, in words beside the sound setting. The settings for sound SHALL stay usable and SHALL be saved as usual. The message SHALL NOT stop play or ask for an answer.
+
+#### Scenario: Start without a device
+- **WHEN** the game starts on a machine without a sound device, with the sound on
+- **THEN** the message is shown once, and it does not come again when the player starts another level or resets
+
+#### Scenario: Options
+- **WHEN** the player opens the options in that session
+- **THEN** the page says that there is no sound device, and every setting can be changed
+
+#### Scenario: Started with the sound off
+- **WHEN** the game starts with `--mute` on a machine without a sound device, and the player later switches the sound on
+- **THEN** the message is shown then and not before
+
+#### Scenario: Device is there
+- **WHEN** the game starts with a working sound device
+- **THEN** neither the message nor the words on the options page are shown
 
 ### Requirement: Small cost
 On the target machine, the thread that plays sound SHALL use at most 1% of one processor core over 60 s with music and 8 effects at once. While the sound is off, no music and no effect SHALL be mixed. The limit for a tick SHALL hold with sound as well.

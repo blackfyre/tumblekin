@@ -124,6 +124,8 @@ pub struct Shown<'a> {
     /// Its name.
     pub open: &'a str,
     pub settings: &'a Settings,
+    /// Whether the game has found no sound device.
+    pub no_device: bool,
     /// The name of the colours in use.
     pub colours: &'a str,
     pub message: Option<(Sign, &'a str)>,
@@ -434,6 +436,10 @@ fn value(entry: Entry, shown: &Shown) -> Option<String> {
     let switch = |on: bool| Some(if on { "On" } else { "Off" }.to_owned());
     match entry {
         Entry::Level(i) => (LEVELS[i].name == shown.open).then(|| "open now".into()),
+        Entry::Set(Setting::Sound) if shown.no_device => {
+            let on = if shown.settings.sound { "On " } else { "Off" };
+            Some(format!("{on}  No sound device found"))
+        }
         Entry::Set(Setting::Sound) => switch(shown.settings.sound),
         Entry::Set(Setting::Cycling) => switch(shown.settings.cycling),
         Entry::Set(Setting::Screen) => Some(

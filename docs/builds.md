@@ -19,11 +19,13 @@ Every build is marked as a pre-release, because none of them is a finished versi
 
 The packages are not signed, so Windows can warn before the first start. On Windows, replays are in `%LOCALAPPDATA%\tumblekin\replays` and settings in `%LOCALAPPDATA%\tumblekin\settings.json`, and the system's setting for reduced motion is not read: start the game with `--still` instead.
 
+If the game says "The game cannot start", a file is missing or damaged. Unpack the whole package again into a new folder. Settings and replays are kept, because they are elsewhere.
+
 ## Sound on Linux
 
 The game does not start without the library `libasound.so.2`, even with `--mute`. Most desktops have it. Its package is `alsa-lib` on Fedora and `libasound2t64` on Ubuntu 24.04. Building the game also needs its development files: `alsa-lib-devel` on Fedora, `libasound2-dev` on Ubuntu.
 
-A sound device is not needed. Without one the game logs a warning and stays silent.
+A sound device is not needed. Without one the game says so once, and on its options page, and stays silent.
 
 Two tests need a certain sound device, so `cargo test` leaves them out. Give ALSA a configuration of its own, so that nothing is heard:
 

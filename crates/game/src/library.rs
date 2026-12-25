@@ -239,12 +239,7 @@ impl Library {
     /// Reads the packed files. Without a name, the walkers are the set that is marked as used by
     /// the game.
     pub fn open(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
-        read(folder, walkers).map_err(|reason| {
-            format!(
-                "The packed art cannot be used: {reason}\n\
-                 Run this in the repository's main folder:\n{BUILD_COMMAND}"
-            )
-        })
+        read(folder, walkers).map_err(|reason| unusable(&reason))
     }
 
     /// An asset by its name in the contract. `REQUIRED` lists the names that always exist.
@@ -341,7 +336,16 @@ const REQUIRED: [&str; 57] = [
 
 // ── Reading ─────────────────────────────────────────────────────────────
 
-fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
+/// What the terminal says about packed art that cannot be used.
+pub(crate) fn unusable(reason: &str) -> String {
+    format!(
+        "The packed art cannot be used: {reason}\n\
+         Run this in the repository's main folder:\n{BUILD_COMMAND}"
+    )
+}
+
+/// The error names the file or its folder, and the reason.
+pub(crate) fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
     let theme = folder.join(THEME);
     let shared = folder.join("shared");
     let (walkers, set) = walker_set(&folder.join("walkers"), walkers)?;
@@ -356,27 +360,35 @@ fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
     }
     for name in REQUIRED {
         if !sprites.contains_key(name) {
-            return Err(format!("it has no `{name}`."));
+            return Err(failed(folder, format!("It has no `{name}`.")));
         }
     }
     if !(1..=64).contains(&kernel_scale) {
-        return Err("the scale of the liquid's disc is not valid.".into());
+        let reason = "The scale of the liquid's disc is not valid.";
+        return Err(failed(&shared.join("atlas.json"), reason));
     }
 
-    let cycles: Cycles = json(&theme.join("cycles.json"))?;
-    let runtime: Runtime = json(&theme.join("runtime.json"))?;
+    let (moving, look) = (theme.join("cycles.json"), theme.join("runtime.json"));
+    let cycles: Cycles = json(&moving)?;
+    let runtime: Runtime = json(&look)?;
     let mut colourways = vec![];
     for name in &cycles.colourways {
-        let mut colours = colours(&theme.join(file("palette", name)?))?;
+        let own = file("palette", name).map_err(|e| failed(&moving, e))?;
+        let mut colours = colours(&theme.join(own))?;
         let light = runtime.lights.get(name);
         let light = light.filter(|light| set.lights.contains(light));
-        let light = light.ok_or_else(|| format!("no colours fit the light of `{name}`."))?;
-        let own = self::colours(&walkers.join(file("colours", light)?))?;
+        let light = light.ok_or_else(|| {
+            let reason = format!("No colours fit the light of `{name}`.");
+            failed(&look, reason)
+        })?;
+        let own = file("colours", light).map_err(|e| failed(&look, e))?;
+        let own = self::colours(&walkers.join(own))?;
         let (first, len) = set
             .entries
             .span()
-            .ok_or("the walkers' entries are wrong.")?;
-        let own = own.get(..usize::from(len)).ok_or("colours are missing.")?;
+            .ok_or_else(|| failed(&walkers.join("set.json"), "The entries are wrong."))?;
+        let own = own.get(..usize::from(len));
+        let own = own.ok_or_else(|| failed(&walkers, "Colours are missing."))?;
         colours[usize::from(first)..][..usize::from(len)].copy_from_slice(own);
         colourways.push(Colourway {
             name: name.clone(),
@@ -384,20 +396,25 @@ fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
         });
     }
     if colourways.is_empty() {
-        return Err("it has no colourway.".into());
+        return Err(failed(&moving, "It has no colourway."));
     }
-    let ranges = cycles.cycles.iter().map(range).collect::<Result<_, _>>()?;
+    let ranges = cycles.cycles.iter().map(range).collect::<Result<_, _>>();
+    let ranges = ranges.map_err(|e| failed(&moving, e))?;
     let mut layers = vec![];
     if runtime.layers.len() > MAX_LAYERS {
-        return Err("it has too many background layers.".into());
+        return Err(failed(&look, "It has too many background layers."));
     }
     for layer in &runtime.layers {
         let name = layer.id.replace('.', "-");
         if !layer.parallax.iter().all(|v| (0.0..=1.0).contains(v)) {
-            return Err(format!("the layer `{name}` moves in a wrong way."));
+            return Err(failed(
+                &look,
+                format!("The layer `{name}` moves in a wrong way."),
+            ));
         }
+        let art = picture(&name).map_err(|e| failed(&look, e))?;
         layers.push(Layer {
-            art: numbers(&theme.join(picture(&name)?))?,
+            art: numbers(&theme.join(art))?,
             parallax: layer.parallax,
         });
     }
@@ -408,7 +425,8 @@ fn read(folder: &Path, walkers: Option<&str>) -> Result<Library, String> {
             p.frame < frames && p.at.iter().all(|v| v.abs() <= MAX_AWAY as f32)
         };
         if place.len() > MAX_PLACES || !place.iter().all(fits) {
-            return Err(format!("the scenery of the level `{level}` is wrong."));
+            let reason = format!("The scenery of the level `{level}` is wrong.");
+            return Err(failed(&look, reason));
         }
         dressing.insert(level, place);
     }
@@ -442,21 +460,23 @@ fn walker_set(folder: &Path, wanted: Option<&str>) -> Result<(PathBuf, WalkerSet
             return Ok((folder, set));
         }
     }
-    Err("no walkers are marked as used by the game.".into())
+    Err(failed(folder, "No walkers are marked as used by the game."))
 }
 
 /// Cuts the sprites of one folder out of its pages.
 fn collection(folder: &Path, atlas: Atlas) -> Result<BTreeMap<String, Asset>, String> {
+    let list = folder.join("atlas.json");
     if atlas.scale != SCALE || atlas.interface_scale != SCALE {
-        return Err(format!("{} has another art scale.", folder.display()));
+        return Err(failed(&list, "It has another art scale."));
     }
     if atlas.pages.len() > MAX_LAYERS {
-        return Err(format!("{} has too many pages.", folder.display()));
+        return Err(failed(&list, "It has too many pages."));
     }
     let mut pages = vec![];
     for page in &atlas.pages {
         let name = page.strip_suffix(".png").unwrap_or(page);
-        pages.push(numbers(&folder.join(picture(name)?))?);
+        let name = picture(name).map_err(|e| failed(&list, e))?;
+        pages.push(numbers(&folder.join(name))?);
     }
     let mut left = MAX_SPRITES;
     let mut assets = BTreeMap::new();
@@ -464,7 +484,7 @@ fn collection(folder: &Path, atlas: Atlas) -> Result<BTreeMap<String, Asset>, St
         if entry.frames.is_empty() {
             continue; // Patterns and layers have files of their own.
         }
-        let wrong = || format!("`{name}` does not fit its page.");
+        let wrong = || failed(&list, format!("`{name}` does not fit its page."));
         let mut frames = vec![];
         for frame in &entry.frames {
             let page = pages.get(frame.page).ok_or_else(wrong)?;
@@ -509,7 +529,7 @@ fn collection(folder: &Path, atlas: Atlas) -> Result<BTreeMap<String, Asset>, St
 }
 
 fn range(entry: &CycleEntry) -> Result<Cycle, String> {
-    let wrong = |what: &str| format!("a colour range has the unknown {what}.");
+    let wrong = |what: &str| format!("A colour range has the unknown {what}.");
     Ok(Cycle {
         first: entry.first,
         last: entry.last,
@@ -543,10 +563,19 @@ fn ground(folder: &Path, look: &GroundLook, cycles: &Cycles) -> Result<GroundArt
     };
     let shade = amounts(&folder.join("shade.png"))?.px;
     if shade.len() < 256 || !(look.shade_every >= 1.0 && look.shade_every.is_finite()) {
-        return Err("the shading of the ground is wrong.".into());
+        return Err(failed(
+            &folder.join("runtime.json"),
+            "The shading of the ground is wrong.",
+        ));
     }
     let mist = cycles.roles.get(&look.mist_role).and_then(Entries::span);
     let mist = mist.filter(|(_, len)| *len > draw::MIST_STEPS);
+    let wrong = || {
+        failed(
+            &folder.join("cycles.json"),
+            "The colours of the mist are missing.",
+        )
+    };
     Ok(GroundArt {
         scale: SCALE,
         diggable: pattern("terrain-diggable")?,
@@ -558,7 +587,7 @@ fn ground(folder: &Path, look: &GroundLook, cycles: &Cycles) -> Result<GroundArt
         hard: strips("terrain-edge-solid", 0)?,
         bare: strips("terrain-edge-solid", 4)?,
         shade,
-        mist: mist.ok_or("the colours of the mist are missing.")?,
+        mist: mist.ok_or_else(wrong)?,
         look: Ground {
             shade_every: look.shade_every,
             shade_steps: look.shade_steps,
@@ -578,15 +607,20 @@ fn liquid(
 ) -> Result<LiquidArt, String> {
     let span = |name: &str| {
         let span = cycles.roles.get(name).and_then(Entries::span);
-        span.ok_or_else(|| format!("the colours of `{name}` are missing."))
+        let reason = || format!("The colours of `{name}` are missing.");
+        span.ok_or_else(|| failed(&theme.join("cycles.json"), reason()))
     };
-    let kernel = amounts(&shared.join("liquid-kernel.png"))?;
+    let disc = shared.join("liquid-kernel.png");
+    let kernel = amounts(&disc)?;
     if kernel.w > MAX_KERNEL || kernel.h != kernel.w {
-        return Err("the liquid's disc has a wrong size.".into());
+        return Err(failed(&disc, "The liquid's disc has a wrong size."));
     }
     let positive = [look.threshold, look.foam_speed, look.band];
     if !positive.iter().all(|v| (0.01..1000.0).contains(v)) {
-        return Err("the look of the liquid is wrong.".into());
+        return Err(failed(
+            &theme.join("runtime.json"),
+            "The look of the liquid is wrong.",
+        ));
     }
     Ok(LiquidArt {
         scale: SCALE,
@@ -616,7 +650,7 @@ pub(crate) fn failed(path: &Path, error: impl std::fmt::Display) -> String {
 fn picture(name: &str) -> Result<String, String> {
     let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
     if name.is_empty() || name.len() > 64 || !name.chars().all(plain) {
-        return Err("a name of a picture is not valid.".into());
+        return Err("A name of a picture is not valid.".into());
     }
     Ok(format!("{name}.png"))
 }

@@ -21,9 +21,15 @@ use sim::{
 };
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::SystemTime;
 
+mod loading;
 mod menu;
+mod pace;
+
+use loading::{Patience, Pending, Wanted};
+use pace::Pace;
 
 /// The simulation's speed was measured with this many threads.
 const THREADS: usize = 4;
@@ -52,6 +58,8 @@ const AIM_SPEED: [f64; 2] = [120.0, 480.0];
 const START: [i32; 2] = [0, 118];
 /// Files looked at when the newest replay is searched.
 const MAX_FILES: usize = 10_000;
+/// Said once in a session, when the sound is first on.
+const NO_DEVICE: &str = "No sound device was found. The game goes on without sound.";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Command {
@@ -109,8 +117,8 @@ struct Message {
 }
 
 pub struct Game {
-    library: Library,
-    level: Level,
+    library: Arc<Library>,
+    pub(crate) level: Level,
     /// The folder for recordings. It is empty when no folder is known.
     replays: PathBuf,
     sim: Simulation,
@@ -120,6 +128,12 @@ pub struct Game {
     /// The recording that is played instead of the player's actions.
     playback: Option<Recording>,
     pacer: Pacer,
+    pace: Pace,
+    /// A level or a replay that a thread prepares.
+    pending: Option<Pending>,
+    patience: Patience,
+    /// Pictures whose length can still have the time of a start in it.
+    fresh: u8,
     /// Rises with each new simulation.
     run: u32,
     paused: bool,
@@ -155,6 +169,9 @@ pub struct Game {
     settings: Settings,
     /// Where changed settings are kept. Without it they last for the session.
     store: Option<Store>,
+    /// Whether the game has found no sound device, and whether the player still has to be told.
+    no_device: bool,
+    untold: bool,
     /// The last volume of the music above 0.
     last_music: u8,
     /// Time of the cycle clock, in nanoseconds. The simulation never reads it.
@@ -174,6 +191,10 @@ impl Game {
             recording: Recording::new(&level, 0),
             playback: None,
             pacer: Pacer::default(),
+            pace: Pace::default(),
+            pending: None,
+            patience: Patience::default(),
+            fresh: 0,
             run: 0,
             paused: false,
             waiting: vec![],
@@ -199,8 +220,10 @@ impl Game {
             store: None,
             last_music: MAX_VOLUME,
             clock: 0,
+            no_device: false,
+            untold: false,
             sim,
-            library,
+            library: Arc::new(library),
             level,
             replays,
         }
@@ -232,11 +255,17 @@ impl Game {
         &self.settings
     }
 
-    // These four apply to the session. Only what the player changes is kept.
+    // These five apply to the session. Only what the player changes is kept.
 
     /// Turns the sound off before the start.
     pub fn mute(&mut self) {
         self.settings.sound = false;
+    }
+
+    /// The game has found no sound device. The player is told when the sound is on.
+    pub fn no_sound_device(&mut self) {
+        self.untold |= !self.no_device;
+        self.no_device = true;
     }
 
     pub fn set_full_screen(&mut self, on: bool) {
@@ -253,9 +282,17 @@ impl Game {
 
     // ── Commands ────────────────────────────────────────────────────────
 
+    /// The pointer's place in the picture.
+    pub fn pointer(&self) -> Option<[i32; 2]> {
+        self.pointer
+    }
+
     /// The pointer moved to this place in the picture, or left it.
     pub fn point(&mut self, place: Option<[i32; 2]>) {
         self.pointer = place;
+        if self.pending.is_some() {
+            return;
+        }
         if place.is_some() {
             self.aim = None;
             self.chosen = None;
@@ -266,7 +303,9 @@ impl Game {
     /// The main button of the mouse went down. `size` is that of the picture.
     pub fn click(&mut self, size: [i32; 2]) {
         self.drag = false;
-        let Some(place) = self.pointer else { return };
+        let Some(place) = self.pointer.filter(|_| self.pending.is_none()) else {
+            return;
+        };
         if self.help {
             self.help = self.help_page(size).holds(place);
             return;
@@ -286,6 +325,9 @@ impl Game {
     }
 
     pub fn command(&mut self, command: Command) {
+        if self.pending.is_some() {
+            return;
+        }
         if self.menu.is_some() {
             self.command_in_menu(command);
             return;
@@ -355,12 +397,7 @@ impl Game {
             Button::Resume => self.set_paused(false),
             Button::Step if self.paused => self.tick(),
             Button::Step => self.refuse("Pause first, then go tick by tick.", None),
-            Button::Reset => {
-                let level = self.level.clone();
-                self.start(level, 0);
-                self.playback = None;
-                self.say(Sign::None, "The level starts again.");
-            }
+            Button::Reset => self.begin(Wanted::Again(self.level.clone())),
             Button::Menu => self.open_menu(),
         }
     }
@@ -493,6 +530,11 @@ impl Game {
 
     /// Advances everything by the length of a frame.
     pub fn update(&mut self, seconds: f64, held: Held) {
+        if self.pending.is_some() {
+            self.settle(std::time::Duration::ZERO);
+            return;
+        }
+        let seconds = self.length_after_start(seconds);
         self.drag &= held.dragging;
         self.enter_waits &= held.using;
         self.held = (held.using && !self.enter_waits) || self.drag;
@@ -509,13 +551,20 @@ impl Game {
                 self.message = None;
             }
         }
+        // It waits until the player has had the time for another message.
+        if self.untold && self.settings.sound && self.message.is_none() && !self.help {
+            self.untold = false;
+            self.say(Sign::None, NO_DEVICE);
+        }
         if self.help || self.menu.is_some() {
             return;
         }
         if !self.paused {
-            for _ in 0..self.pacer.ticks(seconds) {
+            let ticks = self.pacer.ticks(seconds);
+            for _ in 0..ticks {
                 self.tick();
             }
+            self.pace.count(seconds, ticks);
         }
         self.camera.scroll(held.scroll, self.pointer, seconds);
         self.move_aim(held, seconds);
@@ -631,31 +680,6 @@ impl Game {
         }
     }
 
-    fn start(&mut self, level: Level, seed: u64) {
-        self.sim = Simulation::new(&level, seed, THREADS);
-        self.scenery = Scenery::new(
-            &self.library,
-            self.library.scenery(level.name),
-            self.sim.terrain(),
-        );
-        if level.name != self.level.name {
-            self.painter = Painter::new(&self.library, &self.sim);
-            let size = self.camera.size;
-            self.camera = Camera::new([level.width, level.height].map(|v| v as i32));
-            self.camera.size = size;
-        }
-        self.recording = Recording::new(&level, seed);
-        self.unsaved = false;
-        self.level = level;
-        self.run += 1;
-        self.waiting.clear();
-        self.ghosts.clear();
-        self.pieces.clear();
-        self.effects.restart();
-        self.chosen = None;
-        self.pacer = Pacer::default();
-    }
-
     // ── Replays ─────────────────────────────────────────────────────────
 
     /// Writes the session into a new file, and returns its name.
@@ -680,47 +704,12 @@ impl Game {
     }
 
     fn open_newest(&mut self) {
-        let files = fs::read_dir(&self.replays).into_iter().flatten();
-        let replay = |path: &PathBuf| path.extension().is_some_and(|e| e == "replay");
-        let newest = files
-            .take(MAX_FILES)
-            .filter_map(|entry| Some(entry.ok()?.path()))
-            .filter(replay)
-            .max_by_key(|path| {
-                let changed = path.metadata().and_then(|m| m.modified());
-                (changed.unwrap_or(SystemTime::UNIX_EPOCH), path.clone())
-            });
-        match newest {
-            Some(path) => self.open(&path),
-            None => self.refuse("There is no saved replay.", None),
-        }
+        self.begin(Wanted::Newest(self.replays.clone()));
     }
 
-    /// Plays a recording from its start. Saves the running session first, unless nothing in it is
-    /// new. When that fails, the session goes on.
+    /// Plays a recording from its start.
     pub fn open(&mut self, path: &Path) {
-        let opened = replay_file::load(path)
-            .map_err(|e| reason(&e))
-            .and_then(|r| Ok((r.suitable_level().map_err(|e| e.to_string())?, r)));
-        let (level, recording) = match opened {
-            Ok(opened) => opened,
-            Err(reason) => return self.refuse(&reason, None),
-        };
-        let kept = match self.unsaved.then(|| self.store()).transpose() {
-            Ok(kept) => kept,
-            Err(error) => {
-                let text = format!("Not opened, session not saved: {}", reason(&error));
-                return self.refuse(&text, None);
-            }
-        };
-        self.close_menu();
-        self.start(level, recording.seed);
-        self.playback = Some(recording);
-        self.set_paused(false);
-        self.message = None;
-        if let Some(name) = kept {
-            self.say(Sign::None, &format!("Your session was saved: {name}"));
-        }
+        self.begin(Wanted::Replay(path.into()));
     }
 
     // ── Messages ────────────────────────────────────────────────────────
@@ -913,6 +902,7 @@ impl Game {
             look: &look,
             sign,
             text: &text,
+            slow: self.pace.is_slow(),
         };
         strip::draw(to, &self.library, &strip);
     }
@@ -988,6 +978,8 @@ impl Game {
             "C Dusk or moonlight   M Moving colours on or off",
             "V Sound on or off   B Music off, or on again",
             "F11 Window or full screen   Ctrl+Q Quit",
+            "Running slow: this computer cannot keep up, so time in the",
+            "level passes more slowly. The result stays the same.",
             "F1, Esc or a click beside this page closes it.",
             "",
         ]
@@ -1028,5 +1020,7 @@ fn skill(tool: Button) -> Option<Skill> {
 mod effect_tests;
 #[cfg(test)]
 mod menu_tests;
+#[cfg(test)]
+mod status_tests;
 #[cfg(test)]
 pub(crate) mod tests;

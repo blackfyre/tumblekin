@@ -521,8 +521,8 @@ impl Device for Mouse {
 /// Everything that the menu offers, from the start of the game.
 fn use_everything(device: &mut impl Device) {
     let desk = device.desk();
+    desk.game().start(Level::sandbox());
     desk.game().open_menu_at_start();
-    desk.game().start(Level::sandbox(), 0);
     desk.frames(30);
     device.choose(Entry::Options);
     for setting in Setting::ALL {

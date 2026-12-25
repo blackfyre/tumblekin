@@ -3,7 +3,7 @@
 use crate::library::Library;
 use crate::menu::LEVELS;
 use crate::play::Game;
-use crate::settings::Store;
+use crate::settings::{Settings, Store};
 use std::ffi::OsString;
 use std::path::PathBuf;
 
@@ -16,6 +16,19 @@ pub struct Options {
     /// A number in [`LEVELS`].
     pub level: Option<usize>,
     pub replay: Option<PathBuf>,
+}
+
+/// What to say when an option or a level is not known.
+pub fn usage() -> String {
+    let names = LEVELS.map(|offer| offer.name).join(", ");
+    format!(
+        "usage: game [--window] [--still] [--mute] [--level name] [replay file]
+  --window   start in a window instead of on the full screen
+  --still    hold the moving colours still, as a system with reduced motion does
+  --mute     start with the sound off
+  --level    start this level at once, without the menu, as a replay file does
+             names: {names}"
+    )
 }
 
 impl Options {
@@ -72,11 +85,44 @@ impl Places {
     }
 }
 
+/// What is known before the window opens.
+pub struct Player {
+    options: Options,
+    replays: PathBuf,
+    store: Store,
+    /// What the player has to know about the settings.
+    problem: Option<&'static str>,
+}
+
+impl Player {
+    /// Reads the settings.
+    pub fn new(options: Options, places: Places) -> Self {
+        let (store, problem) = Store::open(places.settings);
+        Self {
+            options,
+            replays: places.replays.unwrap_or_default(),
+            store,
+            problem,
+        }
+    }
+
+    /// Whether the game starts in a window instead of on the full screen.
+    pub fn wants_window(&self) -> bool {
+        let full = self.store.saved.full_screen;
+        self.options.windowed || !full.unwrap_or(Settings::default().full_screen)
+    }
+}
+
 /// Prepares the game. `less_motion` states whether the system asks for reduced motion.
-pub fn game(library: Library, options: &Options, places: Places, less_motion: bool) -> Game {
+pub fn game(library: Library, player: Player, less_motion: bool) -> Game {
+    let Player {
+        options,
+        replays,
+        store,
+        problem,
+    } = player;
     let level = &LEVELS[options.level.unwrap_or(0)];
-    let mut game = Game::new(library, (level.level)(), places.replays.unwrap_or_default());
-    let (store, problem) = Store::open(places.settings);
+    let mut game = Game::new(library, (level.level)(), replays);
     game.keep_settings(store, less_motion);
     // The options win over what was saved, for this session.
     if options.windowed {
@@ -93,7 +139,7 @@ pub fn game(library: Library, options: &Options, places: Places, less_motion: bo
         game.open_menu_at_start();
     }
     if let Some(path) = &options.replay {
-        game.open(path);
+        game.open_and_wait(path);
     }
     if let Some(problem) = problem {
         game.add_message(problem);

@@ -1,17 +1,24 @@
-//! Writes pictures of each page of the menu and of the tool strip, at three sizes, in every
-//! colourway and in grey, without a window.
+//! Writes pictures of each page of the menu, of the tool strip, and of the pages for loading and for
+//! a problem, at several sizes, in every colourway and in grey, without a window.
 //!
 //! `cargo run --release -p game --example menu_pictures -- <folder>`
 
 use draw::Image;
 use game::library::Library;
+use game::pages::{self, Page, Step};
 use game::play::{Command, Game, Held};
 use game::settings::Store;
 use game::strip::{Button, Layout};
 use sim::Level;
 use std::path::{Path, PathBuf};
 
-const SCREENS: [[u32; 2]; 4] = [[1280, 400], [1920, 1080], [3440, 1440], [3440, 400]];
+const SCREENS: [[u32; 2]; 5] = [
+    [1280, 400],
+    [1280, 720],
+    [1920, 1080],
+    [3440, 1440],
+    [3440, 400],
+];
 
 fn main() {
     let folder = std::env::args().nth(1).map(PathBuf::from);
@@ -67,6 +74,35 @@ fn main() {
         arrow(&mut game, 6);
         game.command(Command::Use);
         shoot(&mut game, "7-in-a-level");
+
+        // Play that does not keep up, beside a message of two lines, and no sound device.
+        let mut game = start([w, h], false);
+        game.no_sound_device();
+        for _ in 0..40 {
+            game.update(0.1, Held::default());
+        }
+        shoot(&mut game, "8-running-slow");
+        game.command(Command::Press(Button::Menu));
+        arrow(&mut game, 3);
+        game.command(Command::Use);
+        shoot(&mut game, "9-no-sound-device");
+
+        let seconds = |seconds| Page::Loading {
+            step: Step::Sound,
+            seconds,
+        };
+        let file = "assets/build/lantern-falls/music.wav: The file is too short.";
+        for (page, name) in [
+            (seconds(0), "10-loading"),
+            (seconds(12), "11-loading-longer"),
+            (Page::Problem(file), "12-problem"),
+        ] {
+            let named = |page: &str| format!("{w}x{h}-{page}");
+            let ([w, h], zoom) = pages::fit([w, h]);
+            let mut picture = Image::new(w, h);
+            page.draw(&mut picture, Some([w as i32 / 3, h as i32 / 3]));
+            save(&folder, &named(name), &picture, zoom, &pages::colours());
+        }
     }
 }
 
@@ -102,12 +138,17 @@ fn shoot(game: &mut Game, folder: &Path, screen: [u32; 2], name: &str) {
         game.set_colourway(colourway);
         game.paint(&mut picture);
         let colours = game.colours();
-        let large = picture.enlarged(zoom as usize);
-        write(folder, &format!("{name}-{light}"), &large, |n| colours[n]);
-        let grey = |n: usize| [(palette::luminance(colours[n]).powf(1.0 / 2.2) * 255.0) as u8; 3];
-        write(folder, &format!("{name}-{light}-grey"), &large, grey);
+        save(folder, &format!("{name}-{light}"), &picture, zoom, &colours);
     }
     game.set_colourway(kept);
+}
+
+/// Writes a picture in its colours and in grey.
+fn save(folder: &Path, name: &str, picture: &Image, zoom: u32, colours: &[[u8; 3]]) {
+    let large = picture.enlarged(zoom as usize);
+    write(folder, name, &large, |n| colours[n]);
+    let grey = |n: usize| [(palette::luminance(colours[n]).powf(1.0 / 2.2) * 255.0) as u8; 3];
+    write(folder, &format!("{name}-grey"), &large, grey);
 }
 
 fn write(folder: &Path, name: &str, picture: &Image, colour: impl Fn(usize) -> [u8; 3]) {

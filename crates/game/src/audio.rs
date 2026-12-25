@@ -101,10 +101,42 @@ struct Music;
 #[derive(Component)]
 struct Voice(u64);
 
-/// Prepares the sounds and starts the music. The app needs the asset [`Track`] and the game first.
-pub fn add(app: &mut App, sounds: Sounds) {
+/// Pictures after the start of the music in which Bevy connects it with the sound device.
+const CONNECTING: u32 = 3;
+
+/// Lets the game be heard from [`start`] on.
+pub fn plugin(app: &mut App) {
+    let started = resource_exists::<Speaker>;
+    app.add_systems(Update, play.after(advance).run_if(started));
+}
+
+/// Tells the game when there is no sound device. The app needs Bevy's output for sound.
+pub fn find_device(app: &mut App) {
+    let started = resource_exists::<Speaker>;
+    app.add_systems(Update, look_for_device.after(play).run_if(started));
+}
+
+/// Bevy opens the device when the app is made, and connects each sound with it. A device that
+/// disappears later leaves no trace there.
+fn look_for_device(
+    mut playing: ResMut<Playing>,
+    music: Query<Has<AudioSink>, With<Music>>,
+    mut pictures: Local<u32>,
+) {
+    if *pictures == CONNECTING {
+        return;
+    }
+    *pictures += 1;
+    if *pictures == CONNECTING && !music.iter().any(|connected| connected) {
+        playing.0.no_sound_device();
+    }
+}
+
+/// Prepares the sounds and starts the music. The world needs the asset [`Track`] and the game
+/// first.
+pub fn start(world: &mut World, sounds: Sounds) {
     let Sounds { music, effects } = sounds;
-    let mut tracks = app.world_mut().resource_mut::<Assets<Track>>();
+    let mut tracks = world.resource_mut::<Assets<Track>>();
     let music = tracks.add(Track::new(music, true));
     let effects = effects.into_iter().map(|sound| {
         let length = Duration::from_secs_f64(sound.seconds());
@@ -114,16 +146,15 @@ pub fn add(app: &mut App, sounds: Sounds) {
         effects: effects.collect(),
         voices: Voices::default(),
     };
-    let playing = app.world().resource::<Playing>();
+    let playing = world.resource::<Playing>();
     let volume = playing.0.settings().music_volume();
     let settings = PlaybackSettings {
         paused: volume.is_none(),
         volume: volume.map_or(Volume::SILENT, Volume::Linear),
         ..PlaybackSettings::ONCE
     };
-    app.world_mut().spawn((Music, AudioPlayer(music), settings));
-    app.insert_resource(speaker)
-        .add_systems(Update, play.after(advance));
+    world.spawn((Music, AudioPlayer(music), settings));
+    world.insert_resource(speaker);
 }
 
 /// Starts the effects of the picture that is shown next, and follows the player's settings.
@@ -300,7 +331,8 @@ mod tests {
         Desk::with(name, |app| {
             app.add_plugins(AudioPlugin::default())
                 .add_audio_source::<Track>();
-            add(app, sounds());
+            find_device(app);
+            start(app.world_mut(), sounds());
         })
     }
 
@@ -315,6 +347,7 @@ mod tests {
             (sink.is_paused(), sink.volume().to_linear())
         };
         assert_eq!(music(&mut desk), (false, 1.0));
+        assert_eq!(desk.game().message(), None, "nothing is missing");
         desk.press(KeyCode::Digit4);
         // Down to half in the menu, from the next frame.
         for key in [KeyCode::Escape, KeyCode::ArrowDown, KeyCode::ArrowDown] {
@@ -382,6 +415,10 @@ mod tests {
     fn the_game_runs_without_a_device() {
         let mut desk = with_output("no-device");
         assert_eq!(count::<AudioSink>(&mut desk), 0, "there is a device");
+        desk.frames(2);
+        let said = "No sound device was found. The game goes on without sound.";
+        assert_eq!(desk.game().message(), Some(said));
+        let desk = with_output("no-device");
         let silent = session(Desk::without_sound("no-device-none"), false);
         assert!(session(desk, false) == silent);
     }

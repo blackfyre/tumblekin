@@ -6,7 +6,7 @@ On 23 December 2026 the boss said: "A game menu with an options screen is in ord
 
 Today the game opens straight in the practice level. Every setting has only a key or a start option, and nothing is remembered. Approved changes will add volumes, seven trial levels and a second mode, and the tool strip has no room left for controls that are not play.
 
-**Status:** approved by the boss on 23 December 2026 (decisions 63 to 67 and 68). Nothing is built. Saved games are added only if a trial proves that loading is fast and exact, so the menu and the options come first. Numbers and wording that no decision names are first values, to be judged by playing.
+**Status:** approved by the boss on 23 December 2026 (decisions 63 to 67 and 68). On 24 December 2026 the boss approved that the game itself shows its state (decision 78). The state of the work is in `tasks.md`. Saved games are added only if a trial proves that loading is fast and exact, so the menu and the options come first. Numbers and wording that no decision names are first values, to be judged by playing.
 
 **Depends on** `add-sound`, which must be archived first, because this change modifies its requirement "Volume and mute".
 
@@ -21,6 +21,7 @@ Today the game opens straight in the practice level. Every setting has only a ke
 - V switches the sound on or off instead of going through full, quiet and off. The volumes in the menu replace "quiet".
 - A start option for a level or a replay goes past the menu.
 - **Saved games**, as a section of its own: 8 slots that keep the level in play. They are built only if a trial passes. The trial compares playing the recorded actions again with storing the whole state. Recommended is storing the state, because only that can load in a later version, as decision 68 asks from the first beta on.
+- **The game shows its state** (decision 78): a loading page from the first picture on, a page that says what to do when files are missing or damaged, and the words "Running slow" when play cannot keep full speed. The approval covers these three. Their wording and numbers are a **proposal**.
 
 Out of scope: changing the keys, a campaign, progress or scores, saving by itself, a key for saving a game, a level editor, profiles, a list of all replays, other languages, a reader for blind players, a choice of theme, walker set, zoom or picture rate, music made for the menu, a drawn title picture, the story's cards and pictures, the gamepad itself, and anything that runs on the TrimUI Smart Pro.
 
@@ -30,15 +31,17 @@ Out of scope: changing the keys, a campaign, progress or scores, saving by itsel
 
 - `game-menu`: when the menu appears, what it offers, how it is used, and why it never affects play.
 - `player-settings`: which settings there are, their defaults, and how they are saved.
+- `game-status`: what the game shows while it loads, when it cannot start, and when it runs slowly.
 - `saved-games`: how the player keeps a level in play and goes on with it later.
 
 ### Modified Capabilities
 
+- `level-view`: missing art gives a page in the window, where the game used to exit with a build command.
 - `game-sound`: two volumes and one switch for all sound, in the menu instead of on the tool strip.
 
 ## Impact
 
-- `crates/game`: a module for the menu and one for the settings file, the Escape key, the button in the strip, the help page and the start options. For the menu and the options, `crates/sim` does not change. The replay format never changes. Saved games add writing and reading the whole state in `crates/sim`, and a file format of their own.
+- `crates/game`: a module for the menu and one for the settings file, the Escape key, the button in the strip, the help page and the start options. For the menu and the options, `crates/sim` does not change. For "Running slow", its pacer also has to tell how many ticks it dropped, or the game counts them itself. The replay format never changes. Saved games add writing and reading the whole state in `crates/sim`, and a file format of their own.
 - `assets/`: one new icon for the menu button. `add-sound` needs no icons any more.
 - `README.md`: the menu, the keys and the place of the settings file.
 - No new dependency for the menu and the options: `serde_json` is already used. Saved games probably need `serde` in `crates/sim`, a feature of `rapier2d` and a binary format. The trial names them.

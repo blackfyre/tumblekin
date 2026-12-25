@@ -5,7 +5,7 @@
 - `Simulation::step` returns a `Report` with refused actions, rescued walkers, losses and broken crates. `Game::tick` in `crates/game/src/play.rs` reads it for messages and for the pictures of lost walkers. It also knows the actions of the tick and can compare the walkers and the catapult before and after it. That is enough for every effect below, so `crates/sim` stays as it is.
 - The game loads its art from `assets/build/`, which the asset tool makes from sources. It does not use Bevy's asset files.
 - Bevy 0.20.1 is built without its audio feature today.
-- On the TrimUI Smart Pro a median tick of a light scene took 11.67 ms with 4 threads, and a picture has at most 38 ms. Full load is estimated, not measured, at about 60 ms per tick (`docs/builds.md`). Bevy's window cannot draw there, so a port probably needs another shell, and with it another way to play sound.
+- On the TrimUI Smart Pro a median tick of a light scene took 11.67 ms with 4 threads, and a picture has at most 38 ms. A median tick at full load took 69 ms (`docs/builds.md`). Bevy's window cannot draw there, so a port probably needs another shell, and with it another way to play sound.
 
 ## Goals / Non-Goals
 
@@ -45,6 +45,23 @@ Checked in the source of the published crates `bevy_audio` 0.20.1, `rodio` 0.22.
 In a copy of the workspace, switching on `bevy_audio` passed `cargo deny check licenses bans advisories`, which covers Linux on x86-64 only. All versions are older than 7 days. `cargo tree -p sim` listed neither `cpal` nor `rodio`. Nothing was compiled, because the ALSA development files are missing here.
 
 The dependency is justified under ADR 0044 (Accepted): reaching the sound devices of Linux and Windows needs deep knowledge of both, and the synthesiser, which does not, is our own code. The lockfile and the 7-day release age follow ADR 0061 (Proposed, adopted here as a project choice). The VeryADR gateway could not be reached on 23 December 2026, so both ADRs are cited as the project's own documents quote them, and no other ADR was searched.
+
+### No sound device
+
+Approved by the boss on 24 December 2026 (decision 78). The texts are a **proposal**:
+
+| Place | Text |
+|---|---|
+| Message, once | "No sound device was found. The game goes on without sound." |
+| Options page, beside Sound | "No sound device found" |
+
+**How the game notices it** (24 December 2026, Bevy 0.20.1): Bevy looks for a device once, while the program starts, and waits for the answer. A device cannot turn up later in the session. After that Bevy connects the music with the device within one picture, also while the sound is off. When the music has no connection (`AudioSink`) after 3 pictures, there is no device. So a slow device is not taken for a missing one. It delays the window instead: see `add-game-menu`.
+
+**A device that disappears during play is not noticed.** From Bevy's code, a sound keeps its connection then, so the sign above does not change. Whether the position in the music stands still in that case was not tried, because it needs a real device to be unplugged. The options page therefore speaks only of what was found at the start.
+
+The words "Sound: on." do not appear when the message about the missing device takes their place, so the message comes at once.
+
+A player who has switched the sound off gets no message, because nothing is missing for them.
 
 ### The sound of the 1980s
 

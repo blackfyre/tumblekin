@@ -153,6 +153,68 @@ A level or a replay named at the start opens at once: `--level <name>` or a file
 
 The story writer may later style the title and the pixel artist may draw it. The labels stay plain.
 
+### The game shows its state
+
+Approved by the boss on 24 December 2026 (decision 78). Texts and numbers are a **proposal**. Read on that day: `main.rs`, `start.rs`, `menu.rs`, `shell.rs`, `audio.rs` and `library.rs` in `crates/game/src/`, and `crates/sim/src/pacer.rs`.
+
+**What happens today:** `main.rs` reads all art and sound and asks the desktop about reduced motion, for up to 1 second, before Bevy starts. Until then there is no window. A faulty file gives a line in the terminal with the build command, which a player who starts the game from a desktop never sees. The pacer drops ticks beyond 3 per picture and tells nobody.
+
+**Texts**
+
+| Place | Text |
+|---|---|
+| Loading | "Loading the art" or "Loading the sound" or "Loading the level", below it "1 second", "2 seconds" and so on, and "Quit (Ctrl+Q)" |
+| Problem, heading | "The game cannot start" |
+| Problem, reason | "Some of its files are missing or damaged." |
+| Problem, what to do | "Unpack the whole download again into a new folder, and start the game from there. Your settings and replays are kept." |
+| Problem, detail | "Detail: " with the path inside the game's folder and the reason, for example "assets/build/lantern-falls/...: The file is too short." |
+| Problem, entry | "Quit" |
+| Strip | "Running slow" |
+| Controls page | "Running slow: this computer cannot keep up, so time in the level passes more slowly. The result stays the same." |
+
+**Why a count of seconds:** it changes although one file hangs, it needs no moving picture, and the player can report it: "Loading the sound, 40 seconds". A bar stands still when a file hangs, and a turning sign is motion. The page is not held longer than loading takes, so on a fast machine it may be seen for only a moment.
+
+**Why Enter does not quit while loading:** impatient players press it.
+
+**How it is built** (24 December 2026):
+
+- `main.rs` reads the options and the settings, and opens the window. Loading starts with the first picture that Bevy prepares: `loading.rs` reads art and sound and builds the level in a thread, and tells the window the step and the result. `shell.rs` puts the game in the place of the page.
+- `pages.rs` draws both pages without any packed file. The source of the lettering, `assets/shared/hud/typeface/00.png`, is compiled into the program, and a test compares it with the packed one. The four colours are those of the menu at dusk. The pointer is a plain arrow.
+- The question about reduced motion has a thread of its own. The game waits for the answer until 1.5 seconds after loading began, and otherwise starts as on a desktop that does not know the question.
+- Later on a thread builds the level or reads the replay. The game waits 0.3 seconds for it, during which the picture stands still, and then shows the page. Every start, also "Start again", goes this way.
+- Keys that are down when loading ends do nothing until they are released.
+- "Running slow" stands above the text of the message, between the border of the strip and the message panel, at every width.
+- The loading page shows no number in the first second.
+
+**Before the first picture** (task 6.1, measured on 24 December 2026 on the development machine, in full screen and in a window of a hidden `gamescope`, with the art in the memory of the system). The start is the moment before the program is run. The first picture is the first one that the program hands to the compositor, from the times that `WAYLAND_DEBUG=1` prints.
+
+| | Runs | From the start to the first picture | To the game being ready |
+|---|---|---|---|
+| Before this change | 1 | 290 ms, already the menu | – |
+| Now | 5 | 108 to 119 ms, the loading page | 222 to 239 ms. The menu is in one of the next pictures |
+| Now, without the shader cache of the driver | 1 | 114 ms | 238 ms |
+| Now, with 12% of one processor core | 1 | 2.5 s | 5.2 s |
+
+- **What is seen meanwhile:** nothing. On Wayland a window appears with its first picture. Bevy 0.20.1 would show an empty picture first, because it prepares the shader beside the window. `screen.rs` holds that picture back until the shader is ready, for 10 seconds at most. A picture that Bevy itself took at that moment showed the content complete.
+- On Windows the window is kept invisible until then. **Nobody has tried this on Windows.**
+- Bevy opens the sound device before the window, on the same thread. The table was measured with a silent device. A sound server that hangs would therefore delay the window. How long real devices need was not measured.
+- Real disks, a cold start after switching on, and a real desktop were not measured.
+
+**When no window can be opened,** no page can be shown. Tried on Linux: without a desktop the program ends with exit code 101 and "Failed to build event loop" with the reason. Without a graphics driver it ends with 101 and "Unable to find a GPU! Make sure you have installed required drivers!". Both texts come from Bevy and go only to the terminal. Windows was not tried. The program opens a console there when it is started from the desktop, so the same texts should appear in it, but the console closes with the program. A message box of the system would need code for each system, or a dependency. Nobody has asked for it.
+
+**Numbers of "Running slow":** all are **guesses** except the first row.
+
+| Number | Reason |
+|---|---|
+| 3 ticks per picture, as built | At 20 pictures per second and more, play keeps its full speed. So the minimum of 26 for the TrimUI Smart Pro does not bring up the words by itself |
+| Below 54 of 60 ticks, for 2 seconds | 10% slower is meant to be about where it can be felt. One hitch does not count |
+| At least 57 of 60, for 3 seconds | A gap between the two limits, so that the words do not come and go. They change at most once in 2 seconds |
+| 0.5 seconds before a loading page | Shorter waits would only make a page flash up. On the development machine a level needs 0.02 to 0.13 seconds: see `docs/sandbox-results.md` |
+
+The words show no percentage, because a number that changes each second draws the eye.
+
+A replay runs in real time, so opening one only reads a file and builds its level. A saved game follows "Loading later on" as well when it is built.
+
 ### Saved games
 
 A section of its own, because it has the only real technical risk of this change. "Saved games" is in the menu only when it is built.
@@ -259,6 +321,8 @@ Updated on 23 December 2026, after the boss's approval.
 | `add-gamepad-controls` | Using the pages with a gamepad, and an exception to the pairs of buttons | A note in its `design.md`. Its specification follows before it is built |
 | `add-necromancer-mode` | F2 and `--two-sides` stay. The levels page gets the mode as an entry, `--two-sides` goes past the menu, and the row for colours is unavailable | **Open.** Its design also still counts 25 controls, where 22 are left |
 | `add-skills-and-supply` | Swimmers make ticks dearer: 5.60 ms at the median with 20 of them | Loading gets slower with them. Its new actions reach saved games through the recording |
+| `add-sound`, "Sound may be missing" | It no longer asks for an exit with the build command. Without a sound device it says so on the options page | Done there |
+| `add-gamepad-controls`, `game-status` | Quit on the loading page and the problem page has to work with a gamepad | **Open** |
 | `add-story-presentation` | None. It adds its levels to the levels page when they exist | |
 
 ## Architecture guidance

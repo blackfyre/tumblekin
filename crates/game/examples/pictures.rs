@@ -20,6 +20,8 @@ fn main() {
     );
     play(&folder, [3440, 1440], "");
     play(&folder, [1920, 1080], "-at-1080");
+    trial_swim(&folder, [1920, 1080], "-at-1080");
+    trial_swim(&folder, [3440, 1440], "");
     broken_crate(&folder);
     for (name, level) in [("12-landing", landing()), ("13-water", water())] {
         loss(&folder, name, level);
@@ -97,6 +99,26 @@ fn play(folder: &Path, screen: [u32; 2], suffix: &str) {
     shoot(&mut game, "09-paused");
     game.command(Command::Help);
     shoot(&mut game, "10-help");
+}
+
+/// The trial level for Swim at its start, and while its walkers cross the pool.
+fn trial_swim(folder: &Path, screen: [u32; 2], suffix: &str) {
+    let mut game = start(folder, sim::trial_swim::level());
+    game.camera.fit(screen);
+    shoot(&mut game, folder, &format!("14-trial-swim{suffix}"));
+    game.command(Command::Press(Button::Swim));
+    for _ in 0..10 {
+        game.command(Command::Press(Button::Spawn));
+        run(&mut game, 45);
+        let newest = game.sim().walkers().last().expect("a walker");
+        let pixel = game
+            .camera
+            .pixel(game.sim().walker_pose(newest).translation);
+        place(&mut game, pixel);
+        run(&mut game, 14);
+    }
+    game.point(None);
+    shoot(&mut game, folder, &format!("15-swimmers{suffix}"));
 }
 
 /// Width and height of the whole picture.

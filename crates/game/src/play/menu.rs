@@ -121,11 +121,7 @@ impl Game {
                 self.close_menu();
                 self.press(Button::Reset);
             }
-            Entry::Level(i) => {
-                self.close_menu();
-                self.playback = None;
-                self.start((LEVELS[i].level)(), 0);
-            }
+            Entry::Level(i) => self.begin(Wanted::Level((LEVELS[i].level)())),
             Entry::Controls => self.help = true,
             Entry::Save => self.save(),
             Entry::Newest => self.open_newest(),
@@ -143,6 +139,7 @@ impl Game {
             level: offer.map_or(self.level.name, |offer| offer.title),
             open: self.level.name,
             settings: &self.settings,
+            no_device: self.no_device,
             colours: self.library.colourway_name(self.settings.colourway),
             message: message.map(|message| (message.sign, message.text.as_str())),
         };
@@ -227,11 +224,18 @@ impl Game {
             Setting::Music => Some(format!("Music: {}, but the sound is off.", now.music)),
             _ => None,
         };
+        let now_on = now.sound;
         if setting == Setting::Effects {
             // One sample, so that the new volume can be judged.
             self.effects.add(Effect::Skill);
         }
         let kept = self.keep(setting);
+        let said = if setting == Setting::Sound && now_on && self.untold && kept.is_ok() {
+            self.untold = false;
+            Some(NO_DEVICE.into())
+        } else {
+            said
+        };
         match (said, kept) {
             (said, Err(error)) => {
                 let said = said.map_or(String::new(), |said| said + " ");

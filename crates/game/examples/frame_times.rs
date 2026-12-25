@@ -69,7 +69,10 @@ fn main() {
         game.mute();
         let folder = Library::folder().unwrap_or_else(|e| panic!("{e}"));
         let sounds = Sounds::open(&folder).unwrap_or_else(|e| panic!("{e}"));
-        shell::app(game, sounds, windowed)
+        game.set_full_screen(!windowed);
+        let mut app = shell::app(windowed);
+        shell::play(app.world_mut(), game, sounds);
+        app
     };
     app.insert_resource(measured);
     if hidden {

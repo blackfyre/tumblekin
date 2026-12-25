@@ -19,6 +19,29 @@ pub fn library(walkers: Option<&str>) -> Library {
     Library::open(&folder, walkers).unwrap_or_else(|e| panic!("{e}"))
 }
 
+/// The art of a game, to be changed.
+fn art(game: &mut Game) -> &mut Library {
+    Arc::get_mut(&mut game.library).expect("no level is being prepared")
+}
+
+impl Game {
+    /// What the menu would use.
+    pub fn chosen_entry(&self) -> Option<Entry> {
+        self.menu.as_ref().map(Menu::chosen)
+    }
+
+    /// Lets every start take at least so long, with the page after a certain time.
+    pub fn be_slow(&mut self, held_up: std::time::Duration, most: std::time::Duration) {
+        self.patience = Patience { most, held_up };
+    }
+
+    /// Starts another level.
+    pub fn start(&mut self, level: Level) {
+        self.begin(Wanted::Level(level));
+        assert!(self.loading().is_none());
+    }
+}
+
 /// A folder of its own for each test. Only saving creates it.
 pub fn folder(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("tumblekin-game-{name}-{}", std::process::id()))
@@ -1460,6 +1483,7 @@ fn stopped_stands_above_the_number() {
             look: &|_| Look::Idle,
             sign: Sign::None,
             text: "",
+            slow: false,
         };
         strip::draw(&mut to, &library, &strip);
         to
@@ -1527,7 +1551,7 @@ fn background_ends_at_the_rim_of_the_hollow() {
     game.camera.at = [300, 360];
     let before = picture(&mut game);
     // Another background shows where the background is.
-    for layer in &mut game.library.layers {
+    for layer in &mut art(&mut game).layers {
         layer.art.px.iter_mut().for_each(|n| *n = 200 + *n % 2);
     }
     game.painter = Painter::new(&game.library, &game.sim);
@@ -1558,7 +1582,7 @@ fn background_ends_at_the_rim_of_the_hollow() {
 fn near_layer_moves_between_the_background_and_the_level() {
     let mut game = game(Level::sandbox());
     // One line for each layer, in the colours of the lake, which only the layers use.
-    for (i, layer) in game.library.layers.iter_mut().enumerate() {
+    for (i, layer) in art(&mut game).layers.iter_mut().enumerate() {
         let w = layer.art.w;
         let empty = if i == 0 { 24 } else { 0 };
         let line = |at| {

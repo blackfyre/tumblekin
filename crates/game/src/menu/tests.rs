@@ -47,6 +47,7 @@ fn picture_of(window: [u32; 2]) -> [i32; 2] {
 
 fn shown<'a>(settings: &'a Settings, message: Option<(Sign, &'a str)>) -> Shown<'a> {
     Shown {
+        no_device: false,
         level: "Practice level",
         open: "sandbox",
         settings,
