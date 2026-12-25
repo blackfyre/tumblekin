@@ -4,7 +4,7 @@
 
 - `Simulation::step` returns a `Report` with refused actions, rescued walkers, losses and broken crates. `Game::tick` in `crates/game/src/play.rs` reads it for messages and for the pictures of lost walkers. It also knows the actions of the tick and can compare the walkers and the catapult before and after it. That is enough for every effect below, so `crates/sim` stays as it is.
 - The game loads its art from `assets/build/`, which the asset tool makes from sources. It does not use Bevy's asset files.
-- Bevy 0.20.1 is built without its audio feature today.
+- When this change was proposed, Bevy 0.20.1 was built without its audio feature. Since task 3.2, `crates/game/Cargo.toml` switches `bevy_audio` on.
 - On the TrimUI Smart Pro a median tick of a light scene took 11.67 ms with 4 threads, and a picture has at most 38 ms. A median tick at full load took 69 ms (`docs/builds.md`). Bevy's window cannot draw there, so a port probably needs another shell, and with it another way to play sound.
 
 ## Goals / Non-Goals
@@ -42,7 +42,7 @@ Checked in the source of the published crates `bevy_audio` 0.20.1, `rodio` 0.22.
 | `kira` 0.12.6 | MIT OR Apache-2.0 | Released on 28 October 2026 | Not needed. Its strengths are music that changes in time with the beat, and effects on tracks |
 | `fundsp` 0.23.0, for the synthesiser in the asset tool | MIT OR Apache-2.0 | Released on 7 January 2026 | Not needed. The synthesiser below is small |
 
-In a copy of the workspace, switching on `bevy_audio` passed `cargo deny check licenses bans advisories`, which covers Linux on x86-64 only. All versions are older than 7 days. `cargo tree -p sim` listed neither `cpal` nor `rodio`. Nothing was compiled, because the ALSA development files are missing here.
+In a copy of the workspace, switching on `bevy_audio` passed `cargo deny check licenses bans advisories`, which covers Linux on x86-64 only. All versions are older than 7 days. `cargo tree -p sim` listed neither `cpal` nor `rodio`. Nothing was compiled at that time, because the ALSA development files were missing. Tasks 3.1 and 3.2 have added them and switched the feature on.
 
 The dependency is justified under ADR 0044 (Accepted): reaching the sound devices of Linux and Windows needs deep knowledge of both, and the synthesiser, which does not, is our own code. The lockfile and the 7-day release age follow ADR 0061 (Proposed, adopted here as a project choice). The VeryADR gateway could not be reached on 23 December 2026, so both ADRs are cited as the project's own documents quote them, and no other ADR was searched.
 
@@ -118,7 +118,7 @@ The game starts with full sound. The files are made so that full is comfortable 
 
 ### Who does what
 
-No role owns sound yet. The proposal: Asha gives composing to one agent, with a role file of its own if she wants one. The gameplay programmer writes the module in the game, and the pixel artist extends the asset tool. The boss judges by ear, twice:
+The `sound-designer` owns music, effects, mix, loudness, which sound plays when, and the synthesiser in the asset tool. The `gameplay-programmer` owns the playback in the game. `docs/studio.md` lists the files of both. The role of the sound designer did not exist yet when this change was proposed. The boss judges by ear, twice:
 
 1. **The sketch:** 20 to 30 s of music and the effects for skill, rescue and loss, as WAV files.
 2. **In the game:** the whole piece and all effects while playing.
