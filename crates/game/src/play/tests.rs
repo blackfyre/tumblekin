@@ -30,9 +30,12 @@ impl Game {
         self.menu.as_ref().map(Menu::chosen)
     }
 
-    /// Lets every start take at least so long, with the page after a certain time.
-    pub fn be_slow(&mut self, held_up: std::time::Duration, most: std::time::Duration) {
+    /// Holds the next start up until the sender says so, with the page after a certain time.
+    pub fn hold_up(&mut self, most: std::time::Duration) -> std::sync::mpsc::Sender<()> {
+        let (go, wait) = std::sync::mpsc::channel();
+        let held_up = Some(std::sync::Mutex::new(wait));
         self.patience = Patience { most, held_up };
+        go
     }
 
     /// Starts another level.

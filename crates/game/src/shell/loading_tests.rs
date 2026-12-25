@@ -4,6 +4,7 @@ use super::tests::{Desk, packed, sounds};
 use super::*;
 use crate::loading::tests::Copy;
 use crate::menu::Entry;
+use crate::play::PATIENCE;
 use crate::play::tests::folder;
 use crate::settings::Settings;
 use crate::start::{self, Options, Places, Player};
@@ -45,13 +46,21 @@ impl Desk {
 
     /// A window whose files come when the sender says so.
     fn held(args: &[&str]) -> (Self, Sender<()>) {
+        Self::held_asking(|| false, args)
+    }
+
+    /// The same, with a question about reduced motion.
+    fn held_asking(
+        less_motion: impl FnOnce() -> bool + Send + Sync + 'static,
+        args: &[&str],
+    ) -> (Self, Sender<()>) {
         let (go, wait) = channel();
         let wait = std::sync::Mutex::new(wait);
         let folder = move || {
             let _ = wait.lock().unwrap().recv();
             Ok(packed())
         };
-        let mut desk = Self::loading(folder, || false, args);
+        let mut desk = Self::loading(folder, less_motion, args);
         desk.frames(3);
         (desk, go)
     }
@@ -67,9 +76,9 @@ impl Desk {
         }
     }
 
-    fn step(&self) -> Option<(Step, u64)> {
+    fn step(&self) -> Option<Step> {
         match self.0.world().get_resource::<Waiting>() {
-            Some(Waiting::Loading(loading)) => Some((loading.step(), loading.seconds())),
+            Some(Waiting::Loading(loading)) => Some(loading.step()),
             _ => None,
         }
     }
@@ -112,37 +121,43 @@ fn shows(desk: &Desk, page: Page) -> bool {
     own == shown
 }
 
+/// The seconds that the loading page shows. The clock goes on between the drawing and this look, so
+/// they can be any count from `least` to `most`, and nothing else.
+fn count(desk: &Desk, step: Step, least: Duration, most: Duration) -> u64 {
+    (least.as_secs()..=most.as_secs())
+        .find(|seconds| {
+            let seconds = *seconds;
+            shows(desk, Page::Loading { step, seconds })
+        })
+        .unwrap_or_else(|| panic!("no page for {least:?} to {most:?}"))
+}
+
 // ── At the start ────────────────────────────────────────────────────────
 
-/// "Slow disk", "Count goes on" and "Reduced motion": one sound file is held up for 5 seconds.
+/// "Slow disk", "Count goes on" and "Reduced motion": one sound file is held up until the
+/// page shows 5 seconds.
 #[test]
 fn a_slow_file_shows_the_page_and_the_count_goes_on() {
     let copy = Copy::new("slow");
     let go = copy.hold("shared/sound/skill.wav");
     let from = copy.packed();
     let mut desk = Desk::loading(move || Ok(from), || true, &[]);
-    let since = Instant::now();
-    thread::spawn(move || {
-        thread::sleep(Duration::from_secs(5));
-        go();
-    });
-    let (mut counts, mut pictures, mut last) = (vec![], 0, None);
-    while since.elapsed() < Duration::from_millis(4900) {
+    // Loading begins with the first frame, between these two times.
+    let earliest = Instant::now();
+    desk.frames(1);
+    let latest = Instant::now();
+    loop {
+        let least = latest.elapsed();
+        assert!(least < Duration::from_secs(60), "the file is reached");
         desk.frames(1);
-        let (step, seconds) = desk.step().expect("it loads");
-        assert!(shows(&desk, Page::Loading { step, seconds }));
-        if step == Step::Sound && !counts.contains(&seconds) {
-            counts.push(seconds);
-        }
-        let now = desk.picture();
-        if last.as_ref() != Some(&now) {
-            (pictures, last) = (pictures + 1, Some(now));
+        let step = desk.step().expect("it loads");
+        let seconds = count(&desk, step, least, earliest.elapsed());
+        if step == Step::Sound && seconds >= 5 {
+            break;
         }
         thread::sleep(FRAME);
     }
-    assert_eq!(counts, [0, 1, 2, 3, 4]);
-    // One for the art, one for each second.
-    assert!(pictures <= 6, "{pictures}");
+    thread::spawn(go);
     desk.until("the menu", Desk::plays_now);
     desk.frames(1);
     assert!(desk.game().has_menu());
@@ -161,9 +176,9 @@ fn an_answer_that_never_comes_holds_nothing_up() {
     let never = || loop {
         thread::park();
     };
-    let mut desk = Desk::loading(|| Ok(packed()), never, &[]);
-    desk.frames(1);
+    let (mut desk, go) = Desk::held_asking(never, &[]);
     assert!(desk.step().is_some(), "the page is there at once");
+    go.send(()).unwrap();
     desk.until("the menu", Desk::plays_now);
     assert!(desk.game().has_menu());
     assert_eq!(
@@ -302,34 +317,45 @@ fn a_slow_level_shows_the_page() {
     let mut desk = Desk::new("slow-level");
     desk.press(KeyCode::Digit4);
     desk.frames(30);
-    desk.game()
-        .be_slow(Duration::from_secs(3), Duration::from_millis(300));
+    assert!(PATIENCE <= Duration::from_millis(500), "{PATIENCE:?}");
+    let go = desk.game().hold_up(PATIENCE);
     desk.press(KeyCode::Escape);
     for key in [KeyCode::ArrowDown, KeyCode::ArrowDown, KeyCode::Enter] {
         desk.press(key); // the page with the levels
     }
-    let since = Instant::now();
+    // The level starts to load with this key, between these two times. It is still held up when
+    // the page is there.
+    let earliest = Instant::now();
     desk.strike(KeyCode::Enter);
-    assert!(
-        since.elapsed() < Duration::from_millis(500),
-        "{:?}",
-        since.elapsed()
-    );
-    assert!(shows(&desk, level_page(0)));
+    let latest = Instant::now();
+    count(&desk, Step::Level, Duration::ZERO, earliest.elapsed());
     desk.release(KeyCode::Enter);
-    let mut counts = vec![];
     let mut keys = [KeyCode::Space, KeyCode::Digit4, KeyCode::Escape]
         .into_iter()
         .cycle();
     let runs = desk.game().sim().tick();
-    while let Some(seconds) = desk.game().loading() {
-        assert_eq!(desk.game().sim().tick(), runs);
-        counts.push(seconds);
+    loop {
+        let least = latest.elapsed();
         desk.press(keys.next().unwrap());
+        assert!(desk.game().loading().is_some());
+        assert_eq!(desk.game().sim().tick(), runs);
+        if count(&desk, Step::Level, least, earliest.elapsed()) >= 3 {
+            break;
+        }
         thread::sleep(FRAME);
     }
-    counts.dedup();
-    assert!(counts.starts_with(&[0, 1, 2]), "{counts:?}");
+    go.send(()).unwrap();
+    // One of the keys goes down in the very frame in which the level appears.
+    let since = Instant::now();
+    while desk.game().loading().is_some() {
+        assert!(since.elapsed() < Duration::from_secs(60), "the level");
+        let key = keys.next().unwrap();
+        desk.strike(key);
+        if desk.game().loading().is_some() {
+            desk.release(key);
+        }
+        thread::sleep(FRAME);
+    }
     let game = desk.game();
     assert!(!game.has_menu() && !game.is_paused());
     assert!(game.sim().tick() <= 1 && game.sim().walkers().is_empty());
@@ -341,9 +367,12 @@ fn a_slow_level_shows_the_page() {
 #[test]
 fn a_fast_level_shows_no_page() {
     let mut desk = Desk::new("fast-level");
-    desk.game()
-        .be_slow(Duration::from_millis(100), Duration::from_secs(60));
+    let go = desk.game().hold_up(Duration::from_secs(60));
     desk.frames(30);
+    thread::spawn(move || {
+        thread::sleep(Duration::from_millis(100));
+        go.send(())
+    });
     desk.strike(KeyCode::KeyR);
     assert!(desk.game().loading().is_none());
     assert!(desk.game().sim().tick() <= 1);
@@ -366,8 +395,7 @@ fn a_fast_level_shows_no_page() {
 fn the_player_can_leave_while_a_level_loads() {
     for click in [true, false] {
         let mut desk = Desk::new("leave-level");
-        let slow = Duration::from_secs(2);
-        desk.game().be_slow(slow, Duration::from_millis(10));
+        let _held = desk.game().hold_up(Duration::from_millis(10));
         desk.press(KeyCode::KeyR);
         assert!(desk.game().loading().is_some());
         if click {

@@ -28,6 +28,8 @@ mod loading;
 mod menu;
 mod pace;
 
+#[cfg(test)]
+pub(crate) use loading::PATIENCE;
 use loading::{Patience, Pending, Wanted};
 use pace::Pace;
 

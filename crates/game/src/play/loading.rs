@@ -10,13 +10,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 /// Longest time in which the picture stands still before the loading page. The page has to be
-/// there 0.5 s after the choice. The tests set it themselves where it counts, because a build for
-/// tests is slow.
-const PATIENCE: Duration = if cfg!(test) {
-    Duration::MAX
-} else {
-    Duration::from_millis(300)
-};
+/// there 0.5 s after the choice.
+pub(crate) const PATIENCE: Duration = Duration::from_millis(300);
 /// Pictures after a start whose length can still have the time of the start in it.
 const FRESH: u8 = 2;
 
@@ -68,19 +63,20 @@ pub(super) struct Pending {
     ready: Mutex<Receiver<Result<Prepared, String>>>,
 }
 
-/// How long the player waits before the loading page, and in tests what holds the thread up.
+/// How long the player waits before the loading page, and in tests what holds the next start up.
 pub(super) struct Patience {
     pub(super) most: Duration,
     #[cfg(test)]
-    pub(super) held_up: Duration,
+    pub(super) held_up: Option<Mutex<Receiver<()>>>,
 }
 
 impl Default for Patience {
     fn default() -> Self {
         Self {
-            most: PATIENCE,
+            // Most tests are not about the page, so they wait until the level is there.
+            most: if cfg!(test) { Duration::MAX } else { PATIENCE },
             #[cfg(test)]
-            held_up: Duration::ZERO,
+            held_up: None,
         }
     }
 }
@@ -103,10 +99,12 @@ impl Game {
         let library = self.library.clone();
         let open = self.level.name;
         #[cfg(test)]
-        let held_up = self.patience.held_up;
+        let held_up = self.patience.held_up.take();
         thread::spawn(move || {
             #[cfg(test)]
-            thread::sleep(held_up);
+            if let Some(go) = held_up {
+                let _ = go.into_inner().unwrap().recv();
+            }
             let prepared = Prepared::new(wanted, &library, open, THREADS);
             drop(library);
             // Nobody listens any more when the player has quit.
