@@ -247,7 +247,7 @@ jobs:
 
           Commit: $GITHUB_SHA
 
-          - **Linux:** needs a Wayland desktop, glibc 2.39 or later, and the ALSA library `libasound.so.2`.
+          - **Linux:** needs a Wayland desktop, glibc 2.39 or later, and the ALSA library \`libasound.so.2\`.
           - **Windows:** nobody has started it on a real Windows yet.
           - **TrimUI Smart Pro:** the pak is a speed test, **not the game**. An earlier build of it ran on one device.
           - The packages are not signed, so Windows can warn before the first start.
