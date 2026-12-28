@@ -86,6 +86,7 @@ Ready-made builds of the newest code for Linux and Windows, without support: [re
 | `crates/game` | Window, drawing, input and files, with Bevy |
 | `assets/`, `tools/assets/` | The art as indexed PNG files, and the tool that packs and checks it |
 | `tools/stress/` | A stress test for the TrimUI Smart Pro: see `docs/builds.md` |
+| `tools/trimui-sim/` | A simulated TrimUI Smart Pro, to try a pak without the device: see `tools/trimui-sim/README.md` |
 | `openspec/` | What the game is specified to do, and the planned changes |
 | `docs/game-brief.md` | What the game is, and who decided what |
 | `docs/story/` | The worlds and their story |
