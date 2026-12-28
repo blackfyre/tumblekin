@@ -1,0 +1,79 @@
+#!/bin/sh
+# Stands in for NextUI's show2.elf in the simulation, which cannot run the device's own. It takes
+# the same options and the same lines through /tmp/show2.fifo, and says in /run/screen what is to be
+# shown. sim.py draws it.
+
+pipe=/tmp/show2.fifo
+mode= image= text= progress=0 texty=80 progressy=90 fontsize=24 timeout=0
+bgcolor=0x000000 fontcolor=0xFFFFFF
+for option; do
+	value="${option#*=}"
+	case "$option" in
+	--mode=*) mode="$value" ;;
+	--image=*) image="$value" ;;
+	--text=*) text="$value" ;;
+	--progress=*) progress="$value" ;;
+	--texty=*) texty="$value" ;;
+	--progressy=*) progressy="$value" ;;
+	--fontsize=*) fontsize="$value" ;;
+	--timeout=*) timeout="$value" ;;
+	--bgcolor=*) bgcolor="$value" ;;
+	--fontcolor=*) fontcolor="$value" ;;
+	*) echo "show2.elf of the simulation does not know $option" >&2 ;;
+	esac
+done
+case "$mode" in
+simple | progress | daemon) ;;
+*)
+	echo "show2.elf: --mode has to be simple, progress or daemon" >&2
+	exit 1
+	;;
+esac
+if [ -z "$image" ]; then
+	echo "show2.elf: --image is missing" >&2
+	exit 1
+fi
+
+rm -f /run/screen/image
+if ! cp "$image" /run/screen/image 2>/dev/null; then
+	echo "show2.elf: there is no image $image" >&2
+fi
+
+# In one step, so that nobody reads half of it.
+draw() {
+	printf '%s\n' "mode $mode" "progress $progress" "texty $texty" "progressy $progressy" \
+		"fontsize $fontsize" "bgcolor $bgcolor" "fontcolor $fontcolor" "text $text" \
+		>/run/screen/new
+	mv /run/screen/new /run/screen/page
+}
+draw
+
+if [ "$mode" != daemon ]; then
+	passed=0
+	while [ "$timeout" -eq 0 ] || [ "$passed" -lt "$timeout" ]; do
+		sleep 1
+		passed=$((passed + 1))
+	done
+	exit 0
+fi
+
+rm -f "$pipe"
+mkfifo "$pipe" || exit 1
+while :; do
+	while IFS= read -r line; do
+		value="${line#*:}"
+		case "$line" in
+		TEXT:*) text="$value" ;;
+		PROGRESS:*) progress="$value" ;;
+		TEXTY:*) texty="$value" ;;
+		PROGRESSY:*) progressy="$value" ;;
+		BGCOLOR:*) bgcolor="$value" ;;
+		FONTCOLOR:*) fontcolor="$value" ;;
+		QUIT)
+			rm -f "$pipe"
+			exit 0
+			;;
+		esac
+	done <"$pipe" || sleep 1
+	draw
+done
