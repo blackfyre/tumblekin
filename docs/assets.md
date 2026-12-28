@@ -83,7 +83,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `scenery.work-bag` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.bridge` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.detail` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `terrain.diggable` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `terrain.diggable` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. Columns 448 to 959 were calmed by a command that started from the PNG. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.edge-cut` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.edge-grown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.edge-solid` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |

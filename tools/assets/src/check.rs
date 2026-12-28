@@ -4,6 +4,7 @@
 use crate::{
     draw::{self, Grid, GroundArt, LiquidArt, Particle, Side},
     image::Image,
+    lightness,
     model::{
         Asset, Collection, Contract, Kind, Library, Outline, Play, Set, Source, is_walker_role,
     },
@@ -672,7 +673,10 @@ pub fn art(lib: &Library) -> Report {
         patterns(c, &lib.contract, &mut r);
         quiet_ground(c, &lib.contract, &mut r);
         match ground_art(c) {
-            Ok(ground) => edges(c, &ground, &mut r),
+            Ok(ground) => {
+                edges(c, &ground, &mut r);
+                lightness::order(c, lib, &ground, &mut r);
+            }
             Err(e) => r.problems.push(e),
         }
         match liquid_art(c, &lib.shared) {
@@ -794,8 +798,8 @@ fn shown(c: &Collection, colours: &[Colour]) -> Vec<BTreeSet<Colour>> {
 }
 
 /// Outline, main and light. The other parts are too small to count.
-const OUTLINE: usize = 1;
-const MAIN: usize = 2;
+pub(crate) const OUTLINE: usize = 1;
+pub(crate) const MAIN: usize = 2;
 const LIGHT: usize = 4;
 
 /// Outline, body or rim stands out from everything behind a walker.

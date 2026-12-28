@@ -49,22 +49,29 @@ node tools/assets/pixels.mjs compare HEAD
 - The catapult has five parts. `arm` fills its collision outline exactly in all 18 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle.
 - `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
-- Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette.
+- Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette: run `node tools/assets/pixels.mjs palette assets/themes/<theme>`. It changes no pixel's number, and writes nothing if one file has another order of entries.
+- Walkers are the clearest part of the picture, then the edges on which they walk, then the rest. `check` measures it with four limits. The colours that the boss chose on 27 December 2026 miss three of them, so `check` fails until the boss has decided on the limits: see `openspec/changes/repaint-quiet-valley/design.md`.
 - Everything is original. Do not copy, trace or recolour art from another game or an asset pack.
 
 ## Lantern Falls, measured on 22 December 2026
 
+The colours are the vibrant ones from the start. On 27 December 2026 the boss compared them with two muted sets and kept them. Lightness was measured on that day.
+
 | Measure | Value | Limit |
 |---|---:|---:|
-| Palette entries used | 210 | 216 |
-| Palette entries free | 46 | at least 40 |
+| Palette entries used | 213 | 216 |
+| Palette entries free | 43 | at least 40 |
 | Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
 | The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |
 | Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
 | Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
-| Largest spread of the ground's brightness in grey, on 23 December 2026: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
+| Largest spread of the ground's brightness in grey, on 23 December 2026, before one piece of the ground was calmed: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
+| Lightness (CIE L*) of the front row over the walkable edge: at dusk, by moonlight | 15.2, 22.6 | 15 |
+| The same for the walkable edge over the ground below | **13.7, 14.2** | 15 |
+| The same for the walkable edge over the lightest background | **-43.8, -50.6** | 4 |
+| The same for a darker back row, which the game does not draw yet, over the lightest background | **-43.2, -43.1** | 5 |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

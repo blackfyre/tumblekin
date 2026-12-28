@@ -12,6 +12,7 @@ The options page of 22 December 2026, from which the boss chose all four worlds.
 
 ## What no longer holds
 
+- The colours of Lantern Falls stay as vibrant as before (the boss, 27 December 2026). Its shapes and its layout are to follow the quiet valley: see `openspec/changes/repaint-quiet-valley`.
 - The page is a reference for look and colour, not a source. The PNG files under `assets/` are the sources, and a new theme follows `assets/contract.toml`.
 - The wind-up Shiba is the walker in every world, not the walkers on the page. The bears of Toymaker's Bench were dropped. The hoppers and newts are finished as walker sets.
 - The page lights walkers from one side. Walkers are now lit from above only.

@@ -29,6 +29,8 @@ The boss approved this change on 23 December 2026. Nothing enters the project be
 
 Starts after section 2 of `add-game-menu`, which changes the buttons: see "Room" in `design.md`.
 
+**Waits:** on 27 December 2026 the boss accepted the quiet valley as the new direction for the pictures (decision 91 in `docs/game-brief.md`). This round does not start until a plan for that direction is approved. It is being written as `repaint-quiet-valley` (decision 94).
+
 - [ ] 3.1 Read what the boss has decided about `docs/skill-catalogue.md` by then; verify that the number of tools fits the layout, or tell the producer before drawing
 - [ ] 3.2 Redraw the icons that `design.md` names, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, and that icons still have at least 3:1 against their slot
 - [ ] 3.3 Repaint `hud.slot` and `hud.strip`; verify that the four states can be told apart in a grey picture, with the pointer on a button and with a limit reached

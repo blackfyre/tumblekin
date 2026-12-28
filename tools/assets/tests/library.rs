@@ -505,7 +505,7 @@ fn theme_contract() {
                 "min_free_entries = 48",
             )
         },
-        &["46 palette entries are free and 48 are required"],
+        &["43 palette entries are free and 48 are required"],
     );
     broken(
         |c| {
@@ -1311,6 +1311,83 @@ fn quiet_ground() {
             &["lantern-falls", &format!("too loud in {way}, 0."), "0.075"],
         );
     }
+}
+
+/// Gives every colour of one role this grey, in both colourways.
+fn grey(lib: &mut Library, role: &str, value: u8) {
+    let theme = &mut lib.themes[0];
+    let role = theme.palette.role(role).unwrap();
+    let own = usize::from(role.first)..=usize::from(role.last);
+    for (_, colours) in &mut theme.colourways {
+        colours[own.clone()].fill([value; 3]);
+    }
+}
+
+/// "Order of lightness" and "Background darker than play". `the_library_passes_every_check` is
+/// the sample that passes.
+#[test]
+fn order_of_lightness() {
+    for way in ["dusk", "moonlight"] {
+        // Grey 170 has a lightness of 69, the front row 69 and 71.
+        ugly(
+            |l| grey(l, "leaf", 170),
+            &[
+                "walkers are not clear enough",
+                way,
+                "the walkable edge",
+                "69.",
+            ],
+        );
+        // The edge keeps its grass, and the ground takes a lightness close to it.
+        ugly(
+            |l| grey(l, "earth", 100),
+            &["the edge is not clear enough", way, "the ground below 42."],
+        );
+        // Grey 130 has a lightness of 54: too light for the edge, and for the back row too.
+        for clear in ["the walkable edge", "the back row"] {
+            ugly(
+                |l| grey(l, "sky", 130),
+                &[
+                    "the background is too light",
+                    way,
+                    clear,
+                    "background.backdrop at",
+                ],
+            );
+        }
+        ugly(
+            |l| grey(l, "liquid-middle", 130),
+            &[
+                "the background is too light",
+                way,
+                "the range liquid-middle 54.",
+            ],
+        );
+    }
+}
+
+/// "Glow behind the crowd" and "Small lamp".
+#[test]
+fn a_wide_glow_fails_and_a_small_lamp_passes() {
+    // The first entry of a lamp, which cycles, in a square of this size.
+    let light = |l: &mut Library, side: usize| {
+        let art = &mut source(l, "background.near").frames[0];
+        for y in 64..128 {
+            for x in 64..128 {
+                let lit = x < 64 + side && y < 64 + side;
+                art.px[y * art.w + x] = if lit { 189 } else { 80 };
+            }
+        }
+    };
+    ugly(
+        |l| light(l, 32),
+        &["the background is too light", "background.near at 64, "],
+    );
+    let c = Copy::new();
+    let mut lib = c.good();
+    light(&mut lib, 6);
+    let found = check::art(&lib).problems;
+    assert!(!found.iter().any(|p| p.contains("too light")), "{found:?}");
 }
 
 /// Air beside ground: a hollow of 40 cells with a lower rim on its right, and a valley that is

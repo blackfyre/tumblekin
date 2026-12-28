@@ -1,0 +1,73 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Every load flies alike
+The arm SHALL turn at the same speed whatever it carries, so that the player can learn how far a shot goes. Walkers in the bucket, the part of the arm between its lips, SHALL first touch flat ground 120 to 215 cells from the hinge, wherever they stand in it. Of 10 walkers that walked into the bucket, 80% SHALL first touch flat ground within 45 cells of each other, measured over 64 shots. They SHALL survive a landing on ground at the height of the catapult's ground.
+
+#### Scenario: Alone and in a group
+- **WHEN** a catapult throws one walker, and in other runs groups of 5, 10 and 20, from several places in its bucket over flat ground
+- **THEN** each first touches the ground 120 to 215 cells from the hinge, and all survive
+
+#### Scenario: Narrow landing
+- **WHEN** 64 shots of 10 walkers that walked into the bucket are fired over flat ground, each at another moment
+- **THEN** the distances of the 10th and the 90th percentile differ by at most 45 cells
+
+#### Scenario: Landing far below
+- **WHEN** the same walkers land on ground 100 cells below the catapult's ground
+- **THEN** all die
+
+## ADDED Requirements
+
+### Requirement: The arm stops at a crossbar
+A shot SHALL raise the arm from level to 1.15 radians within 25 to 35 ticks, and the arm SHALL stop there at once. It SHALL then bounce back by 0.08 to 0.14 radians, and SHALL be within 0.01 radians of the crossbar again 28 ticks after the hit. When nothing is in its way, the catapult SHALL be ready again at most 210 ticks after the shot. The crossbar and the frame SHALL NOT touch any walker or crate.
+
+#### Scenario: Swing and bounce
+- **WHEN** a catapult with 10 walkers in its bucket fires
+- **THEN** the arm reaches 1.13 radians within 25 to 35 ticks and never passes 1.16
+- **AND** it comes back by 0.08 to 0.14 radians within 14 ticks, and is within 0.01 radians of 1.15 at 28 ticks after the hit
+
+#### Scenario: Paused in the bounce
+- **WHEN** the same inputs run with 1 and with 4 threads, and one run is paused in the bounce
+- **THEN** the state hashes are equal at every tick
+
+### Requirement: Walkers stay in the bucket
+While the arm lies level and the player can fire the catapult in this level, now or after it has been wound, a walker on the floor of the bucket and more than 4 cells from its outer end SHALL NOT walk out of it on either side. It SHALL turn round there as at an obstacle. Walkers outside SHALL be able to walk in.
+
+#### Scenario: Whole crowd aboard
+- **WHEN** 10 walkers walk towards the bucket, 6 cells apart and in another run 15 cells apart, and nobody fires
+- **THEN** all 10 are in the bucket after 30 simulated seconds
+
+#### Scenario: Ground removed
+- **WHEN** the player removes the bank and the ground below the catapult while 10 walkers are in the bucket
+- **THEN** all 10 stay in it, and the next shot throws them
+
+#### Scenario: Blocker in the bucket
+- **WHEN** a walker in the bucket blocks, and the player releases it after 600 ticks
+- **THEN** no walker has left the bucket, and all are thrown by the next shot
+
+### Requirement: Nobody stays for good
+Staying SHALL end in the tick in which the catapult fires, in which a body or liquid moves the walker, or in which the player can no longer fire in this level because the level does not offer it or its number is used up. Then the walker SHALL follow the usual rules. The catapult SHALL throw everyone on the floor of the bucket.
+
+#### Scenario: Shot after a long wait
+- **WHEN** 10 walkers have been in the bucket for 3,600 ticks and the player fires
+- **THEN** all 10 are thrown
+
+#### Scenario: Flooded
+- **WHEN** liquid 8 cells deep reaches the walkers in the bucket
+- **THEN** the liquid carries them and they can leave the bucket
+
+#### Scenario: Crate in the bucket
+- **WHEN** a crate falls among walkers in the bucket
+- **THEN** none is held below or inside it for good: each is in the bucket, on the crate or outside, and on its feet, within 10 simulated seconds
+
+#### Scenario: No shot left
+- **WHEN** a level offers one shot, it has been fired, and 5 more walkers walk onto the arm
+- **THEN** they walk off it again and none stays
+
+### Requirement: Thrown walkers face on
+A walker that the catapult throws SHALL face in the direction of the throw from that tick, so that it walks on in that direction after it has landed and got up.
+
+#### Scenario: Turned round in the bucket
+- **WHEN** 10 walkers walk to and fro in the bucket, half of them facing back, and the catapult throws them over flat ground
+- **THEN** all 10 walk on away from the catapult after the landing
