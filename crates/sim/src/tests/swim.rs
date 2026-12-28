@@ -222,14 +222,13 @@ fn thrown_into_the_pool() {
     level.ground.push((1018..1024, 64..140, Rock));
     level.liquid = lattice(Vector::new(260.0, 24.0), 120, 19);
     level.catapult = Some((200, 72));
-    level.walkers = (0..10)
-        .map(|k| Vector::new(133.5 + 2.9 * k as f32, 74.0))
-        .collect();
+    level.walkers = in_bucket((200, 72), 10, 0.5);
     let mut sim = swimmers(&level);
     act(&mut sim, Action::Fire);
     let mut first = [None; 10];
     let (mut swam, mut out) = (0, 0);
-    for _ in 0..1500 {
+    // They land close together, and two of them turn at the far bank and swim back.
+    for _ in 0..2100 {
         run(&mut sim, 1);
         for walker in sim.walkers() {
             let first = &mut first[walker.id as usize];

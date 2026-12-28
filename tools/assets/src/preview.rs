@@ -1127,7 +1127,7 @@ impl Kit<'_> {
             pose.draw(&self.up(art), 0, 0);
             if name == "Loaded" {
                 for q in 0..5 {
-                    let at = [HINGE[0] - 62.0 + q as f32 * 5.4, HINGE[1] - 2.0]
+                    let at = [HINGE[0] - 56.0 + q as f32 * 3.8, HINGE[1] - 2.0]
                         .map(|v| (v * fine as f32).round() as i32);
                     put(
                         &mut pose,

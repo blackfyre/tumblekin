@@ -95,23 +95,23 @@ at = [586, 283]
 
 [[behind]]
 asset = "catapult.base"
-at = [530, 310]
+at = [518, 310]
 
 [[behind]]
 asset = "catapult.winding"
-at = [530, 310]
+at = [518, 310]
 
 [[before]]
 asset = "catapult.arm"
-at = [530, 302]
+at = [518, 302]
 
 [[before]]
 asset = "catapult.sling"
-at = [530, 302]
+at = [518, 302]
 
 [[before]]
 asset = "catapult.hinge"
-at = [530, 302]
+at = [518, 302]
 
 [[before]]
 asset = "body.crate-light"

@@ -403,9 +403,15 @@ fn no_bridge_on_the_arm() {
     let mut sim = start(&level);
     run(&mut sim, 2);
     act(&mut sim, assign(0, Skill::Bridge));
-    run(&mut sim, 60);
+    let mut turned = false;
+    for _ in 0..60 {
+        run(&mut sim, 1);
+        // It is in the bucket, so it turns again at the outer end.
+        turned |= walker(&sim, 0).facing == Facing::Left;
+    }
+    assert!(turned);
+    assert_eq!(walker(&sim, 0).state, State::Walk);
     assert!(!sim.terrain().cells().contains(&Material::Bridge));
-    assert_eq!(walker(&sim, 0).facing, Facing::Left);
 }
 
 /// "Liquid moves it": a blocking walker does not hold its place against a flood.

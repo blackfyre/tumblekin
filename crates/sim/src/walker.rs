@@ -6,7 +6,7 @@ use crate::liquid::{Gauge, Outline};
 use crate::occupancy::Cover;
 use crate::simulation::{
     ARM, CRATE, GRAVITY, Loss, Refusal, Report, Simulation, TERRAIN, TICKS_PER_SECOND, WALKER,
-    groups,
+    contacts, groups,
 };
 use crate::terrain::Material;
 use rapier2d::prelude::*;
@@ -16,6 +16,7 @@ pub const HEIGHT: f32 = 10.0;
 pub const CAPSULE_RADIUS: f32 = 3.0;
 /// Half the distance between the centres of the capsule's round ends.
 pub const CAPSULE_HALF: f32 = 2.0;
+const FRICTION: f32 = 0.8;
 pub(crate) const OUTLINE: Outline = Outline::Capsule(CAPSULE_HALF, CAPSULE_RADIUS);
 
 const TICK: f32 = 1.0 / TICKS_PER_SECOND as f32;
@@ -71,6 +72,12 @@ const CALM_SPEED: f32 = 8.0;
 const CALM_TICKS: u32 = 30;
 /// Speed with which a walker that has no room to get up pushes itself along.
 const CRAWL_SPEED: f32 = 40.0;
+/// After so many ticks a walker that crawls out from below a crate, and does not get on, turns
+/// round. Whoever is jolted again and again never lies still for `CALM_TICKS`.
+const CRAWL_TICKS: u32 = 120;
+/// A crate lies on a walker when it presses on it from at least 30 degrees above the side. This is
+/// the sine. A crate that only stands beside a walker presses on it from the side.
+const PRESSES_DOWN: f32 = 0.5;
 /// Length of `walker.recover` in the asset library.
 const RECOVER_TICKS: u32 = 42;
 
@@ -392,6 +399,10 @@ impl Simulation {
     fn advance(&self, feet: Vector, facing: Facing, distance: f32) -> Option<Vector> {
         let ahead = feet + Vector::new(facing.sign() * distance, 0.0);
         let place = self.climb(ahead)?;
+        let keeps = |c: &crate::Catapult| c.keeps(feet, place);
+        if self.catapult.as_ref().is_some_and(keeps) {
+            return None;
+        }
         let body = |feet: Vector| {
             let side = Vector::new(HALF_FOOT, 0.0);
             // The cells round the feet stand for the arm that would carry the walker.
@@ -513,7 +524,7 @@ impl Simulation {
                 .ccd_enabled(true),
             ColliderBuilder::capsule_y(CAPSULE_HALF, CAPSULE_RADIUS)
                 .density(0.9)
-                .friction(0.8)
+                .friction(FRICTION)
                 .collision_groups(body_groups(passes)),
         );
         let state = State::Body {
@@ -547,13 +558,25 @@ impl Simulation {
         }
     }
 
-    /// Turns every walker that stands on the catapult's arm into a physics body.
+    /// Turns every walker that stands on the catapult's arm into a physics body. Whoever is on it,
+    /// also lying, falling or on a crate, faces the way of the throw, so that it walks on after the
+    /// landing. Nobody else is turned, such as a walker on its bridge below the arm.
     pub(crate) fn throw_from_arm(&mut self) {
+        let Some(level) = self.catapult.as_ref().map(|c| c.pivot().y) else {
+            return;
+        };
         for i in 0..self.walkers.len() {
             let Walker { feet, state, .. } = self.walkers[i];
+            let reach = Vector::new(HALF_FOOT, 1.0);
+            let near = |c: &crate::Catapult| c.needs(feet - reach, feet + reach);
             let below = feet.y.floor() as i32 - 1;
-            let on_arm = foot(feet.x).any(|x| self.occupancy.at(x, below) == Cover::Arm);
+            let stands_on = |cover| foot(feet.x).any(|x| self.occupancy.at(x, below) == cover);
+            let on_arm = stands_on(Cover::Arm);
             let falling = matches!(state, State::Body { .. } | State::Fall { .. });
+            let above = feet.y > level && self.catapult.as_ref().is_some_and(near);
+            if on_arm || above && (falling || stands_on(Cover::Crate)) {
+                self.walkers[i].facing = Facing::Right;
+            }
             if on_arm && !falling {
                 self.throw(i, Vector::ZERO);
             }
@@ -799,22 +822,38 @@ impl Simulation {
         let rests = footing.is_some() || still && self.touches_support(body);
         let mut calm = if rests { calm + 1 } else { 0 };
         let mut upright = None;
+        // A walker on the grid holds nothing up. A crate on it would sink and knock it down again.
+        let loads = if calm >= CALM_TICKS || pushed.is_some() {
+            self.loads(body)
+        } else {
+            vec![]
+        };
+        // Pressed down, it would not get far with one push. A shot or liquid moves it as usual.
+        let slow = velocity.length() < CRAWL_SPEED + CALM_SPEED && depth < DEPTH_TO_STAND;
+        let crawls = pushed.is_some() && !loads.is_empty() && slow;
+        self.set_slippery(body, crawls);
+        if crawls {
+            let push = self.walkers[i].facing.sign() * CRAWL_SPEED;
+            self.world.bodies[body].set_linvel(Vector::new(push, velocity.y), true);
+        }
+        let lies_for = self.tick - self.walkers[i].since + 1;
+        if crawls && calm < CALM_TICKS && lies_for.is_multiple_of(CRAWL_TICKS) {
+            pushed = Some(self.crawl(i, body, pushed, &loads));
+        }
         if calm >= CALM_TICKS {
-            upright = match footing {
-                Some(place) => Some((
-                    place,
-                    State::Recover {
-                        left: RECOVER_TICKS,
-                    },
-                )),
+            let left = RECOVER_TICKS;
+            upright = if footing.is_some() || !loads.is_empty() || self.is_crate_over(feet) {
+                // Below a crate its own place is not free, but one beside the crate can be.
+                self.clear_footing(body, feet, &loads)
+                    .map(|place| (place, State::Recover { left }))
+            } else {
                 // It lies across a gap, so it slips in with its feet first.
-                None => self
-                    .near(feet)
+                self.near(feet)
                     .find(|place| self.fits(*place))
-                    .map(|place| (place, State::Fall { speed: 0.0 })),
+                    .map(|place| (place, State::Fall { speed: 0.0 }))
             };
             if upright.is_none() {
-                pushed = Some(self.crawl(i, body, pushed));
+                pushed = Some(self.crawl(i, body, pushed, &loads));
                 calm = 0;
             }
         }
@@ -1029,15 +1068,104 @@ impl Simulation {
     fn touches_support(&self, body: RigidBodyHandle) -> bool {
         let own = self.world.bodies[body].colliders();
         own.iter()
-            .flat_map(|own| self.world.contact_pairs_with(*own))
-            .flat_map(|pair| pair.solver_manifolds())
+            .flat_map(|own| contacts(&self.world, *own))
+            .flat_map(|(pair, _)| pair.solver_manifolds())
             .any(|manifold| !manifold.data.solver_contacts.is_empty())
     }
 
-    /// Moves a lying walker on, because it has no room to get up here. Returns its column.
-    fn crawl(&mut self, i: usize, body: RigidBodyHandle, pushed: Option<f32>) -> f32 {
+    /// The columns of each crate that rests on a body, from its left to its right end.
+    pub(crate) fn loads(&self, body: RigidBodyHandle) -> Vec<(f32, f32)> {
+        let own = self.world.bodies[body].colliders()[0];
+        let rests = |(pair, other): &(&ContactPair, &Collider)| {
+            // Contact normals point from the first collider to the second.
+            let towards = if pair.collider1 == own { 1.0 } else { -1.0 };
+            let above = pair.solver_manifolds().iter().any(|manifold| {
+                let touches = !manifold.data.solver_contacts.is_empty();
+                touches && manifold.data.normal.y * towards > PRESSES_DOWN
+            });
+            above && other.collision_groups().memberships == CRATE
+        };
+        contacts(&self.world, own)
+            .filter(rests)
+            .map(|(_, other)| {
+                let area = other.compute_aabb();
+                (area.mins.x, area.maxs.x)
+            })
+            .collect()
+    }
+
+    /// Whether a crate takes the room in which a walker would stand here, also without touching it.
+    fn is_crate_over(&self, feet: Vector) -> bool {
+        let low = feet.y.round() as i32;
+        let crate_at = |x: i32, y: i32| self.occupancy.at(x, y) == Cover::Crate;
+        foot(feet.x).any(|x| (low..low + HEIGHT as i32).any(|y| crate_at(x, y)))
+    }
+
+    /// The nearest place within a body's outline where it can stand clear of the crates on it.
+    fn clear_footing(
+        &self,
+        body: RigidBodyHandle,
+        feet: Vector,
+        loads: &[(f32, f32)],
+    ) -> Option<Vector> {
+        let axis = self.world.bodies[body]
+            .position()
+            .transform_vector(Vector::Y);
+        let reach = CAPSULE_HALF * axis.x.abs() + CAPSULE_RADIUS - HALF_FOOT;
+        let clear = |place: &Vector| {
+            let columns = foot(place.x);
+            let (start, end) = (columns.start as f32, columns.end as f32);
+            loads
+                .iter()
+                .all(|(left, right)| end <= *left || start >= *right)
+        };
+        // On whole columns its feet take the least room.
+        let column = |d: i32| Vector::new(feet.x.round() + d as f32, feet.y);
+        let beside = (0..=reach.ceil() as i32)
+            .flat_map(|d| [column(d), column(-d)])
+            .filter(|place| (place.x - feet.x).abs() <= reach);
+        std::iter::once(feet)
+            .chain(beside)
+            .filter_map(|place| self.footing(place))
+            .find(clear)
+    }
+
+    /// Lets a body slide without friction, or ends that. A walker that crawls out from below a crate
+    /// would drag it along.
+    pub(crate) fn set_slippery(&mut self, body: RigidBodyHandle, slippery: bool) {
+        let own = self.world.bodies[body].colliders()[0];
+        let (friction, rule) = if slippery {
+            (0.0, CoefficientCombineRule::Min)
+        } else {
+            (FRICTION, CoefficientCombineRule::Average)
+        };
+        if self.world.colliders[own].friction() != friction {
+            let own = &mut self.world.colliders[own];
+            own.set_friction(friction);
+            own.set_friction_combine_rule(rule);
+        }
+    }
+
+    /// Moves a lying walker on, because it has no room to get up here. Below a crate it
+    /// first tries the shorter way out. Returns its column.
+    fn crawl(
+        &mut self,
+        i: usize,
+        body: RigidBodyHandle,
+        pushed: Option<f32>,
+        loads: &[(f32, f32)],
+    ) -> f32 {
         let middle = self.world.bodies[body].translation();
-        let facing = self.walkers[i].facing;
+        let facing = match loads.first() {
+            Some((left, right)) if pushed.is_none() => {
+                if left + right > 2.0 * middle.x {
+                    Facing::Left
+                } else {
+                    Facing::Right
+                }
+            }
+            _ => self.walkers[i].facing,
+        };
         let wall = (6..=8).any(|distance| {
             let ahead = Vector::new(facing.sign() * distance as f32, 0.0);
             self.terrain.solid_at(middle + ahead)

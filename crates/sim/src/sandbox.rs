@@ -131,7 +131,7 @@ pub fn level() -> Level {
             }
         }
     }
-    level.catapult = Some((530, 210));
+    level.catapult = Some((518, 210));
     level.hatch = Some(Vector::new(92.0, 368.0));
     level.exit = Some(Vector::new(986.0, 262.0));
     level

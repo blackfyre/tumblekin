@@ -7,9 +7,7 @@ use crate::simulation::Refusal;
 fn loaded(count: usize) -> Simulation {
     let mut level = flat(1024, 512, 64);
     level.catapult = Some((200, 72));
-    level.walkers = (0..count)
-        .map(|k| Vector::new(133.5 + 2.9 * k as f32, 74.0))
-        .collect();
+    level.walkers = in_bucket((200, 72), count, 0.5);
     let mut sim = start(&level);
     run(&mut sim, 1);
     sim
@@ -57,7 +55,7 @@ fn catapult_winds_itself_again() {
     act(&mut sim, Action::Fire);
     let refused = step(&mut sim, &[Action::Fire]).refused;
     assert_eq!(refused, vec![(0, Refusal::NotReady)]);
-    run(&mut sim, 40);
+    run(&mut sim, 54); // the arm has bounced off the crossbar and is back at it
     assert!(sim.catapult_angle() > 0.95, "{}", sim.catapult_angle());
     assert_eq!(sim.catapult().map(|c| c.tension()), Some(0.0));
     run(&mut sim, 300);
@@ -66,17 +64,93 @@ fn catapult_winds_itself_again() {
     act(&mut sim, Action::Fire);
 }
 
+/// "Swing and bounce".
+#[test]
+fn arm_stops_at_the_crossbar_and_bounces() {
+    let mut sim = loaded(10);
+    let angle = |sim: &Simulation| sim.catapult_angle() * crate::catapult::RAISED;
+    act(&mut sim, Action::Fire);
+    let mut hit = None;
+    let (mut before, mut lowest, mut ready) = (angle(&sim), f32::MAX, 0);
+    for tick in 1..300u32 {
+        run(&mut sim, 1);
+        let now = sim.catapult().unwrap();
+        let exact = now.angle(&sim.world);
+        assert!(exact <= 1.16, "tick {tick}: {exact}");
+        if hit.is_none() && exact > 1.13 {
+            hit = Some(tick + 1); // the shot was fired in the tick before the first of these
+        }
+        if let Some(hit) = hit {
+            if tick < hit + 14 {
+                lowest = lowest.min(exact);
+            }
+            if tick + 1 == hit + 28 {
+                assert!((exact - 1.15).abs() <= 0.01, "{exact}");
+            }
+        } else {
+            assert!(exact > before, "tick {tick}: the arm pauses at {exact}");
+        }
+        before = exact;
+        if ready == 0 && now.is_ready() {
+            ready = tick + 1;
+        }
+    }
+    let hit = hit.expect("the arm reaches the crossbar");
+    println!("hit after {hit} ticks, back to {lowest}, ready after {ready}");
+    assert!((25..=35).contains(&hit), "{hit}");
+    assert!((0.08..=0.14).contains(&(1.15 - lowest)), "{lowest}");
+    assert!((1..=210).contains(&ready), "{ready}");
+}
+
+/// "Paused in the bounce": the count since the hit belongs to the state.
+#[test]
+fn pause_in_the_bounce_changes_nothing() {
+    let mut level = flat(1024, 512, 64);
+    level.catapult = Some((200, 72));
+    level.walkers = in_bucket((200, 72), 10, 0.5);
+    let mut sims = [1, 4].map(|threads| Simulation::new(&level, 0, threads));
+    for tick in 0..300 {
+        let actions = if tick == 1 {
+            vec![Action::Fire]
+        } else {
+            vec![]
+        };
+        for sim in &mut sims {
+            step(sim, &actions);
+        }
+        if tick == 36 {
+            // The pause: the game draws and asks, and simulates nothing.
+            let looks: Vec<u64> = (0..100).map(|_| sims[1].hash()).collect();
+            assert!(looks.iter().all(|hash| *hash == sims[1].hash()));
+            // The hash covers the count of the bounce, so the comparison below does as well.
+            for sim in &mut sims {
+                let before = sim.hash();
+                let struck = |sim: &mut Simulation, by: i32| {
+                    let count = sim.catapult.as_mut().unwrap().struck();
+                    assert!(*count > 0, "the arm has not hit the crossbar yet");
+                    *count = count.strict_add_signed(by);
+                };
+                struck(sim, 1);
+                assert_ne!(sim.hash(), before);
+                struck(sim, -1);
+                assert_eq!(sim.hash(), before);
+            }
+        }
+        assert_eq!(sims[0].hash(), sims[1].hash(), "tick {tick}");
+    }
+}
+
 /// Walkers get onto the arm by walking, and wait before it while it is raised.
 #[test]
 fn walkers_step_onto_the_resting_arm_only() {
     let mut level = flat(512, 256, 64);
-    level.ground.push((80..128, 64..74, Earth)); // a ledge beside the arm's end
+    level.ground.push((80..140, 64..74, Earth)); // a ledge beside the arm's end
     level.catapult = Some((200, 72));
     level.walkers = vec![Vector::new(100.0, 74.0)];
     let mut sim = start(&level);
-    run(&mut sim, 120);
+    run(&mut sim, 150);
     let feet = walker(&sim, 0).feet;
-    assert!(feet.x > 135.0 && feet.y == 74.0, "at {feet}");
+    assert!(feet.x > 144.0 && feet.y == 74.0, "at {feet}");
     act(&mut sim, Action::Fire);
     assert!(is_body(walker(&sim, 0)));
 
@@ -84,7 +158,7 @@ fn walkers_step_onto_the_resting_arm_only() {
     act(&mut sim, Action::Fire);
     run(&mut sim, 80);
     let feet = walker(&sim, 0).feet;
-    assert!(feet.x < 128.0 && feet.y == 74.0, "at {feet}");
+    assert!(feet.x < 140.0 && feet.y == 74.0, "at {feet}");
 }
 
 /// "No passage through ground", in both directions and with different phases of the substep.
@@ -179,16 +253,13 @@ fn recovery_in_a_crater() {
 #[test]
 fn every_load_flies_alike() {
     for (count, places) in [(1, 28), (5, 7), (10, 7), (20, 7)] {
+        let (mut nearest, mut farthest) = (f32::MAX, 0f32);
         for (place, drop) in (0..places).flat_map(|place| [(place, 0), (place, 100)]) {
             let mut level = flat(1024, 512, 64);
             level.ground.push((0..230, 0..64 + drop, Earth));
             level.catapult = Some((200, 72 + drop as i32));
-            // Between the lips there is room from 130.5 to 158.5.
-            let shift = place as f32 * 28.0 / places as f32;
-            let x = |k: usize| 130.5 + (shift + 27.5 * k as f32 / count as f32) % 28.0;
-            level.walkers = (0..count)
-                .map(|k| Vector::new(x(k), 74.0 + drop as f32))
-                .collect();
+            let shift = place as f32 / places as f32;
+            level.walkers = in_bucket((200, 72 + drop as i32), count, shift);
             let mut sim = start(&level);
             run(&mut sim, 1);
             act(&mut sim, Action::Fire);
@@ -210,9 +281,11 @@ fn every_load_flies_alike() {
             assert_eq!(sim.lost(), 0, "{case}");
             for distance in landed {
                 let distance = distance.unwrap_or_else(|| panic!("{case}: not down"));
-                assert!((75.0..=260.0).contains(&distance), "{case}: {distance}");
+                assert!((120.0..=215.0).contains(&distance), "{case}: {distance}");
+                (nearest, farthest) = (nearest.min(distance), farthest.max(distance));
             }
         }
+        println!("{count} walkers land {nearest:.0} to {farthest:.0} cells from the hinge");
     }
 }
 
@@ -262,7 +335,7 @@ fn falling_crate_does_not_stop_the_catapult() {
     // A stack that falls together.
     let mut sim = loaded(0);
     for k in 0..12 {
-        let x = [136, 150, 164, 178][k % 4];
+        let x = [142, 155, 168, 181][k % 4];
         let y = 180 + 14 * (k / 4) as i32;
         let kind = crate::CrateKind::Heavy;
         act(&mut sim, Action::Crate { kind, x, y });
@@ -350,7 +423,7 @@ fn resting_arm_holds_nobody_under_water() {
     level.liquid = lattice(Vector::new(100.0, 64.0), 70, 20);
     level.catapult = Some((200, 88));
     level.liquid.retain(|p| (p.y - 88.0).abs() > 6.0);
-    level.walkers = [140.0, 160.0, 180.0].map(|x| Vector::new(x, 66.0)).to_vec();
+    level.walkers = [150.0, 165.0, 180.0].map(|x| Vector::new(x, 66.0)).to_vec();
     let mut sim = start(&level);
     for tick in 0..600 {
         run(&mut sim, 1);
@@ -432,6 +505,43 @@ fn crate_on_the_arm_stays_whole() {
     assert!(sim.catapult().is_some_and(|c| c.is_ready()));
 }
 
+/// The arm breaks a crate, and in the same tick a walker below that crate looks for what lies on
+/// it. The physics world still names the contact with the crate then.
+#[test]
+fn crate_breaks_on_a_walker() {
+    let mut level = flat(1024, 512, 64);
+    // The walker lies in a hollow below the crate, so that it cannot crawl out.
+    level
+        .ground
+        .push((180..192, 59..64, crate::Material::Empty));
+    level.catapult = Some((200, 72));
+    let mut sim = start(&level);
+    act(&mut sim, Action::Fire);
+    run(&mut sim, 70);
+    sim.add_walker(Vector::new(186.0, 64.0));
+    lay_down(&mut sim, Vector::new(186.0, 62.0));
+    sim.add_crate(Vector::new(186.0, 72.0), 12.0, 3.0);
+    let State::Body { body, .. } = sim.walkers[0].state else {
+        panic!("not a body");
+    };
+    for _ in 0..900 {
+        let lies_on_it = !sim.loads(body).is_empty();
+        let crawls = matches!(
+            sim.walkers[0].state,
+            State::Body {
+                pushed: Some(_),
+                ..
+            }
+        );
+        if !step(&mut sim, &[]).broken.is_empty() {
+            assert!(lies_on_it && crawls);
+            assert!(sim.loads(body).is_empty());
+            return;
+        }
+    }
+    panic!("the crate is whole");
+}
+
 /// "Below the arm": a walker that lands under the returning arm gets up and walks out.
 #[test]
 fn walks_out_from_under_the_arm() {
@@ -492,6 +602,12 @@ fn hash_covers_a_lying_walker() {
     for (i, one) in hashes.iter().enumerate() {
         assert!(!hashes[..i].contains(one), "{i}");
     }
+    // Below a crate it slides without friction.
+    let before = sim.hash();
+    sim.set_slippery(body, true);
+    assert_ne!(sim.hash(), before);
+    sim.set_slippery(body, false);
+    assert_eq!(sim.hash(), before);
 }
 
 /// "Lying across a gap" and "No room to get up".
@@ -565,9 +681,7 @@ fn shots_onto_shafts() {
                 .push((x..x + 8, 30..64, crate::Material::Empty));
         }
         level.catapult = Some((200, 72));
-        level.walkers = (0..10)
-            .map(|k| Vector::new(133.5 + 2.9 * k as f32, 74.0))
-            .collect();
+        level.walkers = in_bucket((200, 72), 10, 0.5);
         let mut sim = start(&level);
         run(&mut sim, 1);
         act(&mut sim, Action::Fire);

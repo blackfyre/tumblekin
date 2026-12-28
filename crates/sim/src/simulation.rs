@@ -11,7 +11,7 @@ use rapier2d::parry::query::intersection_test;
 use rapier2d::prelude::*;
 
 pub const TICKS_PER_SECOND: u32 = 60;
-const SUBSTEPS: u32 = 8;
+pub(crate) const SUBSTEPS: u32 = 8;
 const DT: f32 = 1.0 / (TICKS_PER_SECOND * SUBSTEPS) as f32;
 /// 9.81 m/s² at 16 cells per metre.
 pub(crate) const GRAVITY: f32 = 156.96;
@@ -32,6 +32,22 @@ pub(crate) const ARM: Group = Group::GROUP_4;
 
 pub(crate) fn groups(own: Group, with: Group) -> InteractionGroups {
     InteractionGroups::new(own, with, InteractionTestMode::And)
+}
+
+/// The contacts of a collider, each with the other collider. The physics world keeps the contacts
+/// of a removed body until its next step, so this leaves out what is gone.
+pub(crate) fn contacts(
+    world: &PhysicsWorld,
+    own: ColliderHandle,
+) -> impl Iterator<Item = (&ContactPair, &Collider)> {
+    world.contact_pairs_with(own).filter_map(move |pair| {
+        let other = if pair.collider1 == own {
+            pair.collider2
+        } else {
+            pair.collider1
+        };
+        Some((pair, world.colliders.get(other)?))
+    })
 }
 
 /// The crates on offer. The spike showed that this size needs densities far from the liquid's.
@@ -340,6 +356,9 @@ impl Simulation {
             }
         }
         ended(Part::Liquid);
+        if let Some(catapult) = &mut self.catapult {
+            catapult.drive(&mut self.world);
+        }
         let before = self.body_velocities();
         self.world.step();
         self.note_impacts(&before);
@@ -385,15 +404,13 @@ impl Simulation {
             return;
         }
         let bodies = &self.world.bodies;
-        let mut touched: Vec<RigidBodyHandle> = bodies[catapult.arm]
+        let touched: Vec<RigidBodyHandle> = bodies[catapult.arm]
             .colliders()
             .iter()
-            .flat_map(|part| self.world.contact_pairs_with(*part))
-            .filter(|pair| pair.has_any_active_contact())
-            .flat_map(|pair| [pair.collider1, pair.collider2])
-            .filter_map(|collider| self.world.colliders[collider].parent())
+            .flat_map(|part| contacts(&self.world, *part))
+            .filter(|(pair, _)| pair.has_any_active_contact())
+            .filter_map(|(_, other)| other.parent())
             .collect();
-        touched.retain(|body| *body != catapult.arm);
         let arm = *bodies[catapult.arm].position();
         let below = |item: &Crate| {
             let middle = bodies[item.body].translation();
@@ -622,6 +639,9 @@ impl Simulation {
             walker.hash(&mut h);
             if let State::Body { body, .. } = walker.state {
                 self.hash_body(&mut h, body);
+                // It says whether the walker slides out from below a crate.
+                let own = self.world.bodies[body].colliders()[0];
+                h.float(self.world.colliders[own].friction());
             }
         }
         if let Some(catapult) = &self.catapult {

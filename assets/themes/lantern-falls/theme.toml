@@ -139,9 +139,8 @@ id = "scenery.lantern-post-ribbon"
 size = [14.0, 36.0]
 pivot = [5.0, 36.0]
 
-# The bow alone. It hangs beside the pole above the catapult's roof, 6.5 cells
-# right of the pivot of `catapult.base` and 90 above it. The pole hides the
-# outer edge of its left loop.
+# The bow alone. It hangs on the rear strut of the catapult's frame, 11.5 cells
+# right of the pivot of `catapult.base` and 15 above it, clear of the lamps.
 [[scenery]]
 id = "scenery.ribbon"
 size = [5.0, 4.0]

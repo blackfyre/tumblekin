@@ -433,8 +433,8 @@ stands = true
 [[asset]]
 id = "catapult.base"
 set = "core"
-size = [140.0, 98.0]
-pivot = [84.0, 98.0]
+size = [66.0, 34.0]
+pivot = [34.0, 34.0]
 stands = true
 
 [[asset]]
@@ -443,30 +443,30 @@ set = "core"
 frames = 9
 play = "driven"
 value = "catapult-tension"
-size = [46.0, 72.0]
-pivot = [2.0, 70.0]
+size = [44.0, 24.0]
+pivot = [40.0, 22.0]
 
 # From level to fully raised: 0.05 radians from one frame to the next.
 [[asset]]
 id = "catapult.arm"
 set = "core"
-frames = 18
+frames = 24
 play = "driven"
 value = "catapult-angle"
-turn = 0.85
-size = [112.0, 78.0]
-pivot = [82.0, 68.0]
+turn = 1.15
+size = [68.0, 70.0]
+pivot = [64.0, 61.0]
 outline = "catapult-arm"
 
 # Bucket and rope. They do not collide, and leave the arm's surface free.
 [[asset]]
 id = "catapult.sling"
 set = "core"
-frames = 18
+frames = 24
 play = "driven"
 value = "catapult-angle"
-size = [112.0, 78.0]
-pivot = [82.0, 68.0]
+size = [68.0, 70.0]
+pivot = [64.0, 61.0]
 
 [[asset]]
 id = "catapult.hinge"

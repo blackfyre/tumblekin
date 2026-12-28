@@ -1,7 +1,7 @@
 //! `walker-behaviour`. `super::step` checks "Count adds up" after every tick of every test.
 
 use super::*;
-use crate::simulation::{GRAVITY, MAX_WALKERS, Refusal};
+use crate::simulation::{CrateKind, GRAVITY, MAX_WALKERS, Refusal};
 use crate::walker::{Cause, Facing};
 
 /// Flat ground at 64, with a block of this height from 100 on, and a walker before it.
@@ -652,4 +652,98 @@ fn separate_depths_for_floating_and_standing() {
     assert!(!after(3), "carried away at a depth of 6");
     assert!(after(5), "not carried away at a depth of 10");
     assert!(!after(2), "did not get up at a depth of 4");
+}
+
+/// A crate in a pit that is hardly wider lies on the walker, also over its feet. As soon as there
+/// is room for its feet beside the crate, it gets up there. The crate is 12 cells wide.
+#[test]
+fn gets_up_beside_a_crate_in_a_narrow_pit() {
+    for width in 16..=18 {
+        for kind in [CrateKind::Light, CrateKind::Heavy] {
+            for x in (106..=94 + width).step_by(2) {
+                let mut level = flat(256, 512, 64);
+                let right = 100 + width as usize;
+                level.ground.push((0..100, 64..110, Earth));
+                level.ground.push((right..256, 64..110, Earth));
+                level.walkers = vec![Vector::new(100.0 + width as f32 / 2.0, 64.0)];
+                let mut sim = start(&level);
+                run(&mut sim, 30);
+                act(&mut sim, Action::Crate { kind, x, y: 90 });
+                run(&mut sim, 1200);
+                let walker = walker(&sim, 0);
+                assert!(
+                    !is_body(walker),
+                    "{width} wide, {kind:?} at {x}: {walker:?}"
+                );
+            }
+        }
+    }
+}
+
+/// Lets crates fall into a pit with walkers, one a second, and counts who is down after a minute.
+fn down_in_a_pit(width: usize, count: usize, crates: &[(CrateKind, i32, i32)]) -> usize {
+    let mut level = flat(256, 512, 64);
+    level.ground.push((0..100, 64..110, Earth));
+    level.ground.push((100 + width..256, 64..110, Earth));
+    let gap = (width as f32 - 6.0) / count as f32;
+    level.walkers = (0..count)
+        .map(|k| Vector::new(103.0 + gap * (k as f32 + 0.5), 64.0))
+        .collect();
+    let mut sim = start(&level);
+    run(&mut sim, 30);
+    for &(kind, x, y) in crates {
+        act(&mut sim, Action::Crate { kind, x, y });
+        run(&mut sim, 60);
+    }
+    run(&mut sim, 3600);
+    sim.walkers().iter().filter(|w| is_body(w)).count()
+}
+
+/// Each line fails without one of the rules: a walker pushed for good at a crate that only stood
+/// beside it; one lay below a crate that did not touch it, and did not look beside it; and some pushed
+/// one way for good, because others knocked them about.
+#[test]
+fn several_crates_hold_nobody_down() {
+    use CrateKind::{Heavy, Light};
+    let cases: [(usize, usize, &[_]); 3] = [
+        (30, 1, &[(Light, 121, 104), (Heavy, 115, 102)]),
+        (24, 1, &[(Heavy, 106, 159), (Light, 117, 146)]),
+        (
+            60,
+            10,
+            &[(Heavy, 133, 130), (Heavy, 130, 137), (Light, 141, 148)],
+        ),
+    ];
+    for (width, count, crates) in cases {
+        assert_eq!(down_in_a_pit(width, count, crates), 0, "{width} wide");
+    }
+}
+
+/// Nobody gets up below a crate that rests on it: the crate would sink and knock it down again.
+/// Without a catapult, between two walls 30 cells apart.
+#[test]
+fn crate_on_a_crowd_lets_everybody_get_up() {
+    let mut level = flat(256, 512, 64);
+    level.ground.push((0..100, 64..100, Earth));
+    level.ground.push((130..256, 64..100, Earth));
+    level.walkers = (0..10)
+        .map(|k| Vector::new(105.0 + 2.0 * k as f32, 64.0))
+        .collect();
+    let mut down = vec![];
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in (106..=124).step_by(3) {
+            for y in [90, 110, 160] {
+                let mut sim = start(&level);
+                run(&mut sim, 30);
+                act(&mut sim, Action::Crate { kind, x, y });
+                run(&mut sim, 600);
+                assert_eq!(sim.lost(), 0);
+                let lying = sim.walkers().iter().filter(|w| is_body(w)).count();
+                if lying > 0 {
+                    down.push(format!("{kind:?} at {x}, {y}: {lying}"));
+                }
+            }
+        }
+    }
+    assert!(down.is_empty(), "{} of 42: {down:?}", down.len());
 }

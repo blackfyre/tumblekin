@@ -1,16 +1,25 @@
-//! The catapult: an arm on a hinge that throws what touches it, and then winds itself again.
+//! The catapult: an arm on a hinge that throws what lies in its bucket, stops at a crossbar, and
+//! then winds itself again. Rules and numbers: `launch-mechanics`.
 
 use crate::occupancy::{Cover, Occupancy};
+use crate::simulation::SUBSTEPS;
 use rapier2d::prelude::*;
 
 /// From the hinge to the end of the arm.
-pub const ARM_LENGTH: f32 = 72.0;
+pub const ARM_LENGTH: f32 = 60.0;
 const ARM_HALF_THICKNESS: f32 = 2.0;
-const LIP_HEIGHT: f32 = 3.0;
-/// Middle of each lip, from the end of the arm. Walkers that stand between them slide less.
-const LIPS: [f32; 2] = [1.0, 39.0];
-/// Angle of the raised arm, in radians.
-const RAISED: f32 = 0.85;
+/// Length of the bucket, which begins at the end of the arm, with a lip inside each end.
+const BUCKET: f32 = 24.0;
+const LIP_THICKNESS: f32 = 2.0;
+/// Heights of the outer and the inner lip. The outer one carries the walkers round in the swing.
+/// Both are there for bodies only. Walkers on their feet pass them.
+const LIP_HEIGHTS: [f32; 2] = [8.0, 3.0];
+/// Nothing is built and no crate is placed this close above the arm.
+const ROOM_ABOVE: f32 = 3.0;
+/// Walkers that stay in the bucket turn round this far from its outer and its inner end.
+const TURN: [f32; 2] = [4.0, 3.0];
+/// Angle of the arm at the crossbar, in radians.
+pub(crate) const RAISED: f32 = 1.15;
 /// How the motor drives the arm. The speed is in radians per second.
 struct Drive {
     speed: f32,
@@ -19,12 +28,22 @@ struct Drive {
 }
 
 /// Strong enough that the arm turns at the same speed whatever it carries. So every load flies
-/// equally far. The speed sets how far.
+/// equally far. The speed is the highest of the swing, and sets how far.
 const THROW: Drive = Drive {
-    speed: -2.5,
-    damping: 400.0,
+    speed: -2.8,
+    damping: 4000.0,
     force: 1.0e10,
 };
+/// Share of its full energy that the arm has when it starts. It gains most of the rest at the
+/// beginning, as from twisted ropes.
+const START: f32 = 0.3;
+/// The arm has hit the crossbar when it is this close to it, in radians.
+const HIT: f32 = 0.005;
+/// The two bounces off the crossbar: how far back, in radians, and how many ticks.
+const BOUNCES: [(f32, f32); 2] = [(0.12, 16.0), (0.036, 10.0)];
+/// Holds the arm to the curve of the bounces.
+const HOLD_STIFFNESS: f32 = 400_000.0;
+const HOLD_DAMPING: f32 = 1300.0;
 /// Weak enough that the arm does not crush what lies below it.
 const RETURN: Drive = Drive {
     speed: 0.5,
@@ -33,8 +52,8 @@ const RETURN: Drive = Drive {
 };
 const TICKS_RAISED: u32 = 60;
 const TICKS_WINDING: u32 = 60;
-/// A walker this far from the middle of the arm's thickness cannot touch it.
-const CLEAR: f32 = 12.0;
+/// A walker this far from the middle of the arm's thickness cannot touch it, nor its lips.
+const CLEAR: f32 = 16.0;
 /// While liquid carries the arm, the winch doubles its strength up to this many times.
 const DOUBLINGS: u32 = 5;
 /// The returning arm has to come down by `PROGRESS`, in radians, in each `PATIENCE` ticks. On its
@@ -46,8 +65,9 @@ const PROGRESS: f32 = 0.01;
 enum Phase {
     /// Wound, with the arm at rest.
     Ready,
-    /// Throwing or raised, for this many more ticks.
-    Up(u32),
+    /// Throwing or raised, for `left` more ticks. `struck` counts the substeps since the arm hit
+    /// the crossbar.
+    Up { left: u32, struck: u32 },
     Returning {
         /// Ticks until its progress is looked at again.
         left: u32,
@@ -70,12 +90,33 @@ pub struct Catapult {
 /// Centres, measured from the middle of the arm, and half extents of its three boxes.
 pub(crate) fn boxes() -> [(Vector, Vector); 3] {
     let half = ARM_LENGTH / 2.0;
-    let lip = |x: f32| {
-        let y = ARM_HALF_THICKNESS + LIP_HEIGHT / 2.0;
-        (Vector::new(x - half, y), Vector::new(1.0, LIP_HEIGHT / 2.0))
+    let lip = |from_end: f32, height: f32| {
+        let centre = Vector::new(from_end - half, ARM_HALF_THICKNESS + height / 2.0);
+        (centre, Vector::new(LIP_THICKNESS / 2.0, height / 2.0))
     };
-    let beam = Vector::new(half, ARM_HALF_THICKNESS);
-    [(Vector::ZERO, beam), lip(LIPS[0]), lip(LIPS[1])]
+    [
+        (Vector::ZERO, Vector::new(half, ARM_HALF_THICKNESS)),
+        lip(LIP_THICKNESS / 2.0, LIP_HEIGHTS[0]),
+        lip(BUCKET - LIP_THICKNESS / 2.0, LIP_HEIGHTS[1]),
+    ]
+}
+
+/// Speed of the swing at this share of the way to the crossbar, as a share of the highest.
+fn swing(part: f32) -> f32 {
+    let rest = 1.0 - part.clamp(0.0, 1.0);
+    (START + (1.0 - START) * (1.0 - rest * rest)).sqrt()
+}
+
+/// How far the arm is from the crossbar, so many ticks after it hit it.
+fn bounce(ticks: f32) -> f32 {
+    let mut since = ticks;
+    for (height, long) in BOUNCES {
+        if since < long {
+            return height * 4.0 * since * (long - since) / (long * long);
+        }
+        since -= long;
+    }
+    0.0
 }
 
 impl Catapult {
@@ -122,7 +163,7 @@ impl Catapult {
     pub fn tension(&self) -> f32 {
         match self.phase {
             Phase::Ready => 1.0,
-            Phase::Up(_) | Phase::Returning { .. } => 0.0,
+            Phase::Up { .. } | Phase::Returning { .. } => 0.0,
             Phase::Winding(left) => 1.0 - left as f32 / TICKS_WINDING as f32,
         }
     }
@@ -143,8 +184,33 @@ impl Catapult {
     }
 
     pub(crate) fn fire(&mut self, world: &mut PhysicsWorld) {
-        self.phase = Phase::Up(TICKS_RAISED);
-        self.set_motor(THROW, world);
+        self.phase = Phase::Up {
+            left: TICKS_RAISED,
+            struck: 0,
+        };
+        self.drive(world);
+    }
+
+    /// Turns the arm while it throws, and lets it bounce off the crossbar. Runs before each
+    /// substep, so that the way of the arm depends on nothing but its angle and the time.
+    pub(crate) fn drive(&mut self, world: &mut PhysicsWorld) {
+        let angle = self.angle(world);
+        let Phase::Up { struck, .. } = &mut self.phase else {
+            return;
+        };
+        if *struck == 0 && angle < RAISED - HIT {
+            let speed = THROW.speed * swing(angle / RAISED);
+            self.set_motor(Drive { speed, ..THROW }, world);
+            return;
+        }
+        *struck += 1;
+        let target = RAISED - bounce(*struck as f32 / SUBSTEPS as f32);
+        if let Some(joint) = world.impulse_joints.get_mut(self.joint, true) {
+            joint
+                .data
+                .set_motor(JointAxis::AngX, -target, 0.0, HOLD_STIFFNESS, HOLD_DAMPING)
+                .set_motor_max_force(JointAxis::AngX, THROW.force);
+        }
     }
 
     /// Runs once in each tick, after the bodies have moved.
@@ -152,7 +218,7 @@ impl Catapult {
         let at_rest = self.at_rest(world);
         self.phase = match self.phase {
             Phase::Ready => Phase::Ready,
-            Phase::Up(1) => {
+            Phase::Up { left: 1, .. } => {
                 self.set_motor(RETURN, world);
                 Phase::Returning {
                     left: PATIENCE,
@@ -160,7 +226,10 @@ impl Catapult {
                     doubled: 0,
                 }
             }
-            Phase::Up(left) => Phase::Up(left - 1),
+            Phase::Up { left, struck } => Phase::Up {
+                left: left - 1,
+                struck,
+            },
             Phase::Returning { .. } if at_rest => Phase::Winding(TICKS_WINDING),
             Phase::Returning {
                 left: 0, doubled, ..
@@ -192,12 +261,30 @@ impl Catapult {
 
     /// Whether a box reaches into the place of the resting arm.
     pub(crate) fn needs(&self, low: Vector, high: Vector) -> bool {
-        let pivot = self.pivot();
-        let top = pivot.y + ARM_HALF_THICKNESS + LIP_HEIGHT;
-        low.x < pivot.x
-            && high.x > pivot.x - ARM_LENGTH
-            && low.y < top
-            && high.y > pivot.y - ARM_HALF_THICKNESS
+        let middle = self.pivot() - Vector::new(ARM_LENGTH / 2.0, 0.0);
+        let [(beam, half), lips @ ..] = boxes();
+        let above = Vector::new(0.0, ROOM_ABOVE);
+        let reaches = |bottom: Vector, top: Vector| {
+            low.x < top.x && high.x > bottom.x && low.y < top.y && high.y > bottom.y
+        };
+        reaches(middle + beam - half, middle + beam + half + above)
+            || lips
+                .iter()
+                .any(|(centre, half)| reaches(middle + *centre - *half, middle + *centre + *half))
+    }
+
+    /// Whether the bucket keeps a walker from this step: whoever is in it stays in it until the
+    /// catapult throws it. It keeps nobody while the arm is away.
+    ///
+    /// The player can always fire so far. A level that limits its shots has to end this when none
+    /// is left: see "Nobody stays for good" in `launch-mechanics`.
+    pub(crate) fn keeps(&self, feet: Vector, to: Vector) -> bool {
+        let outer = -ARM_LENGTH + TURN[0];
+        let inner = -ARM_LENGTH + BUCKET - TURN[1];
+        let (from, to) = (feet - self.pivot(), to - self.pivot());
+        let on_floor = (from.y - ARM_HALF_THICKNESS).abs() < 1.0;
+        let inside = from.x > outer && from.x < inner;
+        !self.is_away() && on_floor && inside && (to.x <= outer || to.x >= inner)
     }
 
     /// Whether the arm lets a walker with its middle here through, given whether it did so before.
@@ -207,7 +294,7 @@ impl Catapult {
             .position()
             .inverse_transform_point(middle);
         let near = at.x.abs() <= ARM_LENGTH / 2.0 + CLEAR && at.y.abs() <= CLEAR;
-        let throws = matches!(self.phase, Phase::Up(_));
+        let throws = matches!(self.phase, Phase::Up { .. });
         near && (before || at.y < 0.0 && !throws)
     }
 
@@ -219,7 +306,7 @@ impl Catapult {
     }
 
     pub(crate) fn is_away(&self) -> bool {
-        matches!(self.phase, Phase::Up(_) | Phase::Returning { .. })
+        matches!(self.phase, Phase::Up { .. } | Phase::Returning { .. })
     }
 
     /// Whether something has stopped the arm on its way back. True for one tick at a time.
@@ -252,13 +339,22 @@ impl Catapult {
     }
 
     /// How far the arm is raised, in radians.
-    fn angle(&self, world: &PhysicsWorld) -> f32 {
+    pub(crate) fn angle(&self, world: &PhysicsWorld) -> f32 {
         -world.bodies[self.arm].position().rotation.angle()
     }
 
     /// How far the arm is raised, from 0 to 1: `catapult-angle` in the asset library.
     pub(crate) fn raised(&self, world: &PhysicsWorld) -> f32 {
         (self.angle(world) / RAISED).clamp(0.0, 1.0)
+    }
+
+    /// The count of the bounce, for tests that change it.
+    #[cfg(test)]
+    pub(crate) fn struck(&mut self) -> &mut u32 {
+        match &mut self.phase {
+            Phase::Up { struck, .. } => struck,
+            phase => panic!("no throw: {phase:?}"),
+        }
     }
 
     /// The phase as numbers for the state hash.
@@ -273,7 +369,7 @@ impl Catapult {
                 let counts = u64::from(doubled) << 16 | u64::from(left);
                 [3 << 32 | counts, u64::from(angle.to_bits())]
             }
-            Phase::Up(left) => [1 << 32 | u64::from(left), 0],
+            Phase::Up { left, struck } => [1 << 32 | u64::from(left), u64::from(struck)],
             Phase::Winding(left) => [2 << 32 | u64::from(left), 0],
         }
     }

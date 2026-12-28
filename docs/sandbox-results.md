@@ -170,13 +170,204 @@ Measured on 24 December 2026 on the development machine, with a release build an
 
 All stay below the 300 ms after which the game shows its loading page. With 20% of one processor core, the first start of the practice level took 0.6 s. Reading all art took 8 ms and all sound 13 ms, from the memory of the system and not from the disk.
 
+## The torsion catapult, 27 December 2026
+
+Sections 1 to 3 of `rebuild-catapult`, on the branch of that name: a shorter arm that hits a crossbar and bounces, and walkers that stay in the bucket. On the boss's machine, a Ryzen 7 7800X3D, with uncommitted work after `aa09c5c`. The pictures are placeholders. Nobody has played it yet.
+
+### Throws
+
+`cargo test --locked --release -p sim --lib -- --nocapture bucket catapult` prints these numbers.
+
+| Gate | Measured | Limit |
+|---|---|---|
+| Crossbar reached after | 31 ticks | 25 to 35 |
+| Bounce back | 0.12 rad | 0.08 to 0.14 |
+| Ready again | 200 ticks | 210 |
+| 1, 5, 10 and 20 walkers placed in the bucket land, from the hinge | 148 to 205 cells | 120 to 215 |
+| 64 shots of 10 that walked in: between 10% and 90% | 154 to 189, so 35 cells | 45 cells |
+| Practice level, 64 shots of 10 that walked in | 638 of 640 over the pool, 2 lost | 628, 6 lost |
+| Practice level, 64 shots of 100 | 6,274 of 6,400 over, none lost | 95%, 1% lost |
+
+### Tick cost: passed before the rule for crates changed
+
+The rule for getting up below a crate came later: see "Tick cost with the rule for crates" below. `measure cost 4`, the version before and the new one in turn, with no build running:
+
+| Run | Before: median, 99%, maximum | New: median, 99%, maximum |
+|---|---|---|
+| 1 | 5.61, 7.29, 9.41 ms | 5.54, 7.47, 8.47 ms |
+| 2 | 5.62, 7.51, **18.41** ms | 5.53, 7.38, 9.21 ms |
+| 3 | 5.61, 7.20, 8.59 ms | 5.56, 7.40, 11.43 ms |
+| 4 | 5.60, 7.36, 9.16 ms | 5.51, 7.47, 8.70 ms |
+| 5 | 5.55, 7.33, **37.41** ms | 5.51, 7.47, 8.90 ms |
+
+**The tick of 42.68 ms** of the trial did not come again with the new arm. The version before has such ticks too, 18.41 ms in tick 2306 and 37.41 ms in tick 1815, and neither is among the ten slowest ticks of another run. A slow tick of the simulation's own would repeat. So the cause is most likely outside the simulation and not the new arm. Which program it is remains unknown. The new arm's own slowest ticks are 1209 to 1218. They come in every run, at 8.0 to 9.2 ms.
+
+### Repeatability: passed
+
+`cargo test --locked --release -p sim --test repeatability -- --ignored`: 12 further processes, with 1, 4 and 16 threads, gave the same state in all 3,600 ticks as the first. The scene has crates, water, shots, and up to 16 walkers in the bucket at a shot.
+
+The arm and its rules changed, so the state after the last tick was then `df1af45c07584e33`. Before that it was `912b888004d87d21`.
+
+### A crate on walkers: most get up, but not in a pit that is hardly wider than the crate
+
+**Fault:** a crate could rest on walkers that lay in the bucket. They got up below it, and a walker on its feet holds nothing up. The crate sank by about half a cell in 5 ticks, reached into them and knocked them down again, all at once. This repeated every 35 ticks. It happened without a catapult too, so the cause was the rule for getting up.
+
+**Rule now:** below a crate that rests on it, a walker has no room to get up. It crawls out, first by the shorter way, and slides without friction so that it does not drag the crate along. It gets up as soon as its feet have a place clear of the crate, at most within its own outline. The other rules for getting up are as before.
+
+Ten walkers and one crate for each drop. "Late" means that somebody still lay there after 10 seconds. "Now" is the first version of the rule, before the review: see "Found in the review" below.
+
+| Drops | Before: late | Now: late | Still down later, before | Still down later, now |
+|---|---|---|---|---|
+| Bucket, the 28 drops of the test | 4 | 0 | | |
+| Bucket, as a player can place crates, 3 series of 594 | 249 | 9 | 29 after 50 s | 0, the longest took 19.7 s |
+| Bucket, also with turned crates | 62 of 390 | 1 of 390 | 56 after 20 s | 0 |
+| Between walls 30 cells apart | 109 of 390 | 0 of 390 | 71 after 20 s | 0 |
+| Between walls 40 cells apart | 99 of 390 | 0 of 390 | 62 after 20 s | 0 |
+| Between walls 24 cells apart | 175 of 390 | 26 of 390 | 150 after 20 s | 0 |
+| Open ground | 0 of 390 | 0 of 390 | 0 | 0 |
+
+The zeros after 20 seconds hold for these series only. In a later one a drop into the bucket took 20.6 s: see "Drops that take longer than 10 seconds".
+
+The tests `crate_in_the_bucket_lets_everybody_get_up` and `crate_on_a_crowd_lets_everybody_get_up` cover it. With the old rule the second one fails in 21 of 42 drops. The larger series were run once with a temporary program.
+
+**Throws and repeatability:** all numbers under "Throws" are the same with the new rule, both recordings of `trial-swim` pass unchanged, and the 12 further processes again agree in all 3,600 ticks. The state after the last tick was then `7ebf6a50f98a60c5`.
+
+### Found in the review, and fixed
+
+- **The game could stop with "No element at index".** When the arm on its way back breaks a crate, the physics world keeps the contacts of that crate until its next step. A walker below it asked in the same tick what lies on it, and the crate was gone. Only the new rule for crates asked for that. The arm's own search for what stops it could in theory do the same, with a crate that leaves the level in the same tick. Both now see only what is still there, and so does the question whether something holds a walker up. Test: `crate_breaks_on_a_walker`.
+- **The state hash did not cover that a walker slides without friction.** It does now.
+- **Fire turned a builder on its own bridge below the arm, without throwing it.** Now it turns only who is on the arm, also lying, falling or on a crate.
+- **Below a crate, walkers did not look beside it.** The rule said that a walker gets up as soon as its feet have a place clear of the crate. But when the crate also covered the place where its feet were, it never looked for another. So in pits of 16 and 17 cells somebody stayed down in nearly every drop, although 2 columns beside the crate were free in 72 to 92% of the ticks. Now it looks. Test: `gets_up_beside_a_crate_in_a_narrow_pit`.
+
+**Random sessions:** 240 sessions in the practice level, with 25 more walkers at the start and then player actions only, each 3,600 ticks: shots, crates, digging, skills and new walkers for 2,400 ticks, with poured water in every second session, then 1,200 ticks without actions. All ran to their end. In none did Fire turn a walker near the arm that was not thrown. Before the fix 3 of 40 sessions of the review stopped with the error, for example number 63 in tick 875. The same kind of sessions ran 200 times each with the published version, `aa09c5c`, and with the version before the rule for crates: none stopped. Those two do not ask what lies on a walker.
+
+These fixes changed the course of the reference scene from tick 240. The state after its last tick was then `2aa546d3ce8178ed`, equal in 12 further processes with 1, 4 and 16 threads in all 3,600 ticks. All numbers under "Throws" are unchanged, and both recordings of `trial-swim` pass.
+
+The fixes after the second review change the course again, also from tick 240. The state after its last tick is now `6ad4dca0d6fc67dd`, again equal in 12 further processes in all 3,600 ticks. 120 further random sessions, half of them with water, ran to their end. All numbers under "Throws" are unchanged, and both recordings of `trial-swim` pass.
+
+### Pits: some can stay down for good
+
+**One crate: only in a pit less than 20 cells wide.**
+
+One crate, 12 cells wide, falls into a pit with walkers, at every column and from 4 heights, light and heavy. "Down" means that somebody still lay there after 60 seconds. Measured on 27 December 2026 with a temporary program.
+
+The four values are the old rule, the first version of the new one, the version after the first review, and now.
+
+| Width of the pit | Drops | 1 walker | 10 walkers |
+|---|---:|---|---|
+| 14 | 24 | 24, 24, 24, **24** | 23, 24, 24, **24** |
+| 15 | 32 | 27, 32, 4, **1** | 31, 32, 19, **29** |
+| 16 | 40 | 31, 35, 0, **0** | 29, 40, 18, **25** |
+| 17 | 48 | 48, 46, 0, **0** | 44, 46, 12, **18** |
+| 18 | 56 | 37, 28, 0, **0** | 50, 1, 2, **3** |
+| 20 | 72 | 15, 4, 0, **0** | 42, 0, 0, **0** |
+| 24 | 104 | 3, 0, 0, **0** | 38, 0, 0, **0** |
+| 30 | 152 | 4, 0, 0, **0** | 33, 0, 0, **0** |
+| 40 | 232 | 4, 0, 0, **0** | 73, 0, 0, **0** |
+
+- **13 and 14 cells: there is no room.** A walker's feet need 2 free columns beside the crate. In 13 cells there never are any, and in 14 only when the crate lies flat against a wall, which was so in fewer than 1 of 100 ticks. A narrower pit does not let the crate in.
+- **15 to 17 cells: there is room, but not always within reach.** The crate rests on lying walkers, and it takes a pit of 18 cells before a body fits between the crate and the wall. A walker gets up only within its own outline, up to 4 cells away. With one walker that is enough from 16 cells. In a crowd the others keep the crate tilted and moving, and it knocks down some who are up. **The fixes for several crates made this worse for 10 walkers.** In a second series somebody was down after 60 seconds at 15, 16, 17 and 18 cells in 36 of 64, 37 of 80, 25 of 96 and 5 of 112 drops before them, and in 58, 50, 30 and 6 now. Four other versions of the fixes gave no better balance: what helps in these pits costs more in the wide ones.
+- **19 cells** were measured with 16 drops only. In one of them a single walker stayed down.
+- **Why 16 cells got worse with the first version:** the old rule let walkers get up below the crate, where it knocked them down again. Probably that sometimes moved the crate off them. The first version only let them lie.
+- **What frees them:** without the crate, everybody was up within 10 seconds in every case. Removing the floor below them (radius 32) or one wall (radius 12) freed nearly all, but not in every case within 10 seconds. The player has no tool that removes a crate.
+
+Two ways to go further, neither of them built or tried in a pit: let a walker get up on the nearest free place in the pit, even outside its outline, which would show as a jump of up to about 9 cells; or let a standing walker step aside from a crate, as in the last line of the next table. At 13 cells neither helps.
+
+**Several crates: also in wide pits, but rarely.** 40 drops of 1, 2 or 3 random crates for each of 8 widths from 20 to 70 cells, with 1, 3 and 10 walkers, so 960 drops for each line. The numbers are the drops with somebody down after 60 and after 180 seconds.
+
+| Crates | Old rule | After the first review | Now |
+|---|---|---|---|
+| 1 | 136, 57 | 1, 0 | **0, 0** |
+| 2 | 248, 194 | 14, 14 | **4, 4** |
+| 3 | 316, 254 | 37, 34 | **8, 5** |
+
+Two further series of the same size, only for the rule as it is now, had 0, 0 and 4, 2 with two crates, and 7, 4 and 5, 5 with three.
+
+The second review found this. There were three causes, all inside the rule for crates, and all are fixed. Test: `several_crates_hold_nobody_down`.
+
+- **A crate beside a walker counted as lying on it,** because any contact that pointed upwards at all counted. The walker then pushed against it without end, although the ground at its feet was free, and shoved it into others. Now a crate lies on a walker only when it presses from at least 30 degrees above the side.
+- **A crate just above a walker did not count at all when it did not touch it.** It took the room to stand, and the walker did not look beside it. Now it does.
+- **Some pushed one way for good.** A walker turned only after half a second at rest, and others who were knocked about kept jolting it. Now it also turns when it has not got on for 2 seconds.
+
+**What is left:** all 4 drops with two crates are the same picture, in a pit of 30 cells. One crate lies on the ground, the other bridges the gap between it and the wall, and walkers are below that bridge. Two crates and the 6 cells beside them fill the pit, so those below have no room to stand and cannot get out. They push the lower crate to and fro. It knocks down those who stand on its other side. The three drops with three crates that were followed show the same, in two of them between two crates on the ground. Those on the other side would need another rule, such as stepping aside. In these series only pits of 30, 36 and 40 cells had somebody down after 180 seconds. On uneven ground it also happened once each in a pit of 42 and one of 68 cells, as the next series shows.
+
+**Uneven ground:** 1,200 random pits of 20 to 79 cells, most with an uneven floor, with 1 to 12 walkers and 1 to 4 crates. The drops with somebody down after 60 and after 180 seconds were 313, 260 with the old rule, 70, 58 with the first version, 51, 43 after the first review, and 14, 12 now.
+
+**Digging usually frees them, but not always.** Two series of 20 differ:
+
+- Our own, on 20 of the drops above with two or three crates: one removed circle of ground with radius 32 below a lying walker got everybody up within 10 seconds, and they stayed up. A circle with radius 12 did so in 18 of the 20.
+- The later check by QA: in 4 of 20 digs one walker was still down after 150 seconds. Example: a pit 30 cells wide with 3 walkers, a heavy crate at (114, 101), a light one at (120, 108) and a heavy one at (119, 145), then a circle of radius 32 removed at (120, 64).
+
+Removing the crates always freed them in the check by QA, but the player has no tool for that.
+
+### Drops that take longer than 10 seconds: open
+
+A second, larger series: 4,752 drops into the bucket, with a crate at every column from 194 to 226, from 9 heights, light and heavy, at 8 moments, each followed for 50 seconds. It ran with a temporary program. **Now somebody is down after 10 seconds in 7 of them (0.1%), and the longest takes 16.0 s.** After the first review it was 6 and at most 11.5 s, and with the first version of the rule 18 and at most 19.3 s. The 7 are other drops than the 6, so the difference between these two is chance rather than a trend. In all of these drops everybody was up in the end. The check by QA, with drops of its own, had 3 of 950 late, and the longest took 20.6 s: a heavy crate at (210, 120) in tick 138. So 16.0 s is the longest of one series and not an upper limit.
+
+**The longest one:** the crate stands on the floor in the middle of the bucket, and three walkers on both sides of it are up again and again. Each time the crate moves a little and knocks them down. That is the rule for a crate that moves into a standing walker. The scenario is still missed.
+
+What follows was measured with the first version of the rule, before the fix.
+
+**What the 18 had in common:** the crate, heavy in 14 of the 18, stays tilted on the crowd in the bucket. At the median it was tilted for 412 ticks of the first 600, against 0 in the other drops. When walkers get up it moves, and a crate that moves into a walker on its feet knocks it down again. That happened 23 times for each late drop at the median, against 0 in the others. The crate that moves into a standing walker is therefore one cause. The review showed that the rule for getting up was another: the fix removed 12 of the 18.
+
+| Tried in a copy, same 4,752 drops | Late | Longest | Falls in all drops |
+|---|---|---|---|
+| First version | 18 | 19.3 s | 18,923 |
+| After the first review, looks beside the crate | 6 | 11.5 s | 19,456 |
+| **As built, after the second review** | **7** | 16.0 s | 20,209 |
+| Get up only 1 cell clear of the crate | 24 | 15.0 s | not counted |
+| Below a crate, decide after 10 ticks at rest and not 30 | 16 | 19.8 s | not counted |
+| The same after 5 ticks | 9 | 12.8 s | 19,752 |
+| After 5 ticks and 1 cell clear | 9 | 12.0 s | not counted |
+| A standing walker steps up to 2 cells aside when a crate moves into it, and falls only if there is no room | **0** | 9.7 s | 7,502 |
+
+None of these small changes to the rule for getting up is enough. The last line would meet the scenario. It was tried without the fix. It changes what every crate does to every standing walker, in all levels, and the test `walkers_and_crates` fails with it, because a crate at 150 cells per second then no longer knocks a walker over. That needs a decision.
+
+### Tick cost with the rule for crates: at the limit, with and without the rule
+
+Five earlier runs of `measure cost 4` had 7.59 to 7.93 ms at the 99th percentile with the old rule and 8.26 to 8.39 ms with the new one. One scene says little here, so both rules ran in 12 scenes: the reference scene with all walkers moved by 0 to 0.55 cells at the start. Three runs of each, the rules in turn, 4 threads, no build and no game running, 72 runs in all.
+
+| 99th percentile of a run | Old rule | New rule |
+|---|---|---|
+| Lowest, median, highest of 36 runs | 7.58, **7.99**, 8.76 ms | 7.51, **8.05**, 8.64 ms |
+| Runs over 8.0 ms | 17 | 19 |
+| Unmoved scene, 3 runs | 7.60, 7.69, 8.07 ms | 8.22, 8.31, 8.41 ms |
+
+**The rule itself costs no time that matters.** Its own lines take 1.3 to 1.8 µs for each tick on average, of about 5,700. In 7 of the 12 scenes both rules give the same state in every tick, so they do the same work, and their 99th percentiles still differ by up to 0.5 ms from run to run. In the other 5 the scene takes another course. In the unmoved scene it does so from tick 274, and the liquid then takes 0.10 ms more for each tick on average. In the other four the liquid takes less time than with the old rule. The number of neighbouring particles, which most of the liquid's work follows, differs by less than 1%, so what makes one course dearer than another is not known.
+
+**Verdict:** the unmoved reference scene misses the limit of 8.0 ms with the new rule. That is the course of the scene and not the cost of the rule. The larger finding is that the limit has no reserve: moving the walkers by a fraction of a cell is enough to miss it, with either rule. The limits, the scene and its start were not changed, and nothing was changed for speed.
+
+**After the fixes of the review: not judged.** Other programs kept the machine busy, so ten runs of each version in turn do not settle the limit. The medians were 5.91 to 6.98 ms after the fixes and 5.91 to 7.23 ms before. The best 99th percentiles were 8.04 and 8.24 ms, so there is no sign that the fixes cost time, and none that the limit is met. Measure again on a quiet machine.
+
+**Second review:** the machine had a load of 3 to 6 while it was measured. The unmoved scene ran five times with each version, in turn.
+
+| 99th percentile | Old rule | First version | After the first review |
+|---|---|---|---|
+| Unmoved scene | 7.45 to 7.80 ms | 8.15 to 8.39 ms | 7.93 to 8.12 ms |
+| Median of the moved starts | 7.93 ms | 7.89 ms | 7.99 ms |
+
+In two of the five unmoved runs after the first review a tick took over 16 ms.
+
+**After the fixes of the second review: over 8 ms, but not measured on a quiet machine.** Other programs worked on it for the whole hour of trying. The unmoved scene ran nine times, and something else ran during each. The four least disturbed runs had medians of 6.12 to 6.26 ms and 8.48, 8.49, 8.56 and 8.64 ms at the 99th percentile. None of the nine was at or below 8.0 ms. Two runs of the version before, between them, had 8.24 and 8.96 ms. Whether the fixes cost time is therefore open. Five runs on a quiet machine are still to be done.
+
+**Check by QA of those fixes: again a miss.** The machine had a load of 3 to 5.
+
+| 99th percentile | Old rule | Before the fixes | Now |
+|---|---|---|---|
+| Unmoved scene, 6 timed runs | 7.79 to 8.11 ms | 8.18 to 8.73 ms | 8.41 to 8.57 ms |
+| Median of 12 moved starts | 8.26 ms | 8.08 ms | 8.30 ms |
+
+Where both versions take the same course, the rules for walkers cost the same: 244 and 245 µs. A separate series of five runs with `measure` was partly disturbed. It had 8.25 to 8.71 ms, and a tick over 16 ms in 3 of the runs. The limit of 8.0 ms stays a recorded miss.
+
+**The tick of 20.07 ms was a disturbance.** In the 72 runs 29 ticks took more than 16 ms, 22 with the old rule and 7 with the new, up to 68.6 ms. None was over 16 ms in another run of the same scene: there the same ticks took 5.1 to 7.1 ms. The simulation does the same work each time, so the cause lies outside it. Which program it is remains unknown. The limit of 16 ms for every tick is therefore missed in single runs, with both rules.
+
 ## Not judged by the boss yet
 
 The first playtest did not cover these points. The second gave one general verdict and named none of them. On the display, the boss said on 23 December 2026: "It ran without issues".
 
 - The drop from the ledge, which kills now, and drowning under crates.
 - How mouse and keyboard feel.
-- The 3 seconds between two catapult shots.
+- The 3 seconds between two catapult shots, now 3.3.
 - The pool. A floating Shiba that cannot swim is lost there after 10 seconds, and one with Swim gets out once the pool is full enough. Both were built after the playtests.
 - How a lost Shiba fades, and how a blocking crate breaks.
 - A dense crowd that holds up a bridge builder, and thrown Shibas that float in shallow water.

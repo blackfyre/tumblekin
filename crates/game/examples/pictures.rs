@@ -51,7 +51,7 @@ fn play(folder: &Path, screen: [u32; 2], suffix: &str) {
     // The catapult's poses, with walkers in the bucket.
     game.camera.show([1100, 600], 330);
     until(&mut game, 1500, |g| {
-        let on_arm = |x: f32| (462.0..495.0).contains(&x);
+        let on_arm = |x: f32| (462.0..480.0).contains(&x);
         g.sim()
             .walkers()
             .iter()
@@ -61,14 +61,22 @@ fn play(folder: &Path, screen: [u32; 2], suffix: &str) {
     });
     shoot(&mut game, "03-loaded");
     game.command(Command::Press(Button::Fire));
-    run(&mut game, 25);
-    shoot(&mut game, "04-released");
+    let raised = |g: &Game| g.sim().catapult_angle();
+    until(&mut game, 60, |g| raised(g) > 0.5);
+    shoot(&mut game, "04-released-1-swing");
+    until(&mut game, 60, |g| raised(g) > 0.99);
+    shoot(&mut game, "04-released-2-crossbar");
+    until(&mut game, 60, |g| raised(g) < 0.91);
+    shoot(&mut game, "04-released-3-bounce");
+    until(&mut game, 200, |g| raised(g) < 0.5);
+    shoot(&mut game, "04-released-4-way-down");
     until(&mut game, 600, |g| {
         let tension = g.sim().catapult().map_or(0.0, |c| c.tension());
         (0.4..0.6).contains(&tension)
     });
     shoot(&mut game, "05-winding");
     run(&mut game, 60);
+    shoot(&mut game, "05-wound");
 
     // A highlighted walker, a refused skill and a selected tool.
     game.command(Command::Press(Button::Dig));

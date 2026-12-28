@@ -263,9 +263,9 @@ fn catapult_shows_its_state() {
             game.sim.catapult_angle(),
             game.sim.catapult().unwrap().tension(),
         );
-        // The arm turns by 0.85 radians.
+        // The arm turns by 1.15 radians.
         let frame = game.library.sprite("catapult.arm").at_value(raised) as f32;
-        assert!((frame / last - raised.clamp(0.0, 1.0)).abs() * 0.85 < 0.03);
+        assert!((frame / last - raised.clamp(0.0, 1.0)).abs() * 1.15 < 0.03);
         highest = highest.max(raised);
         if raised > 0.99 && released.is_none() {
             assert_eq!(tension, 0.0);
@@ -1323,7 +1323,11 @@ fn scenery_of_the_sandbox_stands() {
     };
     let terrain = game.sim.terrain();
     let cells = scenery::carriers(base, &place, terrain);
-    assert!(cells.len() >= 20);
+    let below = |wheel: f32| {
+        let near = |(x, _): &&(i32, i32)| (*x as f32 + 0.5 - hinge.x - wheel).abs() < 4.5;
+        cells.iter().filter(near).count()
+    };
+    assert!(below(-21.0) >= 2 && below(18.0) >= 2, "{cells:?}");
     for (x, y) in cells {
         assert_eq!(y, hinge.y as i32 - 8);
         assert!(terrain.solid(x, y) && !terrain.solid(x, y + 2), "{x}");

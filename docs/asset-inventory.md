@@ -98,11 +98,11 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 
 | Assets | Use | Frames |
 |---|---|---:|
-| `catapult.base` | The tower, the carriage on its wheels, and four lamps for the tension | 1 |
-| `catapult.winding` | The counterweight and the winch, from rest to fully wound | 9 |
-| `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised | 18 |
-| `catapult.sling` | The bucket and the rope that move with the arm. They do not collide | 18 |
-| `catapult.hinge` | The cover over the pivot | 1 |
+| `catapult.base` | The frame on its wheels with the crossbar, and four lamps for the tension. Placeholder | 1 |
+| `catapult.winding` | The winch and its latch, from rest to fully wound. Placeholder | 9 |
+| `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised. Placeholder | 24 |
+| `catapult.sling` | The bucket and the rope that move with the arm. They do not collide. Placeholder | 24 |
+| `catapult.hinge` | The cover over the pivot. Placeholder | 1 |
 | `terrain.diggable` | Repeating pattern of ground that can be removed | 1 |
 | `terrain.detail` | Stones, roots and finds over that pattern. It repeats at a different distance, which hides the repeat | 1 |
 | `terrain.solid` | Repeating pattern of ground that cannot be removed. It must differ in pattern, not only in colour | 1 |

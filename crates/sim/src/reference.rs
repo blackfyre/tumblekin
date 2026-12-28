@@ -35,7 +35,7 @@ pub fn level() -> Level {
         (708..728, 64..130, Rock), // the ledge from which walkers step onto the arm
     ];
     level.liquid = lattice(Vector::new(100.0, 64.0), 100, 50);
-    level.catapult = Some((800, 128));
+    level.catapult = Some((788, 128));
     level.hatch = Some(Vector::new(714.0, 140.0));
     let plateau = (0..40).map(|i| Vector::new(830.0 + 2.9 * i as f32, 120.0));
     let bank = (0..20).map(|i| Vector::new(24.0 + 3.5 * i as f32, 200.0));

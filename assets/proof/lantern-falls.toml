@@ -43,11 +43,6 @@ at = [286, 151]
 asset = "scenery.lantern-post-ribbon"
 at = [326, 151]
 
-# The bow comes before the catapult, so one loop goes behind the pole.
-[[behind]]
-asset = "scenery.ribbon"
-at = [456.5, 60]
-
 [[behind]]
 asset = "catapult.base"
 at = [450, 150]
@@ -55,6 +50,11 @@ at = [450, 150]
 [[behind]]
 asset = "catapult.winding"
 at = [450, 150]
+
+# The bow hangs on the rear strut of the frame.
+[[behind]]
+asset = "scenery.ribbon"
+at = [461.5, 135]
 
 [[before]]
 asset = "catapult.arm"

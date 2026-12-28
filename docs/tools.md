@@ -127,10 +127,11 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 
 | | |
 |---|---|
-| **What it does** | The arm throws everything that stands on it, walkers and crates alike, equally far whatever it carries |
-| **Refused** | Until the arm is back and wound, about 3 seconds |
-| **Effects** | Thrown walkers tumble, land, get up and walk on. On level ground all survive, because they land with up to 205 cells per second. On lower ground the impact is harder: 100 cells lower, all are lost. Those near the hinge fly much less far, and can fall into the pool |
-| **How to deal with it** | Wait until the walkers stand in the bucket. Use Block to gather them there |
+| **What it does** | The arm snaps up, hits a crossbar and bounces. It throws everything that stands on it, walkers and crates alike, equally far whatever it carries |
+| **Refused** | Until the arm is back and wound, about 3.3 seconds after the last shot. Four lamps light up meanwhile, and a latch closes when it is ready |
+| **Loading** | Walkers that walk into the bucket stay in it and turn at its ends until the next shot, also while the arm is being wound. A walker with Dig finds no ground there, one with Block stands still, and one with Bridge walks on |
+| **Effects** | Thrown walkers tumble, land, get up and walk on away from the catapult. From the bucket they land 148 to 205 cells from the hinge on level ground, 8 of 10 of them between 154 and 189, and all survive. On lower ground the impact is harder: 100 cells lower, all are lost. Those between the bucket and the hinge fly much less far: 9 to 97 cells from the hinge. In the practice level that is in front of the pool or in it |
+| **How to deal with it** | Wait until the walkers are in the bucket. The only way out without a shot is water 8 cells deep, or a crate that pushes them. A crate dropped on them knocks them down. They crawl out from below it and get up, nearly always within 10 seconds. In a pit less than 20 cells wide a crate can hold walkers down for good. Two or three crates can do it in wider pits too, but rarely: in 4 and 5 of 960 drops each. Then dig away the ground below them or beside them. That usually frees them, but not always: in one series all 20 digs did, in another one walker was still down in 4 of 20 |
 
 ## Dangers
 

@@ -1,6 +1,7 @@
 //! Tests of the specifications in `openspec/specs/` and of the change `add-sandbox-level`.
 //! Each test names its scenario.
 
+mod bucket;
 mod catapult;
 mod crates;
 mod liquid;
@@ -56,6 +57,16 @@ fn flat(width: usize, height: usize, top: usize) -> Level {
     let mut level = Level::empty("flat", width, height);
     level.ground = vec![(0..width, 0..top, Earth)];
     level
+}
+
+/// Walkers spread over the floor of the bucket, where they stay, and moved by this share of the
+/// distance between two of them.
+fn in_bucket(hinge: (i32, i32), count: usize, shift: f32) -> Vec<Vector> {
+    let end = hinge.0 as f32 - crate::catapult::ARM_LENGTH;
+    let at = |k: usize| 4.1 + 16.8 * (k as f32 + shift) / count as f32;
+    (0..count)
+        .map(|k| Vector::new(end + at(k), hinge.1 as f32 + 2.0))
+        .collect()
 }
 
 fn start(level: &Level) -> Simulation {

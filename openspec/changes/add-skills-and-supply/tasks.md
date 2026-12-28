@@ -16,7 +16,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 
 ## 2. Supply, Clear all and the strip
 
-- [ ] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up"
+- [ ] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up". Also end the staying in the bucket when no shot is left, in `Catapult::keeps`: verify with a test for the scenario "No shot left" of `launch-mechanics`, which `rebuild-catapult` handed over on 27 December 2026
 - [ ] 2.2 Show the numbers; verify with tests for every scenario of "Numbers can be seen", and with a greyscale screenshot
 - [ ] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`
 - [ ] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 3 of `refine-lantern-falls-art`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels

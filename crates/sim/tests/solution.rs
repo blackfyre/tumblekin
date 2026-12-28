@@ -22,6 +22,7 @@ fn rescued(level: &Level) -> u32 {
 
 /// "Known solution".
 #[test]
+#[ignore = "recorded for the arm before rebuild-catapult: task 2.4 records a new one"]
 fn stored_solution_rescues_walkers() {
     let rescued = rescued(&Level::sandbox());
     assert!(rescued >= 10, "{rescued}");

@@ -701,7 +701,7 @@ fn driven_frames() {
     // An arm that turns further than its frames.
     ugly(
         |l| source(l, "catapult.arm").asset.turn = Some(0.6),
-        &["catapult.arm", "frame 17", "outside"],
+        &["catapult.arm", "frame 23", "outside"],
     );
     ugly(
         |l| {
@@ -712,7 +712,7 @@ fn driven_frames() {
     );
     ugly(
         // A plank of the bucket over the place where walkers stand.
-        |l| source(l, "catapult.sling").frames[0].fill(60, 132, 5, 1, 107),
+        |l| source(l, "catapult.sling").frames[0].fill(60, 120, 5, 1, 107),
         &["catapult.sling frame 0", "hides 5 pixels"],
     );
 }
@@ -952,7 +952,7 @@ fn metadata_says_how_frames_are_used() {
     let value = |id: &str| theme.assets[id].value.as_deref();
     assert_eq!(value("catapult.sling"), Some("catapult-angle"));
     assert_eq!(value("catapult.winding"), Some("catapult-tension"));
-    assert_eq!(theme.assets["catapult.arm"].turn, Some(0.85));
+    assert_eq!(theme.assets["catapult.arm"].turn, Some(1.15));
     assert_eq!(play("scenery.boulder"), Some(Play::Variants));
     assert_eq!(play("hud.slot"), Some(Play::States));
     assert_eq!(theme.assets["hud.slot"].states.as_ref().unwrap().len(), 4);
