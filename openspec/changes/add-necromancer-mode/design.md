@@ -4,7 +4,7 @@
 
 The simulation removes a lost walker at once and reports it, and the game fades out its picture (`Loss` in `crates/sim/src/simulation.rs`). Nothing of the walker stays. The player's actions are recorded by tick, and the seed is stored, but no rule uses chance.
 
-`add-skills-and-supply` is approved and is built first. It brings ten skills, tiring, supply, Clear all and a tool strip of two rows. Nothing of this change is built or tried.
+`add-skills-and-supply` is approved and is built first. It brings ten skills, tiring, supply, Clear all and a tool strip with one row at 1920 × 1080. Nothing of this change is built or tried.
 
 ## Goals / Non-Goals
 
@@ -137,13 +137,15 @@ Texts say what the player does for the others. They do not threaten, blame or jo
 
 - The dark side is shown in moonlight and the light side at dusk. Both exist.
 - The strip names the side in a word, and the skill buttons change. So the side never depends on colour alone.
-- In this mode the control that changes between dusk and moonlight (C, and D-pad down in `add-gamepad-controls`) changes sides instead. No new key is needed, and the approved gamepad layout keeps working.
+- In this mode the control that changes between dusk and moonlight (C, and D-pad down in `add-gamepad-controls`) changes sides instead. No new key is needed, and the approved gamepad layout, which is built after this change, needs no new control for it.
 - Colours still never change the simulation. The side does, and the colours follow it.
 - The change of colours is a single step, without a flash, so that the limit of three flashes in a second holds even when somebody changes back and forth quickly: at most one change in 30 ticks is accepted.
 
 ### Room in the tool strip
 
 Only the skills of the active side are shown. Raise, burst and wall take the first three skill places and the keys 1, 2 and 3. The other seven places stay empty on the dark side, so that no tool moves under the pointer when the side changes. All 13 skills side by side were rejected: they leave no room for the meter.
+
+**Since 27 December 2026** `repaint-quiet-valley` brings another strip (decision 95 in `docs/game-brief.md`). Its 21 controls end at 954 of 960 art pixels, by its calculation, so the button for the side and the meter need a second row at 1920 × 1080. At 3440 × 1440 one row should be enough. The numbers below are those of the old strip and have to be worked out again before task 3.2:
 
 | Second row in a picture 960 art pixels wide | Art pixels |
 |---|---:|
@@ -154,7 +156,7 @@ Only the skills of the active side are shown. Raise, burst and wall take the fir
 | Three gaps of 18 | 54 |
 | **Together** | **946** |
 
-The button for the side is new and makes 25 controls beside the meter. The layout of `add-skills-and-supply` holds 24 in one row at 3440 × 1440, 1,666 of 1,720 art pixels, so in this mode the strip has two rows there as well. In the first mode nothing changes. This was worked out by hand from `crates/game/src/strip.rs`.
+The button for the side is new and makes 25 controls beside the meter. The old layout of `add-skills-and-supply` held 24 in one row at 3440 × 1440, 1,666 of 1,720 art pixels, so in this mode the old strip had two rows there as well. In the first mode nothing changes. This was worked out by hand from `crates/game/src/strip.rs`.
 
 With a gamepad the shoulder buttons step through the skills of the active side and the tools, in the order of the strip.
 
@@ -201,7 +203,7 @@ No technology, dependency or format is chosen here, so no ADR was consulted.
 |---|---|---|
 | `add-skills-and-supply` | `skill-supply` asks for a number for each skill in a main level | None now, because the mode is only in the practice level. A later change with levels decides |
 | `add-skills-and-supply` | `clear-all` counts every active walker that it ends as lost | In the second mode "active" in that count means living walkers. The first mode is not touched |
-| `add-skills-and-supply` | The strip has one row at 3440 × 1440 for 24 controls | This mode has more, so it has two rows. The promise for 24 holds |
+| `add-skills-and-supply` | The strip has one row at 1920 × 1080 for 21 controls | This mode has more, so it has two rows there. The promise for 21 holds |
 | `add-gamepad-controls` | Its stepping knows no sides | One sentence for whoever carries it: step through the skills of the active side |
 
 ## Risks / Trade-offs

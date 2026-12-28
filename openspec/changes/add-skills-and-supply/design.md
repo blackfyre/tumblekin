@@ -176,14 +176,16 @@ It ends a level that is decided, mostly blockers that are left. It destroys noth
 
 Seven skills and Clear all are eight buttons. `add-game-menu` is built before: it takes the 2 buttons for replays off the strip, keeps those for sound off it, and adds 1 for the menu (decision 64). So there are 14 - 2 + 1 + 8 = 21 controls: 16 skills and tools, 4 for time, and the menu.
 
+**Since 27 December 2026** the strip of `repaint-quiet-valley` replaces this layout (decision 95 in `docs/game-brief.md`). All 21 controls stand in one row at 1920 × 1080 and end at 954 of 960 art pixels, by its calculation. Messages stand on the line above the strip. Only narrower pictures need two rows, with the counts and the controls for time and the menu in the first. The table shows the choice of 23 December 2026, for the old strip:
+
 | Way | For | Against |
 |---|---|---|
-| **Controls for time and the menu stand in the first row (chosen)** | Every button stays visible. Two rows. The second row then has skills and tools only, with about 6 places left | The first row takes 569 for counts and message, 210 for 5 buttons and 36 for gaps: 815 of 960 art pixels |
+| **Controls for time and the menu stand in the first row (chosen then)** | Every button stays visible. Two rows. The second row then has skills and tools only, with about 6 places left | The first row takes 569 for counts and message, 210 for 5 buttons and 36 for gaps: 815 of 960 art pixels |
 | A third row | No new layout | Takes 48 of 540 rows from the view |
 | Several skills behind one button | Few buttons | Hidden skills are harder to find, and a gamepad needs more presses |
 | Clear all without a button | Saves one place, not three | Nobody finds it |
 
-At 3440 × 1440 all 21 fit in one row: 1,522 of 1,720.
+At 3440 × 1440 all 21 fitted in one row of the old strip: 1,522 of 1,720.
 
 ### Keys
 
@@ -198,7 +200,7 @@ Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, a
 
 ### Stepping with a gamepad
 
-`add-gamepad-controls` is approved and is built after this change. Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needs these additions before it is built, by whoever carries it:
+`add-gamepad-controls` is approved and is built after this change and `add-necromancer-mode` (decision 96). Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needs these additions before it is built, by whoever carries it:
 
 - Stepping follows the order of the strip and goes round at both ends, so no tool is more than 6 presses away.
 - It leaves out what the level does not offer and what is used up. With eight skills and no tools, 4 presses are enough. A blocker or a gatherer can be ended with any device while the skill is selected, so a skill whose number is 0 stays in the steps while a walker does it.
@@ -258,7 +260,7 @@ Swim comes first because it answers the boss's clearest wish. Supply is second, 
 
 | Change | Conflict | Proposed answer |
 |---|---|---|
-| `refine-lantern-falls-art` | Its layout holds the 21 controls, but all of them below the first row | This change modifies that requirement after it is archived, so that the second row keeps room. Whoever builds its round 3 should know the layout above |
+| `repaint-quiet-valley` | Both replace "Controls stay in view" | This change is archived after it. Its round 2 builds the strip that task 2.4 fills |
 | `add-sound` | Fixes eleven events with an effect. The release of Push and the countdown of Clear all are new events | They stay silent here, and both can be seen. New effects need an addition to that change |
 | `add-gamepad-controls` | Steps through 7 tools and has no control for Clear all | The additions above, before it is built |
 | `add-necromancer-mode` | Its light side has three skills, and it knows neither tiring, supply nor Clear all | Whoever revises it decides whether the light side gets ten, and what tiring and Clear all leave behind |

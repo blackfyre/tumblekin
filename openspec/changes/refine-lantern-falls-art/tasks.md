@@ -27,13 +27,7 @@ The boss approved this change on 23 December 2026. Nothing enters the project be
 
 ## 3. Round 3: tool strip
 
-Starts after section 2 of `add-game-menu`, which changes the buttons: see "Room" in `design.md`.
-
-- [ ] 3.1 Read what the boss has decided about `docs/skill-catalogue.md` by then; verify that the number of tools fits the layout, or tell the producer before drawing
-- [ ] 3.2 Redraw the icons that `design.md` names, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, and that icons still have at least 3:1 against their slot
-- [ ] 3.3 Repaint `hud.slot` and `hud.strip`; verify that the four states can be told apart in a grey picture, with the pointer on a button and with a limit reached
-- [ ] 3.4 Change the layout in `crates/game/src/strip.rs` and draw the lines between groups; verify with tests for every scenario of "Controls stay in view", including 21 controls at 960 px, and for both scenarios of "Word for the lost count"
-- [ ] 3.5 (boss) Name each icon without its label from the grey picture, then judge round 3 at 3440 × 1440 and 1920 × 1080; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+**Closed on 27 December 2026, not built here.** The boss moved the tool strip to `repaint-quiet-valley`, where it is round 2 (decision 95 in `docs/game-brief.md`). Its tasks, "Tool icons" and the changes to `level-view` are there.
 
 ## 4. Completion
 

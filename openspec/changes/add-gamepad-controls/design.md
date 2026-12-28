@@ -69,6 +69,14 @@ Bevy's feature `bevy_gilrs` is preferred to a second gamepad library, because Be
 - **Sound:** V and B have no button. The options page covers both.
 - **Texts:** the menu names no keys of the keyboard while a gamepad gave the last input.
 
+### Note: the skills and the second mode
+
+`add-skills-and-supply` and `add-necromancer-mode` are built before this change (decision 96). The layout above was approved for the first mode with seven tools. Whoever carries this change designs it for both modes at once, and takes in these points from the two changes:
+
+- **Skills:** the additions under "Stepping with a gamepad" in the design of `add-skills-and-supply`.
+- **Second mode:** the shoulder buttons step through the skills of the active side and the tools, in the order of the strip. D-pad down changes sides, in place of dusk or moonlight.
+- **Open:** F2 starts the practice level in the other mode, and the layout has no control for it. The specification asks for one for every command.
+
 ## Risks / Trade-offs
 
 - **Many commands, few buttons.** Four pairs with Select have to be learnt. The help page shows them, and none is needed in the middle of play.

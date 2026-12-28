@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-skills-and-supply` is archived and the feasibility test on the TrimUI Smart Pro is done. `add-story-presentation` comes after it.
+The boss approved this change on 23 December 2026. Do not start before `add-skills-and-supply` is archived. `add-gamepad-controls`, the feasibility test on the TrimUI Smart Pro and `add-story-presentation` come after it (decision 96).
 
 ## 1. Look and words first
 
