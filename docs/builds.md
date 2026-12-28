@@ -174,9 +174,45 @@ Measured on a Smart Pro with 4 threads, 100 walkers and 30 crates, for 300 ticks
 - Today's liquid was slower here than in the stress test above, which used an older build. The reason is not known, so compare the methods only within this table.
 - With both methods, some large crates of density 0.9 lie deeper than `liquid-dynamics` allows. The game has no such crates today.
 
-**Second round:** on the same day the boss approved finding and reducing the slowest ticks, and cheaper drawing of the liquid, again only in the separate copy (decision 79). On 25 December 2026 the boss added a trial in the same copy: calm liquid sleeps until something touches it, on or off the screen, also in parts of a pool (decision 80). The view never influences the simulation: liquid outside it is not drawn, but still calculated. Neither has a result yet.
+**Second round:** on the same day the boss approved finding and reducing the slowest ticks, and cheaper drawing of the liquid, again only in the separate copy (decision 79). On 25 December 2026 the boss added a trial in the same copy: calm liquid sleeps until something touches it, on or off the screen, also in parts of a pool (decision 80). The view never influences the simulation: liquid outside it is not drawn, but still calculated.
+
+Both are measured, in the copy only. Finding and painting the liquid's pixels takes about a quarter of the time on the development computer, with the same pixels. With three ticks, the picture and the way to the screen, the full scene with 1,000 particles at zoom 2 and a still view took 36.4 ms at the median and 58.4 ms at most on a Smart Pro, and 11% of the units were over 38.4 ms. Sleep makes calm water cheap: three ticks of a calm pool take 1.8 instead of 9.4 ms with 1,000 particles. While the water moves, three ticks take 0.5 to 1.2 ms longer with it.
+
+**Third round:** on 25 December 2026 the boss approved it on one condition, again only in a separate copy (decision 82). Each picture is drawn while the next ticks already run, and only the ground that was dug is drawn again. The condition was that tests started over USB on a connected Smart Pro give the same numbers as tests started from the card. **It is met only in part:** medians and pictures agree, but with 4 threads the slowest three ticks in a row are 12 to 15% longer over USB. The likely cause is the device's menu.
+
+### Result of the third round, 26 December 2026
+
+Measured over USB on a Smart Pro that was charging, with both parts together, sleeping liquid, 4 threads, 100 walkers and 30 crates in the full scene. A unit is three ticks, the picture, its colours and the way to the screen. **The 3.3 ms for the way to the screen are added by calculation.** Each value is the middle of three runs, in ms. The limit is 38.4 ms.
+
+| Particles | Zoom | View | Median | Maximum | Units over the limit |
+|---|---|---|---|---|---|
+| 1,000 | 2 | Still | 26.1 | 37.8 | 0.0% |
+| 1,000 | 2 | Scrolling | 26.9 | 38.1 | 0.0% |
+| 1,000 | 1 | Still | 27.0 | 40.4 | 0.3% |
+| 1,000 | 1 | Scrolling | 30.6 | 42.3 | 1.0% |
+| 2,500 | 2 | Still | 38.2 | 51.4 | 46.8% |
+
+- **26 pictures per second do not hold at all times yet.** With 1,000 particles, 99.6% of all units of the full scene hold. The worst unit at zoom 2 in any run took 41.3 ms. Digging large holes at zoom 1 while the view scrolls is over in 8.3% of the units.
+- **2,500 particles do not hold.** Three ticks alone take 37 ms.
+- **The level is seen one picture later,** at 26 pictures per second 38.4 ms. An action still takes effect in the next tick. Nobody has judged how that feels in play.
+- The pictures and the states of the simulation stay the same as without this round.
+- With the new liquid, five known tests fail in the copy, among them the recorded solution of the practice level.
+
+**Not proven:** a run from the card with every picture really shown, the real game on the device, and play on battery. There was no independent review.
 
 **Still open for the later Smart Pro change:** whether the game takes over anything from the experiment, fewer or larger drops, fewer small steps for the liquid, a liquid on a grid, moving drawing to the graphics chip, and separate levels for the Smart Pro.
+
+## Try a pak without the device
+
+```sh
+tools/trimui-sim/sim.py <folder with Tools in it>
+```
+
+This opens a window with a simulated Smart Pro: its screen, its buttons and the log of the pak. The arrow keys are the D-pad, A, B, X and Y are themselves, Enter is Start, Space is Select, M is Menu, and a gamepad works too. Closing the window ends everything. `--damage <file>` and `--remove <file>` show what happens with a bad copy. The boss asked for it on 25 December 2026.
+
+**It says nothing about speed, heat or battery**, and it cannot run programs that need the device's own libraries. `tools/trimui-sim/README.md` has all keys and options, and the rest of what it cannot show.
+
+**The speed test of the published release, until the next one:** its line and bar do not move, and its last page closes at once. Its measurements and its result file are not affected.
 
 ## Start a build by hand
 

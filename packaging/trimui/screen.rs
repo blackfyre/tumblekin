@@ -46,7 +46,7 @@ const PAGE: [usize; 2] = [1000, 400];
 fn main() -> Result<()> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let words: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let root = PathBuf::from(variable("SCREEN_ROOT"));
+    let root = root();
     match words[..] {
         ["picture", page, png] => Ok(fs::write(png, draw(&fs::read_to_string(page)?).png())?),
         ["page", page, line, percent] => frame(&root, page, line, percent.parse()?),
@@ -61,6 +61,11 @@ fn main() -> Result<()> {
         ["wait", line, seconds] => wait(&root, line, seconds.parse()?),
         _ => Err("usage: screen picture <page> <png> | page <page> <line> <percent> | line <line> <percent> | wait <line> <seconds>".into()),
     }
+}
+
+fn root() -> PathBuf {
+    // The slash makes the paths begin at "/" when no folder is named.
+    PathBuf::from(variable("SCREEN_ROOT") + "/")
 }
 
 fn variable(name: &str) -> String {
@@ -418,6 +423,13 @@ mod tests {
                 assert!(line.len() * LETTER[0] / 2 <= PAGE[0] - 20, "{line}");
             }
             assert!(page.bytes().all(|b| b == b'\n' || (32..127).contains(&b)));
+        }
+    }
+
+    #[test]
+    fn without_another_folder_the_paths_are_those_of_the_system() {
+        for path in ["dev/fb0", "sys/class/graphics/fb0", "tmp/show2.fifo"] {
+            assert_eq!(root().join(path), Path::new("/").join(path));
         }
     }
 
