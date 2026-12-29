@@ -311,8 +311,8 @@ An option, not a condition. Three pieces would gain most: the crown of the great
 
 | Change | What it needs | When |
 |---|---|---|
-| `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. `main` has it already. This branch does not, so it has to take in `main` before anything is archived. That needs a commit, so it follows round 2: see task 2.1 | Before anything is archived |
-| `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right | With task 2.1 |
+| `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. This branch took in `main` on 29 December 2026, and with it the text of the first two. **Open:** section 4 of `refine-lantern-falls-art`, and the comparison of the layout in `add-gamepad-controls` with the new strip, which its text does not mention | Before the first is archived, and before `add-gamepad-controls` starts |
+| `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right. **Adopted**, with `main` | With task 2.1 |
 | `add-skills-and-supply` | Its new Shiba states follow round 6. Its icon for Dig is a spade | Before its section 3 |
 | `rebuild-catapult` | The list below | Before its final pictures |
 | `add-necromancer-mode` | The list below | Before its task 1.1 |
