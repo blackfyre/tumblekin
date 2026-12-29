@@ -300,11 +300,15 @@ The second review found this. There were three causes, all inside the rule for c
 
 Removing the crates always freed them in the check by QA, but the player has no tool for that.
 
-### Drops that take longer than 10 seconds: open
+### Drops that take longer than 10 seconds: accepted
+
+**The boss accepted this on 29 December 2026:** when one crate lands in the bucket, everyone is up within 10 seconds in at least 99% of drops, with rare cases of about 20 seconds. Elsewhere some Shibas may stay trapped in narrow pits or under several crates. Removing the crate frees them, and digging usually does. The specification has this rule now, and nothing in the simulation was changed for it.
+
+The test `crate_in_the_bucket_lets_everybody_get_up` drops a crate 192 times and allows 1 late drop. It had none. `late_drop_in_the_bucket_ends` repeats the longest drop that is known, and it ends after 1,237 ticks, 20.6 s. Both take "about 20 seconds" as at most 22. `walkers_in_a_narrow_pit_get_up_without_the_crate` takes the crate out of a pit of 14 cells. What follows is the record from before the decision.
 
 A second, larger series: 4,752 drops into the bucket, with a crate at every column from 194 to 226, from 9 heights, light and heavy, at 8 moments, each followed for 50 seconds. It ran with a temporary program. **Now somebody is down after 10 seconds in 7 of them (0.1%), and the longest takes 16.0 s.** After the first review it was 6 and at most 11.5 s, and with the first version of the rule 18 and at most 19.3 s. The 7 are other drops than the 6, so the difference between these two is chance rather than a trend. In all of these drops everybody was up in the end. The check by QA, with drops of its own, had 3 of 950 late, and the longest took 20.6 s: a heavy crate at (210, 120) in tick 138. So 16.0 s is the longest of one series and not an upper limit.
 
-**The longest one:** the crate stands on the floor in the middle of the bucket, and three walkers on both sides of it are up again and again. Each time the crate moves a little and knocks them down. That is the rule for a crate that moves into a standing walker. The scenario is still missed.
+**The longest one:** the crate stands on the floor in the middle of the bucket, and three walkers on both sides of it are up again and again. Each time the crate moves a little and knocks them down. That is the rule for a crate that moves into a standing walker. The scenario as it was then, without an exception, is missed.
 
 What follows was measured with the first version of the rule, before the fix.
 
@@ -321,7 +325,7 @@ What follows was measured with the first version of the rule, before the fix.
 | After 5 ticks and 1 cell clear | 9 | 12.0 s | not counted |
 | A standing walker steps up to 2 cells aside when a crate moves into it, and falls only if there is no room | **0** | 9.7 s | 7,502 |
 
-None of these small changes to the rule for getting up is enough. The last line would meet the scenario. It was tried without the fix. It changes what every crate does to every standing walker, in all levels, and the test `walkers_and_crates` fails with it, because a crate at 150 cells per second then no longer knocks a walker over. That needs a decision.
+None of these small changes to the rule for getting up is enough. The last line would meet the scenario as it was then. It was tried without the fix. It changes what every crate does to every standing walker, in all levels, and the test `walkers_and_crates` fails with it, because a crate at 150 cells per second then no longer knocks a walker over. It is not built, because the boss accepted the rare late drops.
 
 ### Tick cost with the rule for crates: at the limit, with and without the rule
 

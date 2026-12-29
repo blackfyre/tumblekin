@@ -680,8 +680,12 @@ fn gets_up_beside_a_crate_in_a_narrow_pit() {
     }
 }
 
+fn lying(sim: &Simulation) -> usize {
+    sim.walkers().iter().filter(|w| is_body(w)).count()
+}
+
 /// Lets crates fall into a pit with walkers, one a second, and counts who is down after a minute.
-fn down_in_a_pit(width: usize, count: usize, crates: &[(CrateKind, i32, i32)]) -> usize {
+fn in_a_pit(width: usize, count: usize, crates: &[(CrateKind, i32, i32)]) -> (Simulation, usize) {
     let mut level = flat(256, 512, 64);
     level.ground.push((0..100, 64..110, Earth));
     level.ground.push((100 + width..256, 64..110, Earth));
@@ -696,7 +700,8 @@ fn down_in_a_pit(width: usize, count: usize, crates: &[(CrateKind, i32, i32)]) -
         run(&mut sim, 60);
     }
     run(&mut sim, 3600);
-    sim.walkers().iter().filter(|w| is_body(w)).count()
+    let down = lying(&sim);
+    (sim, down)
 }
 
 /// Each line fails without one of the rules: a walker pushed for good at a crate that only stood
@@ -715,7 +720,24 @@ fn several_crates_hold_nobody_down() {
         ),
     ];
     for (width, count, crates) in cases {
-        assert_eq!(down_in_a_pit(width, count, crates), 0, "{width} wide");
+        let (_, down) = in_a_pit(width, count, crates);
+        assert_eq!(down, 0, "{width} wide");
+    }
+}
+
+/// "Crate in a narrow pit": a pit of 14 cells has no room beside a crate, so it holds walkers down.
+/// Without the crate they get up.
+#[test]
+fn walkers_in_a_narrow_pit_get_up_without_the_crate() {
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for count in [1, 10] {
+            let (mut sim, down) = in_a_pit(14, count, &[(kind, 107, 90)]);
+            assert!(down > 0, "{kind:?} on {count}: nothing to free");
+            let item = sim.crates.remove(0);
+            sim.world.remove_body(item.body);
+            run(&mut sim, 600);
+            assert_eq!(lying(&sim), 0, "{kind:?} on {count}");
+        }
     }
 }
 

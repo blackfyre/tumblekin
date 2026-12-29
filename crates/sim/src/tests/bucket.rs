@@ -227,17 +227,71 @@ fn crate_in_the_bucket_shuts_nobody_in() {
     });
 }
 
-/// "Crate in the bucket".
+/// Drops a crate among 10 walkers that have been in the bucket for so many ticks. Returns after how
+/// many further ticks all are on their feet for the rest of the time that is looked at.
+fn all_up_after(moment: u32, kind: CrateKind, x: i32, y: i32, ticks: u32) -> u32 {
+    let mut level = bank();
+    level.walkers = in_bucket(HINGE, 10, 0.5);
+    let mut sim = start(&level);
+    run(&mut sim, moment);
+    act(&mut sim, Action::Crate { kind, x, y });
+    let mut last = 0;
+    for tick in 1..=ticks {
+        run(&mut sim, 1);
+        if sim.walkers().iter().any(is_body) {
+            last = tick;
+        }
+    }
+    assert_eq!(sim.lost(), 0, "{kind:?} at {x}, {y} after {moment}");
+    last
+}
+
+/// What "about 20 seconds" means here, in ticks. The longest of all drops so far took 20.6 s.
+const RARELY: u32 = 22 * 60;
+
+/// "Crate in the bucket": in at least 99% of the drops everybody is up within 10 seconds, and in
+/// the others within about 20.
 #[test]
 fn crate_in_the_bucket_lets_everybody_get_up() {
-    let mut down = vec![];
-    drop_crates(|case, sim| {
-        let lying = sim.walkers().iter().filter(|w| is_body(w)).count();
-        if lying > 0 {
-            down.push(format!("{case}: {lying}"));
+    let mut drops = vec![];
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in (196..=224).step_by(4) {
+            for y in [114, 164, 274] {
+                drops.extend([100, 113, 126, 139].map(|moment| (moment, kind, x, y)));
+            }
         }
+    }
+    let late: Vec<String> = std::thread::scope(|scope| {
+        let parts = drops.chunks(drops.len().div_ceil(THREADS));
+        let work = parts.map(|part| {
+            scope.spawn(move || {
+                let late = part.iter().filter_map(|&(moment, kind, x, y)| {
+                    // Somebody who is down at the end of the 10 seconds is late.
+                    if all_up_after(moment, kind, x, y, 601) <= 600 {
+                        return None;
+                    }
+                    let drop = format!("{kind:?} at {x}, {y} after {moment}");
+                    let up = all_up_after(moment, kind, x, y, RARELY + 60);
+                    assert!(up <= RARELY, "{drop}: {up} ticks");
+                    Some(format!("{drop}: {up} ticks"))
+                });
+                late.collect::<Vec<_>>()
+            })
+        });
+        let work: Vec<_> = work.collect();
+        let done = work.into_iter().flat_map(|part| part.join().unwrap());
+        done.collect()
     });
-    assert!(down.is_empty(), "{down:?}");
+    println!("late: {} of {}: {late:?}", late.len(), drops.len());
+    assert!(late.len() * 100 <= drops.len(), "{late:?}");
+}
+
+/// The rare case of "Crate in the bucket": the longest drop that is known.
+#[test]
+fn late_drop_in_the_bucket_ends() {
+    let up = all_up_after(138, CrateKind::Heavy, 210, 120, RARELY + 600);
+    println!("the longest known drop: {up} ticks");
+    assert!(up <= RARELY, "{up} ticks");
 }
 
 /// "Turned round in the bucket".

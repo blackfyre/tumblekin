@@ -57,13 +57,21 @@ Staying SHALL end in the tick in which the catapult fires, in which a body or li
 - **WHEN** liquid 8 cells deep reaches the walkers in the bucket
 - **THEN** the liquid carries them and they can leave the bucket
 
-#### Scenario: Crate in the bucket
-- **WHEN** a crate falls among walkers in the bucket
-- **THEN** none is held below or inside it for good: each is in the bucket, on the crate or outside, and on its feet, within 10 simulated seconds
-
 #### Scenario: No shot left
 - **WHEN** a level offers one shot, it has been fired, and 5 more walkers walk onto the arm
 - **THEN** they walk off it again and none stays
+
+### Requirement: Walkers get up after a crate
+When one crate falls among walkers in the bucket, all of them SHALL be on their feet within 10 simulated seconds in at least 99% of drops, and within about 20 in the others. Elsewhere crates MAY keep walkers down: in a narrow pit, or below several crates. They SHALL get up when the crate is gone.
+
+#### Scenario: Crate in the bucket
+- **WHEN** one crate falls among 10 walkers in the bucket, in at least 100 drops at different places, heights and moments
+- **THEN** in at least 99% of the drops each walker is in the bucket, on the crate or outside, and on its feet, within 10 simulated seconds
+- **AND** in every other drop this is so within about 20 simulated seconds, which the test takes as at most 22
+
+#### Scenario: Crate in a narrow pit
+- **WHEN** a crate 12 cells wide holds walkers down in a pit 14 cells wide, and the crate is taken away
+- **THEN** all are on their feet within 10 simulated seconds
 
 ### Requirement: Thrown walkers face on
 A walker that the catapult throws SHALL face in the direction of the throw from that tick, so that it walks on in that direction after it has landed and got up.

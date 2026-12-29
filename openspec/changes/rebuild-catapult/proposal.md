@@ -22,7 +22,7 @@ The boss says "basket". The specifications already call the same part the **buck
 - **The machine.** A low timber frame on four wheels, a twisted rope bundle, one arm with a bucket at its end, a padded crossbar and a winch. The lantern tower, its counterweight and its stone face go.
 - **The throw.** The arm lies level, snaps up in about half a second, hits the crossbar at 66 degrees, bounces back a little, and is wound down again. Shibas fly in a lower arc and land closer together. In the trial 8 of 10 landed within 35 cells, against 109 cells today.
 - **Shibas stay in the bucket.** Once in, they walk to and fro there until the catapult throws them. They are thrown facing forwards.
-- **The bucket keeps nobody for good.** It keeps Shibas only while the player can still fire. Deep water, a crate, or clearing the level also frees them. Crates in a pit are another matter. There some Shibas can stay down for good: below one crate in a pit less than 20 cells wide, and with two or three crates also in wider ones, in 4 and 5 of 960 drops each. Digging away the ground below them usually frees them, but not always: it freed everybody in all 20 digs of one series, and in another one Shiba was still down after 150 seconds in 4 of 20. Removing the crates always did in that second series, but the player has no tool for that.
+- **The bucket keeps nobody for good.** It keeps Shibas only while the player can still fire. Deep water, a crate, or clearing the level also frees them. When one crate lands in the bucket, everyone is up within 10 seconds in at least 99% of drops, with rare cases of about 20 seconds. Crates elsewhere are another matter. There some Shibas may stay trapped in narrow pits or under several crates: below one crate in a pit less than 20 cells wide, and with two or three crates also in wider ones, in 4 and 5 of 960 drops each. Digging away the ground below them usually frees them, but not always: it freed everybody in all 20 digs of one series, and in another one Shiba was still down after 150 seconds in 4 of 20. Removing the crates always did in that second series, but the player has no tool for that.
 - **Winding can be seen without colour:** four lamps that light one after another, and a latch that drops when the catapult is ready.
 - **BREAKING:** the recorded solution of the practice level rescues nobody and is recorded again. Replays from older versions do not play, as after every new version.
 - **BREAKING for the player:** a crowd can no longer walk over the resting arm to the other side. It is collected.
@@ -42,7 +42,7 @@ None.
 
 ### Modified Capabilities
 
-- `launch-mechanics`: new distances, the stop and the bounce, staying in the bucket and its end, and the direction of thrown walkers.
+- `launch-mechanics`: new distances, the stop and the bounce, staying in the bucket and its end, getting up after a crate, and the direction of thrown walkers.
 - `sandbox-level`: how many walkers a shot brings over the pool.
 - `level-view`: the state of the catapult can be seen without colour and without a counterweight.
 - `asset-presentation`: the parts and poses of the new machine.
