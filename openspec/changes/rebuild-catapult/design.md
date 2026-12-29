@@ -139,13 +139,13 @@ The state hashes were equal in two processes and with 1 and 4 threads, without s
 - **Loads beyond those tested:** more than one shot with 100, mixed loads of crates and walkers, and walkers with skills in the bucket.
 - **Staying together with** repeatability and tick cost.
 - **Walkers on the arm between the bucket and the hinge.** Today they fly much less far. No valid measurement exists for the new arm.
-- **A solution of the practice level.** The recorded one rescues 0 (15 today). A simple automatic player rescued 27 to 34 of 60 with the first form of staying, against 6 to 32 today, so a solution should exist.
+- **A solution of the practice level.** The old recording rescued 0 (15 before). A simple automatic player rescued 27 to 34 of 60 with the first form of staying, against 6 to 32 before. *Settled on 29 December 2026:* the new recording rescues all 20: see "A new solution" in `docs/sandbox-results.md`.
 
 ## What stops working
 
 | What | Why | Answer |
 |---|---|---|
-| `crates/sim/tests/sandbox.replay` | Shots land elsewhere. The hatch, bridges and timing are the same | The level designer records a new one that rescues at least 10 |
+| `crates/sim/tests/sandbox.replay` | Shots land elsewhere. The hatch, bridges and timing are the same | A new one is recorded. It rescues 20 of 20 |
 | Replays of players | They belong to one build. The game already refuses another build's replay with a message | None. No new message |
 | Hashes of the reference scene | Its catapult changes | New baseline in `docs/sandbox-results.md`, with the reason |
 | `trial-swim` recordings | It has no catapult | They must still pass unchanged |

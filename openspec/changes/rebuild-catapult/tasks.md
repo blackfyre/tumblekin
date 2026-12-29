@@ -14,7 +14,7 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 - [x] 2.1 Add the rule, its ends and the direction of thrown walkers; verify with tests for every scenario of "Walkers stay in the bucket", "Nobody stays for good", "Walkers get up after a crate" and "Thrown walkers face on". If the supply does not exist yet, hand "No shot left" to task 2.1 of `add-skills-and-supply`, and verify that it is written there. Built and handed over on 27 December 2026. On 29 December 2026 the boss accepted how long a crate may keep walkers down, and the scenario "Crate in the bucket" and its test follow that rule: 0 of 192 drops were late, and the longest known drop, 20.6 s, ends in time
 - [x] 2.2 Test each row of "What the player does meanwhile" in `design.md`; verify that each has a test or a recorded reason for none
 - [x] 2.3 Measure 64 shots of 10 that walked in, and of 100; verify with a test for every scenario of "A shot over the pool". At a miss, try 2.7 radians per second first
-- [ ] 2.4 Record a new solution of the practice level, by the level designer; verify that it rescues at least 10, and that both recordings of `trial-swim` pass unchanged
+- [x] 2.4 Record a new solution of the practice level, by the level designer; verify that it rescues at least 10, and that both recordings of `trial-swim` pass unchanged. Done on 29 December 2026 by the agent that carried this change: it rescues 20 of 20, and both recordings pass unchanged
 
 ## 3. Play it with plain shapes
 

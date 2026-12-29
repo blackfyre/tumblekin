@@ -1,9 +1,10 @@
 //! `input-replay`, "Automated level check": the stored solution of the sandbox level. Also
 //! `trial-levels`, "Trial levels": the stored solution and a wrong attempt of each trial level.
 //!
-//! In the sandbox the solution digs through the ledge, throws the walkers over the pool and
-//! bridges the gap. When a change of the rules breaks a solution, find out first whether the level
-//! can still be solved.
+//! In the sandbox the first walker digs through the ledge, is thrown over the pool alone and
+//! bridges the gap. The others gather in the bucket meanwhile, and one shot brings them after it.
+//! When a change of the rules breaks a solution, find out first whether the level can still be
+//! solved.
 
 use sim::replay::Recording;
 use sim::{Action, Cause, Level, Material, Simulation, Skill, trial_swim};
@@ -22,7 +23,6 @@ fn rescued(level: &Level) -> u32 {
 
 /// "Known solution".
 #[test]
-#[ignore = "recorded for the arm before rebuild-catapult: task 2.4 records a new one"]
 fn stored_solution_rescues_walkers() {
     let rescued = rescued(&Level::sandbox());
     assert!(rescued >= 10, "{rescued}");

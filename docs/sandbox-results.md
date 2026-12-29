@@ -327,6 +327,19 @@ What follows was measured with the first version of the rule, before the fix.
 
 None of these small changes to the rule for getting up is enough. The last line would meet the scenario as it was then. It was tried without the fix. It changes what every crate does to every standing walker, in all levels, and the test `walkers_and_crates` fails with it, because a crate at 150 cells per second then no longer knocks a walker over. It is not built, because the boss accepted the rare late drops.
 
+### A new solution, 29 December 2026
+
+The arm throws elsewhere now, so the old recording rescued nobody. The practice level can still be solved, and staying in the bucket makes it simpler. The new recording, `crates/sim/tests/sandbox.replay`, **rescues all 20 Shibas that enter**, and the test needs 10. It takes 3,402 ticks, 57 seconds of play:
+
+1. The first Shiba enters and digs through the ledge at tick 115, so that nobody dies of the drop. The other 19 enter from tick 240, every half second.
+2. It walks into the bucket. Fire at tick 1135 throws it over the pool alone.
+3. It bridges the gap from tick 1589, and walks to the exit.
+4. The other 19 gather in the bucket meanwhile. Fire at tick 2418 throws them all over the pool, and they walk over the bridge.
+
+**How exact it has to be:** 12 variants had other times for digging, entering and firing, and started the bridge between columns 786 and 802. 11 rescued all 20. In the other one the first Shiba rolled about 130 cells after its landing and fell into the gap before it could build. That variant had no second builder and no blocker, so nobody was rescued. A player can give the bridge to another Shiba, or hold the others with Block. It was run once with a temporary program.
+
+`cargo test --locked --release -p sim --test solution` replays it. Both recordings of `trial-swim` pass unchanged. The solution was found and recorded by a program that plays through the same actions as a player, not by hand.
+
 ### Tick cost with the rule for crates: at the limit, with and without the rule
 
 Five earlier runs of `measure cost 4` had 7.59 to 7.93 ms at the 99th percentile with the old rule and 8.26 to 8.39 ms with the new one. One scene says little here, so both rules ran in 12 scenes: the reference scene with all walkers moved by 0 to 0.55 cells at the start. Three runs of each, the rules in turn, 4 threads, no build and no game running, 72 runs in all.
