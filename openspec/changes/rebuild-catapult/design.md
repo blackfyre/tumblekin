@@ -85,19 +85,27 @@ The tension stays a value from 0 to 1. Four lamps on the frame light one after a
 
 ### Pictures
 
-**The look is open again.** The boss accepted sketch D-c (decision 89 in `docs/game-brief.md`), and then sent another reference, a light catapult with large disc wheels (decision 98). New sketches are being drawn. The motion does not change. Until a look is accepted, the list below describes D-c and the assets that any look needs. Its look settles nothing.
+**Look A, with the red wheels.** The boss accepted it on 29 December 2026: "Yes to all four". It replaces sketch D-c (decision 89 in `docs/game-brief.md`), and settles what decision 98 left open. The motion does not change.
 
-Sketch D-c has: frame, four wheels, a crossbar wrapped in cloth, a woven bucket, a rope from the winch to the arm, lamps below the crossbar. No face and no head.
+Sketch A, the pull-along toy, has:
+
+- a light frame of thin poles between two large red disc wheels, each with a ring of pale marks and a brass hub. The far pair shows only as a dark rim behind them;
+- a pale, smooth, scooped bucket at the end of a thin arm, with a rope from it to the front wheel;
+- a crossbar wrapped in pale rope, at the top of the frame, and a round rope bundle at the hinge;
+- four lamps in a row on the rear strut, a teal ribbon below them, a latch at the rear wheel, and a brass key behind it that turns while it winds, like the key on the back of a Shiba;
+- no face and no head.
+
+The colours of the sketch are provisional. The final pictures belong to section 4 of `tasks.md` and wait for the plan of the new look.
 
 | Asset | Frames | Change |
 |---|---:|---|
 | `catapult.arm` | 24 | 0.05 rad apart up to 1.15. Was 18 |
 | `catapult.sling` | 24 | Bucket and rope |
-| `catapult.base` | 1 | Frame, wheels, crossbar. Much lower than the tower |
-| `catapult.winding` | 9 | Winch, lamps and latch |
+| `catapult.base` | 1 | Frame, wheels, crossbar, ribbon. Much lower than the tower |
+| `catapult.winding` | 9 | Winding key, lamps and latch |
 | `catapult.hinge` | 1 | The end of the rope bundle |
 
-- **The sketch and the collision outline differ.** The outer lip is 8 cells high in the trial and the sketch draws a lower end. Art has to agree with the outline within 1 art pixel, so the artist draws the lip at 8.
+- **The sketch and the collision outline differ.** The outer lip is 8 cells high in the game. Sketch D-c drew a lower end, and in sketch A only the far rim stands up there. Art has to agree with the outline within 1 art pixel, so the artist draws the lip at 8.
 - The bucket has to look open from the bank, although its outer lip stands 8 cells high there.
 - **Plain shapes first.** The boss can judge the motion before the art exists: a command draws the five assets as flat shapes from the outline and the numbers above. They are marked as placeholders in their records, stay on the work branch and are replaced by painted sources.
 
@@ -125,7 +133,7 @@ The state hashes were equal in two processes and with 1 and 4 threads, without s
 
 ### What the trial did not prove
 
-- **Play by hand.** Nobody has played it. The boss saw an animation with plain shapes, without staying in the bucket.
+- **Play by hand.** Nobody had played it when this was written. The boss saw an animation with plain shapes, without staying in the bucket.
 - **The TrimUI Smart Pro.** Nothing was measured there.
 - **Water and stacks.** Water round the arm, crowds afloat, stacks of crates and shots at 960 cells per second were not tried with this arm. Falling crates were: it became ready again each time.
 - **Loads beyond those tested:** more than one shot with 100, mixed loads of crates and walkers, and walkers with skills in the bucket.
@@ -157,7 +165,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 | `add-game-menu` | Saved games list the catapult's phase and angle | Add the count since the hit |
 | `add-sound` | One sound for the throw, none for the hit on the crossbar half a second later | The sound designer listens after the art. A new sound needs an addition there |
 | `add-gamepad-controls` | None. Fire stays one button | |
-| `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change wait for the settled colours |
+| `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change wait for the plan of the new look |
 | `add-story-presentation` | None found. No text there names the machine | |
 
 **Texts of the story.** `docs/story/lantern-falls.md` says that the toymaker built the catapult for heavy parcels over the river and that it was always a little too strong. That fits. Only the ribbon "on the pole above the roof" has to change. No story text names a stone face. The "island tower" of the story is another building and stays.
@@ -168,7 +176,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.
 - **Losses are close to the limit:** a swing 4% faster multiplies them by about eight.
-- **The pictures may be painted twice** if they come before the colours of the quiet valley.
+- **The pictures may be painted twice** if they come before the plan of the new look.
 
 ## Architecture guidance
 

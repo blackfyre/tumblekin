@@ -4,22 +4,24 @@
 
 The boss wanted a simpler catapult than the lantern tower, without the stone face (decisions 84 and 88 in `docs/game-brief.md`). On 27 December 2026 the boss saw a sketch of a plain low catapult and an animation of its throw, and answered "Yes to all" to three questions: the motion of the new throw, Shibas that stay in the basket once they are in, and the quiet valley as the direction for the pictures, with some warmth back at dusk. This change plans the first two. It does not plan the scenery.
 
-**Status:** proposed on 27 December 2026. Nothing is built before the boss approves it.
+**Status:** approved by the boss on 27 December 2026, with the four recommendations below (decision 93 in `docs/game-brief.md`). The rules are built, with plain shapes, on the branch `rebuild-catapult`. They stay off `main` until the final pictures are in. On 29 December 2026 the boss accepted look A for the pictures and the rule for crates: "Yes to all four".
 
 | Part | State |
 |---|---|
-| The low catapult on wheels without a stone face, its motion, and Shibas that stay in the basket | Agreed by the boss from a sketch and an animation. The look is open again since decision 98. The motion and the rule are not |
-| When staying starts and ends, the direction in which Shibas are thrown, every number, the look of its states | **Proposal** |
+| The low catapult on wheels without a stone face, its motion, and Shibas that stay in the basket | Agreed by the boss from a sketch and an animation. Decision 98 opened the look again |
+| Look A, the pull-along toy with two large red disc wheels | Accepted by the boss on 29 December 2026. This settles what decision 98 left open |
+| How long a crate may keep Shibas down | Accepted by the boss on 29 December 2026: see "The bucket keeps nobody for good" below |
+| When staying starts and ends, the direction in which Shibas are thrown, every other number, the look of its states | Approved as part of this change (decision 93). The boss judges them when playing, in task 3.6 |
 
 The boss says "basket". The specifications already call the same part the **bucket**, so this change does too.
 
-**Depends on** no other change for its rules. Its final pictures wait until the colours of the quiet valley are settled.
+**Depends on** no other change for its rules. Its final pictures wait for the plan of the new look.
 
 **Archive order:** any. It replaces no requirement that an open change also replaces.
 
 ## What Changes
 
-- **The machine.** A low timber frame on four wheels, a twisted rope bundle, one arm with a bucket at its end, a padded crossbar and a winch. The lantern tower, its counterweight and its stone face go.
+- **The machine.** A low timber frame on wheels, seen from the side with two large red discs, a twisted rope bundle, one arm with a bucket at its end, a padded crossbar and a winch. The lantern tower, its counterweight and its stone face go.
 - **The throw.** The arm lies level, snaps up in about half a second, hits the crossbar at 66 degrees, bounces back a little, and is wound down again. Shibas fly in a lower arc and land closer together. In the trial 8 of 10 landed within 35 cells, against 109 cells today.
 - **Shibas stay in the bucket.** Once in, they walk to and fro there until the catapult throws them. They are thrown facing forwards.
 - **The bucket keeps nobody for good.** It keeps Shibas only while the player can still fire. Deep water, a crate, or clearing the level also frees them. When one crate lands in the bucket, everyone is up within 10 seconds in at least 99% of drops, with rare cases of about 20 seconds. Crates elsewhere are another matter. There some Shibas may stay trapped in narrow pits or under several crates: below one crate in a pit less than 20 cells wide, and with two or three crates also in wider ones, in 4 and 5 of 960 drops each. Digging away the ground below them usually frees them, but not always: it freed everybody in all 20 digs of one series, and in another one Shiba was still down after 150 seconds in 4 of 20. Removing the crates always did in that second series, but the player has no tool for that.
@@ -58,7 +60,9 @@ None.
 
 ## Decisions for the boss
 
+The boss approved all four recommendations on 27 December 2026 (decision 93).
+
 1. **May the bucket collect everyone who walks onto it?** Then a crowd gets past the catapult only below the arm, over a bridge, or by a shot. Recommended: yes. It follows from "stay in the basket", and Block still holds Shibas back.
 2. **A way to let Shibas out without firing?** Recommended: not now. Judge it when playing. A control would need a button and a key.
-3. **When is it built?** Recommended: its rules before the supply of `add-skills-and-supply`, because Gather and the number of shots depend on them, and its final pictures after the colours of the quiet valley are settled. Until then it has plain shapes and stays off `main`.
+3. **When is it built?** Recommended: its rules before the supply of `add-skills-and-supply`, because Gather and the number of shots depend on them, and its final pictures after the colours of the quiet valley are settled. Since then the colours were settled (decision 99) and the look too, and the pictures wait for the plan of the new look. Until then it has plain shapes and stays off `main`.
 4. **The teal ribbon on the catapult.** The pole that carried it goes. Recommended: tie it to the rear strut of the frame. No level uses it yet.

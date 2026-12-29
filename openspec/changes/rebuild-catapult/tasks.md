@@ -1,6 +1,6 @@
 # Tasks
 
-Do not start before the boss has approved this change. Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has accepted the motion, and its painting after the colours of the quiet valley are settled.
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has accepted the motion, and its painting waits for the plan of the new look. The look itself is settled: look A, with the red wheels (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -27,7 +27,7 @@ Do not start before the boss has approved this change. Sections 1 to 3 stay off 
 
 ## 4. Final pictures
 
-- [ ] 4.1 Paint the five assets in the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources
+- [ ] 4.1 Paint the five assets in look A and the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources
 - [ ] 4.2 Extend `check` for the lamps; verify with one passing and one failing sample for "Wound without colour"
 - [ ] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off
 - [ ] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable"
