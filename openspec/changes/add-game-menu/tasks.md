@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before the game plays sound (tasks 3.1 to 3.6 of `add-sound`). Do not archive this change before `add-sound` is archived. The new tool strip, which is round 3 of `refine-lantern-falls-art` and task 2.4 of `add-skills-and-supply`, comes after section 2. Section 4 starts after sections 1 to 3, with its trial.
+The boss approved this change on 23 December 2026. Do not start before the game plays sound (tasks 3.1 to 3.6 of `add-sound`). Do not archive this change before `add-sound` is archived. Do not archive it before round 2 of `repaint-quiet-valley` is built either: "Strip at 1920 × 1080" promises one row, and "Slow play stays discreet" a slip above the strip, and the game has neither until then (decision 95 in `docs/game-brief.md`). The new tool strip, which is that round 2 and task 2.4 of `add-skills-and-supply`, comes after section 2. Section 4 starts after sections 1 to 3, with its trial.
 
 ## 1. Menu
 

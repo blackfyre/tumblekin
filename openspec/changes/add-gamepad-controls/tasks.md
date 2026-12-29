@@ -1,8 +1,8 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is complete.
+The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level`, `add-skills-and-supply` and `add-necromancer-mode` are complete (decision 96).
 
-Add the points under "Note: the menu" in `design.md` to the specification first.
+Add the points under "Note: the menu" and "Note: the skills and the second mode" in `design.md` to the specification first.
 
 ## 1. Mapping
 

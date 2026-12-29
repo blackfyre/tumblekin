@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Do not archive this change before `refine-lantern-falls-art` is archived: see "Archive order" in `proposal.md`. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`.
+The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Do not archive this change before `refine-lantern-falls-art` and then `repaint-quiet-valley` are archived: see "Archive order" in `proposal.md`. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`.
 
 ## 1. Swim, with tiring
 
@@ -19,7 +19,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 - [ ] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up"
 - [ ] 2.2 Show the numbers; verify with tests for every scenario of "Numbers can be seen", and with a greyscale screenshot
 - [ ] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`
-- [ ] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 3 of `refine-lantern-falls-art`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels
+- [ ] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 2 of `repaint-quiet-valley`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels
 - [ ] 2.5 Hand the section "Stepping with a gamepad" to whoever carries `add-gamepad-controls`; verify that its specification has the additions, or that the producer has recorded why not
 - [ ] 2.6 (boss) Play `trial-swim` with its numbers, and end it with Clear all; verify that the answer and its date are recorded
 

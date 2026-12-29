@@ -124,14 +124,3 @@ The near layer SHALL move only when the view moves, and none of its pixels SHALL
 #### Scenario: Colour that would move
 - **WHEN** the near layer has a pixel with an entry that cycles
 - **THEN** the check fails and names the file and the entry
-
-### Requirement: Tool icons
-Every icon of a control SHALL be recognisable at real size without its label and without colour. The silhouettes of any two icons SHALL differ in at least 30% of their combined area. An idle, focused, selected and unavailable control SHALL differ in shape or brightness, not only in hue. The lower right corner of a control, 14 × 12 art pixels, SHALL stay free of its icon, so that a number or a sign fits there.
-
-#### Scenario: Boss names the icons
-- **WHEN** the boss sees the strip in greyscale at real size without labels
-- **THEN** the boss can name what each control does, or its icon is redrawn
-
-#### Scenario: Two similar icons
-- **WHEN** two icons differ in 20% of their combined area
-- **THEN** the check fails and names both

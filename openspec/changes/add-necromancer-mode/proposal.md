@@ -8,7 +8,7 @@ Later that day the boss added: "One can turn to necromancy due to kindness and a
 
 The idea in one sentence: **a loss leaves something that can still help the others**, but whoever takes on too much of that work cannot put it down for a while.
 
-**Depends on** `add-skills-and-supply`, which must be archived first, and through it on `add-sandbox-level`. This change uses the ten skills, tiring, supply, Clear all and the two rows of the tool strip as they are defined there. It changes none of them.
+**Depends on** `add-skills-and-supply`, which must be archived first, and through it on `add-sandbox-level`. This change uses the ten skills, tiring, supply, Clear all and the rows of the tool strip as they are defined there. It changes none of them.
 
 **Status:** approved by the boss on 23 December 2026, "Approved, we'll tweak when necessary" (decisions 55 to 57 in `docs/game-brief.md`). The rules are a first version, and their numbers are tuned by playing. Not started. The pictures still wait for the boss's judgement.
 
@@ -51,6 +51,6 @@ Given on 23 December 2026:
 1. **The rules and numbers in `design.md`** are the first version, to be tuned by playing.
 2. **A raised walker walks past the exit**, as those rules say. The alternative in "Only the living count" in `design.md` is kept for a playtest and is not approved.
 3. **The story and the words** are those of `docs/story/necromancer.md`: the second walk.
-4. **The place in the order of the work** is after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`, so that a second mode does not delay the test that may still change limits.
+4. **The place in the order of the work** was after the feasibility test on the TrimUI Smart Pro. On 27 December 2026 the boss moved it: "move the necromancer mode up, right after the skills" (decision 96). It now comes after `add-skills-and-supply` and before `add-gamepad-controls`, the feasibility test and `add-story-presentation`.
 
 Still open: the pictures, which the boss judges in task 1.2.

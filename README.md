@@ -73,9 +73,9 @@ Ready-made builds of the newest code for Linux and Windows, without support: [re
 ## Plans
 
 1. More tools, sound, and a round of art for the landscape and the tool strip.
-2. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
-3. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
-4. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
+2. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
+3. Gamepads beside keyboard and mouse, for both modes: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
+4. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
 5. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
 
 ## Find your way around

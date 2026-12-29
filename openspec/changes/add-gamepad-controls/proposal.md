@@ -4,7 +4,7 @@
 
 On 23 December 2026 the boss asked for the game to be playable with gamepads as well as with keyboard and mouse. The game also has to run on the TrimUI Smart Pro, which has buttons and sticks only. One layout that works on both lets the boss try it on the desktop before any port exists.
 
-**Depends on** `add-sandbox-level`, which must be complete first. It does not reopen that change.
+**Depends on** `add-sandbox-level`, which must be complete first. It does not reopen that change. It is built after `add-skills-and-supply` and `add-necromancer-mode`, and its layout is designed for both modes at once (decision 96 in `docs/game-brief.md`).
 
 **Status:** approved by the boss on 23 December 2026.
 

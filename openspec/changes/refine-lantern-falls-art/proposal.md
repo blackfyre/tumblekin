@@ -8,7 +8,7 @@ After playing the practice level on 23 December 2026 the boss said that the art 
 
 **Depends on** `add-sandbox-level`, which must be archived first, because this change modifies two of its requirements for the tool strip.
 
-**Archive order:** archive this change before `add-skills-and-supply`. Both replace the whole requirement "Controls stay in view", and the other change has the later text.
+**Archive order:** archive this change before `repaint-quiet-valley`, which comes before `add-skills-and-supply`.
 
 ## What Changes
 
@@ -16,7 +16,7 @@ The work has three rounds. Each ends with pictures that the boss judges, and the
 
 1. **Ground.** Calmer earth with visible layers, better edges, a wall at the back of hollows, and masonry that sits in the earth. After the boss's judgement also a look of its own for holes with a deadly fall, and a lighter border for wooden crates.
 2. **Depth.** A background that stays behind the play area, a finished lower part, and something to look at on the empty stretch of ground. After the boss's answer of 23 December 2026 also a third background layer: a few near trees that move faster than the rest of the background when the player scrolls.
-3. **Tool strip.** Clearer icons, a clearer selected button, and room for more tools without a taller strip.
+3. **Tool strip.** *Moved to `repaint-quiet-valley` on 27 December 2026 (decision 95) and not built here.* Clearer icons, a clearer selected button, and room for more tools without a taller strip.
 
 `design.md` lists the weaknesses with the picture and the place where each shows.
 
@@ -35,8 +35,7 @@ None.
 
 ### Modified Capabilities
 
-- `asset-presentation`: new requirements for quiet ground, the back of hollows, the far rim, deadly holes and their mist, the outline of wooden crates, a background that stays behind, near background layers, and tool icons.
-- `level-view`: the counts share a row with the message where one row is too narrow, so that the controls get a row of their own.
+- `asset-presentation`: new requirements for quiet ground, the back of hollows, the far rim, deadly holes and their mist, the outline of wooden crates, a background that stays behind, and near background layers.
 
 ## Impact
 
