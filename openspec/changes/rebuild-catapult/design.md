@@ -87,25 +87,40 @@ The tension stays a value from 0 to 1. Four lamps on the frame light one after a
 
 **Look A, with the red wheels.** The boss accepted it on 29 December 2026: "Yes to all four". It replaces sketch D-c (decision 89 in `docs/game-brief.md`), and settles what decision 98 left open. The motion does not change.
 
-Sketch A, the pull-along toy, has:
+The boss approved the plan of the new look, `repaint-quiet-valley`, on the same day (decision 107). It names what the final pictures show. Its picture of the throw is a guide only: every picture is drawn again for the game (decision 108).
 
-- a light frame of thin poles between two large red disc wheels, each with a ring of pale marks and a brass hub. The far pair shows only as a dark rim behind them;
-- a pale, smooth, scooped bucket at the end of a thin arm, with a rope from it to the front wheel;
-- a crossbar wrapped in pale rope, at the top of the frame, and a round rope bundle at the hinge;
-- four lamps in a row on the rear strut, a teal ribbon below them, a latch at the rear wheel, and a brass key behind it that turns while it winds, like the key on the back of a Shiba;
-- no face and no head.
+- **Wheels:** four red discs with pale petals and a brass hub, the far pair behind the near one.
+- **Frame:** light, of thin poles, with a round rope bundle at the hinge.
+- **Bucket:** a shallow carved wooden bowl at the end of a thin arm, with a rope from it to the front wheel.
+- **Crossbar:** one only, wrapped in pale rope. See below for its place.
+- **Rear strut:** it slopes and carries four lanterns, which are the lamps, and the teal ribbon below them.
+- **Latch:** a brass lever.
+- **Winding key:** at the back, of brass. It turns while the catapult winds.
+- No face and no head.
 
-The colours of the sketch are provisional. The final pictures belong to section 4 of `tasks.md` and wait for the plan of the new look.
+**Where the game differs from the picture of the throw:**
+
+| In the picture | In the game | Why |
+|---|---|---|
+| A second crossbar at the top of the arm | It does not exist | "Arm at the crossbar" in `asset-presentation` has one |
+| The crossbar about 23 cells from the hinge, measured by hand, and the arm does not touch it | Lower and nearer to the hinge: the raised arm touches it at most 18 cells along the arm. By calculation that is at most about 16 cells above the hinge | The same scenario |
+| A bowl shallower than the outline | The outer lip is 8 cells high, as in the outline | Art has to agree with the outline within 1 art pixel |
+| Three states of the gear | Nine steps, one for each frame of `catapult.winding` | "In every asset that follows a value, neighbouring frames SHALL differ" |
+
+**Red.** The palette of Lantern Falls has no red. `repaint-quiet-valley` keeps its last three free entries for the wheels, and their shadow uses `timber`. They need a role of their own and a colour in both colourways. They come after the paper entries 210 to 212, which this branch does not have yet, so the palette of that change is taken in first. After that the palette is full.
+
+**The winding key** is a picture, and nothing collides with it. It must not look like the key that a stopped Shiba leaves in `add-necromancer-mode`. That one is made of light and stands in the ground. This one is brass, does not glow and sits on the frame.
+
+The final pictures belong to section 4 of `tasks.md`. They wait for the boss's playtest, task 3.6.
 
 | Asset | Frames | Change |
 |---|---:|---|
 | `catapult.arm` | 24 | 0.05 rad apart up to 1.15. Was 18 |
 | `catapult.sling` | 24 | Bucket and rope |
-| `catapult.base` | 1 | Frame, wheels, crossbar, ribbon. Much lower than the tower |
-| `catapult.winding` | 9 | Winding key, lamps and latch |
+| `catapult.base` | 1 | Frame, wheels, the one crossbar, ribbon. Much lower than the tower |
+| `catapult.winding` | 9 | Winding key, gear, lamps and latch, in nine steps |
 | `catapult.hinge` | 1 | The end of the rope bundle |
 
-- **The sketch and the collision outline differ.** The outer lip is 8 cells high in the game. Sketch D-c drew a lower end, and in sketch A only the far rim stands up there. Art has to agree with the outline within 1 art pixel, so the artist draws the lip at 8.
 - The bucket has to look open from the bank, although its outer lip stands 8 cells high there.
 - **Plain shapes first.** The boss can judge the motion before the art exists: a command draws the five assets as flat shapes from the outline and the numbers above. They are marked as placeholders in their records, stay on the work branch and are replaced by painted sources.
 
@@ -165,7 +180,8 @@ This change edits none of them. Whoever carries each one adapts its text before 
 | `add-game-menu` | Saved games list the catapult's phase and angle | Add the count since the hit |
 | `add-sound` | One sound for the throw, none for the hit on the crossbar half a second later | The sound designer listens after the art. A new sound needs an addition there |
 | `add-gamepad-controls` | None. Fire stays one button | |
-| `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change wait for the plan of the new look |
+| `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change follow the approved plan of the new look |
+| `repaint-quiet-valley` | The red wheels need its last three palette entries, and the catapult uses its ramps `timber`, `iron`, `gold`, `stone` and `tension` | Its palette is taken in before the painting. It tells whoever carries this change when one of these ramps changes later |
 | `add-story-presentation` | None found. No text there names the machine | |
 
 **Texts of the story.** `docs/story/lantern-falls.md` says that the toymaker built the catapult for heavy parcels over the river and that it was always a little too strong. That fits. Only the ribbon "on the pole above the roof" has to change. No story text names a stone face. The "island tower" of the story is another building and stays.
@@ -176,7 +192,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.
 - **Losses are close to the limit:** a swing 4% faster multiplies them by about eight.
-- **The pictures may be painted twice** if they come before the plan of the new look.
+- **The pictures may be painted twice** if a ramp that they use changes after the painting.
 
 ## Architecture guidance
 

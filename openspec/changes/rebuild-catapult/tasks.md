@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has accepted the motion, and its painting waits for the plan of the new look. The look itself is settled: look A, with the red wheels (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has accepted the motion in task 3.6. The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -27,11 +27,14 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 
 ## 4. Final pictures
 
-- [ ] 4.1 Paint the five assets in look A and the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources
+Task 4.6 comes before 4.1. It has the last number so that the others keep theirs.
+
+- [ ] 4.1 Paint the five assets as "Pictures" in `design.md` says, in the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources. Verify in the preview that there is one crossbar, that the raised arm touches it at most 18 cells from the hinge, that the outer lip is 8 cells high, and that the gear shows nine different steps
 - [ ] 4.2 Extend `check` for the lamps; verify with one passing and one failing sample for "Wound without colour"
 - [ ] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off
 - [ ] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable"
 - [ ] 4.5 (boss) Judge the pictures in the game at real size; verify that the answer and its date are recorded
+- [ ] 4.6 Take in the palette of `repaint-quiet-valley`, then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette
 
 ## 5. Completion
 
