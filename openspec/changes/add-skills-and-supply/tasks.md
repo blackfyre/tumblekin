@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Do not archive this change before `refine-lantern-falls-art` and then `repaint-quiet-valley` are archived: see "Archive order" in `proposal.md`. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`.
+The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level` is archived. Do not archive this change before `refine-lantern-falls-art` and then `repaint-quiet-valley` are archived: see "Archive order" in `proposal.md`. Each section ends with something to play, and the next one starts after the boss has played it or has said to go on. "Pictures in all sets" means the states of that step from `design.md` in all four walker sets, added to `assets/contract.toml` and `docs/asset-inventory.md`. From section 3 on, the Shiba pictures are drawn after round 6 of `repaint-quiet-valley`: see "Pictures" in `design.md`.
 
 ## 1. Swim, with tiring
 

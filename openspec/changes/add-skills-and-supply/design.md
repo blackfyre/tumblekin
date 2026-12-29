@@ -241,6 +241,8 @@ Every walker set must supply every state, or `check` fails. So each step draws i
 
 That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers were a proposal to the pixel artist, and the three states of step 1 keep them. Shared by all sets: icons for the seven skills and Clear all, and signs for the three learnt skills.
 
+**The Shibas follow round 6 of `repaint-quiet-valley`.** That round draws their 16 present states again, the three of step 1 among them. The Shiba pictures of steps 3 to 8 are drawn after it and in its style, so that nothing is drawn twice. The icon for Dig is a spade and that for Remove a pickaxe, both drawn in round 2 there. So no Shiba holds a pickaxe, also not in `walker.tunnel`.
+
 How the pictures of step 1 are meant to be used, drawn on 23 December 2026:
 
 | Picture | Pivot, in cells of its area of 24 × 24 | Ticks for each frame | Use |
@@ -260,7 +262,7 @@ Swim comes first because it answers the boss's clearest wish. Supply is second, 
 
 | Change | Conflict | Proposed answer |
 |---|---|---|
-| `repaint-quiet-valley` | Both replace "Controls stay in view" | This change is archived after it. Its round 2 builds the strip that task 2.4 fills |
+| `repaint-quiet-valley` | Both replace "Controls stay in view" | This change is archived after it. Its round 2 builds the strip that task 2.4 fills. The Shiba pictures from step 3 on follow its round 6 |
 | `add-sound` | Fixes eleven events with an effect. The release of Push and the countdown of Clear all are new events | They stay silent here, and both can be seen. New effects need an addition to that change |
 | `add-gamepad-controls` | Steps through 7 tools and has no control for Clear all | The additions above, before it is built |
 | `add-necromancer-mode` | Its light side has three skills, and it knows neither tiring, supply nor Clear all | Whoever revises it decides whether the light side gets ten, and what tiring and Clear all leave behind |

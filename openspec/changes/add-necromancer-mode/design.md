@@ -166,9 +166,18 @@ F2 starts the practice level again in the other mode, and a start option `--two-
 
 ### Pictures
 
-Remains are the key of the Shiba, made of light and standing in the ground. `docs/story/shiba.md` forbids loose parts and a resting Shiba left behind, because that could be taken for a blocking one. A key of light is small, clear and belongs to nobody else. It comes close to the rule on loose parts, so the boss still judges the picture.
+Remains are the key of the Shiba, made of light and standing in the ground. `docs/story/shiba.md` forbids loose parts and a resting Shiba left behind, because that could be taken for a blocking one. A key of light is small, clear and belongs to nobody else. It comes close to the rule on loose parts, so the boss still judges the picture. A key is in the air or in water only while it sinks. As soon as something carries it, it stands in the ground.
 
-A raised walker needs a different outline, not only different colours, and must look like an echo and not like a hurt Shiba. How is for the pixel artist. It needs every pose that a raised walker can have: walk, stand, fall, thrown, get up, wall and burst.
+**Since 29 December 2026** the concept pictures of decision 102 are the look that the game is planned around, and one of them shows this mode by moonlight. Where it differs from the text here, the text goes first. The rules do not change.
+
+- **An echo walks on two legs**, as the Shibas do. The story calls it "the walk without the Shiba", so it is the same walk. The concept shows four legs.
+- **It has a different outline, not only different colours**, and looks like an echo and not like a hurt Shiba. *Proposal, which the boss judges in task 1.2:* an echo is an open line without a filled body, has no scarf, and trails two threads of light. The pixel artist proves it in the picture of 20 echoes among 80 Shibas.
+- **Its line has a dark edge.** A pale line alone cannot reach 3:1 against the moon or its light on the water.
+- **A wall stands on ground**, as "Wall" in the specification says, on a bank or on the floor of a pool. The concept shows one in the air over the pit.
+- **The wall is the echo itself.** It stops walkers only where it stands, so nothing is drawn that looks like a longer obstacle. The concept draws a net of light to the far bank.
+- **The strip** uses the paper tags and the wooden board of `repaint-quiet-valley`: tags for Wake, Crumble and Stay, a control for the side, and the meter. No concept shows them.
+
+An echo needs every pose that a raised walker can have: walk, stand, fall, thrown, get up, wall and burst.
 
 ### The story
 

@@ -77,6 +77,10 @@ Bevy's feature `bevy_gilrs` is preferred to a second gamepad library, because Be
 - **Second mode:** the shoulder buttons step through the skills of the active side and the tools, in the order of the strip. D-pad down changes sides, in place of dusk or moonlight.
 - **Open:** F2 starts the practice level in the other mode, and the layout has no control for it. The specification asks for one for every command.
 
+### Note: the new strip
+
+Round 2 of `repaint-quiet-valley` replaces the tool strip for which the layout above was approved. Before this change starts, whoever carries it compares the layout with the new strip, in both modes: whether every control of the strip can be reached, whether stepping follows its order, and whether what it shows and names fits a gamepad. A difference that changes the approved layout goes to the boss.
+
 ## Risks / Trade-offs
 
 - **Many commands, few buttons.** Four pairs with Select have to be learnt. The help page shows them, and none is needed in the middle of play.
