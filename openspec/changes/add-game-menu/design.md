@@ -282,6 +282,8 @@ The same build loads both parts and goes on exactly. A later version reads the l
 | 5 | Lasting part only: how far things move in the first 60 ticks, and whether anybody is lost or anything breaks through ground | no | yes, at the same 10 moments |
 | 6 | An older file: one with a field missing, one with an older number, one from a level whose ground has changed, and one written with another version of the physics library | no | yes |
 
+**Measured on 29 December 2026:** the values are in `docs/sandbox-results.md`, "Trial for saved games". They replace the estimates in the table of the two ways. The first row below applies, and the boss decides in task 4.2.
+
 **How the trial decides:**
 
 | Result | Next step |

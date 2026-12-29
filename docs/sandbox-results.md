@@ -170,6 +170,129 @@ Measured on 24 December 2026 on the development machine, with a release build an
 
 All stay below the 300 ms after which the game shows its loading page. With 20% of one processor core, the first start of the practice level took 0.6 s. Reading all art took 8 ms and all sound 13 ms, from the memory of the system and not from the disk.
 
+## Trial for saved games, 29 December 2026
+
+Task 4.1 of `add-game-menu`, outside the shipped game: `spikes/saved-games/`, whose README has every command. The questions and the rows are those of `design.md`, "Saved games". Way A plays the actions again. Way B stores the whole state, in a lasting part for every later version and an exact part for the build that wrote it.
+
+**Result: the first row of "How the trial decides" applies.** Way B loads within 2 s, its file is below 8 MB, and questions 3 to 6 hold. Whether and when saved games are built is the boss's decision (task 4.2).
+
+**How it was measured.** On the boss's machine, a Ryzen 7 7800X3D, with release builds, 4 threads unless stated, and no window. The trial compiles the simulation of commit `583c152` without changing a line. With the new dependencies, it gave the same state hash as the shipped program in all 3,600 ticks of the reference scene. Both scenes ran for 21,700 ticks: the reference scene with its own script, and the practice level with its stored solution and then a script that uses every tool, with up to 25 walkers. Other projects used much of the computer in the afternoon. That does not affect sizes, equality and distances. The times were taken in the evening, one run after another, and each one states what else ran.
+
+### 1. Size of the file
+
+| Saved after | A | B, whole file | B, lasting part | B, exact part |
+|---|---:|---:|---:|---:|
+| Practice level, 127 to 7,200 ticks | 180 to 1,941 bytes | 124 to 153 kB | 60 to 76 kB | 63 to 75 kB |
+| Practice level, 18,000 ticks, 1,802 particles | 5,511 bytes | 229 kB | 115 kB | 108 kB |
+| Reference scene, 60 to 3,600 ticks | 1,065 to 20,730 bytes | 418 to 488 kB | 291 to 296 kB | 125 to 173 kB |
+| Reference scene, 18,000 ticks | 105,235 bytes | 567 kB | 294 kB | 168 kB |
+
+The file of B also holds the recording, so that a replay can still be saved. It is as large as A, and the only part that grows with playing time as such. The largest file is 7% of the limit of 8 MB.
+
+### 2. Time to load and to save after 18,000 ticks
+
+| | Runs | A, load | B, load | B, save |
+|---|---:|---|---|---|
+| Practice level | A 3, B 10 | 34.5 to 45.1 s | 38 to 46 ms | 2.5 to 3.8 ms |
+| Reference scene | A 3, B 10 | 131 to 169 s | 39 to 45 ms | 4.1 to 4.9 ms |
+
+Each run is a new process, with 4 threads. Loading goes from opening the file to a state whose hash has been compared. Saving includes writing to the disk until the disk confirms it. The files came from the system's memory, not from the disk. Just before each run, all other programs together used less than 2 of the 16 logical processors. During some runs of A they used more, up to 9 at the end, so A can be somewhat faster than this. While other projects used the whole computer, B took 78 to 99 ms in 6 runs. The game's own work after loading, such as preparing the pictures, is not included: see "Starting a level".
+
+### 3. Same build, new process
+
+| | Moments | Processes | Equal at loading and in the next 3,600 ticks |
+|---|---|---:|---|
+| B, practice level | 10 | 30 | all |
+| B, reference scene | 10 | 30 | all |
+| A, practice level | after 1,701 and 18,000 ticks | 6 | all |
+| A, reference scene | after 920 and 18,000 ticks | 6 | all |
+
+Each moment was loaded with 1, 4 and 16 threads, and the state hash was compared after every tick. The actions of the next tick were stored as waiting actions. The 10 moments of B are those of question 5. B was also saved and loaded inside one process at 98 moments of the practice level and 38 of the reference scene, and compared for 60 ticks each: no difference.
+
+### 4. New dependencies, and the time of a tick with them
+
+A needs none. B needs:
+
+| For `crates/sim` | Licence | New in `Cargo.lock` |
+|---|---|---|
+| Feature `serde-serialize` of `rapier2d` 0.36.1 | Apache-2.0, as before | `serde_arrays` 0.2.0, MIT OR Apache-2.0 |
+| `serde` 1.0.230 with `derive`, `serde_json` 1.0.157 | MIT OR Apache-2.0 | nothing, the game uses both |
+| `postcard` 1.2.0, packs the exact part | MIT OR Apache-2.0 | itself and `cobs` 0.3.0, MIT OR Apache-2.0 |
+
+`cargo deny --locked check` with the game's `deny.toml` passes for the trial. ADR 0044 (Accepted) asks for few dependencies. Only the physics library can read its own inner state, so its feature cannot be replaced. `postcard` could be replaced by a format of our own, with much more code.
+
+`measure cost 4`, the reference scene for 3,600 ticks, 12 runs of each program in turn:
+
+| Program | Median | 99th percentile | Maximum | Limits of 8 and 16 ms |
+|---|---|---|---|---|
+| With the new dependencies | 5.59 to 5.64 ms | 7.13 to 7.28 ms | 8.21 to 12.49 ms | pass in 12 of 12 |
+| Shipped, 11 runs | 5.51 to 5.56 ms | 7.01 to 7.30 ms | 8.02 to 13.40 ms | pass in 11 of 11 |
+| Shipped, the first run | 5.63 ms | 10.59 ms | 26.12 ms | miss |
+
+In the first run other programs used 1.0 processor on average, in all others at most 0.1. A tick takes about 0.06 ms longer with the new dependencies, or 1%. An earlier series of 6 runs each is not used for the verdict: other programs disturbed it, and all 12 runs missed the limit of 8 ms, those of the shipped program too.
+
+### 5. Lasting part only
+
+The level is built anew from the lasting part, as a later version would do it, and runs for 60 ticks beside the level as it really went on, with the same actions. Distances are the largest in these 60 ticks, in cells. A crate is 12 cells wide. A crate is at rest when the original moves it by less than 0.5.
+
+| Scene, saved after | What happens | Crates at rest: moved | All crates: apart | Walkers: apart | Middle of the liquid: apart | Lost, original and rebuilt |
+|---|---|---:|---:|---:|---:|---|
+| Practice, 127 | digging | 0.22 | 0.17 | 0.00 | 0.05 | 0, 0 |
+| Practice, 600 | two crates stacked at rest | 0.28 | 0.07 | 0.00 | 0.05 | 0, 0 |
+| Practice, 1,158 | the arm turns back | 0.17 | 0.06 | 0.00 | 0.05 | 0, 0 |
+| Practice, 1,460 | a bridge is built | 0.02 | 0.08 | 0.49 | 0.05 | 0, 0 |
+| Practice, 1,600 | throw | 0.06 | 2.67 | 3.48 | 0.24 | 0, 0 |
+| Practice, 1,701 | splash | 0.10 | 2.81 | 3.74 | 0.24 | 0, 0 |
+| Practice, 2,268 | many thrown walkers | 0.20 | 1.17 | 7.78 | 0.13 | 2, 2 |
+| Practice, 3,601 | walkers in the pool | 0.23 | 4.84 | 13.22 | 0.85 | 0, 0 |
+| Practice, 7,200 | a swimmer | 0.66 | 0.57 | 0.64 | 0.10 | 2, 2 |
+| Practice, 18,000 | after 5 minutes | 0.11 | 0.75 | 6.80 | 0.04 | 2, 2 |
+| Reference, 60 | crates and walkers fall into the pool | 0.00 | 3.07 | 7.26 | 0.08 | 0, 0 |
+| Reference, 200 | throw | 0.07 | 2.70 | 18.99 | 0.58 | 0, 0 |
+| Reference, 300 | ground has just been removed | 0.01 | 1.49 | 6.69 | 0.05 | 0, 0 |
+| Reference, 700 | crates stacked at rest | 0.00 | 0.98 | 6.79 | 0.06 | 0, 0 |
+| Reference, 920 | the dam breaks | none at rest | 37.18 | 4.61 | 0.26 | 0, 0 |
+| Reference, 1,240 | after the flood | 0.09 | 2.96 | 7.23 | 0.16 | 0, 0 |
+| Reference, 1,850 | digging | 0.36 | 0.66 | 1.54 | 0.07 | 2, 2 |
+| Reference, 2,500 | calm pool | 0.11 | 1.36 | 1.18 | 0.01 | 0, 0 |
+| Reference, 3,600 | after 1 minute | 0.20 | 4.33 | 6.25 | 0.03 | 0, 0 |
+| Reference, 18,000 | after 5 minutes | 0.37 | 0.43 | 0.22 | 0.01 | 0, 0 |
+
+At all 20 moments, after the 60 ticks:
+
+- The same walkers were lost as in the original, and no other.
+- No middle of a crate or a walker and no particle was in the ground.
+- The ground and all counts were equal: walkers, rescued, lost, crates and particles.
+
+What stands still stays. What flies or floats goes on a little differently. The largest difference is one crate in the flood of the broken dam, 37 cells away from where it would have been. 28 of the 30 crates stayed within 3 cells there. Why that one crate differs so much was not examined.
+
+### 6. Older files
+
+| File | Result |
+|---|---|
+| A field is missing: 24 walkers without `swim` and `tired`, 4 of whom could swim | Loads. Nobody can swim, nobody is tired, and all counts are kept |
+| An older number: format 1 said how long a walker had been in its state, format 2 says since when | Loads, with the same state hash as from format 2. A file with the unknown number 3 is refused |
+| The ground of the level has changed: an older practice level with a hill and a deeper hollow, saved after 1,500 ticks | Loads with the ground of the file. "Start again" has the present ground |
+| Written with another version of the physics library: `rapier2d` 0.35.3, 12 files from both scenes | All load. Every position and state is that of the file. The exact part is refused, as it should be |
+
+In the 60 ticks after loading, no walker was lost that stood or walked when the file was saved, and nothing sank into the ground. The older files are made for this trial, because no released version has written any.
+
+### What the trial shows for building it
+
+- The liquid's list of neighbours does not have to be stored. The places of the last search are enough, and repeating the search gives the same list.
+- The strength of the catapult's winch belongs in the lasting part, because it can stay raised after the arm has come back.
+- The lasting part writes each number as its bits. Decimal numbers in JSON could change the last bit.
+- A thrown or floating walker needs its body's position, rotation and speed in the lasting part, not only its feet.
+
+### Not measured
+
+- The TrimUI Smart Pro, which needs its own measurement before the beta, and Windows.
+- The supply, the skills that are not built yet and the necromancer mode. Each adds fields to the lasting part.
+- The game round the simulation: the page, the pictures after loading, a full disk, and saving a replay after loading.
+- Files that somebody has damaged on purpose. The trial only refuses a shortened file.
+- Loading from a disk that has not read the file before.
+- Whether a player notices the differences of question 5, and anything after the first 60 ticks of a level built from the lasting part.
+
 ## Not judged by the boss yet
 
 The first playtest did not cover these points. The second gave one general verdict and named none of them. On the display, the boss said on 23 December 2026: "It ran without issues".

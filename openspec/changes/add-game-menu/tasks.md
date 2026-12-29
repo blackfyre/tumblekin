@@ -26,7 +26,7 @@ The boss approved this change on 23 December 2026. Do not start before the game 
 
 Saved games are added only if the trial in 4.1 proves that loading is fast and exact (decision 67). From the first beta on they must load in later versions (decision 68). `specs/saved-games/` describes way B of `design.md`. If the trial leads elsewhere, revise it before building. If the section waits, move it with its specification to a change of its own, so that the menu and the options can be archived.
 
-- [ ] 4.1 Try both ways, outside the shipped game; verify that every cell of "What the trial measures" in `design.md` that says yes has a value in `docs/sandbox-results.md`, and name the row of "How the trial decides" that applies
+- [x] 4.1 Try both ways, outside the shipped game; verify that every cell of "What the trial measures" in `design.md` that says yes has a value in `docs/sandbox-results.md`, and name the row of "How the trial decides" that applies. Measured on 29 December 2026: the first row applies, "Build B at once. A is not built"
 - [ ] 4.2 (boss) Decide from the trial whether and when saved games are built, knowing that a level goes on differently in a later version; verify that the answer and its date are recorded
 - [ ] 4.3 Record the reason for each new dependency or feature in `docs/dependency-inventory.md`; verify that `cargo deny --locked check` and the limits of `simulation-timestep` pass
 - [ ] 4.4 Write and read the state and the slot files; verify with tests for every scenario of "Saving", "Loading", "Size and time", "Unsuitable saved games", "Faulty files do no harm" and "Saved games stay local"
