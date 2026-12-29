@@ -6,14 +6,14 @@ The boss chose Toymaker's Bench as one of four worlds on 22 December 2026 (decis
 
 The picture shows a lamp-lit workbench on a snowy night: patchwork cloth with a lace edge, warm wood, a stove, a clock at four, a toy shelf and a sleeping hand.
 
-**Status:** proposed on 29 December 2026. Not approved. Nothing is drawn before the boss approves it.
+**Status:** proposed and approved by the boss on 29 December 2026 (decision 111). Not started.
 
 | Part | State |
 |---|---|
 | The world, its look, pixel art, the story of the world as an outline | Decided by the boss |
-| That the fault below is fixed | Announced to the boss with the picture |
-| The props: the sleeve and hand with the mug, and the gap with cushions on the shelf | Shown in the picture. `docs/story/toymakers-bench.md` still calls them a **proposal** |
-| Everything else, among it all sizes and the second colourway | **Proposal** |
+| That the fault below is fixed | Announced to the boss with the picture, and approved with this change (decision 111) |
+| The props: the sleeve and hand with the mug, and the gap with cushions on the shelf | Shown in the picture. Approved with this change (decision 111) |
+| Everything else, among it all sizes and the second colourway | Approved as a plan with this change (decision 111). The boss judges the pictures |
 
 **The fault in the picture:** it has only a thin strip of cloth above the wood, so there is too little to dig. The water trough stands on the path instead of in it. This change fixes it.
 
@@ -25,7 +25,7 @@ The picture shows a lamp-lit workbench on a snowy night: patchwork cloth with a 
 - **The trough is sunk into the bench.** Its wooden sides are part of the ground and end level with the cloth, so Shibas reach the water as in any other pool.
 - **Way in and out:** a music box and a doll's house.
 - **The toymaker** is a sleeve and a sleeping hand at the end of the bench, beside a steaming mug.
-- **The same machine and strip** as in Lantern Falls, in the colours of this world.
+- **The same machine and the same wooden strip** as in Lantern Falls, drawn with this world's palette.
 - **A second colourway,** Winter morning. The new set does not show it, so the first pictures of the worlds in `docs/theme-directions/` guide it.
 
 Out of scope: levels for this world, names and texts in the game, music for this world, walkers other than the Shibas, any rule of play, and a pixel of any other theme.
@@ -47,9 +47,11 @@ None.
 - No code is expected to change. If some does, it is reported.
 - `crates/sim` and state hashes do not change. No new dependency and no new file format.
 
-## Decisions for the boss
+## Decisions of the boss
 
-1. **Approve this world with its props?** Recommended: yes, as a plan. Until levels for it exist, a player meets it only with a start option, so it need not be built soon.
-2. **When, and in which order?** The build order in `AGENTS.md` has no place for the worlds. Recommended: one world at a time, after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`, in the order of the story: Copper Coast, Glow Deep, Toymaker's Bench. The shadow of the toymaker then grows from world to world as planned, and the test on the device shows first what a picture may cost. The producer once suggested Toymaker's Bench first.
+Answered on 29 December 2026, in `docs/game-brief.md`:
 
-What a generated picture may be used for, and whether all worlds have the same strip, are questions 2 and 4 in `repaint-quiet-valley`. Their answers hold here too.
+1. **This world with its props** is approved as a plan (decision 111). Until levels for it exist, a player meets it only with a start option.
+2. **When:** after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`, one world at a time: Copper Coast, Glow Deep, Toymaker's Bench (decision 111). The shadow of the toymaker then grows from world to world as planned, and the test on the device shows first what a picture may cost.
+
+Two answers to `repaint-quiet-valley` hold here too: a generated picture is a guide only, and everything is drawn again for the game (decision 108). All worlds have the same wooden strip (decision 110).

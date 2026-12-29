@@ -1,6 +1,6 @@
 # Copper Coast
 
-Status: 22 December 2026. **Confirmed** by the boss as an outline. The new props are still a **Proposal**: the boss approved only those of Lantern Falls. Second world of the story. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
+Status: 22 December 2026. **Confirmed** by the boss as an outline. The new props are approved with `openspec/changes/add-copper-coast/` (decision 111 in `docs/game-brief.md`, 29 December 2026). Second world of the story. The world has been drawn only on the options page, so "drawn" below does not mean that an asset exists.
 
 - **The place.** A loud island where the sun takes hours to set, because everybody is watching. Everything is painted twice as bright as it needs to be.
 - **The repair: the paddle steamer.** Its engine had stopped, and it sat silent in the bay. Now it puffs again, and the island is celebrating out of sight.

@@ -12,8 +12,8 @@ The options page of 22 December 2026, from which the boss chose all four worlds.
 
 ## What no longer holds
 
-- On 29 December 2026 the boss chose a newer set of concept pictures as the look of all four worlds (decisions 101 and 102 in `docs/game-brief.md`). They are kept outside the repository. Where they differ from the pictures here, the newer set wins. The second palettes are shown only here.
-- The colours of Lantern Falls stay as vibrant as before (the boss, 27 December 2026). Its new drawings are planned in `openspec/changes/repaint-quiet-valley`.
+- On 29 December 2026 the boss chose a newer set of concept pictures as the look of all four worlds (decisions 101 and 102 in `docs/game-brief.md`). They are kept outside the repository and are a guide only: every picture is drawn again for the game (decision 108). Where they differ from the pictures here, the newer set wins. The second palettes are shown only here.
+- The colours of Lantern Falls stay as vibrant as before (the boss, 27 December 2026). Its new drawings come with `openspec/changes/repaint-quiet-valley`. The other three worlds are approved in `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench`, and all four have the same wooden tool strip (decisions 110 and 111).
 - The page is a reference for look and colour, not a source. The PNG files under `assets/` are the sources, and a new theme follows `assets/contract.toml`.
 - The wind-up Shiba is the walker in every world, not the walkers on the page. The bears of Toymaker's Bench were dropped. The hoppers and newts are finished as walker sets.
 - The page lights walkers from one side. Walkers are now lit from above only.

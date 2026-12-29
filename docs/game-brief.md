@@ -217,11 +217,16 @@ Given on 23 December 2026:
 98. The look of the catapult is open again. On 27 December 2026 the boss sent a reference picture of a light, wheeled catapult with large disc wheels. Two new sketches in that direction are being drawn. *This opens the look D-c of decision 89 again. Its motion is not affected. No new look is decided yet.* *Decision 105 settles the look.*
 99. The colours of Lantern Falls stay the old, vibrant set, at dusk and in moonlight: "Let's keep the most vibrant one the muted versions don't look as good" (27 December 2026). The boss had compared the old colours, the middle set and round 1 of `repaint-quiet-valley`. The old set is the one in the repository at commit `aa09c5c`. Both muted sets are rejected. This settles the colours that decision 97 left open. *The new drawings and the wooden tool strip were accepted in muted colours (decisions 91 and 92). They are not dropped. They are now being shown in the vibrant colours, and the boss has not judged that yet. Open: the limits of the brightness check in `repaint-quiet-valley`, which were set for darker colours. The final pictures of the catapult no longer wait for the colours, but for its look (decision 98).* *Decisions 103 and 104 settle both open points.*
 101. Pixel art stays the style, in the direction of picture A: "A" (29 December 2026). The boss had been shown one scene of Lantern Falls in three styles, A pixel art, B toy diorama and C picture book, and asked: "Which direction should I continue with: A, B or C?" *The pictures were made with an image generator. They are concepts, not assets, and are kept outside the repository.*
-102. A set of concept pictures is the look that the game is planned around: "Yes, plan the game around it" (29 December 2026). The boss had been asked: "Should this set become the look that Tumblekin is planned around?" The set shows Copper Coast, Toymaker's Bench, Glow Deep, the necromancer mode by moonlight, the tool strip and the catapult. The boss had been told that a list of fixes is written into the plan, and that nothing is built before the boss approves it. *The plan is `repaint-quiet-valley`, with the changes of 29 December 2026, for Lantern Falls, the strip and the Shibas, and `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench` for the other worlds. The fixes are listed there. Not decided: whether a generated picture may itself become game art.*
+102. A set of concept pictures is the look that the game is planned around: "Yes, plan the game around it" (29 December 2026). The boss had been asked: "Should this set become the look that Tumblekin is planned around?" The set shows Copper Coast, Toymaker's Bench, Glow Deep, the necromancer mode by moonlight, the tool strip and the catapult. The boss had been told that a list of fixes is written into the plan, and that nothing is built before the boss approves it. *The plan is `repaint-quiet-valley`, with the changes of 29 December 2026, for Lantern Falls, the strip and the Shibas, and `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench` for the other worlds. The fixes are listed there. Decisions 107 to 111 approve the plans and answer their questions.*
 103. The new drawings and the wooden tool strip are used in the vibrant colours: "Yes to all four" (29 December 2026). The boss had been asked: "Now that you have the new pictures, do you accept all four waiting answers for the scene, sky, catapult and crates?" This is the first of the four. It settles what decision 99 left open about the drawings and the strip.
-104. The sky may be brighter than the Shibas, so the limits of the brightness check are rewritten to allow that. This is the second answer in decision 103. *The new limits are a proposal in `repaint-quiet-valley`.*
+104. The sky may be brighter than the Shibas, so the limits of the brightness check are rewritten to allow that. This is the second answer in decision 103. *The new limits are in `repaint-quiet-valley`. Decision 107 approves them.*
 105. The catapult gets look A, with the red wheels. This is the third answer in decision 103. It settles what decision 98 left open. *The plan is `rebuild-catapult`, which is on a branch of its own.*
 106. When a crate lands in the basket of the catapult, everyone is up within 10 seconds in at least 99% of the drops, with rare cases of about 20 seconds. Elsewhere some Shibas may stay trapped, in narrow pits or under several crates. This is the fourth answer in decision 103. *The rule belongs to `rebuild-catapult`.*
+107. The changed plan `repaint-quiet-valley` is approved and starts, for Lantern Falls, the tool strip and the redrawn Shibas: "Yes, start" (29 December 2026). It is the plan with the changes of 29 December 2026. *It includes the new limits for brightness that decision 104 left as a proposal. The boss still judges each round.*
+108. Generated pictures are used "As a guide only: every picture is drawn again for the game" (29 December 2026). This settles what decision 102 left open, for all worlds.
+109. The Shibas come out in Lantern Falls "From the small hanging house, as in the story and the level now" (29 December 2026). The door in the great tree of the chosen picture is only decoration.
+110. The wooden tool strip is the same in all four worlds: "Yes, one strip everywhere" (29 December 2026).
+111. The other three worlds are approved and get their place in the order of the work, after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`: "Yes: Copper Coast, then Glow Deep, then the Toymaker's Bench" (29 December 2026). *They are `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench`, and have not started. The reading, not the boss's words: this answers both questions in each proposal, so it also approves the props named there.*
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -234,6 +239,8 @@ Given on 23 December 2026:
 - a crash leaves a file that a player can send.
 
 The full story stays after the beta in this draft.
+
+Decisions 107 to 111 answer five questions about the plan for the new look on 29 December 2026. The quoted words are the options that the boss chose.
 
 Decisions 73 to 75 answer three questions of the producer on 23 December 2026: "yes to all".
 
@@ -248,7 +255,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the approval of the plan for the new look and the questions in it (decision 102), the boss's judgement of each round of `repaint-quiet-valley`, whether a person who draws pixel art is looked for (decision 95), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of each round of `repaint-quiet-valley`, whether a person who draws pixel art is looked for (decision 95), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
@@ -329,7 +336,7 @@ The options pages showed each world with walkers of its own. Since decision 12 t
 
 **Confirmed** by the boss: the details in `docs/story/`, of which `story.md` is the spine, and decisions 15 to 17 and 20 to 27 above.
 
-**Proposal**, because the boss was not asked: the new props of the other three worlds.
+The new props of the other three worlds are approved with their changes (decision 111).
 
 The first playable gets only the word "Stopped" and the pictures of a lost Shiba. Names, texts and story pictures come after it, in `add-story-presentation`.
 

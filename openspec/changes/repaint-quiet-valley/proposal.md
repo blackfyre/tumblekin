@@ -6,17 +6,17 @@ The boss found that the graphics "feel too generic" (26 December 2026). A trial 
 
 On 29 December 2026 the boss chose the pictures that the look follows: "A", and "Yes, plan the game around it" (decisions 101 and 102). The boss also accepted the new drawings and the strip in the vibrant colours, and a sky brighter than the Shibas (decisions 103 and 104). This version of the plan follows those answers.
 
-**Status:** the plan of 27 December 2026 is approved. **Its changes of 29 December 2026 are not.** Nothing of them is built before the boss approves them. "What stays valid" in `design.md` lists both.
+**Status:** the plan of 27 December 2026 and its changes of 29 December 2026 are approved (decisions 95 and 107). "What stays valid" in `design.md` lists both.
 
 | Part | State |
 |---|---|
 | Pixel art, the vibrant colours, the new drawings, the strip of paper tags, wooden blocks and brass plates, a sky that may be brighter than the Shibas | Decided by the boss |
 | A lower, broader cliff | Decided by the boss, and shown again in the chosen picture |
 | The back row of the crowd, one cell higher and a little darker | The producer's reading (decision 94). The boss saw it and raised no objection. The chosen picture does not show it |
-| Everything that the boss was told would be fixed, among it Shibas at the game's real size and one digging tool | Announced to the boss. How it is fixed is a **proposal** |
-| New limits for brightness, the redrawn Shibas as a round of their own, every size and number | **Proposal** |
+| Everything that the boss was told would be fixed, among it Shibas at the game's real size and one digging tool | Announced to the boss, and approved with this plan (decision 107) |
+| New limits for brightness, the redrawn Shibas as a round of their own, every size and number | Approved with this plan (decision 107). The boss still judges the pictures of each round |
 
-The chosen pictures are concepts from an image generator. They do not sit on the game's pixels or palette and have no moving colours. So they show a look, not finished art.
+The chosen pictures are concepts from an image generator. They do not sit on the game's pixels or palette and have no moving colours. So they are a guide only, and every picture is drawn again for the game (decision 108).
 
 ## What Changes
 
@@ -63,11 +63,13 @@ None.
 
 **Archive order:** `refine-lantern-falls-art` first, then this change, then `add-skills-and-supply` and the three other worlds.
 
-## Decisions for the boss
+## Decisions of the boss
 
-1. **Approve the changed plan for Lantern Falls, the strip and the Shibas?** Recommended: yes.
-2. **What may a generated picture be used for?** (a) Only as a reference, and every asset is drawn again on the game's pixels. (b) The picture itself is cleaned up into game art. Recommended: (a). The records can then say plainly how each file was made. Under (b) it is open what the records and the MIT licence would have to say, and somebody qualified has to answer that first. See "Generated pictures" in `design.md`.
-3. **Where do the Shibas come out?** The chosen picture lets them walk out of a door in the great tree. The approved story and the practice level have a small hanging house. Recommended: keep the hanging house, and the tree keeps its door as decoration. The other way changes the story and the level.
-4. **One wooden strip in all four worlds,** or one in the style of each world? The new set shows only the wooden one, and the first pictures of the worlds showed four. Recommended: the same strip everywhere, because it comes from the toymaker's workshop and the player learns it once.
+Answered on 29 December 2026, in `docs/game-brief.md`:
+
+1. **The changed plan** for Lantern Falls, the strip and the Shibas: "Yes, start" (decision 107).
+2. **Generated pictures:** "As a guide only: every picture is drawn again for the game" (decision 108).
+3. **Where the Shibas come out:** "From the small hanging house, as in the story and the level now" (decision 109). The great tree keeps its door as decoration.
+4. **The strip in the other worlds:** "Yes, one strip everywhere" (decision 110).
 
 The five questions of 27 December 2026 are answered (decision 95). The answer about the glow at dusk, darker and smaller, no longer holds: decisions 99, 101 and 104 replace it.

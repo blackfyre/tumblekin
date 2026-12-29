@@ -40,7 +40,7 @@ The catapult's 59 frames and the strip's 14 have the same shapes as in Lantern F
 
 ### A start option for a theme
 
-`--theme copper-coast` shows the practice level in that theme. Without it, the game shows Lantern Falls as today. An unknown name is refused like an unknown level. The menu does not offer it, because it is a tool for judging. This belongs to the world that is built first. If the boss chooses another order, the requirement moves to that change.
+`--theme copper-coast` shows the practice level in that theme. Without it, the game shows Lantern Falls as today. An unknown name is refused like an unknown level. The menu does not offer it, because it is a tool for judging. This belongs to the world that is built first (decision 111).
 
 A theme without music has nothing to play, so only effects sound. Task 1.3 proves that such a theme loads. A piece for each world would be work for the sound designer, and nobody has asked for it.
 

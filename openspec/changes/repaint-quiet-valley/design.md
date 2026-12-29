@@ -36,11 +36,11 @@ This plan adds no dependency, library or file format. The framework was searched
 
 ### Conflicts
 
-The rule stays in each case until the boss decides otherwise.
+The rule stays in each case. The boss approved the plan with these answers (decision 107).
 
 | Chosen picture | Accepted rule | Answer in this plan |
 |---|---|---|
-| The tree's door is the way in | `docs/story/lantern-falls.md`: the trail "enters through the little hanging house", and somebody small in the tree "has gone to bed". `portal.hatch` hangs above the ledge of the practice level | The hanging house stays. **Question 3 for the boss** |
+| The tree's door is the way in | `docs/story/lantern-falls.md`: the trail "enters through the little hanging house", and somebody small in the tree "has gone to bed". `portal.hatch` hangs above the ledge of the practice level | The hanging house stays (decision 109) |
 | Icons in several colours | "Shared assets" and "Reserved palette numbers": icons use only shared numbers, and only walkers use the walker's colours | Ink. The strip still has colour in its paper, wood and brass |
 | The strip picture has no numbers, keys or word "Stopped" | "Numbers can be seen" in `add-skills-and-supply`, "Word for the lost count" | All three are added as planned |
 | The walkers are only about 10 lighter than the grass edge: 74 and 64, measured by hand | "Order of lightness": walkers at least 15 lighter than the edge | The rule stays. In the vibrant palette the difference is 15.2 at dusk and 22.6 by moonlight, so the edge must not get lighter than today |
@@ -229,20 +229,13 @@ The pose sheet gives the look: a large head, a short body, bright orange, a teal
 
 ### Generated pictures
 
-**Open: question 2 for the boss.** May a generated picture be used only as a reference, or may it be cleaned up into game art?
+The boss decided on 29 December 2026: "As a guide only: every picture is drawn again for the game" (decision 108).
 
-| | (a) Reference only, recommended | (b) Cleaned up into game art |
-|---|---|---|
-| How | An agent or a person draws each asset new on the game's pixels, beside the picture | The picture is reduced to the game's pixels and palette, then corrected by hand |
-| Work saved | Little | Perhaps some for backgrounds. Little for Shibas, icons and patterns, which need exact pixels, seams and frames |
-| Record of each asset | `origin = "original"`, and the method says that a generated picture was the reference | `origin` needs a new value. The record would name the generator, its version, the date, the description that was typed in, who changed what, and the terms of the generator on that date |
-| "Permitted origins" | Holds as written | Knows only original work and reused work with a licence. It would have to be changed |
-| MIT licence | As for the art today | **Not known.** Whether the project can license such a picture under MIT, and how the licence file and the README would have to say so, is a legal question. This plan does not answer it |
-| Marking | None needed by a rule found | ADR 0111 (Proposed, so not a default) would ask for a mark on generated media. Its use here has not been examined |
+- An agent or a person draws each asset new on the game's pixels. No generated picture is reduced, traced or cleaned up into one.
+- The record of an asset says `origin = "original"`, and its method says that a generated picture was the guide. "Permitted origins" and the MIT licence hold as for the art before.
+- ADR 0111 (Proposed, so not a default) would ask for a mark on generated media. None is used in the game.
 
-Until the boss answers, (a) holds. The present library was painted by an AI agent as pixel files, and its records say so. (a) keeps that.
-
-Each picture is also compared with "Permitted origins" before it serves as a reference, because nobody knows what the generator took it from.
+Each picture is also compared with "Permitted origins" before it serves as a guide, because nobody knows what the generator took it from.
 
 ### Tool strip
 
@@ -316,8 +309,8 @@ An option, not a condition. Three pieces would gain most: the crown of the great
 
 | Change | What it needs | When |
 |---|---|---|
-| `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. `main` has it already. This branch does not, so it has to take in `main` before anything is archived | Before round 2 |
-| `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right | Before round 2 |
+| `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. `main` has it already. This branch does not, so it has to take in `main` before anything is archived. That needs a commit, so it follows round 2: see task 2.1 | Before anything is archived |
+| `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right | With task 2.1 |
 | `add-skills-and-supply` | Its new Shiba states follow round 6. Its icon for Dig is a spade | Before its section 3 |
 | `rebuild-catapult` | The list below | Before its final pictures |
 | `add-necromancer-mode` | The list below | Before its task 1.1 |
@@ -345,8 +338,6 @@ Its rules are approved and stay. Only what its pictures say changes. The boss st
 5. **The wall is the echo itself.** The concept draws a net of light from the echo to the far bank. No walker is stopped there, so nothing may be drawn that looks like a longer obstacle.
 6. **Keys of light** stand in the ground, as its design says. In the concept some float.
 7. **Its strip** uses the paper tags and the wooden board: tags for Wake, Crumble and Stay, a control for the side, and the meter. No concept shows them.
-
-`docs/game-brief.md` needs the boss's answer to the changed plan. The producer owns that file and `AGENTS.md`.
 
 ## Risks / Trade-offs
 

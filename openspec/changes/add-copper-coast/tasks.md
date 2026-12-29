@@ -1,6 +1,6 @@
 # Tasks
 
-Do not start before the boss has approved this change and its place in the build order, and before the changes that `proposal.md` names are archived. Do not start a round before the boss has answered the one before it. Work stays off `main` until section 5 is done.
+The boss approved this change on 29 December 2026 (decision 111). Do not start before its place in the build order of `AGENTS.md` is reached, and before the changes that `proposal.md` names are archived. Do not start a round before the boss has answered the one before it. Work stays off `main` until section 5 is done.
 
 ## 1. Trial
 

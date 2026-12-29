@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026. **The changes of 29 December 2026 need the boss's approval before any open task starts.** Everything stays off `main` until rounds 5 and 6 are accepted. Do not start a round before the boss has answered the one before it. Round 6 is the exception: it starts after round 2, may run beside rounds 3 and 4, and ends before round 5 is judged. No source is regenerated from an old paint script, and no script of the trial is copied in: see "How the new sources come about" in `design.md`.
+The boss approved this change on 27 December 2026. The boss approved its changes of 29 December 2026 on that day (decision 107). Everything stays off `main` until rounds 5 and 6 are accepted. Do not start a round before the boss has answered the one before it. Round 6 is the exception: it starts after round 2, may run beside rounds 3 and 4, and ends before round 5 is judged. No source is regenerated from an old paint script, and no script of the trial is copied in: see "How the new sources come about" in `design.md`.
 
 ## 1. Round 1: colours
 
@@ -18,7 +18,7 @@ The boss approved this change on 27 December 2026. **The changes of 29 December 
 
 ## 2. Round 2: tool strip
 
-- [ ] 2.1 Take in `main`, then hand the table "Relations to other changes" to the producer; verify that round 3 of `refine-lantern-falls-art` is closed there and that each row is adopted or answered
+- [ ] 2.1 (Done later: taking in `main` needs a commit, which the boss has not authorised yet. Round 2 goes first, because `main` has not changed a file under `crates/`, `assets/` or `tools/assets/` since this branch left it, checked on 29 December 2026) Take in `main`, then hand the table "Relations to other changes" to the producer; verify that round 3 of `refine-lantern-falls-art` is closed there and that each row is adopted or answered
 - [ ] 2.2 Change the contract for icons, tags, blocks, plates and the card; and let `check` measure ink against the ground of each kind and state; verify with one passing and one failing sample, and that the old sizes fail
 - [ ] 2.3 Change the layout in `crates/game/src/strip.rs` with flat shapes; verify with a test for every scenario of "Controls stay in view", "Messages stand on paper" and "Word for the lost count", with 14 and with 21 controls, at 640, 860, 960 and 1,720 art pixels
 - [ ] 2.4 Draw every icon again in ink, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, at least 3:1 against its ground in every state, and that Dig shows a spade and Remove a pickaxe
