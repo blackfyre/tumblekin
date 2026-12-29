@@ -34,8 +34,15 @@ The tool strip SHALL show the word "Stopped" on the card of the counts, above th
 
 ## ADDED Requirements
 
-### Requirement: Kinds and states of controls
-Skills, tools, and the controls for time and the menu SHALL differ in the shape of their ground, not only in colour. In Lantern Falls they are paper tags, wooden blocks and brass plates. An idle, focused, selected and unavailable control SHALL differ in shape or lightness, so that they can be told apart in greyscale. No part of the strip SHALL cycle or move by itself.
+### Requirement: Kinds of controls
+Skills, tools, and the controls for time and the menu SHALL differ in the shape of their ground, not only in colour. In Lantern Falls they are paper tags, wooden blocks and brass plates. No part of the strip SHALL cycle or move by itself.
+
+#### Scenario: Kinds in grey
+- **WHEN** a skill, a tool and a control for time are shown side by side in greyscale
+- **THEN** their grounds have three different shapes
+
+### Requirement: States of controls
+A focused control SHALL have a border, a selected one SHALL be raised with a lit lamp on top, and an unavailable one SHALL have a bar across it. These and the idle state SHALL be told apart in greyscale. The icon, the number and the key SHALL stay readable in every state.
 
 #### Scenario: States in grey
 - **WHEN** an idle, a focused, a selected and an unavailable control of one kind are shown side by side in greyscale at real size
@@ -44,6 +51,10 @@ Skills, tools, and the controls for time and the menu SHALL differ in the shape 
 #### Scenario: Pointer on the selected control
 - **WHEN** the pointer rests on a control that is selected
 - **THEN** the picture shows both states
+
+#### Scenario: None left
+- **WHEN** a skill has 0 left
+- **THEN** its bar covers neither the 0 nor the key, and its icon keeps 3:1 against its ground
 
 ### Requirement: Messages stand on paper
 A message SHALL stand on a slip directly above the strip, and the slip SHALL be there only while there is a message. The words for slow play SHALL have a place of their own on the same line, which no message covers. A slip SHALL NOT cover a control or a count. Its text SHALL have at least 4.5:1 contrast against it.

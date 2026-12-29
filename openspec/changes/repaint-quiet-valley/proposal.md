@@ -2,28 +2,31 @@
 
 ## Why
 
-The boss found that the graphics "feel too generic" (26 December 2026). A trial scene outside the game then tried another direction, the quiet valley: a dark, plain background, pale edges where walkers can walk, calm ground and one low light. The boss accepted it as the direction, with some warmth back at dusk, and accepted a lower, broader cliff and a wooden tool strip with paper tags (decisions 91 and 92 in `docs/game-brief.md`). Decision 94 asks for this plan.
+The boss found that the graphics "feel too generic" (26 December 2026). A trial scene then tried the quiet valley, and the boss accepted its direction, a lower, broader cliff and a wooden tool strip (decisions 91 and 92 in `docs/game-brief.md`). The boss approved this plan on 27 December 2026 (decision 95) and kept the vibrant colours (decision 99).
 
-**Status:** approved by the boss on 27 December 2026: "Yes" to the plan and its five recommendations. (1) The new pictures replace rounds 1 and 2 of `refine-lantern-falls-art`, and the strip moves here. (2) The glow at dusk becomes darker and smaller, but stays orange. (3) No gap beside the tags of the skills. (4) The strip comes before the ground. (5) Whether to look for a person who draws pixel art is decided after round 3.
+On 29 December 2026 the boss chose the pictures that the look follows: "A", and "Yes, plan the game around it" (decisions 101 and 102). The boss also accepted the new drawings and the strip in the vibrant colours, and a sky brighter than the Shibas (decisions 103 and 104). This version of the plan follows those answers.
 
-Round 1 is not accepted yet. The boss played it on 27 December 2026 and said: "new colors are too muted, wou should the middleground between the old and the new color sets". A middle set followed: see "Result of round 1" in `design.md`.
-
-The boss then compared the old colours, the first set and the middle set, and said on the same day: "Let's keep the most vibrant one the muted versions don't look as good". **The colours of the game stay as they were.** Both muted sets are rejected. Shapes and layout of the quiet valley were only ever shown in muted colours. They are shown again in the vibrant ones, and round 2 starts only after the boss has judged that. Where this proposal speaks of new or darker colours, the verdict wins.
+**Status:** the plan of 27 December 2026 is approved. **Its changes of 29 December 2026 are not.** Nothing of them is built before the boss approves them. "What stays valid" in `design.md` lists both.
 
 | Part | State |
 |---|---|
-| The quiet valley, warmth at dusk, a lower and broader cliff, a strip of paper tags, wooden blocks and brass plates | Agreed by the boss from a trial scene |
-| The back row of the crowd, one cell higher and a little darker | The producer's reading of the boss's answer (decision 94). The boss then saw it and raised no objection |
-| Limits for lightness, sizes, layout, order of rounds, everything outside the one view that the trial shows | **Proposal** |
+| Pixel art, the vibrant colours, the new drawings, the strip of paper tags, wooden blocks and brass plates, a sky that may be brighter than the Shibas | Decided by the boss |
+| A lower, broader cliff | Decided by the boss, and shown again in the chosen picture |
+| The back row of the crowd, one cell higher and a little darker | The producer's reading (decision 94). The boss saw it and raised no objection. The chosen picture does not show it |
+| Everything that the boss was told would be fixed, among it Shibas at the game's real size and one digging tool | Announced to the boss. How it is fixed is a **proposal** |
+| New limits for brightness, the redrawn Shibas as a round of their own, every size and number | **Proposal** |
+
+The chosen pictures are concepts from an image generator. They do not sit on the game's pixels or palette and have no moving colours. So they show a look, not finished art.
 
 ## What Changes
 
-- **Colours.** New colours for both colourways of Lantern Falls, dusk and moonlight. There is no third. The order and number of the palette's entries stay. Three entries for paper are added at the end.
-- **Order of lightness.** Walkers are clearest, then the edges on which they walk, then everything else. The asset tool measures this and fails if it does not hold.
-- **Ground.** Broad, calm layers with a pale walkable edge.
-- **Background.** A dark sky with a small warm glow, an island tower, a low, broad cliff, and dark bushes. The three layers and their speeds stay.
-- **Great tree, props, water and crates** in the same light.
+- **Colours.** The vibrant colours of both colourways stay. Three entries for paper are already added at the end.
+- **Order of lightness.** Walkers and the edges on which they walk stay clearest. The limit on how bright the background may be goes. In its place every walker, also one of the back row, must stand out against every colour behind it.
+- **Ground.** Broad, calm layers with few stones and a bright grass edge.
+- **Background.** A wide sunset with its sun, and by moonlight the moon. The island tower, the low, broad cliff with lit houses and one fall, and dark bushes. The three layers and their speeds stay.
+- **Great tree, props, water and crates** in the same style.
 - **Crowd.** Every second walker is drawn one cell higher and a little darker, behind the others. Only the picture changes.
+- **Shibas.** All 16 states of the wind-up Shibas are drawn again after the pose sheet, at the size that the game has now. They dig with a spade.
 - **Tool strip.** Skills are paper tags, tools are wooden blocks, time and menu are brass plates, and the counts stand on one paper card. It needs one row at 1920 × 1080 with all 21 planned controls. Today it needs two with 14.
 - **Every icon is drawn again,** larger, in dark ink on a light ground.
 
@@ -31,10 +34,10 @@ The boss then compared the old colours, the first set and the middle set, and sa
 
 Out of scope:
 
-- the pictures of the catapult. They belong to `rebuild-catapult`, which waits only for round 1 of this change;
-- the Shibas themselves, other walker sets and other themes;
-- the menu pages, except that the interface colours they share may shift;
-- any rule of play, skill, supply, level geometry or collision outline;
+- the pictures of the catapult, which belong to `rebuild-catapult`, and the pictures of the necromancer mode, which belong to `add-necromancer-mode`. `design.md` lists the text that both need;
+- other walker sets and the other three worlds, which have changes of their own;
+- the menu pages, except that they share the interface colours;
+- any rule of play, skill, supply, level geometry, place of the hatch or collision outline;
 - speed on the TrimUI Smart Pro.
 
 ## Capabilities
@@ -45,26 +48,26 @@ None.
 
 ### Modified Capabilities
 
-- `asset-presentation`: the order of lightness, and tool icons (moved here from `refine-lantern-falls-art`).
+- `asset-presentation`: the order of lightness, the back row against the background, layers in the ground of Lantern Falls only, the look of the Shibas, and tool icons (moved here from `refine-lantern-falls-art`).
 - `level-view`: the crowd in two rows, the materials and states of the strip, where messages stand, "Controls stay in view" and "Word for the lost count".
 
 ## Impact
 
-- `assets/themes/lantern-falls/`: palette, both colourways, terrain, background, scenery, liquid, bodies, portal and hud, with their records and the dressing.
+- `assets/themes/lantern-falls/`: terrain, background, scenery, liquid, bodies, portal and hud, with their records and the dressing. The palette keeps its colours.
+- `assets/walkers/shiba/`: 66 frames in 16 states, and perhaps the set's own 12 colours in both lights.
 - `assets/shared/`: icons. `assets/contract.toml`: larger skill and tool icons, and three assets in place of `hud.slot`. Lantern Falls is the only theme with files, so no other theme breaks.
-- `tools/assets/`: the new checks, and a command that changes colours inside PNG files without touching a pixel.
+- `tools/assets/`: the changed and new checks.
 - `crates/game`: `strip.rs` and the drawing of walkers in `painter.rs`. `crates/sim` does not change, and neither do state hashes or replays.
 - `README.md`, `assets/README.md`, `tools/assets/README.md`, `docs/asset-inventory.md`, `docs/assets.md`, `docs/theme-directions/README.md`, `docs/tools.md` and `docs/screenshots/`.
 - No new dependency and no new file format.
 
-**Archive order:** `refine-lantern-falls-art` first, then this change, then `add-skills-and-supply`. `design.md` says why and lists the text that other changes need.
+**Archive order:** `refine-lantern-falls-art` first, then this change, then `add-skills-and-supply` and the three other worlds.
 
 ## Decisions for the boss
 
-Asked with the plan. All five recommendations are approved: see "Status".
+1. **Approve the changed plan for Lantern Falls, the strip and the Shibas?** Recommended: yes.
+2. **What may a generated picture be used for?** (a) Only as a reference, and every asset is drawn again on the game's pixels. (b) The picture itself is cleaned up into game art. Recommended: (a). The records can then say plainly how each file was made. Under (b) it is open what the records and the MIT licence would have to say, and somebody qualified has to answer that first. See "Generated pictures" in `design.md`.
+3. **Where do the Shibas come out?** The chosen picture lets them walk out of a door in the great tree. The approved story and the practice level have a small hanging house. Recommended: keep the hanging house, and the tree keeps its door as decoration. The other way changes the story and the level.
+4. **One wooden strip in all four worlds,** or one in the style of each world? The new set shows only the wooden one, and the first pictures of the worlds showed four. Recommended: the same strip everywhere, because it comes from the toymaker's workshop and the player learns it once.
 
-1. **May the new pictures replace rounds 1 and 2,** and may the strip move here? Recommended: yes. Both cannot stand side by side.
-2. **How bright may the glow at dusk be?** In the trial it is lighter than the Shibas of the back row. Recommended: keep its warm colour, but make it darker and smaller, so that walkers stay clearest.
-3. **Free wood beside the tags, or closed up?** Recommended: closed up, as `add-skills-and-supply` already says. The free wood in the trial only showed that ten tags fit.
-4. **Which round comes second, the strip or the ground?** Recommended: the strip, because the numbers and buttons of `add-skills-and-supply` wait for it.
-5. **A person who draws pixel art, for three pieces?** The crown of the great tree, the cliff and the small icons would gain most. Recommended: decide after round 3, when the pieces can be seen in the game. Nothing here waits for it.
+The five questions of 27 December 2026 are answered (decision 95). The answer about the glow at dusk, darker and smaller, no longer holds: decisions 99, 101 and 104 replace it.

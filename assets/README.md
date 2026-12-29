@@ -50,7 +50,7 @@ node tools/assets/pixels.mjs compare HEAD
 - `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
 - Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette: run `node tools/assets/pixels.mjs palette assets/themes/<theme>`. It changes no pixel's number, and writes nothing if one file has another order of entries.
-- Walkers are the clearest part of the picture, then the edges on which they walk, then the rest. `check` measures it with four limits. The colours that the boss chose on 27 December 2026 miss three of them, so `check` fails until the boss has decided on the limits: see `openspec/changes/repaint-quiet-valley/design.md`.
+- Walkers are the clearest part of the picture, then the edges on which they walk, then the rest. `check` measures it with four limits. The colours that the boss chose on 27 December 2026 miss three of them, so `check` fails. On 29 December 2026 the boss allowed a sky brighter than the Shibas. The new limits are task 1.10 of `openspec/changes/repaint-quiet-valley`.
 - Everything is original. Do not copy, trace or recolour art from another game or an asset pack.
 
 ## Lantern Falls, measured on 22 December 2026

@@ -2,9 +2,48 @@
 
 ## Context
 
+**This design was changed on 29 December 2026** for the pictures that the boss chose (decisions 101 to 104 in `docs/game-brief.md`). "The chosen picture" below is scene A of Lantern Falls, "the pose sheet" is its sheet of 12 Shiba poses, and "the strip picture" shows the tool strip. They are concepts from an image generator, are kept outside the repository, and are not on the game's pixels or palette. The trial scene of 27 December 2026 came before them.
+
 The trial scene is one still view of 960 × 540 art pixels, in both colourways, with 16 Shibas and a short animation of the crowd. It is painted outside the game. It has no exit, hatch, cottage, deadly gap or cut ground, and nobody has seen it scroll. It uses 128 colours in that one view and ignores the palette's budget. So it shows a direction. It does not prove that the game can look like this everywhere.
 
-No architecture decision record was checked, because the gateway could not be reached. This plan adds no dependency, library or file format.
+This plan adds no dependency, library or file format. The framework was searched on 29 December 2026 for rules on generated images and their licence. It has no Accepted decision on that. ADR 0111 (Proposed) is about marking generated content: see "Generated pictures".
+
+### What stays valid
+
+| Part of the plan of 27 December 2026 | Now |
+|---|---|
+| Palette: order, ranges, ramps, three paper entries, the vibrant colours | Stays |
+| Low, broad cliff, island tower, three layers and their speeds, dark bushes | Stays. The chosen picture shows them |
+| Calm ground in broad layers with few stones | Stays. The chosen picture shows it |
+| Crowd in two rows | Stays, although the chosen picture shows one row |
+| Strip: tags, blocks, plates, card, sizes, rows, messages, places of numbers and keys, no gaps | Stays |
+| Rules of rounds 1 and 2 of `refine-lantern-falls-art`, way of working, order of rounds 1 to 5 | Stays |
+| Background darker than play, glow darker and smaller, sun without a disc | **Goes.** The sky is a wide sunset, the sun and moon keep their shape |
+| Dim windows in tower and cliff | **Changes.** They are lit, as in the chosen picture, but do not move and are never lighter than the exit |
+| Look of a selected and an unavailable control | **Changes** after the strip picture |
+| "The Shibas themselves" out of scope | **Changes.** They are round 6 |
+
+### Fixes to the chosen pictures
+
+| In the picture | In the game | Why |
+|---|---|---|
+| A Shiba is about 30 art pixels high, if the picture is read as a view of 540. It is roughly 30% larger than in the last trial scene | It stays 21 or 22 art pixels high with its ears, as today | The collision outline is 20 high, and "Art agrees with collision" allows 2 more. Larger Shibas would change play or hide each other |
+| A pickaxe digs in the scene, a spade on the pose sheet | **A spade** | The tag for Dig on the strip picture has a spade, and so do the Shibas today. The strip picture has a pickaxe on the block of the tool Remove, so a pickaxe in a paw would mean the other thing |
+| Shibas walk out of a door in the great tree | They come out of the hanging house | See "Conflicts" |
+| Coloured icons, one with an orange Shiba | Dark ink | See "Conflicts" |
+| Strokes beside poses that show noise or speed | Left out | In water, loose dots mean drowning, and a drop means tiring. Loose strokes in a crowd of 100 are noise |
+| No cottage, no deadly gap, no far rim | All stay | The picture is one view, not the level |
+
+### Conflicts
+
+The rule stays in each case until the boss decides otherwise.
+
+| Chosen picture | Accepted rule | Answer in this plan |
+|---|---|---|
+| The tree's door is the way in | `docs/story/lantern-falls.md`: the trail "enters through the little hanging house", and somebody small in the tree "has gone to bed". `portal.hatch` hangs above the ledge of the practice level | The hanging house stays. **Question 3 for the boss** |
+| Icons in several colours | "Shared assets" and "Reserved palette numbers": icons use only shared numbers, and only walkers use the walker's colours | Ink. The strip still has colour in its paper, wood and brass |
+| The strip picture has no numbers, keys or word "Stopped" | "Numbers can be seen" in `add-skills-and-supply`, "Word for the lost count" | All three are added as planned |
+| The walkers are only about 10 lighter than the grass edge: 74 and 64, measured by hand | "Order of lightness": walkers at least 15 lighter than the edge | The rule stays. In the vibrant palette the difference is 15.2 at dusk and 22.6 by moonlight, so the edge must not get lighter than today |
 
 ### Measured
 
@@ -27,7 +66,7 @@ Today the lightest part of the background is far lighter than the crowd. In fron
 
 ## Goals / Non-Goals
 
-**Goals:** a picture in which walkers are clearest and edges come second, at every place of the level; a strip that holds all planned controls; every accepted rule about ground and background still met.
+**Goals:** the look of the chosen picture, in which walkers can still be followed at every place of the level, also in front of the sun; a strip that holds all planned controls; every accepted rule about ground and background still met.
 
 **Non-Goals:** more moving colours, a new theme, a different scale, or a change of level layout. Pixel art and colour cycling are settled.
 
@@ -35,27 +74,34 @@ Today the lightest part of the background is far lighter than the crowd. In fron
 
 ### What stays clearest
 
-The check measures four differences in each colourway, at every position of every cycle range:
+The boss allowed a sky brighter than the Shibas (decision 104). The vibrant colours need the same for the pool, the falls and the lit cliff, which are lighter than the walkable edge as well. So the limit on the background goes for all of them. That it covers more than the sky is a reading of decisions 103 and 104 together, not the boss's words.
 
-| Rule | Limit | Trial, dusk / moonlight |
-|---|---:|---:|
-| Front walkers lighter than the walkable edge | 15 | 19 / 27 |
-| Walkable edge lighter than the ground below | 15 | 21 / 25 |
-| Walkable edge lighter than any background area | 4 | **-9** / 8 |
-| Back row lighter than any background area | 5 | **-8** / 17 |
+What then keeps a walker clear is not that it is lighter, but that it has a dark outline and a light rim. One of the two stands out against anything.
 
-This reasoning is from before the verdict on the colours: see "Result of round 1". Task 1.9 decides which limits stay. With the trial's edges this allows a background of at most 48 at dusk and 42 by moonlight. The glow at dusk has to lose about 13 steps. It can keep its orange: the limit is about light, not hue. The sun, the moon, falls and lit windows get no exception. An area of 32 × 32 averages a small lamp away, but not a wide glow.
+| Rule | Limit | Vibrant colours, dusk / moonlight | |
+|---|---:|---:|---|
+| Front row lighter than the walkable edge | 15 | 15.2 / 22.6 | Stays, passes |
+| Walkable edge lighter than the ground below | 15 | 13.7 / 14.2 | Stays. Missed until round 3 paints new ground |
+| Walkable edge lighter than any background area | 4 | -43.8 / -50.6 | **Goes** |
+| Back row lighter than any background area | 5 | -43.2 / -43.1 | **Goes** |
+| Front row: outline, body or rim against every colour behind it | 3:1 | 3.9:1 / 4.1:1 | Exists already, passes |
+| Back row: outline, body, shade or face shade against every colour behind it | 3:1 | 3.3:1 / 3.4:1 | **New**, passes |
 
-These limits are proposals from one view. If a round shows that one cannot be met at some place, the work stops and the boss gets both pictures.
+- The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` has to repeat it at every position of every range.
+- **The back row depends on its face.** Without the shade of the face, 29 entries at dusk come only to between 2.4:1 and 3:1. So the face and belly of the redrawn Shibas must stay as large as they are now.
+- **The missed rule is not weakened.** Round 3 can meet it with darker entries of the same ramp. Until then `check` reports it as a notice and does not fail. Task 3.1 makes it fail again. This keeps the tests useful in between.
+- **Numbers do not prove that a crowd is easy to follow** in front of the sun. The boss judges that in grey in round 4.
+- The limit of 15 between walkers and edge holds in Lantern Falls only. In the pictures of the other worlds the edge is lighter than the walkers: 88, 81 and 79 against about 74, measured by hand. There the dark outline does the work. The 15 between edge and ground hold in every world.
 
-The check looks at areas of 32 × 32 art pixels that lie 16 apart. The walkable edge is flat ground with its grown edge, and the ground below it is measured from 6 to 24 cells down, before the first darker step.
+The check looks at areas of 32 × 32 art pixels that lie 16 apart. The walkable edge is flat ground with its grown edge, and the ground below it is measured from 6 to 24 cells down, before the first darker step. The lightest background area stays in the report as information.
 
-The check does not measure trees, props and crates against walkers, because nobody has measured them in the trial. They are judged in the grey picture.
+The check does not measure trees, props and crates against walkers. They are judged in the grey picture.
 
 ### Colours come first, and stay in the ramps
 
-- 210 of 216 allowed entries are in use. The ramps for sky, mountains, cliff, forest, leaves, bark, earth, stone, timber, iron and gold keep their numbers. They were to get new colours, but the boss kept the old ones.
-- Paper has no ramp. It gets three entries at the end, 210 to 212, so 213 are used and 43 stay free. At least 40 must stay free. Wood uses `timber` and brass uses `gold`.
+- 213 of 216 allowed entries are in use, with paper. The ramps for sky, mountains, cliff, forest, leaves, bark, earth, stone, timber, iron and gold keep their numbers. They were to get new colours, but the boss kept the old ones.
+- Paper has the entries 210 to 212. 43 stay free, and at least 40 must. Wood uses `timber` and brass uses `gold`.
+- **The last three entries are kept for the red wheels of the catapult.** The palette has no red. After that it is full, and nothing else in this change may ask for a colour.
 - No range is added, moved or given another speed.
 - Whether the ramps are enough for the painted sky and the cliff was open. Round 1 answered it: they are.
 
@@ -64,6 +110,8 @@ Dusk is the reference colourway, and its colours stand inside every PNG of the t
 Round 1 is judged on the game's current drawings in the new colours, together with one new piece of ground of 512 × 512 art pixels. After the boss's answer the colours are settled, and `rebuild-catapult` can paint its final pictures. A later change to a ramp that the catapult uses (`timber`, `iron`, `gold`, `stone`, `tension`) must be told to whoever carries that change.
 
 ### Result of round 1
+
+This section is history. Decisions 103 and 104 close what it leaves open.
 
 **The boss did not accept the first colours.** The verdict of 27 December 2026 after playing: "new colors are too muted, wou should the middleground between the old and the new color sets". The direction stays. The middle set below was the answer to it.
 
@@ -78,7 +126,7 @@ Round 1 is judged on the game's current drawings in the new colours, together wi
 | Walkable edge over any background area | 4 | -43.8 | -50.6 | Misses by 47.8 / 54.6 |
 | Back row over any background area | 5 | -43.2 | -43.1 | Misses by 48.2 / 48.1 |
 
-The lightest area is the sun or the moon. The limits and the specification are unchanged, so `check` fails, and so do the five tests of the asset tool that expect a library without a fault. This stays so until task 1.9.
+The lightest area is the sun or the moon. The limits and the specification are unchanged, so `check` fails, and so do the five tests of the asset tool that expect a library without a fault. This stays so until task 1.10.
 
 | Difference | Limit | First set, dusk / moonlight | Middle set, dusk / moonlight |
 |---|---:|---:|---:|
@@ -109,7 +157,7 @@ What else round 1 showed:
 - **The ramps are enough.** Sky, hills, lake, the low cliff with houses and a fall, the island tower and dim windows were marked out in flat areas, with 73 palette numbers and no new one. The sky needs 12 of its 16 steps. Dim windows use `gold` and `timber`, because `lamp` is bright and moves. The lightest area was 40 at dusk and 31 by moonlight, in the first set. This was a picture outside the library, not a source.
 - **The first set was itself a correction.** An earlier try at dusk had the right lightness, but its hills were brown-grey, its earth olive-brown and its glow ochre. The first set kept the lightness and took hue and strength of colour from the accepted trial scene: a mauve and rose sky, blue-violet hills, red-brown earth and an orange glow.
 - **In the middle set the glow round the sun or moon is the lightest background** in both colourways. The great fall is darker.
-- **The sun lost its shape.** It is a faint disc in both colourways, because an area as large as the disc counts in full. Its two entries also colour the flowers and a few blossoms in the grass, which are now orange at dusk and blue by moonlight. Round 4 removes the disc, and round 5 gives the flowers other entries. After that the two entries are free for something else.
+- **The sun lost its shape.** It is a faint disc in both colourways, because an area as large as the disc counts in full. Its two entries also colour the flowers and a few blossoms in the grass, which are now orange at dusk and blue by moonlight. That holds for the muted sets only. In the vibrant colours the disc shows, and it stays.
 - **The interface colours are unchanged,** so the present strip and the menu are still violet. The strip changes in round 2. The menu pages share `ui-panel`, so round 2 has to look at them too.
 - **The piece of ground** is columns 448 to 959 of `terrain.diggable`. Its layers stay, most of the short marks are gone, and a few long beds are new: 35,404 of 262,144 pixels changed. The marks thin out towards both sides, so no seam shows. Round 3 does the same for the rest.
 
@@ -127,21 +175,25 @@ For ground and background the named areas add up to nearly the whole file. The r
 
 ### Ground
 
-Broad layers, few stones, and a pale top row that the light seems to catch. `terrain.edge-grown` gets the light, `terrain.edge-cut` stays plainer, so a fresh hole still shows. The far rim, the mist, the back of hollows and the border of crates keep their rules. The limit of 0.075 for "Quiet ground" stays.
+Broad, wavy layers, few stones, and a bright top row of grass. `terrain.edge-grown` gets the light, `terrain.edge-cut` stays plainer, so a fresh hole still shows: in the chosen picture a dug tunnel has a thin orange rim and no grass. The far rim, the mist, the back of hollows and the border of crates keep their rules. The limit of 0.075 for "Quiet ground" stays. The chosen picture has about 0.06, measured by hand on one area.
+
+That rule also says that ground shows layers. The other three worlds have rock, cloth and roots, so this change limits the layers to Lantern Falls. The limit of 0.075 stays for all.
 
 ### Background
 
 | Layer | Speed sideways, up and down | Shows |
 |---|---|---|
-| `background.backdrop` | 0.2, 0.2 | Sky, small glow, far hills, lake |
-| `background.distant` | 0.45, 0.2 | Island tower, the low cliff with its houses, falls |
+| `background.backdrop` | 0.2, 0.2 | Wide sunset with the sun, or the moon, far hills, lake |
+| `background.distant` | 0.45, 0.2 | Island tower with its great key, the low cliff with houses and rope bridges, one fall |
 | `background.near` | 0.7, 0.5 | Dark bushes and reeds, with the openings that keep falls and pool free |
 
-The files are 2,048 × 1,024 art pixels. The trial shows less than a quarter of that, so most of each layer is still to be designed. The windows of the tower and the cliff are dim, because bright ones drew the eye away from the walkers. The story writer checks what tower and cliff mean, and the game designer checks that nothing looks like ground, danger or an exit.
+The files are 2,048 × 1,024 art pixels. The chosen picture shows less than a quarter of that, so most of each layer is still to be designed. The windows of the tower and the cliff are lit, but stay small and do not move, so that the exit remains the clearest moving light. The key on the tower fits the story, in which clockwork lights the valley. The story writer checks what tower, clock and cliff mean, and the game designer checks that nothing looks like ground, danger or an exit.
 
 ### Tree, props and water
 
-The crown of the great tree becomes large clusters of leaves, lit from one side. The cottage, posts, ribbons, mug and work bag keep the rules of `lantern-falls-props`. Water becomes much darker and keeps its moving colours and its pale surface line, which must still reach 3:1.
+The crown of the great tree becomes large clusters of leaves, lit from one side. The cottage, posts, ribbons, mug and work bag keep the rules of `lantern-falls-props`. Water keeps its vibrant colours, its movement and its pale surface line, which must still reach 3:1.
+
+The tree of the chosen picture is much thicker than today's. It stands behind walkers, and its roots must not look like steps or walls. If the wider trunk hides the ledge or the hatch in the practice level, the trunk gets thinner and the level stays.
 
 ### The crowd's back row
 
@@ -154,6 +206,43 @@ The crown of the great tree becomes large clusters of leaves, lit from one side.
 **A limit:** the rule of 9:1 between light and outline guarantees that a walker stands out against any colour. The darker look reaches only about 5.6:1, so it does not have that guarantee. It is measured against the background instead, and the front row keeps the full rule.
 
 **Risk:** a single Shiba of the back row far from others may look as if it hovers by one cell, or as if its darker coat means something. The round shows this case in motion. If the boss sees it so, the raise goes and only the order and the darker coat stay.
+
+### The Shibas
+
+The pose sheet gives the look: a large head, a short body, bright orange, a teal scarf, a gold key. It has 12 poses. The game has 16 states with 66 frames.
+
+| On the sheet | State |
+|---|---|
+| Stand, walk, dig, bridge, block, swim, tired, climb, tumble | The state of the same name, `walker.thrown` for the tumble |
+| Waving | `walker.rescued` |
+| Asleep | The end of `walker.impact` |
+| Startled, running | None as it is. It can guide `walker.fall`, without the cry |
+| Nothing | `walker.recover`, `walker.float`, `walker.drown`, `walker.lost-in-water` are drawn from the rules in `docs/story/shiba.md` |
+
+- **Drawn at real size from the start.** Nothing is scaled down from the sheet. At 22 art pixels a face has room for an eye, a muzzle and little else, so each pose has to work as an outline.
+- **On two legs,** except where a state lies or swims.
+- The drawing area, pivot, frame counts, timing and outline of the contract do not change, so nothing changes in play.
+- The scarf is the collar of the story, which the ribbons match. The story writer confirms that "collar" may stay in the texts.
+- Light comes from above only, the rim stays at 9:1 against the outline, and any two states keep 15% difference in outline.
+- The set's own colours may move towards the orange of the sheet. They are not colours of Lantern Falls. All limits are then measured again.
+- **Why a round of its own, after the strip:** `add-skills-and-supply` still has to draw Soft landing, Tunnel, Jump, Gather and Push for the Shibas. Drawn before this round they would be drawn twice. The numbers of rounds 2 to 5 stay, because other changes name them.
+
+### Generated pictures
+
+**Open: question 2 for the boss.** May a generated picture be used only as a reference, or may it be cleaned up into game art?
+
+| | (a) Reference only, recommended | (b) Cleaned up into game art |
+|---|---|---|
+| How | An agent or a person draws each asset new on the game's pixels, beside the picture | The picture is reduced to the game's pixels and palette, then corrected by hand |
+| Work saved | Little | Perhaps some for backgrounds. Little for Shibas, icons and patterns, which need exact pixels, seams and frames |
+| Record of each asset | `origin = "original"`, and the method says that a generated picture was the reference | `origin` needs a new value. The record would name the generator, its version, the date, the description that was typed in, who changed what, and the terms of the generator on that date |
+| "Permitted origins" | Holds as written | Knows only original work and reused work with a licence. It would have to be changed |
+| MIT licence | As for the art today | **Not known.** Whether the project can license such a picture under MIT, and how the licence file and the README would have to say so, is a legal question. This plan does not answer it |
+| Marking | None needed by a rule found | ADR 0111 (Proposed, so not a default) would ask for a mark on generated media. Its use here has not been examined |
+
+Until the boss answers, (a) holds. The present library was painted by an AI agent as pixel files, and its records say so. (a) keeps that.
+
+Each picture is also compared with "Permitted origins" before it serves as a reference, because nobody knows what the generator took it from.
 
 ### Tool strip
 
@@ -173,9 +262,11 @@ At 3440 × 1440 the strip takes 28 art pixels more of 720 than today. The low ro
 | State | Look, also in grey |
 |---|---|
 | Idle | Hangs or sits flat |
-| Pointer on it | A light border all round. The trial does not show this state |
-| Selected | Raised and lighter, with a line under the icon |
-| Unavailable, or none left | Darker ground, flat, without a string or a light edge. The icon keeps 3:1 against it, as the specification asks. The trial's icons are fainter than that |
+| Pointer on it | A light border all round |
+| Selected | Raised, with a small lit lamp on top |
+| Unavailable, or none left | Darker ground with a bar across it from corner to corner. The icon keeps 3:1 against its ground, as the specification asks. In the strip picture it is fainter than that |
+
+These follow the strip picture. Its mint green for border and lamp is not among the interface colours, whose accent is amber and would vanish on brass. The teal of the `ribbon` entry does it without a new colour. The lamp never moves or blinks. The bar must leave the number readable.
 
 **Clear all** is the last wooden block, with a wider space before it. After the first press it is raised like a selected tool, and the message says what a second press does. During the countdown it shows the seconds in place of its key. Its rules belong to `add-skills-and-supply`. Until that change adds it, there is no block for it and no gap.
 
@@ -191,13 +282,14 @@ At 3440 × 1440 the strip takes 28 art pixels more of 720 than today. The low ro
 
 | Round | What the boss sees afterwards |
 |---|---|
-| 1 Colours | The present drawings in the new colours, and one new piece of ground |
+| 1 Colours | Done. Only the rewritten brightness check is left |
 | 2 Strip | The whole wooden strip with today's controls, and a picture with all 21 |
 | 3 Ground | New earth, edges, hollows and holes |
 | 4 Background | Sky, tower, cliff, falls and bushes |
 | 5 Things and crowd | Tree, props, water, crates, and the crowd in two rows |
+| 6 Shibas | All 16 states. It starts after round 2, may run beside rounds 3 and 4, and is accepted before round 5, which shows the crowd |
 
-Between rounds the game mixes old and new. So everything stays off `main` until round 5 is accepted, because a push there publishes a release. The catapult's final pictures join on the way.
+Between rounds the game mixes old and new. So everything stays off `main` until rounds 5 and 6 are accepted, because a push there publishes a release. The catapult's final pictures join on the way.
 
 ### Views that each round shows
 
@@ -205,13 +297,13 @@ The practice level at 3440 × 1440 and 1920 × 1080, in both colourways, in colo
 
 - **3440 × 1440:** the picture is 1,720 art pixels wide. Falls and openings of the near layer must fit there as well as at 960.
 - **Reduced motion:** the picture stands still at the moment that the palette states. All limits hold there too. The strip never moves by itself.
-- **Grey:** the limits are about lightness, so they are the grey picture in numbers.
+- **Grey:** once with the crowd in front of the sun and once in front of the moon.
 
 ### Drawing cost
 
 | | Known | Not known |
 |---|---|---|
-| Development machine | A scrolled picture takes 0.52 ms at 3440 × 1440 and 0.48 ms for a view of 1280 × 720 (medians, 23 December 2026) | The cost of this change. Task 6.2 measures it |
+| Development machine | A scrolled picture takes 0.52 ms at 3440 × 1440 and 0.48 ms for a view of 1280 × 720 (medians, 23 December 2026) | The cost of this change. Task 7.2 measures it |
 | Smart Pro | With 100 walkers and no liquid, a picture takes 4.4 ms still and 5.9 ms scrolling at zoom 2, and 5.2 and 12.4 ms at zoom 1 (medians, `docs/builds.md`) | The third background layer, this change, and showing the picture |
 
 The number of layers and their size stay, so their cost should hardly change. The back row looks up one more number for each of its pixels. The strip gets lower at 1280 × 720 with zoom 2, by calculation from 144 to 96 of 360 rows. This is reasoning, not a measurement. Nothing here makes liquid cheaper, which is the main cost on the device.
@@ -224,17 +316,43 @@ An option, not a condition. Three pieces would gain most: the crown of the great
 
 | Change | What it needs | When |
 |---|---|---|
-| `refine-lantern-falls-art` | Section 3 closed with a pointer to this change. Its `level-view` delta and "Tool icons" removed, because they would enter the specifications without being built. Section 4 done for rounds 1 and 2. Then archive | After approval, before round 2 |
-| `add-skills-and-supply` | Task 2.4 waits for round 2 here in place of round 3 there. In "Controls stay in view" and "Rows of the tool strip" the scenarios that say "it has two rows" at 1920 × 1080 become "one row". The shared first row becomes a rule for pictures too narrow for one row. "Without empty places" stays | After approval. Archived after this change, because it replaces "Controls stay in view" again |
+| `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. `main` has it already. This branch does not, so it has to take in `main` before anything is archived | Before round 2 |
 | `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right | Before round 2 |
-| `rebuild-catapult` | Nothing in its text. Round 1 here is what it waits for | After round 1 |
-| `add-gamepad-controls` | Its layout has to be compared with the new strip | Before it starts |
+| `add-skills-and-supply` | Its new Shiba states follow round 6. Its icon for Dig is a spade | Before its section 3 |
+| `rebuild-catapult` | The list below | Before its final pictures |
+| `add-necromancer-mode` | The list below | Before its task 1.1 |
 
-`AGENTS.md` needs the status of this change, round 3 as moved here, and the strip in step 3 of the build order as round 2 of this change. `docs/game-brief.md` needs the boss's answer to this plan and, after it, a note at decisions 69 and 72 that their pictures are replaced. The producer owns both files.
+### Text that `rebuild-catapult` needs
+
+The change is on its own branch and is not edited here. Look A is decided (decision 105). Its motion and rules do not change.
+
+1. **"Pictures" in its `design.md`:** look A in place of sketch D-c: four red wheels with pale petals and a brass hub, a shallow carved wooden bowl, four lanterns on the sloping rear strut, the teal ribbon below them, a brass lever as the latch, and a winding key at the back.
+2. **One crossbar only.** The picture of the throw shows a second one at the top of the arm. It must not exist. The specification there already says where the one crossbar is: it touches the raised arm at most 18 cells from the hinge.
+3. **The place of that crossbar.** In the picture it stands about 23 cells from the hinge, measured by hand, and the arm does not touch it. It has to be drawn lower and nearer to the hinge.
+4. **The outer lip** is 8 cells high in the outline. The bowl in the picture is shallower, so the lip follows the outline.
+5. **Red.** The palette of Lantern Falls has no red and room for exactly three more entries. The wheels get those three and use `timber` for their shadow.
+6. **The winding key** at the back is new and does not collide. It must not look like the key of a stopped Shiba in the necromancer mode.
+7. **The gear must show nine steps** of winding. The picture shows three states.
+
+### Text that `add-necromancer-mode` needs
+
+Its rules are approved and stay. Only what its pictures say changes. The boss still judges the pictures and their tone in its task 1.2.
+
+1. **"Pictures" in its `design.md`:** an echo walks on two legs, as Shibas do. The concept shows four legs. The story calls it "the walk without the Shiba", so it is the same walk.
+2. **How an echo then differs.** The same text asks for "a different outline, not only different colours". With two legs the easy difference is gone. Proposal: an echo is an open line without a filled body, has no scarf, and trails two threads of light. The pixel artist proves it in the picture of 20 echoes among 80 Shibas.
+3. **The line needs a dark edge.** A pale line alone cannot reach 3:1 against the moon or its light on the water.
+4. **A wall stands on ground.** The concept shows an echo and its wall of light in the air over the pit. "Wall" in its specification already says "on the ground". The picture shows it on the bank and once on the floor of the pool.
+5. **The wall is the echo itself.** The concept draws a net of light from the echo to the far bank. No walker is stopped there, so nothing may be drawn that looks like a longer obstacle.
+6. **Keys of light** stand in the ground, as its design says. In the concept some float.
+7. **Its strip** uses the paper tags and the wooden board: tags for Wake, Crumble and Stay, a control for the side, and the meter. No concept shows them.
+
+`docs/game-brief.md` needs the boss's answer to the changed plan. The producer owns that file and `AGENTS.md`.
 
 ## Risks / Trade-offs
 
-- **The picture becomes too dark on a poor screen.** The limits set differences, not a floor. Round 1 is also looked at with the screen's brightness low.
-- **Darker water looks less dangerous.** The game designer checks round 5.
+- **The picture is loud.** A bright sky pulls the eye from the walkers, and the old limit that prevented it is gone. Round 4 is judged with 100 Shibas in front of the sun.
+- **The real picture may disappoint.** The concept is smoother and has more colours than 216 entries and 22 pixels for a Shiba allow. Each round shows the real thing early.
+- **The Shibas lose charm at real size.** Then the head gets larger within the outline, not the Shiba.
 - **Rounds accepted before are painted again.** Their rules and checks stay, so what was learnt is kept.
 - **Going back:** every round is a separate set of commits outside `main`. Until the last round is accepted, `main` has the present pictures.
+- **The size of the work grows** by 66 frames for the Shibas.
