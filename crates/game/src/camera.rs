@@ -7,8 +7,13 @@ use crate::screen::MAX_ZOOM;
 use crate::strip::{LEAST_WIDTH, Layout};
 use sim::Vector;
 
-/// Height of each row of the tool strip below the view.
-pub const STRIP: i32 = 48;
+/// Height of the tool strip below the view, where one row holds it.
+pub const STRIP: i32 = 76;
+/// In a picture at least this wide, the zoom is chosen as if the strip had only this height.
+/// Otherwise the view would just fit into the level with half the zoom in a window of 1920 × 1080,
+/// and everything in it would be half as large.
+const WIDE: i32 = 1210;
+const RESERVE: i32 = 48;
 /// A pointer that rests this close to an edge of the view scrolls.
 const EDGE: i32 = 8;
 /// Seconds that the pointer has to rest there first, so that crossing the edge does nothing.
@@ -52,7 +57,12 @@ impl Camera {
             let [w, h] = picture(zoom);
             [w, (h - Layout::new(w).height()).max(1)]
         };
-        let inside = |zoom: &u32| (0..2).all(|i| view(*zoom)[i] <= self.level[i]);
+        let inside = |zoom: &u32| {
+            let [w, h] = picture(*zoom);
+            let strip = Layout::new(w).height();
+            let strip = if w < WIDE { strip } else { RESERVE };
+            w <= self.level[0] && h - strip <= self.level[1]
+        };
         let least = (h / HEIGHT).min(w / LEAST_WIDTH).clamp(1, MAX_ZOOM);
         let zoom = (least..=MAX_ZOOM).find(inside).unwrap_or(MAX_ZOOM);
         let size = picture(zoom);
@@ -149,7 +159,7 @@ mod tests {
             let strip = Layout::new(w as i32).height();
             assert_eq!(camera.size[1] + strip, h as i32, "{window:?}");
             // A window wider than the level needs a zoom of 2, and leaves less of a low one.
-            let least = if window[0] <= 2048 { 300 } else { 60 };
+            let least = if window[0] <= 2048 { 300 } else { 56 };
             assert!(camera.size[1] >= least, "{window:?}: {:?}", camera.size);
         }
     }
@@ -157,7 +167,7 @@ mod tests {
     fn camera() -> Camera {
         let mut camera = Camera::new(LEVEL);
         assert_eq!(camera.fit([3440, 1440]), ([1720, 720], 2));
-        assert_eq!(camera.size, [1720, 672]);
+        assert_eq!(camera.size, [1720, 644]);
         camera
     }
 
@@ -167,15 +177,15 @@ mod tests {
         let mut camera = camera();
         for (keys, corner) in [
             ([1, 0], [328, 0]),
-            ([0, 1], [328, 352]),
-            ([-1, 0], [0, 352]),
+            ([0, 1], [328, 380]),
+            ([-1, 0], [0, 380]),
             ([0, -1], [0, 0]),
-            ([1, 1], [328, 352]),
+            ([1, 1], [328, 380]),
             ([-1, -1], [0, 0]),
         ] {
             for _ in 0..120 {
                 camera.scroll(keys, None, 1.0 / 60.0);
-                assert!((0..=328).contains(&camera.at[0]) && (0..=352).contains(&camera.at[1]));
+                assert!((0..=328).contains(&camera.at[0]) && (0..=380).contains(&camera.at[1]));
             }
             assert_eq!(camera.at, corner);
         }
@@ -191,17 +201,34 @@ mod tests {
             }
             camera.at
         };
-        assert_eq!(rest(&mut camera, [1719, 671]), [328, 352]);
-        assert_eq!(rest(&mut camera, [7, 300]), [0, 352]);
+        assert_eq!(rest(&mut camera, [1719, 643]), [328, 380]);
+        assert_eq!(rest(&mut camera, [7, 300]), [0, 380]);
         assert_eq!(rest(&mut camera, [300, 0]), [0, 0]);
         assert_eq!(rest(&mut camera, [1712, 0]), [328, 0]);
         // Farther from the edge, and on the strip, nothing moves.
-        for still in [[8, 300], [1711, 300], [300, 663], [300, 700], [0, 700]] {
+        for still in [[8, 300], [1711, 300], [300, 635], [300, 700], [0, 700]] {
             assert_eq!(rest(&mut camera, still), [328, 0], "{still:?}");
         }
         // Crossing the edge for a moment does nothing.
         camera.scroll([0, 0], Some([0, 300]), 0.1);
         assert_eq!(camera.at, [328, 0]);
+    }
+
+    /// The higher strip of `repaint-quiet-valley` has not changed how large the art is shown.
+    #[test]
+    fn zoom_of_common_screens() {
+        for (window, zoom) in [
+            ([1280, 400], 1),
+            ([1280, 720], 1),
+            ([1920, 1080], 2),
+            ([1720, 1440], 2),
+            ([1920, 2160], 3),
+            ([2560, 1440], 2),
+            ([3440, 1440], 2),
+            ([3840, 2160], 3),
+        ] {
+            assert_eq!(Camera::new(LEVEL).fit(window).1, zoom, "{window:?}");
+        }
     }
 
     /// No window shows anything outside the level.
@@ -229,14 +256,14 @@ mod tests {
     fn positions() {
         let mut camera = camera();
         camera.show([2000, 1000], 100);
-        assert_eq!(camera.at, [328, 352]);
+        assert_eq!(camera.at, [328, 380]);
         let pixel = camera.level_pixel([10, 20]).unwrap();
-        assert_eq!(pixel, [338, 372]);
+        assert_eq!(pixel, [338, 400]);
         let at = camera.position(pixel);
-        assert_eq!((at.x, at.y), (169.0, 326.0));
+        assert_eq!((at.x, at.y), (169.0, 312.0));
         assert_eq!(camera.pixel(at), pixel);
-        assert_eq!(camera.level_pixel([10, 672]), None);
+        assert_eq!(camera.level_pixel([10, 644]), None);
         camera.show([1000, 500], 100);
-        assert_eq!(camera.at, [328, 352], "it is in view already");
+        assert_eq!(camera.at, [328, 380], "it is in view already");
     }
 }

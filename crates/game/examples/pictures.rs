@@ -179,7 +179,7 @@ fn water() -> Level {
 /// The end of a walker: its first and last frames, and the fade.
 fn loss(folder: &Path, name: &str, level: Level) {
     let mut game = start(folder, level);
-    game.camera.at = [0, 352];
+    game.camera.at = [0, 380];
     until(&mut game, 900, |g| g.sim().lost() == 1);
     let mut age = 0;
     for next in [10, 40, 74, 82, 90, 98, 105] {

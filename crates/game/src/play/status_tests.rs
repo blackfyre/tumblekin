@@ -117,20 +117,21 @@ fn the_words_have_a_place_of_their_own() {
         assert_eq!(seen.sign(), Sign::Refused);
         assert_eq!(seen.slow(), SLOW, "{window:?}");
         assert_eq!(Seen(&without, &game.library).slow(), "");
-        // All that differs are the letters themselves.
-        let letters = with.px.iter().zip(&without.px).filter(|(a, b)| a != b);
-        let letters: Vec<u8> = letters.map(|(a, _)| *a).collect();
-        assert!(letters.len() > 60 && letters.iter().all(|n| *n == strip::TEXT));
-        let below: Vec<u8> = (with.px.iter().zip(&without.px))
-            .filter(|(a, b)| a != b)
-            .map(|(_, below)| *below)
-            .collect();
+        // All that differs is their slip: letters and a frame in ink, and paper.
+        let changed = with.px.iter().zip(&without.px).enumerate();
+        let changed: Vec<_> = changed.filter(|(_, (a, b))| a != b).collect();
+        let right = |i: usize| i % size[0] > size[0] / 2;
+        assert!(changed.len() > 1000 && changed.iter().all(|(i, _)| right(*i)));
+        let mut colours_used: Vec<u8> = changed.iter().map(|(_, (a, _))| **a).collect();
+        colours_used.sort_unstable();
+        colours_used.dedup();
+        let [strip::DARK, paper] = colours_used[..] else {
+            panic!("{colours_used:?}");
+        };
         for colourway in 0..game.library.colourways() {
             let colours = game.library.colours(colourway, 0, 0.0);
             let light = |n: u8| palette::luminance(colours[usize::from(n)]) + 0.05;
-            for n in &below {
-                assert!(light(strip::TEXT) / light(*n) >= 4.5, "{colourway}: {n}");
-            }
+            assert!(light(paper) / light(strip::DARK) >= 4.5, "{colourway}");
         }
     }
 }

@@ -47,6 +47,8 @@ const NEAR: f32 = 3.0;
 const FADE: u32 = 30;
 /// Seconds that a message stays.
 const MESSAGE: f64 = 5.0;
+/// Ticks from the start of a level in which the strip names the key for all keys.
+const HINT: u32 = 10 * sim::TICKS_PER_SECOND;
 /// Seconds that the sign at the place of a refused action stays.
 const SIGN: f64 = 1.0;
 /// Height of the marker over the highlighted walker, in cells. The signs of what it has learnt
@@ -887,8 +889,6 @@ impl Game {
                 Look::Unavailable
             } else if self.tool == Some(button) {
                 Look::Selected
-            } else if hovered == Some(button) {
-                Look::Focused
             } else {
                 Look::Idle
             }
@@ -901,7 +901,7 @@ impl Game {
         };
         let strip = Strip {
             counts: [sim.walkers().len() as u32, sim.rescued(), sim.lost()],
-            look: &look,
+            controls: &Button::ALL.map(|b| b.control(look(b), hovered == Some(b))),
             sign,
             text: &text,
             slow: self.pace.is_slow(),
@@ -909,7 +909,8 @@ impl Game {
         strip::draw(to, &self.library, &strip);
     }
 
-    /// What the strip says when nothing else happens.
+    /// What the strip says when nothing else happens. It is empty most of the time, so that no
+    /// slip hides the level.
     fn hint(&self) -> String {
         if self.help || self.menu.is_some() {
             return "The game waits while this page is open.".into();
@@ -928,9 +929,10 @@ impl Game {
             (Some(Button::Bridge), _) => "Bridge: click on a walker.",
             (Some(Button::Block), _) => "Block: click on a walker.",
             (Some(Button::Swim), _) => "Swim: click on a walker.",
-            _ => "F1 shows all keys.",
+            _ if self.sim.tick() < HINT => "F1 shows all keys.",
+            _ => "",
         };
-        format!("{paused}{hint}")
+        format!("{paused}{hint}").trim_end().into()
     }
 
     fn paint_cursor(&self, to: &mut Image) {

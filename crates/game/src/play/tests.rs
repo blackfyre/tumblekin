@@ -54,7 +54,7 @@ fn with(library: Library, level: Level) -> Game {
     let mut game = Game::new(library, level, folder("unused"));
     game.camera.fit([3440, 1440]);
     if game.level.name != "sandbox" {
-        game.camera.at = [0, 352]; // the ground of the other levels is low
+        game.camera.at = [0, 380]; // the ground of the other levels is low
     }
     game
 }
@@ -228,7 +228,7 @@ fn only_the_walkers_look_different() {
 #[test]
 fn strip_stays_while_the_camera_moves() {
     let mut game = game(Level::sandbox());
-    let mut pictures = [[0, 0], [328, 352], [328, 0], [0, 352], [100, 50]].map(|at| {
+    let mut pictures = [[0, 0], [328, 380], [328, 0], [0, 380], [100, 50]].map(|at| {
         game.camera.at = at;
         picture(&mut game)
     });
@@ -611,6 +611,10 @@ fn strip_can_be_read_at_every_size() {
         let seen = Seen(&picture, &game.library);
         assert_eq!(seen.message(), "F1 shows all keys.");
         assert_eq!(seen.sign(), Sign::None);
+        // Later no slip hides the level.
+        run(&mut game, HINT);
+        let picture = shown(&mut game);
+        assert_eq!(Seen(&picture, &game.library).message(), "");
         // Every button can be clicked where it is shown.
         let size = size.map(|v| v as i32);
         for button in Button::ALL {
@@ -647,9 +651,9 @@ fn buttons_show_the_state() {
     assert_eq!(look(&mut game, Button::Resume), Look::Idle);
 }
 
-/// "A walker is lost": each count stands on its own plate.
+/// "A walker is lost": each count stands on its own part of the card.
 #[test]
-fn counts_stand_on_their_plates() {
+fn counts_stand_on_their_card() {
     let mut level = meadow();
     level.exit = Some(Vector::new(150.0, 64.0));
     // Two walk into the exit, one falls to its death, and three stay on a high ledge.
@@ -740,7 +744,7 @@ fn pointer_at_the_edge_scrolls() {
     game.camera.at = [0, 0];
     game.point(Some([SIZE[0] as i32 - 1, SIZE[1] as i32 - STRIP - 1]));
     run(&mut game, 60);
-    assert_eq!(game.camera.at, [328, 352]);
+    assert_eq!(game.camera.at, [328, 380]);
 }
 
 /// "Overlapping walkers": the marker stands over the walker that receives the skill.
@@ -1245,7 +1249,8 @@ fn lantern_post_undermined() {
     assert!(game.scenery.fallen[post]);
     game.command(Command::Press(Button::Reset));
     assert!(!game.scenery.fallen[post]);
-    assert!(picture(&mut game).crop(0, 0, 1720, 660).px == whole.crop(0, 0, 1720, 660).px);
+    // The slip of a message lies below this.
+    assert!(picture(&mut game).crop(0, 0, 1720, 620).px == whole.crop(0, 0, 1720, 620).px);
 }
 
 /// "Ground partly dug": exactly half of the cells that carry a cottage are gone, and it stays.
@@ -1483,7 +1488,7 @@ fn stopped_stands_above_the_number() {
         let mut to = Image::new(1720, STRIP as usize);
         let strip = Strip {
             counts: [0, 0, lost],
-            look: &|_| Look::Idle,
+            controls: &[],
             sign: Sign::None,
             text: "",
             slow: false,
@@ -1492,7 +1497,8 @@ fn stopped_stands_above_the_number() {
         to
     };
     let font = library.sprite("hud.typeface");
-    let (left, top) = (10 + 2 * 88 + 30, 27 - 14);
+    // From the left top corner of the card, whose third part has its middle at 134.
+    let (left, top) = (10 + 134 - 21, 19 + 4);
     let mut word = vec![];
     for (i, letter) in "Stopped".chars().enumerate() {
         let art = font.letter(letter).unwrap();
@@ -1536,7 +1542,7 @@ fn stopped_stands_above_the_number() {
     assert!(
         changed
             .iter()
-            .all(|(x, y)| *y > lowest && (left..left + 50).contains(x))
+            .all(|(x, y)| *y > lowest && (left..left + 42).contains(x))
     );
 }
 
@@ -1731,7 +1737,7 @@ fn only_the_gap_of_the_sandbox_is_deadly() {
     let holes = game.painter.holes();
     assert_eq!(holes.len(), 1, "{holes:?}");
     assert!(holes[0].columns.contains(&815) && !holes[0].wet);
-    game.camera.at = [328, 352];
+    game.camera.at = [328, 380];
     let before = foggy(&mut game);
     for _ in 0..12 {
         game.act(Action::Pour { x: 817, y: 60 });

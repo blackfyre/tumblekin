@@ -19,10 +19,10 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 ## 2. Round 2: tool strip
 
 - [ ] 2.1 (Done later: taking in `main` needs a commit, which the boss has not authorised yet. Round 2 goes first, because `main` has not changed a file under `crates/`, `assets/` or `tools/assets/` since this branch left it, checked on 29 December 2026) Take in `main`, then hand the table "Relations to other changes" to the producer; verify that round 3 of `refine-lantern-falls-art` is closed there and that each row is adopted or answered
-- [ ] 2.2 Change the contract for icons, tags, blocks, plates and the card; and let `check` measure ink against the ground of each kind and state; verify with one passing and one failing sample, and that the old sizes fail
-- [ ] 2.3 Change the layout in `crates/game/src/strip.rs` with flat shapes; verify with a test for every scenario of "Controls stay in view", "Messages stand on paper" and "Word for the lost count", with 14 and with 21 controls, at 640, 860, 960 and 1,720 art pixels
-- [ ] 2.4 Draw every icon again in ink, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, at least 3:1 against its ground in every state, and that Dig shows a spade and Remove a pickaxe
-- [ ] 2.5 Paint tags, blocks, plates, card and board; verify in a grey picture that the four states can be told apart, with a limit reached and with the pointer on a selected control
+- [x] 2.2 Change the contract for icons, tags, blocks, plates and the card; and let `check` measure ink against the ground of each kind and state; verify with one passing and one failing sample, and that the old sizes fail
+- [x] 2.3 Change the layout in `crates/game/src/strip.rs` with flat shapes; verify with a test for every scenario of "Controls stay in view", "Messages stand on paper" and "Word for the lost count", with 14 and with 21 controls, at 640, 860, 960 and 1,720 art pixels
+- [x] 2.4 Draw every icon again in ink, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, at least 3:1 against its ground in every state, and that Dig shows a spade and Remove a pickaxe
+- [x] 2.5 Paint tags, blocks, plates, card and board; verify in a grey picture that the four states can be told apart, with a limit reached and with the pointer on a selected control
 - [ ] 2.6 (boss) Name each icon without its label from the grey picture, then judge the strip in the game, and a picture with all 21 controls; verify that the answer and anything to redraw are recorded
 
 ## 3. Round 3: ground

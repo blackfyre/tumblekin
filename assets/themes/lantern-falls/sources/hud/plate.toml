@@ -1,0 +1,6 @@
+origin = "original"
+author = "Tumblekin project"
+method = "Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source"
+licence = "MIT"
+roles = ["ui-dark", "ui-light", "ui-warn", "timber", "gold", "ribbon"]
+originality_reviewed = "2026-12-29"

@@ -1,6 +1,6 @@
 origin = "original"
 author = "Tumblekin project"
-method = "Painted by an AI agent, first with a script. The PNG is the source"
+method = "Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source"
 licence = "MIT"
-roles = ["ui-dark", "ui-panel", "gold"]
-originality_reviewed = "2026-12-22"
+roles = ["ui-dark", "ui-light", "timber", "gold", "paper"]
+originality_reviewed = "2026-12-29"

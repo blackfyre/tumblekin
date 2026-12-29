@@ -21,18 +21,18 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 |---|---:|
 | Shared by all themes | 30 |
 | Walkers, for each walker set | 16 |
-| Core, for each theme | 24 |
+| Core, for each theme | 26 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **86** |
+| **First playable: shared, one walker set, core and scenery** | **88** |
 | Story props of Lantern Falls, which the sandbox does not use | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls, with the optional layer | 25 | 20 | 45 |
-| Copper Coast | 24 | 3 | 27 |
-| Toymaker's Bench | 24 | 7 | 31 |
-| Glow Deep | 24 | 6 | 30 |
+| Lantern Falls, with the optional layer | 27 | 20 | 47 |
+| Copper Coast | 26 | 3 | 29 |
+| Toymaker's Bench | 26 | 7 | 33 |
+| Glow Deep | 26 | 6 | 32 |
 
 | Walker set | Assets | Used by the game |
 |---|---:|---|
@@ -41,7 +41,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 16 | not yet |
 | Glow newts (`newts`) | 16 | not yet |
 
-With the 30 shared assets, all four themes and all four walker sets together need 227. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 30 shared assets, all four themes and all four walker sets together need 235. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -113,7 +113,8 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `portal.hatch`, `portal.exit` | Where walkers enter and leave | 1 each |
 | `liquid.spout` | Where liquid enters the level | 1 |
 | `body.crate-light`, `body.crate-heavy` | A crate that floats and one that sinks. They differ in shape | 1 each |
-| `hud.strip`, `hud.slot`, `hud.counter` | The panel, one control's frame in four states (idle, focused, selected, unavailable), and the plate behind a count | 1, 4, 1 |
+| `hud.strip`, `hud.counter` | The board of the tool strip, and the card of the three counts | 1 each |
+| `hud.tag`, `hud.block`, `hud.plate` | The grounds of a skill, of a tool, and of a control for time or the menu, each with a shape of its own and in four states (idle, focused, selected, unavailable) | 4 each |
 | `background.backdrop`, `background.distant` | Behind everything, and one quieter layer in front of it | 1 each |
 | `background.near` | Optional: a few near trees between the other layers and the level. It moves faster than they do when the player scrolls, and never by itself | 1 |
 | `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |

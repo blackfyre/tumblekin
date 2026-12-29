@@ -649,6 +649,7 @@ pub fn art(lib: &Library) -> Report {
             }
         }
     }
+    icons(&lib.shared, &mut r);
     for set in &lib.walkers {
         rim(set, &lib.contract, &mut r);
         states(set, &lib.contract, &mut r);
@@ -873,66 +874,211 @@ fn rim(set: &Collection, contract: &Contract, r: &mut Report) {
     }
 }
 
+/// The grounds of controls, with the icons that stand on them, the middle of an icon from the left
+/// top corner of the ground, and the ground's height, all in art pixels. The game's `strip.rs`
+/// draws them so.
+struct Ground {
+    id: &'static str,
+    icons: &'static [&'static str],
+    middle: [i32; 2],
+    size: [i32; 2],
+}
+
+const GROUNDS: [Ground; 3] = [
+    Ground {
+        id: "hud.tag",
+        icons: &["icon.skill-"],
+        middle: [18, 25],
+        size: [36, 50],
+    },
+    Ground {
+        id: "hud.block",
+        icons: &["icon.tool-"],
+        middle: [18, 18],
+        size: [36, 42],
+    },
+    Ground {
+        id: "hud.plate",
+        icons: &["icon.time-", "icon.game-", "icon.replay-"],
+        middle: [14, 14],
+        size: [28, 28],
+    },
+];
+/// Rows at the lower end of a tag or a block for its key and its number. The bar of an
+/// unavailable control stays above them.
+const KEY_ROW: i32 = 11;
+/// A selected ground is raised by so many art pixels.
+const RAISED: i32 = 6;
+/// Share of the area behind an icon that has one colour. The rest is grain.
+const QUIET: f32 = 0.75;
+/// Two icons differ in at least this share of their combined area.
+const ICON_DIFFERENCE: f32 = 0.3;
+
 fn interface(c: &Collection, lib: &Library, r: &mut Report) {
     let contract = &lib.contract;
     let number = |role: &str| contract.reserved.iter().position(|q| q == role);
-    let (Some(panel), Some(text), Some(dim)) =
-        (number("ui-panel"), number("ui-text"), number("ui-dim"))
-    else {
+    let (Some(panel), Some(text), Some(dark), Some(warn)) = (
+        number("ui-panel"),
+        number("ui-text"),
+        number("ui-dark"),
+        number("ui-warn"),
+    ) else {
         r.problems
-            .push("contract.toml: ui-panel, ui-text or ui-dim is not reserved".into());
+            .push("contract.toml: ui-panel, ui-text, ui-dark or ui-warn is not reserved".into());
         return;
     };
-    for (name, colours) in &c.colourways {
-        for (what, n, least) in [("lettering", text, 4.5), ("unavailable icons", dim, 3.0)] {
-            let ratio = contrast(colours[n], colours[panel]);
+    let mut need = |what: &str, front: usize, behind: usize, on: &str, least: f32| {
+        for (name, colours) in &c.colourways {
+            let ratio = contrast(colours[front], colours[behind]);
             if ratio < least {
                 r.problems.push(format!(
-                    "{}: {what} reach {ratio:.1}:1 on the panel in {name}, {least}:1 is required",
+                    "{}: {what} reaches {ratio:.1}:1 on {on} in {name}, {least}:1 is required",
                     c.name
                 ));
             }
         }
-    }
-    let drawn_on_panel = |s: &&Source| {
-        s.asset.kind == Kind::Sprite
-            && (s.asset.id.starts_with("icon.") || s.asset.id.starts_with("hud."))
     };
-    for s in lib.shared.sources.iter().filter(drawn_on_panel) {
-        // The dark role is only an outline.
-        for role in s.record.roles.iter().filter(|q| *q != "ui-dark") {
-            let Some(n) = number(role) else { continue };
-            for (name, colours) in &c.colourways {
-                let ratio = contrast(colours[n], colours[panel]);
-                if ratio < 3.0 {
-                    r.problems.push(format!(
-                        "{}: {role} of {} reaches {ratio:.1}:1 on the panel in {name}, 3:1 is required",
-                        c.name, s.asset.id
-                    ));
-                }
-            }
+    let roles = |s: &Source| -> Vec<(String, usize)> {
+        let roles = s.record.roles.iter();
+        roles
+            .filter_map(|q| Some((q.clone(), number(q)?)))
+            .collect()
+    };
+    // Pages and the menu have light letters on the panel.
+    need("lettering", text, panel, "the panel", 4.5);
+    for id in ["hud.refused", "hud.limit"] {
+        let Some(s) = lib.shared.source(id) else {
+            continue;
+        };
+        // The signs bring their own dark ground.
+        for (role, n) in roles(s).into_iter().filter(|(_, n)| *n != dark) {
+            need(&format!("{role} of {id}"), n, dark, "its dark ground", 3.0);
+            need(&format!("{role} of {id}"), n, panel, "the panel", 3.0);
         }
     }
-    // Icons and counts are drawn on the middle of these, so it must be plain.
-    for (id, margin) in [("hud.slot", 0.26), ("hud.counter", 0.2)] {
-        let Some(s) = c.source(id) else { continue };
+    let mut plain = vec![];
+    if let Some(art) = c.source("hud.counter").and_then(|s| s.frames.first()) {
+        let paper = usize::from(art.get(art.w as i32 / 2, art.h as i32 / 2));
+        need("ink", dark, paper, "the card", 4.5);
+        for id in ["hud.count-active", "hud.count-rescued", "hud.count-lost"] {
+            for (role, n) in lib.shared.source(id).map(roles).unwrap_or_default() {
+                need(&format!("{role} of {id}"), n, paper, "the card", 3.0);
+            }
+        }
+        // A short card leaves out rows of the middle, and all text stands on one colour.
+        let row = |y: usize| &art.px[y * art.w..(y + 1) * art.w];
+        if (art.h / 4..art.h * 3 / 4).any(|y| row(y) != row(art.h / 2)) {
+            plain.push("hud.counter frame 0 is not plain in its middle rows".to_owned());
+        }
+    }
+    for ground in &GROUNDS {
+        let Some(s) = c.source(ground.id) else {
+            continue;
+        };
+        let icons = lib.shared.sources.iter().filter(|s| {
+            let mut starts = ground.icons.iter();
+            starts.any(|start| s.asset.id.starts_with(start))
+        });
+        let icons: Vec<&Source> = icons.collect();
+        let pivot = s.asset.pivot.unwrap_or_default();
+        let scale = contract.interface_scale as f32;
+        let corner = pivot.map(|v| (v * scale).round() as i32);
         for (i, art) in s.frames.iter().enumerate() {
-            let (mx, my) = (
-                (art.h as f32 * margin) as usize,
-                (art.h as f32 * margin) as usize,
-            );
-            for y in my..art.h - my {
-                for x in mx..art.w - mx {
-                    if usize::from(art.px[y * art.w + x]) != panel {
-                        r.problems.push(format!(
-                            "{}: {id} frame {i} is not plain ui-panel at {x}, {y}, where icons and counts are drawn",
-                            c.name
-                        ));
-                        return;
+            let state = s.asset.states.as_ref().and_then(|states| states.get(i));
+            let state = state.map_or("", |state| state.as_str());
+            let raised = if state == "selected" { RAISED } else { 0 };
+            let on = format!("{} when {state}", ground.id);
+            let [left, top] = [corner[0], corner[1] - raised];
+            let pixel = |x: i32, y: i32| usize::from(art.get(left + x, top + y));
+            // The ink edges and the light middle of the bar lie over the icon.
+            let bar = |n: usize| state == "unavailable" && (n == warn || n == dark);
+            let reach = icons.iter().filter_map(|s| s.frames.first());
+            let reach = reach.map(|icon| icon.w.max(icon.h) as i32 / 2).max();
+            let reach = reach.unwrap_or(0);
+            let area = (-reach..reach).flat_map(|y| (-reach..reach).map(move |x| (x, y)));
+            let mut seen = [0usize; 256];
+            for (x, y) in area {
+                let n = pixel(ground.middle[0] + x, ground.middle[1] + y);
+                if !bar(n) {
+                    seen[n] += 1;
+                }
+            }
+            let (all, most) = (seen.iter().sum::<usize>(), seen.iter().max());
+            let share = most.copied().unwrap_or(0) as f32 / all.max(1) as f32;
+            if share < QUIET {
+                plain.push(format!(
+                    "{} frame {i} is not quiet: {:.0}% of the area behind an icon has one colour, {:.0}% are required",
+                    ground.id,
+                    share * 100.0,
+                    QUIET * 100.0
+                ));
+            }
+            for icon in &icons {
+                for (role, n) in roles(icon) {
+                    for behind in (0..256).filter(|n| seen[*n] > 0) {
+                        need(&format!("{role} of {}", icon.asset.id), n, behind, &on, 3.0);
                     }
                 }
             }
+            let [w, h] = ground.size;
+            if ground.id != "hud.plate" {
+                let mut row = (h - KEY_ROW..h - 1).flat_map(|y| (1..w - 1).map(move |x| (x, y)));
+                if row.any(|(x, y)| pixel(x, y) == warn) {
+                    plain.push(format!(
+                        "{} frame {i} has its bar in the row of the key and the number",
+                        ground.id
+                    ));
+                }
+            }
+            if ground.id == "hud.tag" {
+                // Key and number stand on the tag itself. Other grounds get a piece of paper.
+                let behind = pixel(w / 2, h - KEY_ROW / 2);
+                need("ink of the key", dark, behind, &on, 4.5);
+            }
         }
+    }
+    let plain = plain.into_iter().map(|text| format!("{}: {text}", c.name));
+    r.problems.extend(plain);
+}
+
+/// Two controls can be told apart by the silhouettes of their icons alone.
+fn icons(shared: &Collection, r: &mut Report) {
+    let icons = shared.sources.iter();
+    let icons = icons.filter(|s| s.asset.id.starts_with("icon."));
+    let icons: Vec<(&str, &Image)> = icons
+        .filter_map(|s| Some((s.asset.id.as_str(), s.frames.first()?)))
+        .collect();
+    let side = icons.iter().map(|(_, art)| art.w.max(art.h)).max();
+    // Icons of different sizes share their middle.
+    let centred = |art: &Image| {
+        let side = side.unwrap_or(0);
+        let mut all = Image::new(side, side);
+        let [x, y] = [art.w, art.h].map(|v| (side - v) as i32 / 2);
+        all.draw(art, x, y);
+        all
+    };
+    let mut least = (f32::MAX, String::new());
+    for (i, (a, first)) in icons.iter().enumerate() {
+        for (b, second) in &icons[i + 1..] {
+            let apart = difference(&centred(first), &centred(second));
+            if apart < ICON_DIFFERENCE {
+                r.problems.push(format!(
+                    "{a} and {b} differ in {:.0}% of their combined area, {:.0}% are required",
+                    apart * 100.0,
+                    ICON_DIFFERENCE * 100.0
+                ));
+            }
+            if apart < least.0 {
+                least = (apart, format!("{a} and {b}"));
+            }
+        }
+    }
+    if icons.len() > 1 {
+        r.notes.push(format!(
+            "the closest icons are {}, {:.0}% apart",
+            least.1,
+            least.0 * 100.0
+        ));
     }
 }
 

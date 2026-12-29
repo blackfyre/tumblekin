@@ -653,8 +653,8 @@ pub(crate) mod tests {
 
         // The arrows reach the corners.
         for (keys, corner) in [
-            ([KeyCode::ArrowRight, KeyCode::ArrowDown], [328, 352]),
-            ([KeyCode::ArrowLeft, KeyCode::ArrowDown], [0, 352]),
+            ([KeyCode::ArrowRight, KeyCode::ArrowDown], [328, 380]),
+            ([KeyCode::ArrowLeft, KeyCode::ArrowDown], [0, 380]),
             ([KeyCode::ArrowLeft, KeyCode::ArrowUp], [0, 0]),
             ([KeyCode::ArrowRight, KeyCode::ArrowUp], [328, 0]),
         ] {

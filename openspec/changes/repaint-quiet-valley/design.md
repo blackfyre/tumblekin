@@ -246,11 +246,13 @@ One row is 76 art pixels high: skills as paper tags of 36 × 50 on strings, tool
 | 1,720 wide | 3440 × 1440 | 1 row, 48 high | 1 row, 76 high |
 | 960 wide | 1920 × 1080 | 2 rows, 96 high | 1 row, 76 high |
 | 860 wide | 1720 × 1440 | 3 rows, 144 high by calculation | 2 low rows, 96 high |
-| 640 wide | 1280 × 400 | 3 rows, 144 high by calculation | 2 low rows, 96 high |
+| 640 wide | 1280 × 720 at two screen pixels for each art pixel, as on the Smart Pro | 3 rows, 144 high by calculation | 2 low rows, 96 high |
 
-At 3440 × 1440 the strip takes 28 art pixels more of 720 than today. The low rows for narrow pictures use tags without their upper end, and are only calculated: 16 skills and tools need 635 of 640 art pixels. Task 2.3 proves it before anything is painted.
+At 3440 × 1440 the strip takes 28 art pixels more of 720 than today. The low rows for narrow pictures use tags without their upper end. 16 skills and tools end at 625 of 640 art pixels. Time and the menu stand beside the card in the first row there. A window of 1280 × 400 shows one screen pixel for each art pixel, so its picture is 1,280 wide and has one high row. An earlier version of this table named it as the example for 640.
 
-**With four skills now** the groups stand together, directly after the card. The wood that stays free is at the right end. **With ten skills** all controls end at 954 of 960.
+**The zoom does not change.** The higher strip leaves a view that would fit the level at half the zoom in a window of 1920 × 1080, and everything would become half as large. So the zoom is chosen as if the strip were still 48 high.
+
+**With four skills now** the groups stand together, directly after the card. The wood that stays free is at the right end. **With ten skills** all controls end at 955 of 960.
 
 | State | Look, also in grey |
 |---|---|
@@ -263,13 +265,13 @@ These follow the strip picture. Its mint green for border and lamp is not among 
 
 **Clear all** is the last wooden block, with a wider space before it. After the first press it is raised like a selected tool, and the message says what a second press does. During the countdown it shows the seconds in place of its key. Its rules belong to `add-skills-and-supply`. Until that change adds it, there is no block for it and no gap.
 
-**Messages** stand on a slip of paper directly above the strip, at the left, and only while there is one. "Running slow" has its own slip at the right end of the same line. A message of two full lines today needs about 490 art pixels in one line.
+**Messages** stand on a slip of paper directly above the strip, at the left, and only while there is one. "Running slow" has its own slip at the right end of the same line. A message of two full lines today needs about 490 art pixels in one line. "F1 shows all keys." stands there only for the first 10 seconds of a level. With no end it would keep a slip over the level for ever.
 
-**Numbers.** The trial has the number of uses in the lower left corner and the key in the lower right. The approved rule "Numbers can be seen" in `add-skills-and-supply` puts the number in the lower right. The rule wins: the key moves to the lower left.
+**Numbers.** The trial has the number of uses in the lower left corner and the key in the lower right. The approved rule "Numbers can be seen" in `add-skills-and-supply` puts the number in the lower right. The rule wins: the key moves to the lower left. On the wooden blocks both stand on a small piece of paper, because ink on an unavailable block has less than 4.5:1. Plates show no key: they have no room for "Space" and "Esc". The message names it while the pointer is on them, as before.
 
 **Free places.** The trial shows bare wood beside four tags. "Rows of the tool strip" in `add-skills-and-supply` says "without empty places". The rule wins here too. A gap would look like something missing, and each level offers different skills.
 
-**Contract.** `hud.slot` goes. `hud.tag`, `hud.block` and `hud.plate` come, with four states each, and `hud.counter` becomes the card. Icons of skills and tools grow from 9 × 9 to 13 × 13 cells. Icons are shared by all themes and become dark ink, so every later theme needs light grounds for them. Today `check` measures icons and lettering only against `ui-panel`, treats `ui-dark` as an outline, and wants the middle of a slot to be plain. It has to measure ink against the real ground of each kind and state instead, and allow quiet wood grain.
+**Contract.** `hud.slot` goes. `hud.tag`, `hud.block` and `hud.plate` come, with four states each, and `hud.counter` becomes the card. Icons of skills and tools grow from 9 × 9 to 13 × 13 cells. Icons are shared by all themes and become dark ink, so every later theme needs light grounds for them. Before round 2, `check` measured icons and lettering only against `ui-panel`, treated `ui-dark` as an outline, and wanted the middle of a slot to be plain. Since round 2 it measures ink against the real ground of each kind and state instead, and allows quiet wood grain.
 
 ### Order of the rounds
 

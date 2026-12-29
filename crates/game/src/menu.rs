@@ -332,10 +332,10 @@ impl Menu {
             if text.large {
                 let letters = text.text.chars().count();
                 let mut line = Image::new(letters * CELL as usize, LINE as usize);
-                write(&mut line, library, "hud.typeface", &text.text, 0, 0);
+                write(&mut line, library, "hud.typeface", &text.text, [0, 0], TEXT);
                 to.draw(&line.enlarged(2), x, y);
             } else {
-                write(to, library, "hud.typeface", &text.text, x, y);
+                write(to, library, "hud.typeface", &text.text, [x, y], TEXT);
             }
         }
         if let Some((sign, _)) = shown.message

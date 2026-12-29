@@ -292,7 +292,7 @@ fn indexed_sources() {
     );
     broken(
         |c| edit(c.path("contract.toml"), "\"idle\", ", ""),
-        &["hud.slot", "one state for each"],
+        &["hud.tag", "one state for each"],
     );
     broken(
         |c| edit(c.path("contract.toml"), "cell = [6, 10]", "cell = [7, 10]"),
@@ -954,8 +954,8 @@ fn metadata_says_how_frames_are_used() {
     assert_eq!(value("catapult.winding"), Some("catapult-tension"));
     assert_eq!(theme.assets["catapult.arm"].turn, Some(0.85));
     assert_eq!(play("scenery.boulder"), Some(Play::Variants));
-    assert_eq!(play("hud.slot"), Some(Play::States));
-    assert_eq!(theme.assets["hud.slot"].states.as_ref().unwrap().len(), 4);
+    assert_eq!(play("hud.tag"), Some(Play::States));
+    assert_eq!(theme.assets["hud.tag"].states.as_ref().unwrap().len(), 4);
     assert!(theme.assets["hud.strip"].tiles && !walkers.assets["walker.walk"].tiles);
     assert_eq!(atlas("shared").assets["liquid.kernel"].scale, 2);
     let runtime = fs::read_to_string(build.join("lantern-falls/runtime.json")).unwrap();
@@ -1144,10 +1144,90 @@ fn contrast_and_interface() {
         },
         &["ui-warn of hud.refused", "moonlight", "3:1"],
     );
+}
+
+/// "None left", "Readable at real size" and the contrast of ink in every state.
+/// `the_library_passes_every_check` is the sample that passes.
+#[test]
+fn grounds_of_controls() {
+    // The entry next to the darkest timber is too dark for ink, in one state only.
+    for (id, frame, state) in [
+        ("hud.tag", 0, "idle"),
+        ("hud.block", 2, "selected"),
+        ("hud.plate", 3, "unavailable"),
+    ] {
+        ugly(
+            |l| {
+                let px = &mut source(l, id).frames[frame].px;
+                px.iter_mut().filter(|n| **n > 13).for_each(|n| *n = 111);
+            },
+            &["ui-dark of icon.", &format!("{id} when {state}"), "3:1"],
+        );
+    }
     ugly(
-        |l| source(l, "hud.slot").frames[0].set(20, 20, 18),
-        &["hud.slot frame 0", "plain"],
+        |l| {
+            // Grain over half of the block.
+            let art = &mut source(l, "hud.block").frames[0];
+            for y in (14..56).step_by(2) {
+                art.fill(2, y, 36, 1, 114);
+            }
+        },
+        &["hud.block frame 0 is not quiet"],
     );
+    ugly(
+        |l| source(l, "hud.tag").frames[3].fill(4, 60, 20, 3, 20),
+        &["hud.tag frame 3 has its bar in the row of the key"],
+    );
+    ugly(
+        |l| source(l, "hud.counter").frames[0].fill(60, 20, 8, 8, 110),
+        &["hud.counter frame 0 is not plain"],
+    );
+    ugly(
+        |l| l.themes[0].colourways[0].1[211..=212].fill([90, 90, 90]),
+        &["ink reaches", "the card", "dusk", "4.5"],
+    );
+}
+
+/// "Two similar icons": one of them is the other with a few pixels less.
+#[test]
+fn icons_differ() {
+    let similar = |share: usize| {
+        let c = Copy::new();
+        let mut lib = c.good();
+        let mut art = Image::new(26, 26);
+        art.fill(0, 0, 20, 20, 13);
+        let icon = |lib: &mut Library, id: &str, art: &Image| {
+            let icons = &mut lib.shared.sources;
+            let icon = icons.iter_mut().find(|s| s.asset.id == id).unwrap();
+            icon.frames[0] = art.clone();
+        };
+        icon(&mut lib, "icon.skill-dig", &art);
+        art.fill(0, 0, 20, share as i32 / 5, 0);
+        icon(&mut lib, "icon.tool-remove", &art);
+        let found = check::art(&lib).problems;
+        let both = |p: &&String| p.contains("icon.skill-dig") && p.contains("icon.tool-remove");
+        found.iter().find(both).cloned()
+    };
+    let found = similar(20).expect("the check fails");
+    assert!(found.contains("differ in 20%"), "{found}");
+    assert_eq!(similar(35), None);
+}
+
+/// The sizes of the strip before this one.
+#[test]
+fn old_sizes_of_the_strip_fail() {
+    for (path, [w, h]) in [
+        ("shared/icon/skill-dig/00.png", [18, 18]),
+        ("shared/icon/tool-fire/00.png", [18, 18]),
+        ("themes/lantern-falls/sources/hud/tag/00.png", [40, 40]),
+        ("themes/lantern-falls/sources/hud/strip/00.png", [512, 48]),
+        ("themes/lantern-falls/sources/hud/counter/00.png", [80, 36]),
+    ] {
+        broken(
+            |c| repaint(c.path(path), |i| *i = i.crop(0, 0, w, h)),
+            &[path, &format!("is {w} × {h} pixels")],
+        );
+    }
 }
 
 #[test]
