@@ -87,7 +87,7 @@ What then keeps a walker clear is not that it is lighter, but that it has a dark
 | Front row: outline, body or rim against every colour behind it | 3:1 | 3.9:1 / 4.1:1 | Exists already, passes |
 | Back row: outline, body, shade or face shade against every colour behind it | 3:1 | 3.3:1 / 3.4:1 | **New**, passes |
 
-- The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` has to repeat it at every position of every range.
+- The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` repeats it at every position of every range, and gives 3.3:1 as the lowest value.
 - **The back row depends on its face.** Without the shade of the face, 29 entries at dusk come only to between 2.4:1 and 3:1. So the face and belly of the redrawn Shibas must stay as large as they are now.
 - **The missed rule is not weakened.** Round 3 can meet it with darker entries of the same ramp. Until then `check` reports it as a notice and does not fail. Task 3.1 makes it fail again. This keeps the tests useful in between.
 - **Numbers do not prove that a crowd is easy to follow** in front of the sun. The boss judges that in grey in round 4.
@@ -126,7 +126,7 @@ This section is history. Decisions 103 and 104 close what it leaves open.
 | Walkable edge over any background area | 4 | -43.8 | -50.6 | Misses by 47.8 / 54.6 |
 | Back row over any background area | 5 | -43.2 | -43.1 | Misses by 48.2 / 48.1 |
 
-The lightest area is the sun or the moon. The limits and the specification are unchanged, so `check` fails, and so do the five tests of the asset tool that expect a library without a fault. This stays so until task 1.10.
+The lightest area is the sun or the moon. The limits and the specification were unchanged then, so `check` failed, and so did the five tests of the asset tool that expect a library without a fault. Task 1.10 ended this on 29 December 2026: see "What stays clearest".
 
 | Difference | Limit | First set, dusk / moonlight | Middle set, dusk / moonlight |
 |---|---:|---:|---:|
@@ -275,7 +275,7 @@ These follow the strip picture. Its mint green for border and lamp is not among 
 
 | Round | What the boss sees afterwards |
 |---|---|
-| 1 Colours | Done. Only the rewritten brightness check is left |
+| 1 Colours | Done |
 | 2 Strip | The whole wooden strip with today's controls, and a picture with all 21 |
 | 3 Ground | New earth, edges, hollows and holes |
 | 4 Background | Sky, tower, cliff, falls and bushes |

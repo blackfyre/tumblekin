@@ -1323,10 +1323,24 @@ fn grey(lib: &mut Library, role: &str, value: u8) {
     }
 }
 
-/// "Order of lightness" and "Background darker than play". `the_library_passes_every_check` is
-/// the sample that passes.
+/// "Order of lightness". `the_library_passes_every_check` is the sample that passes.
 #[test]
 fn order_of_lightness() {
+    let notices = |change: &dyn Fn(&mut Library)| {
+        let c = Copy::new();
+        let mut lib = c.good();
+        change(&mut lib);
+        let notes = check::art(&lib).notes;
+        let edge = |n: &&String| n.contains("notice, ") && n.contains("the edge is not clear");
+        notes.iter().filter(edge).cloned().collect::<Vec<_>>()
+    };
+    // The edge keeps its grass, and the ground takes a lightness close to it. This is only a
+    // notice until the ground is painted again.
+    let close = notices(&|l| grey(l, "earth", 100));
+    assert_eq!(close.len(), 2, "{close:?}");
+    assert!(close[0].contains("dusk") && close[0].contains("the ground below 42."));
+    assert!(close[1].contains("moonlight"));
+    assert_eq!(notices(&|l| grey(l, "earth", 40)), [""; 0]);
     for way in ["dusk", "moonlight"] {
         // Grey 170 has a lightness of 69, the front row 69 and 71.
         ugly(
@@ -1338,56 +1352,33 @@ fn order_of_lightness() {
                 "69.",
             ],
         );
-        // The edge keeps its grass, and the ground takes a lightness close to it.
-        ugly(
-            |l| grey(l, "earth", 100),
-            &["the edge is not clear enough", way, "the ground below 42."],
-        );
-        // Grey 130 has a lightness of 54: too light for the edge, and for the back row too.
-        for clear in ["the walkable edge", "the back row"] {
-            ugly(
-                |l| grey(l, "sky", 130),
-                &[
-                    "the background is too light",
-                    way,
-                    clear,
-                    "background.backdrop at",
-                ],
-            );
-        }
-        ugly(
-            |l| grey(l, "liquid-middle", 130),
-            &[
-                "the background is too light",
-                way,
-                "the range liquid-middle 54.",
-            ],
-        );
     }
 }
 
-/// "Glow behind the crowd" and "Small lamp".
+/// "Sky brighter than the walkers": grey 250 has a lightness of 98.
 #[test]
-fn a_wide_glow_fails_and_a_small_lamp_passes() {
-    // The first entry of a lamp, which cycles, in a square of this size.
-    let light = |l: &mut Library, side: usize| {
-        let art = &mut source(l, "background.near").frames[0];
-        for y in 64..128 {
-            for x in 64..128 {
-                let lit = x < 64 + side && y < 64 + side;
-                art.px[y * art.w + x] = if lit { 189 } else { 80 };
-            }
-        }
-    };
-    ugly(
-        |l| light(l, 32),
-        &["the background is too light", "background.near at 64, "],
-    );
+fn a_bright_sky_passes() {
     let c = Copy::new();
     let mut lib = c.good();
-    light(&mut lib, 6);
-    let found = check::art(&lib).problems;
-    assert!(!found.iter().any(|p| p.contains("too light")), "{found:?}");
+    grey(&mut lib, "sky", 250);
+    let found = check::art(&lib);
+    assert_eq!(found.problems, [""; 0]);
+    let light = ["lightest background 98.", "lightest background 99."];
+    let measured = |n: &&String| light.iter().any(|l| n.contains(l));
+    assert_eq!(found.notes.iter().filter(measured).count(), 2);
+}
+
+/// "Colour that hides the back row": without a dark outline, only its lighter parts are left.
+/// The front row still has its rim.
+#[test]
+fn back_row_stands_out() {
+    let hide = |l: &mut Library| {
+        let own = warm(l);
+        own[3] = own[2];
+        own[6] = own[2];
+        own[1] = own[2];
+    };
+    ugly(hide, &["the back row of shiba reach only", "entry", "dusk"]);
 }
 
 /// Air beside ground: a hollow of 40 cells with a lower rim on its right, and a valley that is

@@ -50,7 +50,7 @@ node tools/assets/pixels.mjs compare HEAD
 - `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
 - Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette: run `node tools/assets/pixels.mjs palette assets/themes/<theme>`. It changes no pixel's number, and writes nothing if one file has another order of entries.
-- Walkers are the clearest part of the picture, then the edges on which they walk, then the rest. `check` measures it with four limits. The colours that the boss chose on 27 December 2026 miss three of them, so `check` fails. On 29 December 2026 the boss allowed a sky brighter than the Shibas. The new limits are task 1.10 of `openspec/changes/repaint-quiet-valley`.
+- A walker is lighter than the edge on which it walks, and the edge is lighter than the ground. The background may be lighter than all of them, as the boss allowed on 29 December 2026: there the outline and the rim keep a walker clear. `check` measures this. That the edge is not yet 15 lighter than the ground is only a notice until task 3.1 of `openspec/changes/repaint-quiet-valley`.
 - Everything is original. Do not copy, trace or recolour art from another game or an asset pack.
 
 ## Lantern Falls, measured on 22 December 2026
@@ -69,9 +69,8 @@ The colours are the vibrant ones from the start. On 27 December 2026 the boss co
 | Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
 | Largest spread of the ground's brightness in grey, on 23 December 2026, before one piece of the ground was calmed: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
 | Lightness (CIE L*) of the front row over the walkable edge: at dusk, by moonlight | 15.2, 22.6 | 15 |
-| The same for the walkable edge over the ground below | **13.7, 14.2** | 15 |
-| The same for the walkable edge over the lightest background | **-43.8, -50.6** | 4 |
-| The same for a darker back row, which the game does not draw yet, over the lightest background | **-43.2, -43.1** | 5 |
+| The same for the walkable edge over the ground below, a notice until the ground is painted again | **13.7, 14.2** | 15 |
+| Lowest contrast of a darker back row of Shibas, which the game does not draw yet, against any other entry | 3.3:1 | 3:1 |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

@@ -664,7 +664,11 @@ pub fn art(lib: &Library) -> Report {
             lib.shared.sources.len()
         ));
         for set in &lib.walkers {
-            walker_contrast(c, set, &mut r);
+            walker_contrast(c, set, "walkers", &[OUTLINE, MAIN, LIGHT], &mut r);
+        }
+        let used = |set: &&Collection| set.walkers.as_ref().is_some_and(|w| w.used_by_game);
+        if let Some(set) = lib.walkers.iter().find(used) {
+            walker_contrast(c, set, "the back row", &BACK_ROW_PARTS, &mut r);
         }
         interface(c, lib, &mut r);
         catapult(c, &mut r);
@@ -801,9 +805,13 @@ fn shown(c: &Collection, colours: &[Colour]) -> Vec<BTreeSet<Colour>> {
 pub(crate) const OUTLINE: usize = 1;
 pub(crate) const MAIN: usize = 2;
 const LIGHT: usize = 4;
+/// What a walker of the back row shows of these: outline, main, shade and face shade. See
+/// `lightness::BACK_ROW`.
+const BACK_ROW_PARTS: [usize; 4] = [OUTLINE, MAIN, 3, 6];
 
-/// Outline, body or rim stands out from everything behind a walker.
-fn walker_contrast(c: &Collection, set: &Collection, r: &mut Report) {
+/// One of these parts stands out from everything behind a walker: outline, body or rim in the
+/// front row.
+fn walker_contrast(c: &Collection, set: &Collection, who: &str, parts: &[usize], r: &mut Report) {
     let mut least = (f32::MAX, String::new());
     for (name, colours) in &c.colourways {
         let light = c.theme.as_ref().and_then(|t| t.lights.get(name));
@@ -812,7 +820,7 @@ fn walker_contrast(c: &Collection, set: &Collection, r: &mut Report) {
         };
         for (n, all) in shown(c, colours).iter().enumerate().skip(RESERVED) {
             for &behind in all {
-                let best = [OUTLINE, MAIN, LIGHT]
+                let best = parts
                     .iter()
                     .map(|&q| contrast(own[q], behind))
                     .fold(0.0, f32::max);
@@ -822,7 +830,7 @@ fn walker_contrast(c: &Collection, set: &Collection, r: &mut Report) {
                 }
                 if best < 3.0 {
                     r.problems.push(format!(
-                        "{}: walkers of {} reach only {best:.1}:1 against entry {n} ({role}) in {name}",
+                        "{}: {who} of {} reach only {best:.1}:1 against entry {n} ({role}) in {name}",
                         c.name, set.name
                     ));
                 }
@@ -830,7 +838,7 @@ fn walker_contrast(c: &Collection, set: &Collection, r: &mut Report) {
         }
     }
     r.notes.push(format!(
-        "{}: walkers of {} have at least {:.1}:1, lowest against {}",
+        "{}: {who} of {} have at least {:.1}:1, lowest against {}",
         c.name, set.name, least.0, least.1
     ));
 }

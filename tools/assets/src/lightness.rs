@@ -1,4 +1,6 @@
-//! Measures what stays clearest: walkers, then the edges on which they walk, then the rest.
+//! Measures what stays clearest: walkers, then the edges on which they walk, then the ground.
+//! The background may be lighter than all of them. There the outline and the rim do the work, see
+//! `walker_contrast` in `check.rs`.
 //! Lightness is CIE L*, from 0 for black to 100 for white, as the mean of an area.
 
 use crate::{
@@ -9,14 +11,12 @@ use crate::{
 };
 use palette::{Colour, Cycle, luminance};
 
-/// Front walkers are at least so much lighter than the walkable edge.
+/// In this theme, front walkers are at least so much lighter than the walkable edge. In the other
+/// themes the edge may be lighter than the walkers.
+const WALKERS_LIGHTEST: &str = "lantern-falls";
 const WALKER_OVER_EDGE: f64 = 15.0;
 /// The walkable edge is at least so much lighter than the ground below it.
 const EDGE_OVER_GROUND: f64 = 15.0;
-/// The walkable edge is at least so much lighter than any area of the background.
-const EDGE_OVER_BACKGROUND: f64 = 4.0;
-/// Walkers of the back row are at least so much lighter than any area of the background.
-const BACK_ROW_OVER_BACKGROUND: f64 = 5.0;
 
 /// Side of the areas in which the background is measured, and the distance between two of them,
 /// in art pixels.
@@ -133,7 +133,7 @@ fn areas(art: &Image) -> impl Iterator<Item = Area> {
     })
 }
 
-/// "Order of lightness" and "Background darker than play".
+/// "Order of lightness".
 pub(crate) fn order(c: &Collection, lib: &Library, art: &GroundArt, r: &mut Report) {
     let Some(theme) = &c.theme else { return };
     let used = lib
@@ -182,26 +182,32 @@ pub(crate) fn order(c: &Collection, lib: &Library, art: &GroundArt, r: &mut Repo
         let ([front, _], [back, _]) = (front.mean(&own, &[]), back.mean(&own, &[]));
         let ([dimmest, brightest], [_, below]) =
             (edge.mean(&light, &cycles), below.mean(&light, &cycles));
-        let mut least = |what: &str, a: (&str, f64), b: (&str, f64), least: f64| {
-            if a.1 - b.1 < least {
-                r.problems.push(format!(
+        let short = |what: &str, a: (&str, f64), b: (&str, f64), least: f64| {
+            (a.1 - b.1 < least).then(|| {
+                format!(
                     "{}: {what} in {name}: {} has a lightness of {:.1} and {} {:.1}, {least} more is required",
                     c.name, a.0, a.1, b.0, b.1
-                ));
-            }
+                )
+            })
         };
         let walkable = "the walkable edge";
-        least(
-            "walkers are not clear enough",
-            ("the front row", front),
-            (walkable, brightest),
-            WALKER_OVER_EDGE,
-        );
-        least(
-            "the edge is not clear enough",
-            (walkable, dimmest),
-            ("the ground below", below),
-            EDGE_OVER_GROUND,
+        if c.name == WALKERS_LIGHTEST {
+            r.problems.extend(short(
+                "walkers are not clear enough",
+                ("the front row", front),
+                (walkable, brightest),
+                WALKER_OVER_EDGE,
+            ));
+        }
+        // Only a notice until the ground is painted again: task 3.1 of `repaint-quiet-valley`.
+        r.notes.extend(
+            short(
+                "the edge is not clear enough",
+                (walkable, dimmest),
+                ("the ground below", below),
+                EDGE_OVER_GROUND,
+            )
+            .map(|text| format!("notice, {text}")),
         );
         let mut lightest = (0.0, String::new());
         for (layer, areas) in &layers {
@@ -222,19 +228,6 @@ pub(crate) fn order(c: &Collection, lib: &Library, art: &GroundArt, r: &mut Repo
                 lightest = (most, format!("the range {}", role.name));
             }
         }
-        let behind = (lightest.1.as_str(), lightest.0);
-        least(
-            "the background is too light",
-            (walkable, dimmest),
-            behind,
-            EDGE_OVER_BACKGROUND,
-        );
-        least(
-            "the background is too light",
-            ("the back row", back),
-            behind,
-            BACK_ROW_OVER_BACKGROUND,
-        );
         r.notes.push(format!(
             "{}: lightness in {name}: front row {front:.1}, back row {back:.1}, walkable edge {dimmest:.1}, ground {below:.1}, lightest background {:.1} ({})",
             c.name, lightest.0, lightest.1

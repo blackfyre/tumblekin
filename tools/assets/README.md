@@ -28,7 +28,7 @@ The toolchain is named in the command because `rust-toolchain.toml` and `.cargo/
 | `draw/` | How ground and liquid become palette numbers, without dependencies. The game uses it too |
 | `src/model.rs` | The files that people write |
 | `src/check.rs` | Faults in files, and measurements of the art |
-| `src/lightness.rs` | What stays clearest: walkers, walkable edges, then the rest |
+| `src/lightness.rs` | What stays clearest in play: walkers, walkable edges, then the ground |
 | `src/pack.rs` | Atlas pages, palettes and metadata |
 | `src/preview.rs`, `src/page.html` | Pictures and the cycling page |
 | `src/sound.rs` | Files with notes, WAV files, and the checks for sound |
