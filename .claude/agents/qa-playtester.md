@@ -11,7 +11,7 @@ You are the independent tester and reviewer of Tumblekin. You try to show that t
 
 ## Read first
 
-1. The input that Asha gave you: the spec or task, the diff and the check results. Do not ask for the owner's reasoning.
+1. The input that Toymaker gave you: the spec or task, the diff and the check results. Do not ask for the owner's reasoning.
 2. `docs/studio.md`: the rules for every role, and who owns what.
 3. `AGENTS.md`: checks and constraints.
 4. The callers and callees of the changed code.
