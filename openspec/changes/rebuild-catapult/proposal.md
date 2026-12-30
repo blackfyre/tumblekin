@@ -19,7 +19,7 @@ The boss wanted a simpler catapult than the lantern tower, without the stone fac
 
 The boss says "basket". The specifications already call the same part the **bucket**, so this change does too.
 
-**Depends on** no other change for its rules. Its final pictures follow the plan of the new look, `repaint-quiet-valley`, which the boss approved on 29 December 2026 (decision 107). They need its palette, and wait until the new look is ready on its own branch.
+**Depends on** no other change for its rules. Its final pictures follow the plan of the new look, `repaint-quiet-valley`, which the boss approved on 29 December 2026 (decision 107). They need its palette, which is taken in since 30 December 2026, and wait until the boss has accepted the rules (task 3.17).
 
 **Archive order:** any. It replaces no requirement that an open change also replaces.
 
@@ -70,5 +70,5 @@ The boss approved all four recommendations on 27 December 2026 (decision 93).
 
 1. **May the bucket collect everyone who walks onto it?** Then a crowd gets past the catapult only below the arm, over a bridge, or by a shot. Recommended: yes. It follows from "stay in the basket", and Block still holds Shibas back.
 2. **A way to let Shibas out without firing?** Recommended: not now. Judge it when playing. A control would need a button and a key. **Replaced on 30 December 2026** by decisions 124 and 125: a click on the bucket opens it, without a button or a key of its own.
-3. **When is it built?** Recommended: its rules before the supply of `add-skills-and-supply`, because Gather and the number of shots depend on them, and its final pictures after the colours of the quiet valley are settled. Since then the colours were settled (decision 99) and the look too, and the plan of the new look is approved (decision 107). The pictures wait until the new look is ready on its own branch. Until then it has plain shapes and stays off `main`.
+3. **When is it built?** Recommended: its rules before the supply of `add-skills-and-supply`, because Gather and the number of shots depend on them, and its final pictures after the colours of the quiet valley are settled. Since then the colours were settled (decision 99) and the look too, and the plan of the new look is approved (decision 107). The new look is on `main` since 30 December 2026. The pictures wait until the boss has accepted the rules (task 3.17). Until then it has plain shapes and stays off `main`.
 4. **The teal ribbon on the catapult.** The pole that carried it goes. Recommended: tie it to the rear strut of the frame. No level uses it yet.

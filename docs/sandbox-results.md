@@ -431,10 +431,20 @@ The boss decided that Fire closes an open basket and shoots (decision 137). Both
 **Second look.** The same reviewer found nothing that blocks. In 73 random scenes with swimmers, crates, pouring and digging, 124 walkers were lost with the fix, 499 with the first version and 337 without a step. All 124 tired in deep water, and none drowned below the arm. In 5 of the scenes the fix lost 1 or 2 more than the scene without a step: water or a crate knocked them over the hinge. The next Fire always ended the case, the shot landed as others in water, and the state hashes were equal with 1, 4 and 16 threads. In about 900 dry scenes and 35 in open water the case never began.
 
 - **Fixed:** one exactly at the side was thrown when the edge of the bank has a low step. That fix was tested, but not reviewed again.
-- **Open, probably older:** in one random scene in open water, with 5 crates and water poured in while the arm came back, the catapult needed between 1,600 and 1,660 ticks to be ready. The limit of 1,500 ticks is written for other scenes. This case never began there. Older versions were not tried.
+- **Accepted as ordinary loss in water** by the producer on 30 December 2026: the 1 or 2 more Shibas that were lost in 5 of the 73 scenes.
+- **Open, probably older:** in one random scene in open water, with 5 crates and water poured in while the arm came back, the catapult needed between 1,600 and 1,660 ticks to be ready. The limit of 1,500 ticks is written for other scenes. This case never began there. Older versions were not tried. It stays an open point in `design.md` of the change.
 - **Not checked:** this case in the practice level itself, and what it costs per tick.
 
 **What remains:** in this rare case water passes through the arm while the catapult is ready. Whether that looks odd has not been judged.
+
+### With the new look of Lantern Falls, 30 December 2026
+
+The look of `main` at `d382d31` is taken into the branch. It changes no rule: all ticks of `sandbox.replay`, both recordings of `trial-swim` and the reference scene, 11,802 together, have the same state hash as before.
+
+The plain shapes of the catapult and the new Shibas were looked at together, at dusk and by moonlight: in the closed and the open basket, in the swing, at the crossbar, in flight, landing, and in the water round and below the arm. They fit. While the basket is open, the painter now leaves out the outer side when it keeps water away from the arm.
+
+- **To watch in the final pictures:** Shibas are drawn in front of the arm. One that floats just below it covers a part of the arm with its head and key, because its picture is larger than its body.
+- **Twelve in the closed basket look like about four,** because many stand at the same place.
 
 ## Trial for saved games, 29 December 2026
 

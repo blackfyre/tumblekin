@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts when the new look is ready on its own branch. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. Section 4 starts when the boss has accepted the rules (task 3.17). The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -45,7 +45,7 @@ Task 4.6 comes before 4.1. It has the last number so that the others keep theirs
 - [ ] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off
 - [ ] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable"
 - [ ] 4.5 (boss) Judge the pictures in the game at real size; verify that the answer and its date are recorded
-- [ ] 4.6 Take in the palette of `repaint-quiet-valley`, then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette
+- [ ] 4.6 Take in the palette of `repaint-quiet-valley` (done on 30 December 2026: 213 entries, also in the plain shapes), then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette
 
 ## 5. Completion
 

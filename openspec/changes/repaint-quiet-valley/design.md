@@ -239,7 +239,7 @@ The tree of the chosen picture is much thicker than today's. It stands behind wa
 | | | Scrolling | 0.77 ms | 0.88 ms | +14% |
 | With 3,905 particles, 8 to 58 walkers | Both | Both | 3.2 to 3.6 ms | 3.0 to 3.4 ms | 1 to 6% less |
 
-- **The limit of 10% is missed in the practice level,** by at most 0.11 ms for a picture. A picture has 16.7 ms at 60 Hz. The cause is the one of the first measurement: the higher tool strip, and while scrolling also the new background and the pieces of round 5.
+- **The limit of 10% is missed in the practice level,** by at most 0.11 ms for a picture. The boss accepted this on 30 December 2026 (decision 147), so it is no longer open. A picture has 16.7 ms at 60 Hz. The cause is the one of the first measurement: the higher tool strip, and while scrolling also the new background and the pieces of round 5.
 - **With much liquid nothing is lost,** because finding its pixels takes most of the time, and that work has hardly changed.
 - **`frame_times.rs --hidden` shows no clear difference:** with 41 walkers and 4,936 particles the game's work for a frame has a median of 10.2 to 10.6 ms on `main` and 10.3 to 10.6 ms with this change, in runs taken in turn. It draws at 3440 × 1440 only. The machine was shared: single runs beside other builds were slower and are left out, up to 19.3 ms with this change and 11.3 ms on `main`.
 

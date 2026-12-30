@@ -137,11 +137,11 @@ The boss approved the plan of the new look, `repaint-quiet-valley`, on the same 
 | A bowl shallower than the outline | The outer lip is 8 cells high, as in the outline | Art has to agree with the outline within 1 art pixel |
 | Three states of the gear | Nine steps, one for each frame of `catapult.winding` | "In every asset that follows a value, neighbouring frames SHALL differ" |
 
-**Red.** The palette of Lantern Falls has no red. `repaint-quiet-valley` keeps its last three free entries for the wheels, and their shadow uses `timber`. They need a role of their own and a colour in both colourways. They come after the paper entries 210 to 212, which this branch does not have yet, so the palette of that change is taken in first. After that the palette is full.
+**Red.** The palette of Lantern Falls has no red. `repaint-quiet-valley` keeps its last three free entries for the wheels, and their shadow uses `timber`. They need a role of their own and a colour in both colourways. They come after the paper entries 210 to 212. The palette of that change is taken in since 30 December 2026. After that the palette is full.
 
 **The winding key** is a picture, and nothing collides with it. It must not look like the key that a stopped Shiba leaves in `add-necromancer-mode`. That one is made of light and stands in the ground. This one is brass, does not glow and sits on the frame.
 
-The final pictures belong to section 4 of `tasks.md`. They wait until the new look is ready on its own branch.
+The final pictures belong to section 4 of `tasks.md`. The new look is taken in since 30 December 2026. They wait until the boss has accepted the rules (task 3.17).
 
 | Asset | Frames | Change |
 |---|---:|---|
@@ -225,6 +225,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 - **Opening makes a trial shot cheaper:** a crowd can be called back. The boss finds that this makes the level too easy (decision 139). It stays free for now, and is judged again in the first real levels, which have a goal and limited skills (decision 140).
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.
+- **Open: a long wait in open water.** In one random scene of the review, with 5 crates and water poured in while the arm came back, the catapult needed between 1,600 and 1,660 ticks to be ready, about 27 seconds. "Water that is shut in does not hold the arm" did not apply there. The cause was not looked for, and older versions were not tried. See "A catapult that never became ready again: fixed" in `docs/sandbox-results.md`.
 - **Losses are close to the limit:** a swing 4% faster multiplies them by about eight.
 - **The pictures may be painted twice** if a ramp that they use changes after the painting.
 
