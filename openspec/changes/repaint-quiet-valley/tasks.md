@@ -52,9 +52,9 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 
 - [x] 6.1 Draw `walker.walk`, `walker.dig` and `walker.block` at the game's size; verify with `check`, and with a picture at real size of 100 walkers in both lights, in colour and in grey. Drawn on 30 December 2026. Two of the set's own colours, `walker-main` and `walker-shade`, moved towards orange in both lights, so the 13 old states have the new coat too
 - [x] 6.2 (boss) Judge these three before the rest is drawn; verify that the answer and its date are recorded. Accepted on 30 December 2026, with a blocking Shiba that holds no boards (decisions 115 and 116)
-- [ ] 6.3 Draw the other 13 states; verify with `check` that every frame count, pivot, outline, rim and the 15% between states hold, and that no contract value and no collision outline changed
-- [ ] 6.4 Get the story writer's check of loss, water and scarf against `docs/story/shiba.md`; verify that each finding is resolved or listed for the boss
-- [ ] 6.5 Play both recordings of the practice level and of `trial-swim`; verify that every state hash is unchanged
+- [x] 6.3 Draw the other 13 states; verify with `check` that every frame count, pivot, outline, rim and the 15% between states hold, and that no contract value and no collision outline changed. Drawn on 30 December 2026. The closest two states, `walker.stand` and `walker.walk`, are 20% apart
+- [x] 6.4 Get the story writer's check of loss, water and scarf against `docs/story/shiba.md`; verify that each finding is resolved or listed for the boss. Checked twice on 30 December 2026: everything that broke the text is drawn again, and "collar" may stay in the texts. Two matters of taste are for the boss: a tired Shiba can look cross, and a Shiba lost in the water has a flat underside
+- [x] 6.5 Play both recordings of the practice level and of `trial-swim`; verify that every state hash is unchanged. On 30 December 2026 every tick had the same hash with the old and the new pictures
 - [ ] 6.6 (boss) Name each state from a picture at real size without words, then judge the crowd in play; verify that the answer and anything to redraw are recorded
 
 ## 7. Completion

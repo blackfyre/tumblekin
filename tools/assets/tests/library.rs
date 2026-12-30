@@ -436,7 +436,7 @@ fn records_and_outlines() {
         &["walker.stand", "must state the licence"],
     );
     broken(
-        |c| edit(c.set(record), "\"2026-12-22\"", "\"not yet\""),
+        |c| edit(c.set(record), "\"2026-12-30\"", "\"not yet\""),
         &["walker.stand", "not yet", "not a date"],
     );
     broken(
