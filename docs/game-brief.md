@@ -242,6 +242,9 @@ Given on 23 December 2026:
 130. The sun and the moon stand beside the island, not beside the cliff as in the chosen picture: "Yes, keep it beside the island" (30 December 2026). The boss had been told that at the right end the cliff would hide the sun.
 131. Three small details of the story stay in the background: "The tower clock says seven", "One chimney on the cliff smokes, because supper is on the table" and "Three lamps in the water show rowers the way home" (30 December 2026). The boss had been asked which of the three may stay, and chose all of them.
 132. Whether the player ever learns who is awake in the tower stays open: "Decide when the story is written" (30 December 2026).
+133. The tree, the props, the water and the crates of round 5 are accepted: "Yes" (30 December 2026). The boss had been asked: "Do you accept the tree, the props, the water and the crates? Look at the small tufts of leaves too: could they be taken for platforms?" *The choices were "Yes", "Yes, with the changes I name" and "No", so the answer names no change.*
+134. The crowd walks in two rows: "Yes, two rows" (30 December 2026).
+135. The back row is not raised: "No, it hovers: put it on the grass and keep only the darker coat" (30 December 2026). The boss had been asked: "A Shiba of the back row stands slightly above the grass. Does that look right when it walks alone?" *This replaces the raise by one cell in decision 94.*
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 
@@ -288,6 +291,8 @@ Given on 23 December 2026:
 
 The full story stays after the beta in this draft.
 
+Decisions 133 to 135 answer the three questions of task 5.5 of `repaint-quiet-valley` on 30 December 2026. The quoted words of decisions 134 and 135 are the options that the boss chose.
+
 Decisions 129 to 132 answer four questions about the background of the new look on 30 December 2026. The quoted words of decisions 130 to 132 are the options that the boss chose.
 
 Decisions 126 to 128 answer the three questions of task 6.6 of `repaint-quiet-valley` on 30 December 2026.
@@ -313,7 +318,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 5 on (round 5 is built, and the boss judges it together with the new Shibas), whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of the last round of `repaint-quiet-valley`, the Shibas, whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
