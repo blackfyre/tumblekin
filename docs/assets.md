@@ -46,8 +46,8 @@ The licence text is in `LICENSE` at the root of the repository.
 | `background.backdrop` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `background.distant` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `background.near` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
-| `body.crate-heavy` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `body.crate-light` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `body.crate-heavy` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `body.crate-light` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `catapult.arm` | 18 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `catapult.base` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `catapult.hinge` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -59,29 +59,29 @@ The licence text is in `LICENSE` at the root of the repository.
 | `hud.plate` | 4 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `hud.strip` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `hud.tag` | 4 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
-| `liquid.phase` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `liquid.spout` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `portal.exit` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `portal.hatch` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.boat` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.boulder` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.branch` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.canopy` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.cottage` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.cottage-shadow` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.fence` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.fern` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.flowers` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.jetty` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.lantern-hanging` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.lantern-post` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.lantern-post-ribbon` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.mug` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.mushrooms` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.reeds` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `liquid.phase` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `liquid.spout` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `portal.exit` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `portal.hatch` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.boat` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.boulder` | 3 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.branch` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.canopy` | 2 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.cottage` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.cottage-shadow` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.fence` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.fern` | 2 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.flowers` | 2 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.jetty` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.lantern-hanging` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.lantern-post` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.lantern-post-ribbon` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.mug` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.mushrooms` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.reeds` | 2 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.ribbon` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.signpost` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `scenery.tree` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `scenery.signpost` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
+| `scenery.tree` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.work-bag` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `terrain.bridge` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNG. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
 | `terrain.detail` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. Repainted on 30 December 2026 with a command that started from the PNG: fewer stones, in places of the old ones, and ten finds and five roots unchanged. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
