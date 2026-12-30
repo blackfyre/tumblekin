@@ -77,7 +77,7 @@ pub enum Action {
     Pour { x: i32, y: i32 },
     /// Removes a circle of ground, except rock.
     Carve { x: i32, y: i32, radius: i32 },
-    /// Fires the catapult.
+    /// Fires the catapult. An open bucket closes first, in the same tick.
     Fire,
     /// Opens the bucket of the catapult, or closes it.
     Bucket,
@@ -98,8 +98,6 @@ pub enum Refusal {
     NothingToRemove,
     /// The level has no such device, or it is not ready.
     NotReady,
-    /// The bucket of the catapult is open.
-    BucketOpen,
     NoSuchWalker,
     /// The walker is falling, thrown, floating or getting up.
     NotOnGround,
@@ -612,14 +610,13 @@ impl Simulation {
     }
 
     fn fire(&mut self) -> Result<(), Refusal> {
-        let catapult = self.catapult.as_ref().ok_or(Refusal::NotReady)?;
-        if catapult.is_open() {
-            return Err(Refusal::BucketOpen);
-        }
+        let catapult = self.catapult.as_mut().ok_or(Refusal::NotReady)?;
         if !catapult.is_ready() {
             return Err(Refusal::NotReady);
         }
-        self.throw_from_arm();
+        // Closing takes no time and nothing can stop it, so no shot ever waits for it.
+        let closes = catapult.is_open() && catapult.turn_side(&mut self.world);
+        self.throw_from_arm(closes);
         if let Some(catapult) = &mut self.catapult {
             catapult.fire(&mut self.world);
         }

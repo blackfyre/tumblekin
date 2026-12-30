@@ -157,9 +157,14 @@ impl Catapult {
         }
     }
 
-    /// Whether it can fire now.
+    /// Whether it can fire now, also with an open bucket: the shot closes it.
     pub fn is_ready(&self) -> bool {
-        self.phase == Phase::Ready && !self.open
+        self.phase == Phase::Ready
+    }
+
+    /// The column in the middle of the outer side of its bucket.
+    pub(crate) fn outer_side(&self) -> f32 {
+        self.pivot().x - ARM_LENGTH + LIP_THICKNESS / 2.0
     }
 
     /// Whether the outer side of its bucket is folded down, so that walkers can walk out.

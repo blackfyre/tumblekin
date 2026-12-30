@@ -82,7 +82,7 @@ No walker gets a new state. Position, phase and supply decide, so a walker canno
 
 ### Opening the bucket
 
-The boss, 30 December 2026: "Click the basket: its side folds down and all walk out; click again to close it" (decision 125). Everything below is a **proposal**, the smallest rule that does this.
+The boss, 30 December 2026: "Click the basket: its side folds down and all walk out; click again to close it" (decision 125). The boss played it on the same day and accepted which side folds and what a click means (decisions 136 and 138). Fire on an open bucket: "No, Fire should close the basket and shoot" (decision 137). The rest below is a **proposal**, the smallest rule that does this.
 
 | Question | Rule | Why |
 |---|---|---|
@@ -90,7 +90,10 @@ The boss, 30 December 2026: "Click the basket: its side folds down and all walk 
 | Who walks up while it is open | Walks in, turns at the inner side and walks out again | Nothing new is needed for it. A closed door would need a rule of its own |
 | What a click means | With no skill or tool chosen, a click on the bucket opens or closes it, also with a walker under the pointer. With one chosen, the click does what that skill or tool does and never opens the bucket | So a skill can be given to a walker in the bucket, and a click for something else cannot open it. A click in the level without a tool did nothing before |
 | By keyboard | The same with the aim (W, A, S, D) and Enter. A walker chosen with Tab counts as a choice, so Enter does not open the bucket then | No new key |
-| Fire while it is open | Refused, with the reason. The player closes it first | The throw is made for a closed bucket and must not change |
+| Fire while it is open | The side closes and the arm throws in the same tick, with one command. Fire is available exactly when it would be with a closed bucket: refused while the arm is away or being wound, and the bucket then stays open | The boss's words. Closing takes no time in the simulation, so nothing has to wait |
+| Who is thrown then | Everyone whose middle is past the middle of the side, as from a closed bucket. Whoever is further out has left: it stays on its feet and walks on along the bank | On the outermost cell the side stands in the walker. Thrown from there, it would be knocked over and fly nowhere |
+| Something in the way of the side at that moment | The arm throws all the same. The closing side pushes a crate as usual, while the arm rises | No shot can wait for good, because none waits. In a trial with crates at 23 places nobody was lost and the arm always reached the crossbar, as after closing 60 ticks earlier |
+| A click on the bucket right after Fire | Refused, because the arm is away. It starts nothing | The usual rule |
 | Opening while the arm is away | Refused until the arm lies level again | The bucket is in the air |
 | Opening while it is being wound | Allowed. Winding goes on | The arm lies level, and walkers come in already |
 | A blocking walker | Goes on blocking and holds those behind it back. The player releases it as anywhere else | The usual rule |
@@ -101,7 +104,7 @@ The boss, 30 December 2026: "Click the basket: its side folds down and all walk 
 
 - **Only the outer lip changes.** While the bucket is open it touches nothing. The arm's mass stays, so a closed bucket throws as before. The folded side on the bank is a picture.
 - **State:** one more value, in the state hash only while the bucket is open. So every state with a closed bucket keeps its hash.
-- **Recording:** one action, `bucket`, which opens or closes. Two clicks before the same tick open and close it.
+- **Recording:** one action, `bucket`, which opens or closes. Two clicks before the same tick open and close it. Fire on an open bucket is recorded as `fire` alone, and closes it again in the replay.
 - **Hint:** no button shows this, so the game says it in three places. The first time that a walker stays in the bucket, a message says it once in a session. While the player points at the bucket without a tool, the strip says what a click does. The help page has a line. When a skill is chosen and no walker is under the pointer, the refusal names the way: Esc, then a click.
 - **Player's word:** the game says "basket", as the boss does.
 - **Sound:** that of a skill. New sounds are out of scope.
@@ -138,7 +141,7 @@ The boss approved the plan of the new look, `repaint-quiet-valley`, on the same 
 
 **The winding key** is a picture, and nothing collides with it. It must not look like the key that a stopped Shiba leaves in `add-necromancer-mode`. That one is made of light and stands in the ground. This one is brass, does not glow and sits on the frame.
 
-The final pictures belong to section 4 of `tasks.md`. They wait until the boss has judged the open bucket, task 3.12.
+The final pictures belong to section 4 of `tasks.md`. They wait until the new look is ready on its own branch.
 
 | Asset | Frames | Change |
 |---|---:|---|
@@ -219,7 +222,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 
 - **The bucket is a trap by design** in the plain sense: a crowd that should walk past is collected. A blocker before it, or a way below the arm, is the answer.
 - **An open bucket collects nobody,** so whoever forgets to close it waits in vain. The folded side, the unavailable Fire and its refusal show it.
-- **Opening makes a trial shot cheaper:** a crowd can be called back. The boss judges in task 3.12 whether that makes the level too easy.
+- **Opening makes a trial shot cheaper:** a crowd can be called back. The boss finds that this makes the level too easy (decision 139). It stays free for now, and is judged again in the first real levels, which have a goal and limited skills (decision 140).
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.
 - **Losses are close to the limit:** a swing 4% faster multiplies them by about eight.

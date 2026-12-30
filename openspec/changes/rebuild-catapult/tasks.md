@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has judged the open bucket in task 3.12. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts when the new look is ready on its own branch. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -29,7 +29,12 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 - [x] 3.9 Draw the open bucket as flat shapes, marked as placeholders; verify with `build`, `check` and `preview` of the asset tool, and with tests for "Open in grey" and "Open bucket"
 - [x] 3.10 Repeat 3.3 and 3.4 with the open bucket: the tick time of the version before and the new one in turn, and equal hashes in 10 processes and with 1, 4 and 16 threads; verify that both are recorded in `docs/sandbox-results.md`, with the load of the machine. Repeatability passed. The machine had a load of 35 to 96, so the times in milliseconds say nothing. The new version executes 0.15% more instructions. The miss of 3.3 stays, and its five quiet runs are still to be done
 - [x] 3.11 Have 3.7 reviewed as in 3.5; verify that no blocking finding is open. Reviewed on 30 December 2026. Its finding about a resting crate is fixed, and the fix had no second review. A catapult that never becomes ready, in water held around the arm, is older than this change and stays open
-- [ ] 3.12 (boss) Play it with the open bucket. Judge which side folds, that Fire is refused while it is open, that a chosen tool has to be put away first, and the hint; verify that the answer and its date are recorded in `docs/game-brief.md`
+- [x] 3.12 (boss) Play it with the open bucket. Judge which side folds, that Fire is refused while it is open, that a chosen tool has to be put away first, and the hint; verify that the answer and its date are recorded in `docs/game-brief.md`. Played and answered on 30 December 2026: decisions 136 to 140. Fire is to close it and shoot. Calling back stays free for now
+- [ ] 3.13 Fire on an open bucket closes it and shoots, in the simulation and in the game; verify with a test for every scenario of "Fire closes an open bucket", and for "Fire at an open bucket"
+- [ ] 3.14 Prove again that nothing else changed; verify that every tick of `sandbox.replay`, both recordings of `trial-swim` and the reference scene has the same state hash as before, and that recordings with shots from an open bucket repeat in 10 processes and with 1, 4 and 16 threads
+- [ ] 3.15 Have 3.13 reviewed, together with the fix for a resting crate in the closing side; verify that no blocking finding is open
+- [ ] 3.16 Find the cause of the catapult that never becomes ready in water held around its arm, and whether the practice level can get there; verify that `docs/sandbox-results.md` states both. The fix is not part of this task
+- [ ] 3.17 (boss) Play it: Fire at an open basket; verify that the answer and its date are recorded in `docs/game-brief.md`
 
 ## 4. Final pictures
 

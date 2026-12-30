@@ -62,7 +62,7 @@ Staying SHALL end in the tick in which the catapult fires, in which a body or li
 - **THEN** they walk off it again and none stays
 
 ### Requirement: The player can open the bucket
-One action SHALL open the bucket when it is closed, and close it when it is open. It SHALL be refused while the arm is away. While the bucket is open, its outer side SHALL stop neither walkers nor crates, and walkers SHALL still turn at its inner side. Fire SHALL be refused while it is open. A level SHALL start with a closed bucket. Opening and closing SHALL NOT change how a closed bucket throws.
+One action SHALL open the bucket when it is closed, and close it when it is open. It SHALL be refused while the arm is away. While the bucket is open, its outer side SHALL stop neither walkers nor crates, and walkers SHALL still turn at its inner side. A level SHALL start with a closed bucket. Opening and closing SHALL NOT change how a closed bucket throws.
 
 #### Scenario: All walk out
 - **WHEN** 10 walkers are in the bucket and the player opens it
@@ -75,10 +75,6 @@ One action SHALL open the bucket when it is closed, and close it when it is open
 #### Scenario: Closed again
 - **WHEN** the player closes the bucket while some walkers are in it, and fires when it is ready
 - **THEN** those in the bucket stay in it until the shot, which throws all of them behind the hinge
-
-#### Scenario: Fire while it is open
-- **WHEN** the player fires while the bucket is open
-- **THEN** the shot is refused with a reason of its own, and nobody is thrown
 
 #### Scenario: Arm away or being wound
 - **WHEN** the player opens the bucket in the swing, on the way back, and while the arm lies level and is being wound
@@ -100,6 +96,26 @@ One action SHALL open the bucket when it is closed, and close it when it is open
 #### Scenario: Recorded
 - **WHEN** a session that opens and closes the bucket is recorded and played in other processes with 1, 4 and 16 threads
 - **THEN** the state hashes are equal at every tick
+
+### Requirement: Fire closes an open bucket
+Fire on an open bucket SHALL close it and throw in the same tick, under the same conditions as with a closed one. It SHALL throw whoever is in the bucket then, and nobody who has left it. Nothing in the way of the side SHALL delay or stop the shot.
+
+#### Scenario: Fire while it is open
+- **WHEN** the player fires at any moment while walkers walk out of an open bucket
+- **THEN** in the same tick the bucket is closed and the arm throws
+- **AND** all who are past the outer side fly behind the hinge as from a closed bucket, and whoever stands at the side or before it stays on its feet on the bank
+
+#### Scenario: Fire while it is open and not ready
+- **WHEN** the player fires at an open bucket while the arm is still being wound
+- **THEN** the shot is refused as with a closed bucket, and the bucket stays open
+
+#### Scenario: Fire with something in the way of the side
+- **WHEN** the player fires at an open bucket while a crate or a lying walker is in the place of its outer side
+- **THEN** the arm throws in the same tick and reaches the crossbar, no walker is lost by the closing, and the catapult is ready again afterwards
+
+#### Scenario: Click right after the shot
+- **WHEN** the player fires at an open bucket and clicks on it before the next tick or while the arm is away
+- **THEN** the click is refused, the bucket stays closed, and the throw is the same as without the click
 
 ### Requirement: Walkers get up after a crate
 When one crate falls among walkers in the bucket, all of them SHALL be on their feet within 10 simulated seconds in at least 99% of drops, and within about 20 in the others. Elsewhere crates MAY keep walkers down: in a narrow pit, or below several crates. They SHALL get up when the crate is gone.

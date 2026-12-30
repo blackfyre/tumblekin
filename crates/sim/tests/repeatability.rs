@@ -61,7 +61,7 @@ fn processes_threads_and_playback_agree() {
 }
 
 /// The stored solution of the practice level, with an open bucket now and then, among them while it
-/// is wound, with a crate and water in it, and at a shot that is refused.
+/// is wound, with a crate and water in it, and at shots that close it.
 fn with_an_open_bucket(name: &str) -> std::path::PathBuf {
     let solution = Recording::parse(include_bytes!("sandbox.replay")).unwrap();
     let mut recording = Recording::new(&Level::sandbox(), solution.seed);

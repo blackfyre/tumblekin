@@ -34,6 +34,10 @@ When no skill, tool or walker is chosen, a click on the bucket, or Enter with th
 - **WHEN** Block is chosen and the player clicks on the empty bucket
 - **THEN** the bucket stays closed, and the message says how to open it
 
+#### Scenario: Fire at an open bucket
+- **WHEN** the bucket is open and the catapult is wound
+- **THEN** the control for Fire is shown as available, and one press closes the bucket and shoots, without a message that asks to close it first
+
 ### Requirement: The player learns that the bucket opens
 The game SHALL say once in a session, when a walker first stays in the bucket, that a click lets them out. While the player points at the bucket with nothing chosen, the message area SHALL say what a click does. The help page SHALL name it.
 

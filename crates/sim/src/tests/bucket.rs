@@ -610,20 +610,149 @@ fn opening_does_not_change_the_throw() {
     }
 }
 
-/// "Fire while it is open".
+/// "Fire while it is open": at every moment of walking out, one command closes it and throws. Who is
+/// past the side flies, and whoever is not stays on its feet on the bank.
 #[test]
-fn open_bucket_does_not_fire() {
-    let mut sim = opened(10);
-    let refused = step(&mut sim, &[Action::Fire]).refused;
-    assert_eq!(refused, vec![(0, Refusal::BucketOpen)]);
-    let catapult = sim.catapult().unwrap();
-    assert!(!catapult.is_ready() && !catapult.is_away());
-    assert!(!sim.walkers().iter().any(is_body));
-    // Within one tick the order counts.
-    let both = [Action::Bucket, Action::Fire, Action::Bucket];
-    let refused = step(&mut sim, &both).refused;
-    assert_eq!(refused, vec![(2, Refusal::NotReady)]);
+fn fire_closes_the_bucket_and_throws() {
+    let side = END + 1.0;
+    let (mut thrown, mut left, mut astride) = (0, 0, 0);
+    for count in [1, 10, 30] {
+        for wait in 0..70 {
+            let case = format!("{count} walkers, {wait} ticks");
+            let mut sim = opened(count);
+            run(&mut sim, wait);
+            let before: Vec<(u32, f32)> = sim.walkers().iter().map(|w| (w.id, w.feet.x)).collect();
+            act(&mut sim, Action::Fire);
+            let catapult = sim.catapult().unwrap();
+            assert!(!catapult.is_open() && catapult.is_away(), "{case}");
+            let mut stood = true;
+            for _ in 0..200 {
+                let on_feet = |w: &Walker| !is_body(w) && w.feet.y == 74.0;
+                let out = before.iter().filter(|(_, x)| *x <= side);
+                stood &= out.clone().all(|(id, _)| on_feet(walker(&sim, *id)));
+                run(&mut sim, 1);
+            }
+            assert!(stood, "{case}: one that had left was knocked over");
+            for (id, x) in before {
+                let now = walker(&sim, id);
+                if x <= side {
+                    assert!(now.feet.x < END, "{case}: {x} to {now:?}");
+                    left += 1;
+                    astride += usize::from(x > END - 1.0);
+                } else {
+                    let far = now.feet.x - HINGE.0 as f32;
+                    assert!(far > 100.0, "{case}: {x} to {far}");
+                    assert_eq!(now.facing, Facing::Right);
+                    thrown += 1;
+                }
+            }
+            assert_eq!(sim.lost(), 0, "{case}");
+        }
+    }
+    assert!(thrown > 100 && left > 100 && astride > 10);
+}
+
+/// With nobody at the side, the shot is the same as after a click and Fire, and in an empty bucket
+/// the same as from one that never was open.
+#[test]
+fn fire_at_an_open_bucket_throws_the_same() {
+    for count in [0, 10] {
+        let mut runs = [
+            vec![Action::Fire],
+            vec![Action::Bucket, Action::Fire],
+            vec![Action::Fire, Action::Bucket],
+            vec![Action::Fire],
+        ]
+        .map(|actions| (loaded(&bank(), count), actions));
+        for tick in 0..400 {
+            for (k, (sim, actions)) in runs.iter_mut().enumerate() {
+                let refused = match tick {
+                    // The last one stays closed.
+                    20 if k < 3 => step(sim, &[Action::Bucket]).refused,
+                    24 => {
+                        let refused = step(sim, actions).refused;
+                        // "Click right after the shot".
+                        let late = (k == 2).then_some((1, Refusal::NotReady));
+                        assert_eq!(refused, Vec::from_iter(late));
+                        vec![]
+                    }
+                    _ => step(sim, &[]).refused,
+                };
+                assert_eq!(refused, vec![]);
+            }
+            let hashes = runs.each_ref().map(|(sim, _)| sim.hash());
+            assert!(hashes[..3].iter().all(|h| *h == hashes[0]), "tick {tick}");
+            if count == 0 && tick >= 24 {
+                assert_eq!(hashes[3], hashes[0], "tick {tick}");
+            }
+        }
+    }
+}
+
+/// "Fire while it is open and not ready": it stays open, and is wound at the same tick as ever.
+#[test]
+fn early_fire_leaves_the_bucket_open() {
+    let mut sim = start(&bank());
+    act(&mut sim, Action::Fire);
+    while sim.catapult().unwrap().is_away() {
+        run(&mut sim, 1);
+    }
+    act(&mut sim, Action::Bucket);
+    while sim.catapult().unwrap().tension() < 1.0 {
+        let refused = step(&mut sim, &[Action::Fire]).refused;
+        let ready = sim.catapult().unwrap().tension() == 1.0;
+        assert_eq!(refused, vec![(0, Refusal::NotReady)]);
+        assert!(sim.catapult().unwrap().is_open());
+        assert_eq!(sim.catapult().unwrap().is_ready(), ready);
+    }
+    act(&mut sim, Action::Fire);
     assert!(sim.catapult().unwrap().is_away());
+}
+
+/// "Fire with something in the way of the side": crates that still fall, lie or sleep there, and
+/// walkers that lie there. The arm throws at once and gets up as fast as ever.
+#[test]
+fn nothing_in_the_way_stops_the_shot() {
+    let shoot = |sim: &mut Simulation, case: &str| {
+        act(sim, Action::Fire);
+        let raised = (1..=35).any(|_| {
+            run(sim, 1);
+            sim.catapult_angle() > 0.98
+        });
+        assert!(raised, "{case}: the arm did not reach the crossbar");
+        let ready = (0..600).any(|_| {
+            run(sim, 1);
+            sim.catapult().unwrap().is_ready()
+        });
+        assert!(ready, "{case}: never ready again");
+        assert_eq!(sim.lost(), 0, "{case}");
+    };
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in (192..=210).step_by(2) {
+            for wait in [10, 60, 200] {
+                let mut sim = opened(10);
+                act(&mut sim, Action::Crate { kind, x, y: 100 });
+                run(&mut sim, wait);
+                shoot(&mut sim, &format!("{kind:?} at {x} after {wait}"));
+            }
+        }
+    }
+    for x in 194..=206 {
+        let mut level = bank();
+        level.walkers = (0..5)
+            .map(|k| Vector::new(x as f32 + 0.3 * k as f32, 74.0))
+            .collect();
+        let mut sim = start(&level);
+        act(&mut sim, Action::Bucket);
+        for i in 0..5 {
+            if !is_body(&sim.walkers()[i]) {
+                sim.throw(i, Vector::ZERO);
+            }
+        }
+        run(&mut sim, 12);
+        assert!(sim.walkers().iter().any(is_body));
+        shoot(&mut sim, &format!("walkers lying at {x}"));
+    }
 }
 
 /// "Arm away or being wound".

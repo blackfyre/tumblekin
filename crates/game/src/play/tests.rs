@@ -927,7 +927,6 @@ fn refusals_are_told() {
             Refusal::NotFree,
             Refusal::NothingToRemove,
             Refusal::NotReady,
-            Refusal::BucketOpen,
             Refusal::NoSuchWalker,
             Refusal::NotOnGround,
             Refusal::NotPossible,
@@ -1094,19 +1093,12 @@ fn chosen_tool_does_not_open_the_bucket() {
     assert!(is_open(&game));
 }
 
-/// What the player reads when Fire or the bucket is refused, and "start again".
+/// What the player reads when the bucket is refused, and "start again".
 #[test]
 fn open_bucket_is_told() {
     let mut game = aboard(2);
-    clicks_at(&mut game, BUCKET);
     click_button(&mut game, Button::Fire);
     run(&mut game, 1);
-    let text = "Fire: the basket is open. Click it to close it.";
-    assert_eq!(game.message(), Some(text));
-    clicks_at(&mut game, BUCKET);
-    click_button(&mut game, Button::Fire);
-    run(&mut game, 1);
-    assert!(game.sim.catapult().unwrap().is_away());
     clicks_at(&mut game, BUCKET);
     assert_eq!(game.message(), Some("Basket: wait until the arm is down."));
 
@@ -1115,6 +1107,35 @@ fn open_bucket_is_told() {
     click_button(&mut game, Button::Reset);
     assert!(!is_open(&game));
     assert_eq!(game.sim.tick(), 0);
+}
+
+/// "Fire at an open bucket": the control looks as it does with a closed one, and one press closes and
+/// shoots without a word. A click before the same tick does not open it again.
+#[test]
+fn fire_closes_the_bucket_and_shoots() {
+    let fire = |game: &mut Game| {
+        game.point(None);
+        let picture = picture(game);
+        Seen(&picture, &game.library).button(Button::Fire).0
+    };
+    let mut game = aboard(2);
+    assert_eq!(fire(&mut game), Look::Idle);
+    clicks_at(&mut game, BUCKET);
+    assert!(is_open(&game));
+    assert_eq!(fire(&mut game), Look::Idle);
+    click_button(&mut game, Button::Fire);
+    run(&mut game, 1);
+    let catapult = game.sim.catapult().unwrap();
+    assert!(!catapult.is_open() && catapult.is_away());
+    assert_eq!(game.message(), None);
+    assert_eq!(fire(&mut game), Look::Unavailable);
+
+    let mut game = aboard(2);
+    clicks_at(&mut game, BUCKET);
+    click_button(&mut game, Button::Fire);
+    clicks_at(&mut game, BUCKET);
+    let catapult = game.sim.catapult().unwrap();
+    assert!(!catapult.is_open() && catapult.is_away());
 }
 
 /// "First walker aboard": once, after another message, and not when the player knows it already.

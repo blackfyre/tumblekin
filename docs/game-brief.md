@@ -213,6 +213,11 @@ Given on 23 December 2026:
 123. Shibas go on staying in the basket until the throw: "Yes, it helps" (30 December 2026). The boss had been asked: "Does it help that Shibas stay in the basket until the throw?"
 124. A way to let Shibas out without firing is missed: "Yes" (30 December 2026). The boss had been asked: "Did you miss a way to let Shibas out without firing?" *This replaces recommendation 2 of `rebuild-catapult`, which had left it out for now.*
 125. The basket opens with a click: "Click the basket: its side folds down and all walk out; click again to close it" (30 December 2026). The boss had been asked: "How should the player let Shibas out of the basket without firing?" The other choices were a new button and key, and no extra control. *The words are fixed. Which side folds, what a click means with a tool, and firing while it is open are proposals in `rebuild-catapult`.*
+136. The way that the basket opens and closes is accepted: "Yes" (30 December 2026). The boss had played it with plain shapes and been asked: "Do you accept how the basket opens and closes? The side where the Shibas came in folds down, so all walk back the way they came." *Decisions 126 to 135 are recorded on other branches.*
+137. Fire on an open basket closes it and shoots: "No, Fire should close the basket and shoot" (30 December 2026). The boss had been asked: "While the basket is open, Fire does nothing and a note says why. Is that right?" *How exactly it closes and shoots is a proposal in `rebuild-catapult`.*
+138. A chosen skill or tool keeps its click, and Esc comes before a click that opens the basket: "Yes" (30 December 2026). The boss had been asked: "With a skill or tool selected, a click on the basket uses that skill or tool. You press Esc first to open the basket. Is that right?"
+139. Calling the Shibas back makes the level too easy: "Yes" (30 December 2026). The boss had been asked: "Does calling the Shibas back make the level too easy?" *Decision 140 says what follows.*
+140. Calling the Shibas back stays free for now and is judged again in the first real levels: "Keep it free for now, and judge it again in the first real levels, which have a goal and limited skills" (30 December 2026). The boss had been asked: "What should we do about calling the Shibas back being too easy?" *Nothing is built for it. No plan for these levels exists yet, so the check is in the list of what is still open below.*
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -239,7 +244,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the OpenSpec change for the new catapult (decisions 89 and 90), a plan for the new direction of the graphics and the tool strip (decisions 91 and 92), the full check of the title, the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: whether calling the Shibas back makes the first real levels too easy, which is judged when these levels exist (decision 140), the OpenSpec change for the new catapult (decisions 89 and 90), a plan for the new direction of the graphics and the tool strip (decisions 91 and 92), the full check of the title, the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 

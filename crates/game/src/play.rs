@@ -807,7 +807,6 @@ impl Game {
             Refusal::NotFree => "this place is not free.".into(),
             Refusal::NothingToRemove => "nothing to remove here.".into(),
             Refusal::NotReady if action == Action::Bucket => "wait until the arm is down.".into(),
-            Refusal::BucketOpen => "the basket is open. Click it to close it.".into(),
             Refusal::NotReady => "the catapult is not ready.".into(),
             Refusal::NoSuchWalker => "that walker is gone.".into(),
             Refusal::NotOnGround => match who.map(|w| w.state) {

@@ -561,10 +561,14 @@ impl Simulation {
     /// Turns every walker that stands on the catapult's arm into a physics body. Whoever is on it,
     /// also lying, falling or on a crate, faces the way of the throw, so that it walks on after the
     /// landing. Nobody else is turned, such as a walker on its bridge below the arm.
-    pub(crate) fn throw_from_arm(&mut self) {
-        let Some(level) = self.catapult.as_ref().map(|c| c.pivot().y) else {
+    ///
+    /// When the shot also closes the bucket, whoever is not past the side has left it already. It
+    /// walks on along the bank. One right at the side is moved until it has a foot there.
+    pub(crate) fn throw_from_arm(&mut self, closes: bool) {
+        let Some(catapult) = &self.catapult else {
             return;
         };
+        let (level, side) = (catapult.pivot().y, catapult.outer_side());
         for i in 0..self.walkers.len() {
             let Walker { feet, state, .. } = self.walkers[i];
             let reach = Vector::new(HALF_FOOT, 1.0);
@@ -573,6 +577,11 @@ impl Simulation {
             let stands_on = |cover| foot(feet.x).any(|x| self.occupancy.at(x, below) == cover);
             let on_arm = stands_on(Cover::Arm);
             let falling = matches!(state, State::Body { .. } | State::Fall { .. });
+            if on_arm && !falling && closes && feet.x <= side {
+                self.walkers[i].facing = Facing::Left;
+                self.walkers[i].feet.x = feet.x.min(side - HALF_FOOT / 2.0);
+                continue;
+            }
             let above = feet.y > level && self.catapult.as_ref().is_some_and(near);
             if on_arm || above && (falling || stands_on(Cover::Crate)) {
                 self.walkers[i].facing = Facing::Right;
