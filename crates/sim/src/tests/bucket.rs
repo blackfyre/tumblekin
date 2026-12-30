@@ -652,6 +652,88 @@ fn fire_closes_the_bucket_and_throws() {
     assert!(thrown > 100 && left > 100 && astride > 10);
 }
 
+/// "Something on the bank": it turns those round who walk out, and with one foot on the bank they do
+/// not step into the place of the arm that is away.
+#[test]
+fn nobody_steps_off_the_bank_after_the_shot() {
+    let mut out = 0;
+    for what in ["blocker", "crate", "wall"] {
+        for wait in (0..60).step_by(2) {
+            let mut level = bank();
+            if what == "wall" {
+                level.ground.push((184..196, 74..100, Rock));
+            }
+            level.walkers = in_bucket(HINGE, 10, 0.5);
+            let mut sim = start(&level);
+            run(&mut sim, 60);
+            match what {
+                "blocker" => {
+                    sim.add_walker(Vector::new(194.0, 74.0));
+                    sim.walkers.last_mut().unwrap().state = State::Block;
+                }
+                "crate" => act(
+                    &mut sim,
+                    Action::Crate {
+                        kind: CrateKind::Heavy,
+                        x: 190,
+                        y: 80,
+                    },
+                ),
+                _ => {}
+            }
+            run(&mut sim, 30);
+            act(&mut sim, Action::Bucket);
+            run(&mut sim, wait);
+            let there = |w: &&Walker| w.feet.x <= END + 1.0 && !is_body(w);
+            let ids: Vec<u32> = sim.walkers().iter().filter(there).map(|w| w.id).collect();
+            act(&mut sim, Action::Fire);
+            for _ in 0..120 {
+                run(&mut sim, 1);
+                for id in &ids {
+                    let now = walker(&sim, *id);
+                    let stands = !is_body(now) && now.feet.y == 74.0;
+                    assert!(stands, "{what}, {wait} ticks: {now:?}");
+                }
+            }
+            out += ids.len();
+        }
+    }
+    assert!(out > 100, "{out}");
+}
+
+/// Whoever has left keeps its work and its direction, and nobody is moved into a crate.
+#[test]
+fn shot_leaves_those_at_the_side_alone() {
+    let laying = State::Bridge {
+        steps: 0,
+        worked: 10,
+        waited: 0,
+    };
+    for (x, state, crate_at) in [
+        (END, laying, None),
+        (END, State::Block, None),
+        (END + 1.0, State::Block, Some(194)),
+    ] {
+        let mut sim = opened(0);
+        sim.add_walker(Vector::new(x, 74.0));
+        sim.walkers.last_mut().unwrap().state = state;
+        if let Some(x) = crate_at {
+            let kind = CrateKind::Heavy;
+            act(&mut sim, Action::Crate { kind, x, y: 96 });
+            run(&mut sim, 120);
+        }
+        act(&mut sim, Action::Fire);
+        let now = &sim.walkers()[0];
+        assert_eq!(now.facing, Facing::Right);
+        if crate_at.is_some() {
+            assert!(is_body(now), "moved into the crate: {now:?}");
+        } else {
+            let same = std::mem::discriminant(&now.state) == std::mem::discriminant(&state);
+            assert!(same && now.feet.x <= x, "{now:?}");
+        }
+    }
+}
+
 /// With nobody at the side, the shot is the same as after a click and Fire, and in an empty bucket
 /// the same as from one that never was open.
 #[test]

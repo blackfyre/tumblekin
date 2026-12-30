@@ -91,7 +91,7 @@ The boss, 30 December 2026: "Click the basket: its side folds down and all walk 
 | What a click means | With no skill or tool chosen, a click on the bucket opens or closes it, also with a walker under the pointer. With one chosen, the click does what that skill or tool does and never opens the bucket | So a skill can be given to a walker in the bucket, and a click for something else cannot open it. A click in the level without a tool did nothing before |
 | By keyboard | The same with the aim (W, A, S, D) and Enter. A walker chosen with Tab counts as a choice, so Enter does not open the bucket then | No new key |
 | Fire while it is open | The side closes and the arm throws in the same tick, with one command. Fire is available exactly when it would be with a closed bucket: refused while the arm is away or being wound, and the bucket then stays open | The boss's words. Closing takes no time in the simulation, so nothing has to wait |
-| Who is thrown then | Everyone whose middle is past the middle of the side, as from a closed bucket. Whoever is further out has left: it stays on its feet and walks on along the bank | On the outermost cell the side stands in the walker. Thrown from there, it would be knocked over and fly nowhere |
+| Who is thrown then | Everyone whose middle is past the middle of the side, as from a closed bucket. Whoever is further out has left: it stays on its feet and goes on with what it does. While the arm is away, nobody at the edge steps into its place, also when something on the bank turns them round | On the outermost cell the side stands in the walker. Thrown from there, it would be knocked over and fly nowhere |
 | Something in the way of the side at that moment | The arm throws all the same. The closing side pushes a crate as usual, while the arm rises | No shot can wait for good, because none waits. In a trial with crates at 23 places nobody was lost and the arm always reached the crossbar, as after closing 60 ticks earlier |
 | A click on the bucket right after Fire | Refused, because the arm is away. It starts nothing | The usual rule |
 | Opening while the arm is away | Refused until the arm lies level again | The bucket is in the air |
@@ -221,7 +221,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 ## Risks / Trade-offs
 
 - **The bucket is a trap by design** in the plain sense: a crowd that should walk past is collected. A blocker before it, or a way below the arm, is the answer.
-- **An open bucket collects nobody,** so whoever forgets to close it waits in vain. The folded side, the unavailable Fire and its refusal show it.
+- **An open bucket collects nobody,** so whoever forgets to close it waits in vain. The folded side shows it. Fire then closes the side and shoots, so a shot is never refused for it, but it throws only those who are still inside.
 - **Opening makes a trial shot cheaper:** a crowd can be called back. The boss finds that this makes the level too easy (decision 139). It stays free for now, and is judged again in the first real levels, which have a goal and limited skills (decision 140).
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.

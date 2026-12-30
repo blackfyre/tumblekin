@@ -113,6 +113,10 @@ Fire on an open bucket SHALL close it and throw in the same tick, under the same
 - **WHEN** the player fires at an open bucket while a crate or a lying walker is in the place of its outer side
 - **THEN** the arm throws in the same tick and reaches the crossbar, no walker is lost by the closing, and the catapult is ready again afterwards
 
+#### Scenario: Something on the bank
+- **WHEN** a blocking walker, a crate or a wall on the bank turns those round who walk out, and the player fires while they stand at the outer side
+- **THEN** they stay on the bank, and none steps into the place of the arm while it is away
+
 #### Scenario: Click right after the shot
 - **WHEN** the player fires at an open bucket and clicks on it before the next tick or while the arm is away
 - **THEN** the click is refused, the bucket stays closed, and the throw is the same as without the click

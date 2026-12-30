@@ -416,10 +416,14 @@ impl Simulation {
         if place.y > feet.y {
             return Some(place);
         }
-        (0..=MAX_STEP)
+        let ground = (0..=MAX_STEP)
             .map(|step| place - Vector::new(0.0, step as f32))
-            .find(|lower| self.carried(*lower))
-            .or(Some(place))
+            .find(|lower| self.carried(*lower));
+        // With one foot in that place already, it does not step off the bank either.
+        if ground.is_none() && missing(place) && self.carried(feet) {
+            return None;
+        }
+        ground.or(Some(place))
     }
 
     /// Whether a blocking walker stands directly before this place.
@@ -563,7 +567,7 @@ impl Simulation {
     /// landing. Nobody else is turned, such as a walker on its bridge below the arm.
     ///
     /// When the shot also closes the bucket, whoever is not past the side has left it already. It
-    /// walks on along the bank. One right at the side is moved until it has a foot there.
+    /// goes on with what it does. One right at the side is moved until it has a foot on the bank.
     pub(crate) fn throw_from_arm(&mut self, closes: bool) {
         let Some(catapult) = &self.catapult else {
             return;
@@ -577,9 +581,9 @@ impl Simulation {
             let stands_on = |cover| foot(feet.x).any(|x| self.occupancy.at(x, below) == cover);
             let on_arm = stands_on(Cover::Arm);
             let falling = matches!(state, State::Body { .. } | State::Fall { .. });
-            if on_arm && !falling && closes && feet.x <= side {
-                self.walkers[i].facing = Facing::Left;
-                self.walkers[i].feet.x = feet.x.min(side - HALF_FOOT / 2.0);
+            let bank = Vector::new(feet.x.min(side - HALF_FOOT / 2.0), feet.y);
+            if on_arm && !falling && closes && feet.x <= side && self.fits(bank) {
+                self.walkers[i].feet = bank;
                 continue;
             }
             let above = feet.y > level && self.catapult.as_ref().is_some_and(near);
