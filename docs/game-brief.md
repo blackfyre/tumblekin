@@ -229,6 +229,32 @@ Given on 23 December 2026:
 111. The other three worlds are approved and get their place in the order of the work, after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`: "Yes: Copper Coast, then Glow Deep, then the Toymaker's Bench" (29 December 2026). *They are `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench`, and have not started. The reading, not the boss's words: this answers both questions in each proposal, so it also approves the props named there.*
 115. The redrawn Shibas for walking, digging and blocking are accepted, and the other states follow them: "Yes, draw the other 13 states like this" (30 December 2026). *This includes the more orange coat, which these pictures show.*
 116. A blocking Shiba holds nothing: "No boards: arms spread wide, as drawn now" (30 December 2026). The two yellow boards of the first drawing are gone.
+126. The boss named the 16 states of the Shibas from still pictures at real size, without words (30 December 2026). The table below has the exact answers.
+127. The new Shibas are accepted: "Yes, but soften the face of number 11 and round the underside of number 13" (30 December 2026). Number 11 is `walker.tired`, number 13 is `walker.lost-in-water`.
+128. Walking, digging and blocking get the flat key of the other 13 states: "Yes, one key for all" (30 December 2026).
+
+**The answers of decision 126:**
+
+| Number | State | The boss's words | The producer's reading, not the boss's words |
+|---:|---|---|---|
+| 1 | `walker.rescued` | "no idea" | Not recognised |
+| 2 | `walker.drown` | "no idea" | Not recognised |
+| 3 | `walker.bridge` | "building stairs" | Recognised |
+| 4 | `walker.stand` | "standing" | Recognised |
+| 5 | `walker.impact` | "sleeping" | Fits: a stopped Shiba settles down and waits |
+| 6 | `walker.swim` | "swimming like a headless horseman" | Recognised, with a fault: the head does not belong to the body |
+| 7 | `walker.walk` | "no idea" | Not recognised |
+| 8 | `walker.block` | "guess it's blocking, but arms are weird" | Recognised, with a fault: the arms |
+| 9 | `walker.fall` | "flying?" | Doubtful |
+| 10 | `walker.recover` | "no idea" | Not recognised |
+| 11 | `walker.tired` | "no idea" | Not recognised |
+| 12 | `walker.dig` | "digging" | Recognised |
+| 13 | `walker.lost-in-water` | "sleeping" | Fits, as number 5 |
+| 14 | `walker.climb` | "climbing, but arms are weird" | Recognised, with a fault: the arms |
+| 15 | `walker.thrown` | "no idea" | Not recognised |
+| 16 | `walker.float` | "no idea" | Not recognised |
+
+*Also the producer's reading: the style is accepted. A still picture hides motion and place, so the states that were not recognised are shown again in motion, in their real place, before any of them is redrawn.*
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -241,6 +267,8 @@ Given on 23 December 2026:
 - a crash leaves a file that a player can send.
 
 The full story stays after the beta in this draft.
+
+Decisions 126 to 128 answer the three questions of task 6.6 of `repaint-quiet-valley` on 30 December 2026.
 
 Decisions 115 and 116 answer the two questions of task 6.2 of `repaint-quiet-valley` on 30 December 2026. The quoted words are the options that the boss chose.
 
