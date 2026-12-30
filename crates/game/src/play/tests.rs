@@ -1674,7 +1674,7 @@ fn only_what_stands_on_ground_goes() {
 fn scenery_of_the_sandbox_stands() {
     let game = game(Level::sandbox());
     for (place, cells) in game.scenery.places.iter().zip(&game.scenery.carriers) {
-        let hangs = ["canopy", "branch", "lantern-hanging"];
+        let hangs = ["canopy", "branch", "lantern-hanging", "scenery.ribbon"];
         let hangs = hangs.iter().any(|name| place.asset.ends_with(name));
         assert_eq!(cells.is_empty(), hangs, "{place:?}");
     }
@@ -1694,7 +1694,7 @@ fn scenery_of_the_sandbox_stands() {
         let near = |(x, _): &&(i32, i32)| (*x as f32 + 0.5 - hinge.x - wheel).abs() < 4.5;
         cells.iter().filter(near).count()
     };
-    assert!(below(-21.0) >= 2 && below(18.0) >= 2, "{cells:?}");
+    assert!(below(-20.0) >= 2 && below(27.0) >= 2, "{cells:?}");
     for (x, y) in cells {
         assert_eq!(y, hinge.y as i32 - 8);
         assert!(terrain.solid(x, y) && !terrain.solid(x, y + 2), "{x}");

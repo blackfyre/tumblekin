@@ -1,6 +1,6 @@
 origin = "original"
 author = "Tumblekin project"
-method = "PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult"
+method = "Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source"
 licence = "MIT"
-roles = ["timber", "iron", "gold", "tension"]
-originality_reviewed = "2026-12-27"
+roles = ["timber", "gold", "stone", "tension", "wheel"]
+originality_reviewed = "2026-12-31"

@@ -505,7 +505,7 @@ fn theme_contract() {
                 "min_free_entries = 48",
             )
         },
-        &["43 palette entries are free and 48 are required"],
+        &["40 palette entries are free and 48 are required"],
     );
     broken(
         |c| {
@@ -718,6 +718,41 @@ fn driven_frames() {
 }
 
 #[test]
+fn wound_without_colour() {
+    // The library itself is the sample that passes.
+    let c = Copy::new();
+    let lib = c.good();
+    let report = check::art(&lib);
+    assert!(report.problems.is_empty(), "{:?}", report.problems);
+    let lamps = |colourway: &str| {
+        let end = format!("against an unlit one in {colourway}");
+        report.notes.iter().any(|n| n.ends_with(&end))
+    };
+    assert!(lamps("dusk") && lamps("moonlight"));
+    // Lamps that shine at about 2:1, by moonlight only.
+    ugly(
+        |l| {
+            let colours = &mut l.themes[0].colourways[1].1;
+            colours[205..=208].fill([170, 140, 80]);
+        },
+        &["a lit lamp of the catapult has 2.", "in moonlight"],
+    );
+    // A latch that stays open, although the gear and the key still move.
+    ugly(
+        |l| {
+            let winding = source(l, "catapult.winding");
+            let open = winding.frames[7].clone();
+            for y in 27..38 {
+                for x in 27..36 {
+                    winding.frames[8].set(x, y, open.get(x, y));
+                }
+            }
+        },
+        &["the latch of catapult.winding", "frames 7 and 8"],
+    );
+}
+
+#[test]
 fn ribbons() {
     let post = "scenery.lantern-post-ribbon";
     // Another bow in the same place is the artist's choice.
@@ -746,6 +781,52 @@ fn ribbons() {
         |l| source(l, "scenery.lantern-post").asset.id = "scenery.gone".into(),
         &[post, "scenery.lantern-post, which is missing"],
     );
+}
+
+/// The bow on the catapult hides nothing that shows its state, in any pose.
+#[test]
+fn a_ribbon_leaves_the_catapult_clear() {
+    let c = Copy::new();
+    let mut lib = c.good();
+    let text = fs::read_to_string(c.path("proof/lantern-falls.toml")).unwrap();
+    let scene: toml::Table = text.parse().unwrap();
+    let place = |id: &str| {
+        let things = ["behind", "before"].map(|k| scene[k].as_array().unwrap());
+        let found = things
+            .into_iter()
+            .flatten()
+            .find(|t| t["asset"].as_str() == Some(id));
+        let number = |v: &toml::Value| v.as_float().unwrap_or(v.as_integer().unwrap_or(0) as f64);
+        let at = found.unwrap()["at"].as_array().unwrap();
+        [number(&at[0]) as f32, number(&at[1]) as f32]
+    };
+    // Every drawn pixel of an asset, in art pixels of the scene, with its number.
+    let mut pixels = |id: &str| -> Vec<(i32, i32, u8)> {
+        let at = place(id);
+        let source = source(&mut lib, id);
+        let pivot = source.asset.pivot.unwrap();
+        let [left, top] = [0, 1].map(|i| ((at[i] - pivot[i]) * 2.0).round() as i32);
+        let drawn = |art: &Image| {
+            let w = art.w;
+            let all = art.px.iter().enumerate().filter(|(_, n)| **n != 0);
+            all.map(|(i, n)| (left + (i % w) as i32, top + (i / w) as i32, *n))
+                .collect::<Vec<_>>()
+        };
+        source.frames.iter().flat_map(drawn).collect()
+    };
+    let bow: BTreeSet<(i32, i32)> = pixels("scenery.ribbon")
+        .iter()
+        .map(|p| (p.0, p.1))
+        .collect();
+    let hidden =
+        |all: Vec<(i32, i32, u8)>| all.iter().filter(|p| bow.contains(&(p.0, p.1))).count();
+    for id in ["catapult.winding", "catapult.arm", "catapult.sling"] {
+        assert_eq!(hidden(pixels(id)), 0, "the bow hides {id}");
+    }
+    let mut lamps = pixels("catapult.base");
+    lamps.retain(|p| (201..=208).contains(&p.2));
+    assert!(!lamps.is_empty());
+    assert_eq!(hidden(lamps), 0, "the bow hides a lamp");
 }
 
 #[test]

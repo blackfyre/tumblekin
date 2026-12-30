@@ -54,7 +54,7 @@ at = [450, 150]
 # The bow hangs on the rear strut of the frame.
 [[behind]]
 asset = "scenery.ribbon"
-at = [461.5, 135]
+at = [456.5, 133]
 
 [[before]]
 asset = "catapult.arm"

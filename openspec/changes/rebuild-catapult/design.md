@@ -153,6 +153,16 @@ The final pictures belong to section 4 of `tasks.md`. The new look is taken in s
 | `catapult.arm-open` | 1 | The level arm without its outer lip, in place of the first frame of `catapult.arm` while the bucket is open |
 | `catapult.side` | 1 | The folded side, 8 cells long, on the bank before the arm. It does not collide |
 
+**How they were painted** (31 December 2026). The boss has not judged this yet: task 4.5.
+
+| Point | In the game | Why |
+|---|---|---|
+| The arm and the front wheel | The arm passes before the wheel, just below its hub. In the guide it passes behind | The arm is what walkers stand on, so nothing may hide it. The wheels are 23 cells high, so that the hub stays free |
+| The latch | A brass lever beside the gear. It stands upright, and lies over the gear when the tension is 1. The second lever of the guide, on the rear wheel, is left out | Two levers would leave open which one tells something |
+| The ribbon | A piece of scenery of its own, `scenery.ribbon`, and not part of `catapult.base`. In the practice level it hangs on the catapult | "Ribbons do not mean usable" allows a catapult with a ribbon only after three lantern posts with one. So a level has to be able to leave it out. The practice level is outside the order of the story |
+| The space behind the machine | The winding key reaches 51 cells behind the hinge. In the practice level the ground ends at 54 | The reeds there are taken out, because they stood tangled behind the key |
+| The areas of two pictures | `catapult.base` is 78 cells wide, was 66. `catapult.winding` is 53 × 34, was 44 × 24 | Large wheels, and the key at the back |
+
 - The bucket has to look open from the bank, although its outer lip stands 8 cells high there.
 - **Plain shapes first.** The boss can judge the motion before the art exists: a command draws the assets as flat shapes from the outline and the numbers above. They are marked as placeholders in their records, stay on the work branch and are replaced by painted sources.
 

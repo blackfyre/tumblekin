@@ -25,7 +25,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
 | **First playable: shared, one walker set, core and scenery** | **88** |
-| Story props of Lantern Falls, which the sandbox does not use | 5 |
+| Story props of Lantern Falls. The sandbox uses only the ribbon, on its catapult | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
@@ -98,13 +98,13 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 
 | Assets | Use | Frames |
 |---|---|---:|
-| `catapult.base` | The frame on its wheels with the crossbar, and four lamps for the tension. Placeholder | 1 |
-| `catapult.winding` | The winch and its latch, from rest to fully wound. Placeholder | 9 |
-| `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised. Placeholder | 24 |
-| `catapult.sling` | The bucket and the rope that move with the arm. They do not collide. Placeholder | 24 |
-| `catapult.arm-open` | The level arm without its outer lip, exactly as it collides while the bucket is open. Placeholder | 1 |
-| `catapult.side` | The outer side of the open bucket, folded down on the bank. It does not collide. Placeholder | 1 |
-| `catapult.hinge` | The cover over the pivot. Placeholder | 1 |
+| `catapult.base` | The frame on its four red wheels with the crossbar, and four lanterns on the rear strut that light with the tension | 1 |
+| `catapult.winding` | The winding key, the gear and the latch, from rest to fully wound | 9 |
+| `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised | 24 |
+| `catapult.sling` | The carved bowl of the bucket and the rope that move with the arm. They do not collide | 24 |
+| `catapult.arm-open` | The level arm without its outer lip, exactly as it collides while the bucket is open | 1 |
+| `catapult.side` | The outer side of the open bucket, folded down on the bank. It does not collide | 1 |
+| `catapult.hinge` | The end of the rope bundle, over the pivot | 1 |
 | `terrain.diggable` | Repeating pattern of ground that can be removed | 1 |
 | `terrain.detail` | Stones, roots and finds over that pattern. It repeats at a different distance, which hides the repeat | 1 |
 | `terrain.solid` | Repeating pattern of ground that cannot be removed. It must differ in pattern, not only in colour | 1 |

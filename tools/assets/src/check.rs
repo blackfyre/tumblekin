@@ -10,7 +10,7 @@ use crate::{
     },
     pack, sound,
 };
-use palette::{Clock, Colour, contrast, evaluate, luminance};
+use palette::{Clock, Colour, Cycle, contrast, evaluate, luminance};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -673,6 +673,7 @@ pub fn art(lib: &Library) -> Report {
         }
         interface(c, lib, &mut r);
         catapult(c, &mut r);
+        wound(c, &mut r);
         added(c, &mut r);
         flashes(c, &lib.contract, &mut r);
         patterns(c, &lib.contract, &mut r);
@@ -1262,6 +1263,67 @@ fn added(c: &Collection, r: &mut Report) {
                 ));
             }
         }
+    }
+}
+
+/// Lowest contrast between a lit and an unlit lamp of the catapult.
+const LAMP_CONTRAST: f32 = 3.0;
+/// Where the latch of `catapult.winding` stands while it is open. Neither the gear nor the key
+/// reaches it.
+const LATCH: Area = Area::Box([13.5, 13.5, 18.0, 19.0]);
+
+/// The catapult shows without colour that it is wound: by the light of its lamps, and by the
+/// outline of its latch.
+fn wound(c: &Collection, r: &mut Report) {
+    let cycles = c.cycles();
+    let driven = |cycle: &&Cycle| matches!(cycle.clock, Clock::Value { .. });
+    let lamps: BTreeSet<u8> = (c.sources.iter())
+        .filter(|s| s.asset.id.starts_with("catapult."))
+        .flat_map(|s| s.frames.iter().flat_map(|art| art.px.iter().copied()))
+        .filter(|n| {
+            let mut ranges = cycles.iter().filter(driven);
+            ranges.any(|q| (q.first..=q.last).contains(n))
+        })
+        .collect();
+    if lamps.is_empty() && c.source("catapult.base").is_some() {
+        r.problems
+            .push(format!("{}: the catapult has no lamps", c.name));
+    }
+    for (name, colours) in &c.colourways {
+        let [unlit, lit] = [0.0, 1.0].map(|tension| evaluate(colours, &cycles, 0, |_| tension));
+        let least = (lamps.iter().map(|n| usize::from(*n)))
+            .map(|n| contrast(lit[n], unlit[n]))
+            .fold(f32::MAX, f32::min);
+        if least < LAMP_CONTRAST {
+            r.problems.push(format!(
+                "{}: a lit lamp of the catapult has {least:.1}:1 against an unlit one in {name}, {LAMP_CONTRAST}:1 is required",
+                c.name
+            ));
+        } else if !lamps.is_empty() {
+            r.notes.push(format!(
+                "{}: a lit lamp of the catapult has {least:.1}:1 against an unlit one in {name}",
+                c.name
+            ));
+        }
+    }
+    let Some(winding) = c.source("catapult.winding") else {
+        return;
+    };
+    let latch = |art: &Image| -> Vec<bool> {
+        (0..art.px.len())
+            .filter(|i| LATCH.holds(i % art.w, i / art.w, c.scale as f32))
+            .map(|i| art.px[i] != 0)
+            .collect()
+    };
+    if let [.., before, last] = winding.frames.as_slice()
+        && latch(before) == latch(last)
+    {
+        let n = winding.frames.len() - 1;
+        r.problems.push(format!(
+            "{}: the latch of catapult.winding has the same shape in frames {} and {n}",
+            c.name,
+            n - 1
+        ));
     }
 }
 

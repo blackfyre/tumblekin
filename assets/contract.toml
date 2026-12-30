@@ -433,8 +433,8 @@ stands = true
 [[asset]]
 id = "catapult.base"
 set = "core"
-size = [66.0, 34.0]
-pivot = [34.0, 34.0]
+size = [78.0, 34.0]
+pivot = [35.0, 34.0]
 stands = true
 
 [[asset]]
@@ -443,8 +443,8 @@ set = "core"
 frames = 9
 play = "driven"
 value = "catapult-tension"
-size = [44.0, 24.0]
-pivot = [40.0, 22.0]
+size = [53.0, 34.0]
+pivot = [1.0, 34.0]
 
 # From level to fully raised: 0.05 radians from one frame to the next.
 [[asset]]
