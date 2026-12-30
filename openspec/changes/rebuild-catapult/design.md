@@ -61,7 +61,7 @@ It is ready again about 198 ticks after Fire, against 179 today.
 | Water 8 deep, a crate or another body moves it, or it stands on a crate in the bucket | It floats, falls or walks out by the usual rules |
 | Clear all, or the level starts again | It is gone |
 
-**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it, with a shot or by opening the bucket. Water that a step of a bridge shuts in below the arm used to stop it just above level for good. Now the arm ignores the water in that one case until it lies level. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
+**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it, with a shot or by opening the bucket. Water that a step of a bridge shuts in below the arm used to stop it just above level for good. Now, in that one case, the water passes through the arm until the next shot. Until the arm only lies level would be too short: the water lifts the ready arm again, the arm then carries nobody, and walkers go past the bank below it and drown. Fire ends it, so every throw meets the water as before. It is part of the state hash, and starting the level again ends it. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
 
 What the player does meanwhile:
 

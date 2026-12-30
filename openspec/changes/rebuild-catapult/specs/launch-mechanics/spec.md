@@ -141,8 +141,20 @@ A walker that the catapult throws SHALL face in the direction of the throw from 
 - **THEN** all 10 walk on away from the catapult after the landing
 
 ### Requirement: Water that is shut in does not hold the arm
-When the winch pulls as hard as it can, nothing is left to break and the returning arm still does not move, liquid SHALL NOT act on the arm until it lies level. In every other case it SHALL act on it as before.
+When the winch pulls as hard as it can, nothing is left to break and the returning arm still does not move, liquid SHALL NOT act on the arm until the next shot: it passes through the arm, so it neither stops nor lifts it. In every other case it SHALL act on it as before.
 
 #### Scenario: Water shut in below the arm
 - **WHEN** a step of a bridge below the arm shuts in the water between itself and the bank, and the catapult fires twice
 - **THEN** it becomes ready again within 1,500 ticks after each shot
+
+#### Scenario: Boarding after water was shut in
+- **WHEN** the arm is ready again after water was shut in below it, in water less than 8 cells deep on the bank, and 10 walkers come to the bucket
+- **THEN** the arm stays level, all 10 come aboard, and none is lost before the next shot
+
+#### Scenario: Pool filled or drained afterwards
+- **WHEN** the player then digs away the ground on either side of the step, or pours in too little water to wash walkers over the bucket
+- **THEN** the arm stays level, all 10 come aboard, and none is lost before the next shot
+
+#### Scenario: Water that can flow away
+- **WHEN** the catapult fires in water round its arm that no step shuts in
+- **THEN** the water acts on the arm all the time

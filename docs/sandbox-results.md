@@ -380,7 +380,7 @@ Where both versions take the same course, the rules for walkers cost the same: 2
 
 ## The basket that opens, 30 December 2026
 
-The boss played the catapult with plain shapes on 30 December 2026. The throw is accepted, staying in the basket helps, and a way out without firing was missed (decisions 122 to 125). A click on the basket now folds down the side where Shibas come in, and all walk out. The code calls the basket the bucket. The boss has not played this part yet.
+The boss played the catapult with plain shapes on 30 December 2026. The throw is accepted, staying in the basket helps, and a way out without firing was missed (decisions 122 to 125). A click on the basket now folds down the side where Shibas come in, and all walk out. The code calls the basket the bucket. The boss played it on the same day and accepted it (decisions 136 and 138).
 
 ### The rest of the game is unchanged: passed
 
@@ -404,9 +404,31 @@ An independent review of the simulation found no crash, no lost walker and nothi
 
 - **Fixed:** a crate that had come to rest across the folded side stayed there when the side closed, with the side inside it. Everything slept, and nothing woke it. Now both opening and closing wake what is there. In the test, all 22 crates are pushed away.
 - **Fixed:** four rules had no test that would fail without them. Three of them have one now. The fourth, waking what sleeps when the side opens, made no difference in the review's trial: such a crate falls anyway.
-- **Open, and older than this change:** in a test level where walls hold shallow water around the arm, random play with crates and shots left the arm 0.011 to 0.036 radians above level, just more than the 0.01 that counts as level. The catapult then never became ready, in 3 of 120 runs without any opening. Neither the cause nor whether the practice level can get there is known. Fire and opening are both refused then, so those in the bucket cannot get out by themselves.
+- **Older than this change:** in a test level where walls hold shallow water around the arm, random play with crates and shots left the arm 0.011 to 0.036 radians above level, just more than the 0.01 that counts as level. The catapult then never became ready, in 3 of 120 runs without any opening. Its cause was found later on the same day: see "A catapult that never became ready again".
 
-The fixes had no second review.
+### Fire on an open basket
+
+The boss decided that Fire closes an open basket and shoots (decision 137). Both happen in the same tick, so no shot waits.
+
+- **Who is thrown:** in 210 shots, at every moment of walking out and with 1, 10 and 30 walkers, everyone past the middle of the side flew more than 100 cells. Everyone else stayed on its feet on the bank.
+- **Something in the way:** with a light or heavy crate at 10 places across the side, falling, lying or asleep, and with lying walkers at 13 places, the arm always reached the crossbar within 35 ticks. Nobody was lost, and the catapult became ready again.
+- **Fixed after the review:** when a blocking Shiba, a crate or a wall on the bank turned round those who walked out, one at the edge stepped into the empty place of the arm and was lost. Now nobody steps off the edge there while the arm is away. In 27 places and kinds with 100 shots each, and in 130 shots in the practice level, nobody left the bank.
+- **Fixed after the review:** the shot turned those at the side to the left, so a bridge builder built backwards. It no longer turns them.
+- **Unchanged:** all accepted recordings and the reference scene keep the state hash of every tick.
+
+### A catapult that never became ready again: fixed
+
+**Cause:** a step of a bridge below the arm shuts in the water between itself and the bank. That water has no way out and cannot be pressed together, so it held the arm up, however hard the winch pulled. Without walkers or crates it stayed so. Without the water the arm came down at once. Water that can flow away never did this, in any amount.
+
+**The practice level can get there.** The gap below the arm is 4 cells high there, too low for a bridge. The player has to dig at least 2 cells deep below the arm, build a bridge there, and fill the pool until the water stands round the catapult. In a trial of 20 such places and depths it happened in 6.
+
+**Fix:** when the winch pulls as hard as it can, nothing is left to break and the arm still does not move, the water passes through the arm until the next shot. In every other case it acts on the arm as before. Letting the winch pull up to 32 times harder still was tried first. It left 31 of 60 scenes stuck. The accepted recordings and the reference scene never get into this case, so all their state hashes stay the same.
+
+**A first version was too short.** The arm ignored the water only until it lay level. The review found that the water then lifted the ready arm again, by 0.016 to 0.053 radians. Such an arm carries nobody, so in two scenes 10 and 8 of 10 walkers went past the bank below it and drowned. In the version that is built, the arm stays level in the same scenes, all 10 come aboard and nobody is lost.
+
+**Filled or drained afterwards.** Digging away the ground on either side of the step lost nobody in any run. Water that was poured in at 5 places, in 4 amounts and at 2 moments washed some walkers over the basket into deep water, where they tired. Of 400 walkers this took 27. Without a step, where the water always acts on the arm, it took 230. None of the 27 was lost below the arm.
+
+**What remains:** in this rare case water passes through the arm while the catapult is ready. Whether that looks odd has not been judged.
 
 ## Not judged by the boss yet
 

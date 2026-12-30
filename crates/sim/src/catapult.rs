@@ -77,8 +77,7 @@ enum Phase {
         left: u32,
         /// Its angle at the last look.
         angle: f32,
-        /// How often the winch has doubled its strength. One more than it can: the arm ignores the
-        /// liquid.
+        /// How often the winch has doubled its strength.
         doubled: u32,
     },
     /// At rest and being wound, for this many more ticks.
@@ -93,6 +92,8 @@ pub struct Catapult {
     /// The outer lip. It touches nothing while the bucket is open.
     side: ColliderHandle,
     open: bool,
+    /// The arm ignores the liquid until the next shot: see [`Self::pass_liquid`].
+    passes_liquid: bool,
 }
 
 /// Centres, measured from the middle of the arm, and half extents of its three boxes: the beam, the
@@ -155,6 +156,7 @@ impl Catapult {
             phase: Phase::Ready,
             side,
             open: false,
+            passes_liquid: false,
         }
     }
 
@@ -243,6 +245,7 @@ impl Catapult {
     }
 
     pub(crate) fn fire(&mut self, world: &mut PhysicsWorld) {
+        self.passes_liquid = false;
         self.phase = Phase::Up {
             left: TICKS_RAISED,
             struck: 0,
@@ -381,17 +384,21 @@ impl Catapult {
         }
     }
 
-    /// Whether the returning arm ignores the liquid: see [`Self::pass_liquid`].
+    /// Whether the arm ignores the liquid: see [`Self::pass_liquid`].
     pub(crate) fn passes_liquid(&self) -> bool {
-        matches!(self.phase, Phase::Returning { doubled, .. } if doubled > DOUBLINGS)
+        self.passes_liquid
     }
 
-    /// Lets the arm ignore the liquid until it lies level. For liquid that is shut in below it, by a
-    /// step of a bridge for example: it cannot give way, however hard the winch pulls.
+    /// Lets the arm ignore the liquid until the next shot. For liquid that is shut in below it, by a
+    /// step of a bridge for example: it cannot give way, however hard the winch pulls. If it acted on
+    /// the arm again before the shot, it would lift it, and walkers would walk past the bank below it.
     pub(crate) fn pass_liquid(&mut self) {
-        if let Phase::Returning { doubled, .. } = &mut self.phase {
-            *doubled = DOUBLINGS + 1;
-        }
+        self.passes_liquid = true;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_passes_liquid(&mut self, passes: bool) {
+        self.passes_liquid = passes;
     }
 
     /// Lets the winch pull twice as hard. Returns false when it cannot.
@@ -399,7 +406,7 @@ impl Catapult {
         let Phase::Returning { doubled, .. } = &mut self.phase else {
             return false;
         };
-        if *doubled >= DOUBLINGS {
+        if *doubled == DOUBLINGS {
             return false;
         }
         *doubled += 1;
@@ -437,7 +444,8 @@ impl Catapult {
     /// The phase, and whether the bucket is open, as numbers for the state hash.
     pub(crate) fn state_code(&self) -> [u64; 2] {
         let [phase, more] = self.phase_code();
-        [u64::from(self.open) << 40 | phase, more]
+        let sides = u64::from(self.passes_liquid) << 41 | u64::from(self.open) << 40;
+        [sides | phase, more]
     }
 
     fn phase_code(&self) -> [u64; 2] {

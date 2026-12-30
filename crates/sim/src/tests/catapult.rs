@@ -691,32 +691,145 @@ fn shots_onto_shafts() {
     }
 }
 
+/// Water round the arm, between two walls. A step of a bridge below the arm, if there is one, shuts
+/// in the water between itself and the bank.
+fn wet(step: Option<usize>, rows: usize) -> Level {
+    let mut level = flat(512, 256, 64);
+    level.ground = vec![
+        (0..512, 0..64, Earth),
+        (0..200, 64..74, Rock), // the bank
+        (120..130, 74..130, Rock),
+        (280..290, 64..130, Rock),
+    ];
+    let up_to_the_arm = |x| (x..x + 6, 64..70, Rock);
+    level.ground.extend(step.map(up_to_the_arm));
+    level.catapult = Some((260, 72));
+    level.liquid = lattice(Vector::new(130.0, 76.0), 74, rows);
+    level
+}
+
+fn passes_liquid(sim: &Simulation) -> bool {
+    sim.catapult().is_some_and(|c| c.passes_liquid())
+}
+
+/// Fires, and waits until the arm is ready again.
+fn fire_and_wait(sim: &mut Simulation, case: &str) {
+    act(sim, Action::Fire);
+    assert!(!passes_liquid(sim), "{case}: Fire did not end it");
+    let ready = (0..1500).any(|_| {
+        run(sim, 1);
+        sim.catapult().is_some_and(|c| c.is_ready())
+    });
+    assert!(ready, "{case}: {}", sim.catapult_angle());
+}
+
+/// Lets ten walk up to the bucket. Whatever `change` does, all come aboard, and nobody is lost.
+fn all_come_aboard(sim: &mut Simulation, case: &str, change: impl Fn(u32) -> Option<Action>) {
+    let lost = sim.lost();
+    let first = sim.spawned();
+    for k in 0..10 {
+        sim.add_walker(Vector::new(140.0 + 5.0 * k as f32, 74.0));
+    }
+    for tick in 0..900 {
+        step(sim, &Vec::from_iter(change(tick)));
+        let angle = sim.catapult().unwrap().angle(&sim.world);
+        assert!(angle.abs() < 0.01, "{case}: lifted to {angle}");
+    }
+    let kept = |w: &&Walker| w.id >= first && sim.is_kept(w);
+    let aboard = sim.walkers().iter().filter(kept).count();
+    assert_eq!((aboard, sim.lost() - lost), (10, 0), "{case}");
+}
+
 /// "Water shut in below the arm": the arm cannot press it out, however hard the winch pulls.
 #[test]
 fn water_shut_in_below_the_arm_does_not_stop_the_catapult() {
-    for step in [208, 228, 248] {
+    for at in [208, 228, 248] {
         for rows in [4, 8] {
-            let mut level = flat(512, 256, 64);
-            level.ground = vec![
-                (0..512, 0..64, Rock),
-                (0..200, 64..74, Rock), // the bank
-                (120..130, 74..130, Rock),
-                (280..290, 64..130, Rock),
-                (step..step + 6, 64..70, Rock), // a step of a bridge, up to the arm
-            ];
-            level.catapult = Some((260, 72));
-            level.liquid = lattice(Vector::new(130.0, 76.0), 74, rows);
-            let mut sim = start(&level);
+            let mut sim = start(&wet(Some(at), rows));
             run(&mut sim, 200);
             for shot in 0..2 {
-                let case = format!("step at {step}, {rows} rows, shot {shot}");
-                act(&mut sim, Action::Fire);
-                let ready = (0..1500).any(|_| {
-                    run(&mut sim, 1);
-                    sim.catapult().is_some_and(|c| c.is_ready())
-                });
-                assert!(ready, "{case}: {}", sim.catapult_angle());
+                fire_and_wait(&mut sim, &format!("step at {at}, {rows} rows, shot {shot}"));
             }
         }
     }
+}
+
+/// "Boarding after water was shut in": in two of these scenes the water lifted the ready arm again,
+/// and walkers went past the bank below it and drowned.
+#[test]
+fn walkers_board_after_water_was_shut_in() {
+    for at in [228, 248] {
+        let case = format!("step at {at}");
+        let mut sim = start(&wet(Some(at), 4));
+        run(&mut sim, 200);
+        fire_and_wait(&mut sim, &case);
+        assert!(passes_liquid(&sim), "{case}: another case than meant");
+        all_come_aboard(&mut sim, &case, |_| None);
+        fire_and_wait(&mut sim, &case);
+    }
+}
+
+/// "Pool filled or drained afterwards": the ground is dug away on either side of the step, or more
+/// water is poured in, but too little to wash walkers over the bucket.
+#[test]
+fn pool_changes_after_water_was_shut_in() {
+    let dig = |x| {
+        move |tick: u32| {
+            let y = 62 - 4 * i32::try_from(tick).unwrap();
+            (y > 0).then_some(Action::Carve { x, y, radius: 4 })
+        }
+    };
+    let pour = |tick: u32| {
+        let x = 207 + 4 * i32::try_from(tick % 5).unwrap();
+        (tick < 2).then_some(Action::Pour { x, y: 110 })
+    };
+    let changes: [(&str, &dyn Fn(u32) -> Option<Action>); 3] =
+        [("left", &dig(215)), ("right", &dig(262)), ("filled", &pour)];
+    for (case, change) in changes {
+        let mut sim = start(&wet(Some(228), 4));
+        run(&mut sim, 200);
+        fire_and_wait(&mut sim, case);
+        assert!(passes_liquid(&sim), "{case}: another case than meant");
+        let before = sim.liquid().positions().len();
+        all_come_aboard(&mut sim, case, change);
+        let after = sim.liquid().positions().len();
+        assert_eq!(
+            after > before,
+            case == "filled",
+            "{case}: {before} to {after}"
+        );
+    }
+}
+
+/// In every other case liquid acts on the arm as before: it slows the arm down and lifts it a little.
+#[test]
+fn plain_water_acts_on_the_arm() {
+    let ready_after = |rows| {
+        let mut sim = start(&wet(None, rows));
+        run(&mut sim, 200);
+        act(&mut sim, Action::Fire);
+        let mut ticks = 0;
+        while !sim.catapult().unwrap().is_ready() {
+            run(&mut sim, 1);
+            ticks += 1;
+            assert!(!passes_liquid(&sim), "{rows} rows, tick {ticks}");
+        }
+        ticks
+    };
+    let (dry, wet) = (ready_after(0), ready_after(9));
+    assert!(wet > dry + 60, "{dry} and {wet} ticks");
+}
+
+/// The state hash covers it, and starting the level again ends it.
+#[test]
+fn passing_liquid_is_part_of_the_state() {
+    let level = wet(Some(228), 4);
+    let mut sim = start(&level);
+    run(&mut sim, 200);
+    fire_and_wait(&mut sim, "shut in");
+    assert!(passes_liquid(&sim));
+    let with = sim.hash();
+    sim.catapult.as_mut().unwrap().set_passes_liquid(false);
+    assert_ne!(sim.hash(), with);
+    assert!(!passes_liquid(&start(&level)));
 }
