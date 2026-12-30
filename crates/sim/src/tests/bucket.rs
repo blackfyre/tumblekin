@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::catapult::{ARM_LENGTH, RAISED};
+use crate::occupancy::Cover;
 use crate::simulation::Refusal;
 use crate::{Cause, CrateKind, Facing, Skill};
 
@@ -510,8 +511,10 @@ fn arm_meets_the_bank() {
 /// The level with this many walkers in the bucket, which has just been opened.
 fn opened(count: usize) -> Simulation {
     let mut sim = loaded(&bank(), count);
+    assert!(sim.walkers().iter().all(|w| sim.is_kept(w)));
     act(&mut sim, Action::Bucket);
     assert!(sim.catapult().unwrap().is_open());
+    assert!(!sim.walkers().iter().any(|w| sim.is_kept(w)));
     sim
 }
 
@@ -529,8 +532,9 @@ fn open_bucket_lets_all_walk_out() {
         for _ in 0..120 {
             run(&mut sim, 1);
             let inner = END + 21.0;
-            assert!(sim.walkers().iter().all(|w| w.feet.x <= inner));
-            assert!(!sim.walkers().iter().any(is_body));
+            // Level all the way: nobody climbs over a side that is folded.
+            let fits = |w: &Walker| w.feet.x <= inner && w.feet.y == 74.0 && !is_body(w);
+            assert!(sim.walkers().iter().all(fits));
         }
         assert_eq!((on_the_bank(&sim), sim.lost()), (count, 0));
     }
@@ -580,6 +584,8 @@ fn closed_again_it_keeps_the_rest() {
         run(&mut sim, 150);
         let far = |id: &u32| walker(&sim, *id).feet.x > HINGE.0 as f32 + 100.0;
         assert!(stay.iter().all(far), "{wait}: {:?}", sim.walkers());
+        let thrown = sim.walkers().iter().filter(|w| far(&w.id)).count();
+        assert_eq!(thrown, stay.len(), "{wait}: {:?}", sim.walkers());
     }
     assert!(parts >= 5, "{parts}");
 }
@@ -705,6 +711,31 @@ fn side_closes_against_a_crate() {
     }
 }
 
+/// A crate that sleeps across the folded side is pushed away as well: nothing else would wake it.
+#[test]
+fn side_pushes_a_resting_crate_away() {
+    // The side covers the columns 200 to 202, up to row 82.
+    let in_the_side = |sim: &Simulation| {
+        let middle = crate_middle(sim, 0);
+        middle.y < 81.0 && middle.x - 6.0 < END + 1.5 && middle.x + 6.0 > END + 0.5
+    };
+    let mut slept = 0;
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in 196..=206 {
+            let mut sim = opened(5);
+            run(&mut sim, 200);
+            act(&mut sim, Action::Crate { kind, x, y: 96 });
+            run(&mut sim, 200);
+            let body = sim.crates[0].body;
+            slept += usize::from(in_the_side(&sim) && sim.world.bodies[body].is_sleeping());
+            act(&mut sim, Action::Bucket);
+            run(&mut sim, 300);
+            assert!(!in_the_side(&sim), "{kind:?} at {x}");
+        }
+    }
+    assert!(slept >= 10, "{slept}");
+}
+
 /// A crate that has come to rest on top of the side falls when the side goes. One in an open bucket
 /// does not keep those below it from getting up.
 #[test]
@@ -772,6 +803,19 @@ fn water_in_the_open_bucket() {
         carried = carried.max(deep.walkers().iter().filter(|w| is_body(w)).count());
     }
     assert_eq!(carried, 3);
+}
+
+/// A walker that falls there finds nothing to stand on while the side is folded.
+#[test]
+fn folded_side_carries_nobody() {
+    let mut sim = start(&bank());
+    let covered = |sim: &Simulation| sim.occupancy.at(END as i32 + 1, 80) == Cover::Arm;
+    run(&mut sim, 1);
+    assert!(covered(&sim));
+    act(&mut sim, Action::Bucket);
+    assert!(!covered(&sim));
+    act(&mut sim, Action::Bucket);
+    assert!(covered(&sim));
 }
 
 /// Nothing is built or placed where the side was, so that it can close again.

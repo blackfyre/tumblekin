@@ -91,6 +91,7 @@ One action SHALL open the bucket when it is closed, and close it when it is open
 #### Scenario: Crate in the way of the side
 - **WHEN** a crate lies across the place of the outer side, and the player closes the bucket and fires
 - **THEN** both are accepted, no walker is lost by the closing, and the catapult is ready again afterwards
+- **AND** the side pushes the crate out of its place, also when the crate had come to rest there
 
 #### Scenario: Water in the open bucket
 - **WHEN** liquid less than 8 cells deep stands in the open bucket, and in another run liquid deeper than that

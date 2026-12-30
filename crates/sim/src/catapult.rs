@@ -2,7 +2,7 @@
 //! then winds itself again. Rules and numbers: `launch-mechanics`.
 
 use crate::occupancy::{Cover, Occupancy};
-use crate::simulation::{ARM, CRATE, SUBSTEPS, WALKER, contacts, groups};
+use crate::simulation::{ARM, CRATE, SUBSTEPS, WALKER, groups};
 use rapier2d::prelude::*;
 
 /// From the hinge to the end of the arm.
@@ -175,11 +175,16 @@ impl Catapult {
         if self.is_away() {
             return false;
         }
-        // What leaned on the side has to notice that it is gone.
-        let leaning: Vec<RigidBodyHandle> = contacts(world, self.side)
+        // What sleeps there has to notice that the side is gone, or that it is back.
+        let place = world.colliders[self.side].compute_aabb().loosened(1.0);
+        let there: Vec<RigidBodyHandle> = world
+            .colliders
+            .iter()
+            .filter(|(_, other)| other.compute_aabb().intersects(&place))
             .filter_map(|(_, other)| other.parent())
+            .filter(|body| *body != self.arm && world.bodies[*body].is_dynamic())
             .collect();
-        for body in leaning {
+        for body in there {
             world.bodies[body].wake_up(true);
         }
         self.open = !self.open;

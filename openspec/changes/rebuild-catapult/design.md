@@ -61,7 +61,7 @@ It is ready again about 198 ticks after Fire, against 179 today.
 | Water 8 deep, a crate or another body moves it, or it stands on a crate in the bucket | It floats, falls or walks out by the usual rules |
 | Clear all, or the level starts again | It is gone |
 
-**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it, with a shot or by opening the bucket. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
+**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it, with a shot or by opening the bucket. One exception is known and open: with water held around the arm it can stop just above level and never become ready, see "Review" in `docs/sandbox-results.md`. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
 
 What the player does meanwhile:
 
@@ -94,7 +94,7 @@ The boss, 30 December 2026: "Click the basket: its side folds down and all walk 
 | Opening while the arm is away | Refused until the arm lies level again | The bucket is in the air |
 | Opening while it is being wound | Allowed. Winding goes on | The arm lies level, and walkers come in already |
 | A blocking walker | Goes on blocking and holds those behind it back. The player releases it as anywhere else | The usual rule |
-| Crates | One that leaned on the side can fall out. One that lies where the side was does not stop it from closing: the side pushes it away | The player has no tool that removes a crate, so a refusal could end every further shot |
+| Crates | One that leaned on the side can fall out. One that lies where the side was does not stop it from closing: the side pushes it away, also when it had come to rest | The player has no tool that removes a crate, so a refusal could end every further shot |
 | Water | Below 8 cells they walk out through it, from 8 it carries them, as with a closed bucket | The usual rule |
 | Start again | The bucket is closed | A level starts with a wound, closed catapult |
 | Place of the side | Nothing is built or placed there, also while it is open | It has to be free for closing |
