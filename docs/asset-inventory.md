@@ -116,7 +116,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `hud.strip`, `hud.counter` | The board of the tool strip, and the card of the three counts | 1 each |
 | `hud.tag`, `hud.block`, `hud.plate` | The grounds of a skill, of a tool, and of a control for time or the menu, each with a shape of its own and in four states (idle, focused, selected, unavailable) | 4 each |
 | `background.backdrop`, `background.distant` | Behind everything, and one quieter layer in front of it | 1 each |
-| `background.near` | Optional: a few near trees between the other layers and the level. It moves faster than they do when the player scrolls, and never by itself | 1 |
+| `background.near` | Optional: near plants between the other layers and the level, in Lantern Falls dark bushes and reeds. It moves faster than they do when the player scrolls, and never by itself | 1 |
 | `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |
 | `effect.fragment` | Pieces of ground thrown up by digging. The game draws them without simulating them | 4 |
 
@@ -128,7 +128,7 @@ Scenery is placed by the theme's own dressing file for a level. A level without 
 
 | Theme | Scenery | In the background |
 |---|---|---|
-| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.cottage-shadow`, `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, clouds, stars, mountains, lake, forest, falls, cliff village |
+| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.cottage-shadow`, `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, sun or moon, clouds, stars, hills, lake, island tower, shore lamps, cliff village with one fall, bushes and reeds |
 | Copper Coast | Palm, signpost, fence | Mountains, striped hills, sun, sea, paddle steamer |
 | Toymaker's Bench | Toy shelf, clock, tools, fairy lights, lamp, stove, reels | Panelling, window with snow, curtains |
 | Glow Deep | Fungus, crystal, skeleton, stalactite, glow-worm threads, fossil | Pillars and caves, lava falls |

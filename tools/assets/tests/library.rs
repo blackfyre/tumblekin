@@ -1431,12 +1431,14 @@ fn order_of_lightness() {
     }
 }
 
-/// "Sky brighter than the walkers": grey 250 has a lightness of 98.
+/// "Sky brighter than the walkers": grey 250 has a lightness of 98. The sun or moon gets the same
+/// grey, because its disc alone may be lighter.
 #[test]
 fn a_bright_sky_passes() {
     let c = Copy::new();
     let mut lib = c.good();
     grey(&mut lib, "sky", 250);
+    grey(&mut lib, "sun", 250);
     let found = check::art(&lib);
     assert_eq!(found.problems, [""; 0]);
     let light = ["lightest background 98.", "lightest background 99."];
