@@ -5,7 +5,7 @@
 //! upwards. Nothing here changes the simulation.
 
 use crate::library::{Asset, Library, Place, SCALE, Sprite};
-use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
+use draw::{AIR, BACK_ROW, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
 use sim::{
     BrokenCrate, Facing, Material, SURVIVABLE_FALL, Simulation, State, TICKS_PER_SECOND, Vector,
     Walker,
@@ -56,6 +56,8 @@ pub struct View<'a> {
     pub fallen: &'a [bool],
     pub ghosts: &'a [Ghost],
     pub pieces: &'a [Pieces],
+    /// The walker that is chosen or under the pointer. It is drawn in full light.
+    pub lit: Option<u32>,
 }
 
 /// What the part of the picture that rarely changes depends on.
@@ -149,8 +151,12 @@ impl Painter {
                 pen.sprite(frame, catapult.pivot(), false);
             }
         }
-        for walker in sim.walkers() {
-            draw_walker(pen, library, sim, walker);
+        for row in [Row::Back, Row::Front, Row::Work, Row::Lit] {
+            for walker in sim.walkers() {
+                if Row::of(walker, view.lit) == row {
+                    draw_walker(pen, library, sim, walker, row);
+                }
+            }
         }
         for ghost in view.ghosts {
             let art = library.sprite(ghost.asset);
@@ -524,7 +530,51 @@ fn once(art: &Asset, age: u32) -> usize {
     ((age / art.ticks) as usize).min(art.frames.len() - 1)
 }
 
-fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker) {
+/// The rows of the crowd, in the order in which they are drawn. The simulation does not know them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Row {
+    /// Every second walker, for as long as it is in the level: darker, and behind the others.
+    Back,
+    Front,
+    /// Walkers at work, so that the player sees who has an order.
+    Work,
+    /// The walker under the pointer or chosen, which nobody covers.
+    Lit,
+}
+
+impl Row {
+    pub fn of(walker: &Walker, lit: Option<u32>) -> Self {
+        let works = matches!(
+            walker.state,
+            State::Dig { .. } | State::Bridge { .. } | State::Block
+        );
+        if lit == Some(walker.id) {
+            Self::Lit
+        } else if works {
+            Self::Work
+        } else if walker.id % 2 == 1 {
+            Self::Back
+        } else {
+            Self::Front
+        }
+    }
+}
+
+/// The same picture in the darker numbers of the back row.
+fn darker(sprite: &Sprite) -> Sprite {
+    let mut art = sprite.art.clone();
+    for n in &mut art.px {
+        if let Some((_, dark)) = BACK_ROW.iter().find(|(light, _)| light == n) {
+            *n = *dark;
+        }
+    }
+    Sprite {
+        art,
+        pivot: sprite.pivot,
+    }
+}
+
+fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker, row: Row) {
     let age = sim.tick().saturating_sub(walker.since);
     let mirror = walker.facing == Facing::Left;
     let pose = sim.walker_pose(walker);
@@ -544,17 +594,28 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { .. } => ("walker.thrown", age),
     };
     let art = library.sprite(name);
+    let frame = match walker.state {
+        State::Recover { .. } => once(art, age),
+        _ => looped(art, age),
+    };
+    let dark;
+    let frame = if row == Row::Back {
+        dark = darker(&art.frames[frame]);
+        &dark
+    } else {
+        &art.frames[frame]
+    };
     match walker.state {
-        State::Recover { .. } => pen.sprite(&art.frames[once(art, age)], walker.feet, mirror),
         State::Body { .. } if name == "walker.thrown" => {
-            let frame = &art.frames[looped(art, age)];
             pen.turned(frame, pose.translation, pose.rotation.angle(), mirror, 0.0);
         }
-        State::Body { .. } if name == "walker.climb" => {
-            pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror);
-        }
+        State::Body { .. } if name == "walker.climb" => pen.sprite(frame, walker.feet, mirror),
         // In water a walker stays upright, whatever its body does.
-        State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),
-        _ => pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror),
+        State::Body { .. } => pen.sprite(frame, pose.translation, mirror),
+        // On its feet, a walker of the back row shows its head above the front row.
+        State::Walk | State::Stand if row == Row::Back => {
+            pen.sprite(frame, walker.feet + Vector::new(0.0, 1.0), mirror);
+        }
+        _ => pen.sprite(frame, walker.feet, mirror),
     }
 }

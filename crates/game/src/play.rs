@@ -820,6 +820,7 @@ impl Game {
                 fallen: &self.scenery.fallen,
                 ghosts: &self.ghosts,
                 pieces: &self.pieces,
+                lit: self.target(),
             },
         );
         self.paint_signs(to);

@@ -5,7 +5,7 @@
 
 use crate::{
     check::{MAIN, OUTLINE, Report},
-    draw::{self, Grid, GroundArt},
+    draw::{self, BACK_ROW, Grid, GroundArt},
     image::Image,
     model::{Collection, Library},
 };
@@ -27,10 +27,6 @@ const STEP: usize = 16;
 /// edge's picture ends after 6 cells, and the ground gets darker after 24.
 const EDGE: [i32; 2] = [0, 2];
 const GROUND: [i32; 2] = [6, 24];
-
-/// The darker parts that a walker of the back row shows: light becomes main, main becomes shade,
-/// and face and white become the face's shade.
-const BACK_ROW: [(u8, u8); 4] = [(2, 3), (4, 2), (5, 6), (10, 6)];
 
 fn lightness(colour: Colour) -> f64 {
     let y = f64::from(luminance(colour));

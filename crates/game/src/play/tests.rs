@@ -1335,6 +1335,312 @@ fn scenery_of_the_sandbox_stands() {
     }
 }
 
+// ── The crowd in two rows ───────────────────────────────────────────────
+
+/// Paints the level alone, with this walker under the pointer.
+fn crowd(game: &mut Game, lit: Option<u32>) -> Image {
+    let mut picture = Image::new(SIZE[0], SIZE[1] - STRIP as usize);
+    let view = View {
+        sim: &game.sim,
+        run: game.run,
+        camera: game.camera.at,
+        scenery: &[],
+        fallen: &[],
+        ghosts: &[],
+        pieces: &[],
+        lit,
+    };
+    game.painter.paint(&mut picture, &game.library, &view);
+    picture
+}
+
+/// Whether the picture shows the whole walker at its true place, `raised` art pixels higher, in
+/// full light or in the darker numbers of the back row.
+fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, raised: i32, dark: bool) -> bool {
+    let found = game.sim.walkers().iter().find(|w| w.id == walker).unwrap();
+    let at = match found.state {
+        State::Body { .. } => game.sim.walker_pose(found).translation,
+        _ => found.feet,
+    };
+    let pixel = game.camera.pixel(at);
+    let [x, y] = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+    let mirror = found.facing == sim::Facing::Left;
+    game.library.sprite(asset).frames.iter().any(|frame| {
+        frame.art.px.iter().enumerate().all(|(i, n)| {
+            let (column, row) = ((i % frame.art.w) as i32, (i / frame.art.w) as i32);
+            let across = if mirror {
+                frame.pivot[0] - 1 - column
+            } else {
+                column - frame.pivot[0]
+            };
+            let n = match n {
+                2 if dark => 3,
+                4 if dark => 2,
+                5 if dark => 6,
+                n => *n,
+            };
+            n == 0 || picture.get(x + across, y + row - frame.pivot[1] - raised) == n
+        })
+    })
+}
+
+/// Where two pictures differ, as the smallest and largest column.
+fn changed(a: &Image, b: &Image) -> Option<[i32; 2]> {
+    let different =
+        a.px.iter()
+            .zip(&b.px)
+            .enumerate()
+            .filter(|(_, (a, b))| a != b);
+    let columns: Vec<i32> = different.map(|(i, _)| (i % a.w) as i32).collect();
+    Some([*columns.iter().min()?, *columns.iter().max()?])
+}
+
+/// "Crowd in two rows": every second walker is darker and 1 cell higher while it walks. The
+/// others are drawn as before.
+#[test]
+fn every_second_walker_is_in_the_back_row() {
+    let mut level = meadow();
+    level.walkers = (0..6)
+        .map(|i| Vector::new(40.0 + 30.0 * i as f32, 64.0))
+        .collect();
+    let mut game = game(level);
+    run(&mut game, 30);
+    let picture = crowd(&mut game, None);
+    for id in 0..6 {
+        let back = id % 2 == 1;
+        let raised = if back { SCALE } else { 0 };
+        assert_eq!(game.sim.walkers()[id as usize].state, State::Walk);
+        assert!(
+            shows(&game, &picture, id, "walker.walk", raised, back),
+            "{id}"
+        );
+        assert!(
+            !shows(&game, &picture, id, "walker.walk", raised, !back),
+            "{id}"
+        );
+    }
+}
+
+/// "Dense crowd": the front row covers the back row even if it came first, and the head behind it
+/// still shows, darker in greyscale. The pictures of 100 walkers are judged by eye.
+#[test]
+fn heads_of_the_back_row_show_above_the_front_row() {
+    let [front, both] = [1, 2].map(|count| {
+        let mut level = meadow();
+        level.walkers = vec![Vector::new(100.0, 64.0); count];
+        let mut game = game(level);
+        run(&mut game, 10);
+        let picture = crowd(&mut game, None);
+        assert!(shows(&game, &picture, 0, "walker.walk", 0, false));
+        (picture, game.colours())
+    });
+    let ((front, colours), (both, _)) = (front, both);
+    let behind = both.px.iter().zip(&front.px).enumerate();
+    let behind: Vec<(usize, u8)> = behind
+        .filter(|(_, (a, b))| a != b)
+        .map(|(i, (a, _))| (i / both.w, *a))
+        .collect();
+    let top = behind.iter().map(|(row, _)| *row).min().unwrap();
+    let highest = behind
+        .iter()
+        .filter(|(row, _)| *row < top + 2 * SCALE as usize)
+        .count();
+    assert!(highest >= 8, "only {highest} pixels of its head show");
+    let light = palette::luminance(colours[4]);
+    for (_, n) in behind {
+        assert!(
+            n != 4 && palette::luminance(colours[usize::from(n)]) < light,
+            "{n}"
+        );
+    }
+}
+
+/// "Leaves the ground": falling and floating walkers of the back row are at their true place, and
+/// still darker.
+#[test]
+fn back_row_in_the_air_and_in_water() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.walkers = [100.0, 160.0].map(|x| Vector::new(x, 110.0)).to_vec();
+    let mut falling = game(level.clone());
+    run(&mut falling, 10);
+    let picture = crowd(&mut falling, None);
+    assert!(shows(&falling, &picture, 0, "walker.fall", 0, false));
+    assert!(shows(&falling, &picture, 1, "walker.fall", 0, true));
+
+    level.ground.push((180..188, 64..160, Rock));
+    level.liquid = lattice(Vector::new(8.0, 64.0), 86, 24);
+    let mut floating = game(level);
+    let afloat = |g: &Game| {
+        let mut walkers = g.sim.walkers().iter();
+        walkers.any(|w| {
+            w.id == 1 && matches!(w.state, State::Body { afloat: true, .. }) && w.under == 0
+        })
+    };
+    while !afloat(&floating) {
+        assert!(floating.sim.tick() < 600, "it never floats");
+        run(&mut floating, 1);
+    }
+    let picture = crowd(&mut floating, None);
+    assert!(shows(&floating, &picture, 1, "walker.float", 0, true));
+}
+
+/// "Pointer on the back row": that walker is in full light, at its true place and in front. The
+/// others do not change.
+#[test]
+fn pointer_brings_a_walker_to_the_front() {
+    let mut level = meadow();
+    level.walkers = [100.0, 104.0, 160.0, 220.0]
+        .map(|x| Vector::new(x, 64.0))
+        .to_vec();
+    let mut game = game(level);
+    run(&mut game, 10);
+    let before = crowd(&mut game, None);
+    let feet = game.sim.walkers()[1].feet;
+    point_at(&mut game, feet + Vector::new(1.0, 5.0));
+    assert_eq!(game.target(), Some(1));
+    let after = crowd(&mut game, Some(1));
+    assert!(
+        !shows(&game, &before, 1, "walker.walk", SCALE, true),
+        "the front row covers it"
+    );
+    assert!(shows(&game, &after, 1, "walker.walk", 0, false));
+    for (id, back) in [(2, false), (3, true)] {
+        let raised = if back { SCALE } else { 0 };
+        assert!(shows(&game, &after, id, "walker.walk", raised, back));
+    }
+    let [left, right] = changed(&before, &after).unwrap();
+    let middle = game.camera.pixel(feet)[0] - game.camera.at[0];
+    assert!(
+        middle - left <= 20 && right - middle <= 20,
+        "{left} to {right}, {middle}"
+    );
+    // The game itself passes the walker on: under the pointer, or chosen without a pointer. The
+    // marker covers the tips of its ears, so only the lower 8 cells count.
+    let [x, y] = game.camera.pixel(feet);
+    let [x, y] = [x - game.camera.at[0], y - game.camera.at[1]];
+    let body = |p: &Image| p.crop(x - 6, y - 8 * SCALE, 12, 8 * SCALE as usize).px;
+    let [behind, in_front] = [body(&before), body(&after)];
+    assert_ne!(behind, in_front);
+    // The cursor stands on the walker. Its numbers are none of those of the level.
+    let shown = |game: &mut Game| {
+        let mut picture = picture(game);
+        for (n, level) in picture.px.iter_mut().zip(&after.px) {
+            if (13..24).contains(n) {
+                *n = *level;
+            }
+        }
+        body(&picture)
+    };
+    game.tool = None;
+    assert_eq!(shown(&mut game), in_front);
+    game.point(None);
+    assert_eq!(shown(&mut game), behind);
+    game.chosen = Some(1);
+    assert_eq!(shown(&mut game), in_front);
+}
+
+/// A walker under the pointer is in front of one at work, whichever number is higher.
+#[test]
+fn nobody_covers_the_walker_under_the_pointer() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.walkers = [100.0, 104.0].map(|x| Vector::new(x, 64.0)).to_vec();
+    let mut game = game(level);
+    run(&mut game, 5);
+    game.act(Action::Assign {
+        walker: 1,
+        skill: Skill::Block,
+    });
+    run(&mut game, 1);
+    let covered = crowd(&mut game, None);
+    assert!(!shows(&game, &covered, 0, "walker.walk", 0, false));
+    let lit = crowd(&mut game, Some(0));
+    assert!(shows(&game, &lit, 0, "walker.walk", 0, false));
+}
+
+/// A walker of the back row is 1 cell higher also while it only stands.
+#[test]
+fn back_row_stands_higher() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.ground.push((146..154, 64..90, Rock));
+    level.ground.push((160..168, 64..90, Rock));
+    level.walkers = [100.0, 157.0].map(|x| Vector::new(x, 64.0)).to_vec();
+    let mut standing = game(level);
+    for _ in 0..200 {
+        if standing.sim.walkers()[1].state == State::Stand {
+            break;
+        }
+        run(&mut standing, 1);
+    }
+    assert_eq!(standing.sim.walkers()[1].state, State::Stand);
+    let picture = crowd(&mut standing, None);
+    assert!(shows(&standing, &picture, 1, "walker.stand", SCALE, true));
+}
+
+/// "Digging walker of the back row", and the same for the other two kinds of work.
+#[test]
+fn walkers_at_work_stand_in_front() {
+    for (skill, asset) in [
+        (Skill::Dig, "walker.dig"),
+        (Skill::Bridge, "walker.bridge"),
+        (Skill::Block, "walker.block"),
+    ] {
+        let mut level = meadow();
+        level.walkers = [100.0; 3].map(|x| Vector::new(x, 64.0)).to_vec();
+        let mut game = game(level);
+        run(&mut game, 10);
+        let waiting = crowd(&mut game, None);
+        assert!(shows(&game, &waiting, 2, "walker.walk", 0, false));
+        game.act(Action::Assign { walker: 1, skill });
+        run(&mut game, 1);
+        let picture = crowd(&mut game, None);
+        assert!(shows(&game, &picture, 1, asset, 0, false), "{asset}");
+        if skill != Skill::Block {
+            continue; // these two end by themselves
+        }
+        // Back to its row as soon as it stops.
+        game.act(Action::Release { walker: 1 });
+        run(&mut game, 1);
+        let state = game.sim.walkers()[1].state;
+        assert!(matches!(state, State::Walk | State::Stand), "{state:?}");
+        let front = crowd(&mut game, None);
+        assert!(shows(&game, &front, 2, "walker.walk", 0, false), "{asset}");
+        assert!(!shows(&game, &front, 1, "walker.walk", 0, false), "{asset}");
+    }
+}
+
+/// "Same simulation": painting the rows and pointing at walkers changes no state hash.
+#[test]
+fn rows_do_not_affect_the_simulation() {
+    let mut level = Level::sandbox();
+    level.walkers = (0..40)
+        .map(|i| Vector::new(228.0 + 4.0 * i as f32, 226.0))
+        .collect();
+    let mut games = [game(level.clone()), game(level)];
+    let mut small = Image::new(SIZE[0], SIZE[1]);
+    for tick in 0..600 {
+        for game in &mut games {
+            if tick == 100 {
+                for (walker, skill) in [(1, Skill::Dig), (4, Skill::Block), (7, Skill::Bridge)] {
+                    game.act(Action::Assign { walker, skill });
+                }
+            }
+            run(game, 1);
+        }
+        if tick % 10 == 0 {
+            let at = games[0].sim.walkers()[tick / 10 % 30].feet;
+            let place = games[0].camera.pixel(at);
+            let from = games[0].camera.at;
+            games[0].point(Some([place[0] - from[0], place[1] - from[1]]));
+            games[0].paint(&mut small);
+            games[0].point(None);
+        }
+        assert_eq!(games[0].sim.hash(), games[1].sim.hash(), "tick {tick}");
+    }
+}
+
 // ── The end of a walker ─────────────────────────────────────────────────
 
 /// "Picture of a loss ends": 75 ticks, then a fade, then nothing. The lost count rises at once.
@@ -1368,6 +1674,7 @@ fn loss_ends(level: &Level, asset: &str, most: u32) {
                 fallen: &[],
                 ghosts,
                 pieces: &[],
+                lit: None,
             };
             game.painter.paint(to, &game.library, &view);
         }

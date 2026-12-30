@@ -37,6 +37,11 @@ pub const DIGGABLE: u8 = 1;
 pub const SOLID: u8 = 2;
 pub const BRIDGE: u8 = 3;
 
+/// The darker numbers that a walker of the crowd's back row shows: light becomes main, main becomes
+/// shade, and face becomes the face's shade. White stays, because bubbles and drops warn the player.
+/// Every walker set has these numbers.
+pub const BACK_ROW: [(u8, u8); 3] = [(2, 3), (4, 2), (5, 6)];
+
 /// Cells of ground and of air that the strips cover on each side.
 pub const TOP: [i32; 2] = [6, 6];
 pub const UNDER: [i32; 2] = [4, 8];

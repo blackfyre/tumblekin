@@ -807,7 +807,7 @@ pub(crate) const OUTLINE: usize = 1;
 pub(crate) const MAIN: usize = 2;
 const LIGHT: usize = 4;
 /// What a walker of the back row shows of these: outline, main, shade and face shade. See
-/// `lightness::BACK_ROW`.
+/// `draw::BACK_ROW`.
 const BACK_ROW_PARTS: [usize; 4] = [OUTLINE, MAIN, 3, 6];
 
 /// One of these parts stands out from everything behind a walker: outline, body or rim in the

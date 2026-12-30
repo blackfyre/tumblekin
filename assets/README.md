@@ -73,7 +73,7 @@ The colours are the vibrant ones from the start. On 27 December 2026 the boss co
 | Largest spread of the ground's brightness in grey, on 30 December 2026: at dusk, by moonlight | 0.074, 0.063 | 0.075 |
 | Lightness (CIE L*) of the front row over the walkable edge: at dusk, by moonlight | 15.2, 22.6 | 15 |
 | The same for the walkable edge over the ground below, on 30 December 2026 | 19.2, 19.2 | 15 |
-| Lowest contrast of a darker back row of Shibas, which the game does not draw yet, against any other entry | 3.3:1 | 3:1 |
+| Lowest contrast of a darker back row of Shibas against any other entry | 3.3:1 | 3:1 |
 | Closest two icons, `icon.time-pause` and `icon.time-resume`, on 29 December 2026 | 48% apart | 30% |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
