@@ -734,6 +734,26 @@ fn shot_leaves_those_at_the_side_alone() {
     }
 }
 
+/// One right at the side goes up a low step at the edge of the bank, as it would by walking.
+#[test]
+fn low_step_at_the_edge_keeps_it_on_the_bank() {
+    for height in [1, 2, 4] {
+        let mut level = bank();
+        level.ground.push((194..200, 74..74 + height, Rock));
+        let mut sim = start(&level);
+        act(&mut sim, Action::Bucket);
+        sim.add_walker(Vector::new(END + 1.0, 74.0));
+        sim.walkers.last_mut().unwrap().state = State::Block;
+        act(&mut sim, Action::Fire);
+        for _ in 0..200 {
+            let now = &sim.walkers()[0];
+            let stands = !is_body(now) && now.feet.x < END + 1.0 && now.feet.y >= 74.0;
+            assert!(stands, "{height} cells: {now:?}");
+            run(&mut sim, 1);
+        }
+    }
+}
+
 /// With nobody at the side, the shot is the same as after a click and Fire, and in an empty bucket
 /// the same as from one that never was open.
 #[test]

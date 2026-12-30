@@ -581,10 +581,15 @@ impl Simulation {
             let stands_on = |cover| foot(feet.x).any(|x| self.occupancy.at(x, below) == cover);
             let on_arm = stands_on(Cover::Arm);
             let falling = matches!(state, State::Body { .. } | State::Fall { .. });
-            let bank = Vector::new(feet.x.min(side - HALF_FOOT / 2.0), feet.y);
-            if on_arm && !falling && closes && feet.x <= side && self.fits(bank) {
-                self.walkers[i].feet = bank;
-                continue;
+            if on_arm && !falling && closes && feet.x <= side {
+                let x = feet.x.min(side - HALF_FOOT / 2.0);
+                let bank = (0..=MAX_STEP)
+                    .map(|step| Vector::new(x, feet.y + step as f32))
+                    .find(|place| self.fits(*place));
+                if let Some(bank) = bank {
+                    self.walkers[i].feet = bank;
+                    continue;
+                }
             }
             let above = feet.y > level && self.catapult.as_ref().is_some_and(near);
             if on_arm || above && (falling || stands_on(Cover::Crate)) {
