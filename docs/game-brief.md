@@ -227,9 +227,22 @@ Given on 23 December 2026:
 109. The Shibas come out in Lantern Falls "From the small hanging house, as in the story and the level now" (29 December 2026). The door in the great tree of the chosen picture is only decoration.
 110. The wooden tool strip is the same in all four worlds: "Yes, one strip everywhere" (29 December 2026).
 111. The other three worlds are approved and get their place in the order of the work, after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`: "Yes: Copper Coast, then Glow Deep, then the Toymaker's Bench" (29 December 2026). *They are `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench`, and have not started. The reading, not the boss's words: this answers both questions in each proposal, so it also approves the props named there.*
+112. The new tool strip is accepted in the game: "Yes" (30 December 2026). The boss had been asked: "Do you accept the new strip in the game?" *Three of its icons are drawn again first, because the boss could not name them or read them wrongly: see "Names of the icons" below. Decision 114 chooses the new ones.*
+113. The icons of the tool strip stay dark ink: "Dark ink only, as built" (30 December 2026). The boss had been asked: "Should the icons be dark ink only, or have a few colours as in the concept picture?"
+114. The new icons for Crate, Remove and Spawn are "1A: a crate seen from the corner", "2A: the pickaxe breaks the ground" and "3B: a Shiba steps out of a round door, with a plus" (30 December 2026). The boss had been shown two versions of each. *The other three versions are not kept in the repository. The boss gave no name for the icon of one tick, so it stays as it is.*
 118. The new ground of Lantern Falls is accepted: "Yes" (30 December 2026). The boss had been asked: "Do you accept the new ground?"
 119. The ground stays calm, without most of its small roots and some of its buried finds: "Yes, keep it calm" (30 December 2026). The boss had been asked: "Most small roots and some buried finds are gone, to keep the ground calm. Is that right?"
 120. No person who draws pixel art is looked for: "No" (30 December 2026). The boss had been asked: "Should we look for a person who draws pixel art? It would cost money." The boss finds generated pictures good enough as guides. This settles what decision 95 left open. *The producer's reading: the boss did not withdraw decision 108, so generated pictures stay a guide only, and every picture is drawn again for the game.*
+
+**Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
+
+| Result | Icons |
+|---|---|
+| Recognised | Dig, start again, catapult, Swim, go on ("play"), menu, Block ("stop"), pause |
+| The picture is understood and close to the meaning, so it stays | Pour ("a leaky bucket"), Bridge ("stairs") |
+| Not recognised, drawn again (decision 114) | Crate ("stop"), Remove ("dunno") |
+| Misleading, drawn again (decision 114) | Spawn ("home"): home is where the Shibas go, not where they come from |
+| No name given, stays as it is | One tick |
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -244,6 +257,8 @@ Given on 23 December 2026:
 The full story stays after the beta in this draft.
 
 Decisions 118 to 120 answer three questions about the ground of the new look on 30 December 2026.
+
+Decisions 112 to 114 answer questions about the tool strip on 30 December 2026. The quoted words of decision 114 are the options that the boss chose.
 
 Decisions 107 to 111 answer five questions about the plan for the new look on 29 December 2026. The quoted words are the options that the boss chose.
 
@@ -260,7 +275,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of each round of `repaint-quiet-valley` other than the ground, whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 4 on, whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
