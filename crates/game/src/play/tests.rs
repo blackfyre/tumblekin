@@ -852,6 +852,17 @@ fn highlighted_walker_shows_what_it_has_learnt() {
     assert!(different * 4 > a.len(), "{different} of {}", a.len());
 }
 
+/// Whether the first walker is drawn upright with this sprite, in any of its frames.
+fn shows(game: &mut Game, name: &str) -> bool {
+    let shown = picture(game);
+    let walker = &game.sim.walkers()[0];
+    let pixel = game.camera.pixel(game.sim.walker_pose(walker).translation);
+    let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+    let frames = game.library.sprite(name).frames.len();
+    let seen = Seen(&shown, &game.library);
+    (0..frames).any(|frame| seen.sprite(name, frame, at))
+}
+
 /// "Last three seconds": floating, then tired after 420 ticks, then swimming. Without Swim the
 /// walker is lost, with the picture of a loss in liquid.
 #[test]
@@ -866,15 +877,6 @@ fn tiring_can_be_seen() {
         level.liquid = lattice(Vector::new(100.0, 64.0), 100, 30);
         level.walkers = vec![Vector::new(200.0, 126.0)];
         let mut game = game(level);
-        let shows = |game: &mut Game, name: &str| {
-            let shown = picture(game);
-            let walker = &game.sim.walkers()[0];
-            let pixel = game.camera.pixel(game.sim.walker_pose(walker).translation);
-            let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
-            let frames = game.library.sprite(name).frames.len();
-            let seen = Seen(&shown, &game.library);
-            (0..frames).any(|frame| seen.sprite(name, frame, at))
-        };
         while game.sim.walkers()[0].tired < 419 {
             run(&mut game, 1);
             assert!(!game.sim.walkers()[0].is_tired());
@@ -897,6 +899,75 @@ fn tiring_can_be_seen() {
             assert_eq!(ghosts, ["walker.lost-in-water"]);
         }
     }
+}
+
+/// A walker that bobs in the water stays upright, also in ticks in which the simulation says that
+/// the liquid does not carry it. This holds for a tired one too.
+#[test]
+fn walker_in_the_water_does_not_tumble() {
+    let mut level = Level::find("trial-swim").unwrap();
+    level.walkers = vec![Vector::new(162.0, 332.0)];
+    let mut game = game(level);
+    game.camera.at = [200, 100];
+    let (mut fresh, mut tired) = (0, 0);
+    while let [walker] = game.sim.walkers() {
+        let bobs = matches!(walker.state, State::Body { afloat: false, .. }) && walker.under == 0;
+        if walker.tired > 60 && bobs {
+            let late = walker.tired >= 420;
+            let name = if late { "walker.tired" } else { "walker.float" };
+            let count = if late { &mut tired } else { &mut fresh };
+            *count += 1;
+            // Painting takes long, so not every case is looked at.
+            if *count <= 10 {
+                assert!(shows(&mut game, name), "tick {}", game.sim.tick());
+            }
+        }
+        run(&mut game, 1);
+    }
+    assert!(fresh >= 10 && tired >= 10, "{fresh} and {tired} cases");
+}
+
+/// A walker that the catapult throws over a pool tumbles until it touches the water, and is
+/// upright soon afterwards.
+#[test]
+fn thrown_walker_tumbles_down_to_the_water() {
+    let mut level = Level::empty("shot", 1024, 512);
+    level.ground = vec![
+        (0..340, 0..64, Rock),
+        (340..640, 0..30, Rock),
+        (640..1024, 0..64, Rock),
+    ];
+    level.liquid = lattice(Vector::new(340.0, 30.0), 150, 15);
+    level.catapult = Some((300, 72));
+    level.walkers = vec![Vector::new(240.0, 80.0)];
+    let mut game = game(level);
+    run(&mut game, 60);
+    game.command(Command::Press(Button::Fire));
+    let (mut close, mut wet) = (0, 0);
+    while wet < 30 {
+        run(&mut game, 1);
+        let walker = &game.sim.walkers()[0];
+        let State::Body { afloat, .. } = walker.state else {
+            assert!(close == 0 && game.sim.tick() < 600, "it never flew");
+            continue;
+        };
+        let feet = walker.feet;
+        let below = game.sim.liquid().positions().iter();
+        let below = below.filter(|p| (p.x - feet.x).abs() < 9.0);
+        // A particle reaches 1 cell above its centre.
+        let water = below.map(|p| p.y + 1.0).fold(f32::MIN, f32::max);
+        wet += u32::from(wet > 0 || afloat);
+        if wet == 0 && (0.5..12.0).contains(&(feet.y - water)) {
+            close += 1;
+            assert!(!shows(&mut game, "walker.float"));
+        }
+    }
+    assert!(close > 0, "never seen close above the water");
+    assert!(
+        ["walker.float", "walker.drown"]
+            .iter()
+            .any(|name| shows(&mut game, name))
+    );
 }
 
 /// Every refusal has a text that the panel shows completely, and a sign beside it. "Walker
