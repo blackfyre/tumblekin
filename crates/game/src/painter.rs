@@ -16,6 +16,11 @@ use std::f32::consts::TAU;
 const EDGE: i32 = 9;
 /// The catapult's base stands on the ground, this far below the hinge of the arm.
 const HINGE_HEIGHT: f32 = 8.0;
+/// Half the width and height of the hole that a walker's body makes in liquid, in art pixels.
+/// The body is 6 cells wide and 10 high, and the drops at its sides keep a distance.
+const HOLE: [i32; 2] = [5 * SCALE, 5 * SCALE];
+/// Art pixels between a body and the drops below it.
+const CLEARANCE: i32 = 3;
 /// A turning body is drawn at one of this many angles.
 const ANGLES: f32 = 32.0;
 
@@ -85,6 +90,9 @@ pub struct Painter {
     /// Pixels of the level that crates cover.
     crates: Image,
     crate_areas: Vec<[i32; 4]>,
+    /// Pixels of the level where a walker's body or the catapult's arm keeps liquid away.
+    bodies: Image,
+    body_areas: Vec<[i32; 4]>,
     /// The liquid's pixels in the level, for a run, tick and state of the ground.
     liquid: Vec<(u16, u16, u8)>,
     liquid_for: Option<(u32, u32, u32)>,
@@ -115,6 +123,8 @@ impl Painter {
             canvas: Canvas::new(size[0], size[1]),
             crates: Image::new(size[0], size[1]),
             crate_areas: vec![],
+            bodies: Image::new(size[0], size[1]),
+            body_areas: vec![],
             liquid: vec![],
             liquid_for: None,
         }
@@ -313,6 +323,7 @@ impl Painter {
             self.crate_areas
                 .push(pen.turned(&art.frames[0], at, angle, false, 0.0));
         }
+        self.find_bodies(library, sim);
         let (positions, velocities) = (sim.liquid().positions(), sim.liquid().velocities());
         let drops: Vec<Particle> = positions
             .iter()
@@ -323,18 +334,54 @@ impl Painter {
                 speed: velocity.length() / TICKS_PER_SECOND as f32,
             })
             .collect();
-        let (grid, crates) = (&self.grid, &self.crates);
+        let (grid, crates, bodies) = (&self.grid, &self.crates, &self.bodies);
         let blocked = |x: i32, y: i32| {
             grid.now(x.div_euclid(SCALE), y.div_euclid(SCALE)) != AIR || crates.get(x, y) != 0
         };
+        let body = |x: i32, y: i32| bodies.get(x, y) != 0;
         self.liquid.clear();
         let mut found = std::mem::take(&mut self.liquid);
         library
             .liquid
-            .paint(&mut self.canvas, &drops, blocked, |x, y, n| {
+            .paint(&mut self.canvas, &drops, blocked, body, |x, y, n| {
                 found.push((x as u16, y as u16, n));
             });
         self.liquid = found;
+    }
+
+    /// Marks the walkers' bodies and the catapult's arm. The hole that they make in liquid is
+    /// not air, so the liquid below them has no surface there.
+    fn find_bodies(&mut self, library: &Library, sim: &Simulation) {
+        for [x, y, w, h] in self.body_areas.drain(..) {
+            self.bodies.fill(x, y, w, h, 0);
+        }
+        let pen = Pen {
+            to: &mut self.bodies,
+            camera: [0, 0],
+            height: self.grid.h,
+        };
+        for walker in sim.walkers() {
+            if matches!(walker.state, State::Body { .. }) {
+                let [x, y] = pen.place(sim.walker_pose(walker).translation);
+                let [across, down] = HOLE;
+                let area = [x - across, y - down, 2 * across, 2 * down + CLEARANCE];
+                pen.to.fill(area[0], area[1], area[2], area[3], 1);
+                self.body_areas.push(area);
+            }
+        }
+        if let Some(catapult) = sim.catapult() {
+            let [x, y] = pen.place(catapult.pivot());
+            // The hole reaches a little beyond the arm's end, below the hinge.
+            for name in ["catapult.arm", "catapult.hinge"] {
+                let art = library.sprite(name);
+                let frame = &art.frames[driven(art, sim.catapult_angle(), 0.0)];
+                let (left, top) = (x - frame.pivot[0], y - frame.pivot[1]);
+                pen.to.draw(&frame.art, left, top);
+                pen.to.draw(&frame.art, left, top + CLEARANCE);
+                let (w, h) = (frame.art.w as i32, frame.art.h as i32);
+                self.body_areas.push([left, top, w, h + CLEARANCE]);
+            }
+        }
     }
 }
 

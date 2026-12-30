@@ -634,8 +634,13 @@ impl Kit<'_> {
                 || scene.in_body(at[0], at[1], 0.0)
         };
         let mut canvas = Canvas::new(level.w, level.h);
-        self.liquid
-            .paint(&mut canvas, &drops, blocked, |x, y, n| level.set(x, y, n));
+        self.liquid.paint(
+            &mut canvas,
+            &drops,
+            blocked,
+            |_, _| false,
+            |x, y, n| level.set(x, y, n),
+        );
         self.things(&mut level, &scene.before, [0.0; 2], tension, angle)?;
         let mut level = self.up(level);
         let (fine, art) = (self.fine() as f32, &self.walkers.packed);

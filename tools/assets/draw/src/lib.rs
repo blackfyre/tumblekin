@@ -857,7 +857,12 @@ impl LiquidArt {
     /// under ground or under a body takes the surface of the liquid beside it, so an overhang
     /// inside a pool has no surface of its own. A gap of one cell between drops is not air
     /// either: resting drops touch there, and each would get a surface line of its own.
-    fn surfaces(&self, c: &mut Canvas, blocked: &impl Fn(i32, i32) -> bool) {
+    fn surfaces(
+        &self,
+        c: &mut Canvas,
+        blocked: &impl Fn(i32, i32) -> bool,
+        body: &impl Fn(i32, i32) -> bool,
+    ) {
         let gap = GAP as usize * self.scale as usize;
         let small = self.scale as usize;
         let across = c.w.div_ceil(BLOCK);
@@ -900,7 +905,9 @@ impl LiquidArt {
             }
             for run in &mut c.runs[c.columns[x]..] {
                 let above = run.first.saturating_sub(gap + 1)..run.first;
-                let covered = above.into_iter().any(|y| blocked(x as i32, y as i32));
+                let covered = above
+                    .map(|y| (x as i32, y as i32))
+                    .any(|(x, y)| blocked(x, y) || body(x, y));
                 run.top = (!covered).then_some(run.first);
             }
         }
@@ -930,16 +937,18 @@ impl LiquidArt {
     }
 
     /// Calls `put` with the place and the palette number of every liquid pixel. `blocked` is
-    /// true for ground and for solid bodies.
+    /// true for ground and for solid bodies, where no liquid is drawn. `body` is true for the
+    /// other bodies that push liquid aside: the hole around them is not air.
     pub fn paint(
         &self,
         c: &mut Canvas,
         drops: &[Particle],
         blocked: impl Fn(i32, i32) -> bool,
+        body: impl Fn(i32, i32) -> bool,
         mut put: impl FnMut(i32, i32, u8),
     ) {
         self.spread(c, drops);
-        self.surfaces(c, &blocked);
+        self.surfaces(c, &blocked, &body);
         let surface_rows = usize::from(self.surface.1);
         for x in 0..c.w {
             for run in &c.runs[c.columns[x]..c.columns[x + 1]] {

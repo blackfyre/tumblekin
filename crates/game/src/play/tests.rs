@@ -2085,6 +2085,45 @@ fn pool_has_no_frame_at_the_start() {
     assert!((top - 2..top + 2).any(|y| row(y) > 85), "the line has gaps");
 }
 
+/// "Liquid inputs": the water below a walker and below the catapult's arm is as dark as the water
+/// beside them, down to the floor.
+#[test]
+fn bodies_do_not_light_the_water_below() {
+    let mut level = Level::empty("pool", 1024, 512);
+    level.ground = vec![
+        (0..1024, 0..64, Rock),
+        (0..300, 64..200, Rock),
+        (500..1024, 64..200, Rock),
+        // It keeps the walker 25 cells below the surface.
+        (320..350, 130..140, Rock),
+    ];
+    level.liquid = lattice(Vector::new(300.0, 64.0), 100, 49);
+    let in_roof = |p: &Vector| (319.0..351.0).contains(&p.x) && (129.0..141.0).contains(&p.y);
+    level.liquid.retain(|p| !in_roof(p));
+    level.walkers = vec![Vector::new(335.0, 105.0)];
+    level.catapult = Some((480, 110));
+    let mut game = game(level);
+    run(&mut game, 240);
+    let feet = game.sim.walkers()[0].feet;
+    assert!((110.0..125.0).contains(&feet.y), "{feet}");
+    game.camera.at = [560, 600];
+    let shown = picture(&mut game);
+    let (line, shallow) = (game.library.liquid.surface, game.library.liquid.bodies[0]);
+    let light = |n: u8| {
+        [line, shallow]
+            .iter()
+            .any(|r| (r.0..r.0 + r.1).contains(&n))
+    };
+    // Below the arm's basket, and everywhere under the roof and beside it.
+    for (columns, top) in [(302..360, 105), (400..498, 95)] {
+        for y in 2 * (512 - top) - 600..2 * (512 - 66) - 600 {
+            for x in 2 * columns.start - 560..2 * columns.end - 560 {
+                assert!(!light(shown.get(x, y)), "{x}, {y}");
+            }
+        }
+    }
+}
+
 /// A painter that has followed the digging shows the same as one that paints everything anew.
 #[test]
 fn repainted_ground_equals_a_new_picture() {
