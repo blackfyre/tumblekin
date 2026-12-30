@@ -1,8 +1,8 @@
 //! `simulation-timestep`, "Repeatable results", and `input-replay`, "Exact playback". Each run
 //! is a process of its own.
 
-use sim::reference;
 use sim::replay::Recording;
+use sim::{Action, CrateKind, Level, reference};
 use std::process::{Child, Command, Stdio};
 
 /// Ticks of the shorter runs. The dam breaks in tick 899.
@@ -58,6 +58,64 @@ fn processes_threads_and_playback_agree() {
     }
     let late = hashes(start(&["trace", "4", "400", "late"]));
     assert_eq!(first_difference(&expected, &late), Some(299));
+}
+
+/// The stored solution of the practice level, with an open bucket now and then, among them while it
+/// is wound, with a crate and water in it, and at a shot that is refused.
+fn with_an_open_bucket(name: &str) -> std::path::PathBuf {
+    let solution = Recording::parse(include_bytes!("sandbox.replay")).unwrap();
+    let mut recording = Recording::new(&Level::sandbox(), solution.seed);
+    for (tick, mut actions) in solution.play().enumerate() {
+        actions.extend(match tick {
+            // The arm comes to rest about 140 ticks after the shot in tick 1135.
+            1300 | 1500 | 1650 | 1800 | 1850 | 2000 | 2300 | 2380 | 2700 | 2900 => {
+                vec![Action::Bucket]
+            }
+            1660 => vec![Action::Crate {
+                kind: CrateKind::Light,
+                x: 466,
+                y: 250,
+            }],
+            1700..1720 => vec![Action::Pour { x: 474, y: 236 }],
+            1720 => vec![Action::Fire],
+            _ => vec![],
+        });
+        recording.note(&actions);
+    }
+    let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&file, recording.to_text().unwrap()).unwrap();
+    file
+}
+
+/// Plays the file in a process for each of these thread counts, three at a time.
+fn agree(file: &std::path::Path, threads: &[&str]) {
+    let mut expected: Option<Vec<String>> = None;
+    for some in threads.chunks(3) {
+        let runs: Vec<Child> = some
+            .iter()
+            .map(|threads| start(&["play", file.to_str().unwrap(), threads]))
+            .collect();
+        for run in runs.into_iter().map(hashes) {
+            let expected = expected.get_or_insert_with(|| run.clone());
+            assert_eq!(run.len(), expected.len());
+            assert_eq!(first_difference(expected, &run), None);
+        }
+    }
+}
+
+/// `launch-mechanics`, "Recorded".
+#[test]
+fn open_bucket_is_played_back_exactly() {
+    let file = with_an_open_bucket("bucket.replay");
+    agree(&file, &["1", "4", "16"]);
+}
+
+/// The same in 10 processes.
+#[test]
+#[ignore = "takes minutes"]
+fn open_bucket_in_ten_processes() {
+    let file = with_an_open_bucket("bucket-ten.replay");
+    agree(&file, &["1", "4", "16", "4", "1", "4", "16", "4", "4", "4"]);
 }
 
 /// "Separate processes" and "Different thread counts" in full. Takes minutes, so it runs on

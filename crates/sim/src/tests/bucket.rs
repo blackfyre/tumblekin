@@ -2,7 +2,7 @@
 //! the player does meanwhile: see "Staying in the bucket" in the design of `rebuild-catapult`.
 
 use super::*;
-use crate::catapult::ARM_LENGTH;
+use crate::catapult::{ARM_LENGTH, RAISED};
 use crate::simulation::Refusal;
 use crate::{Cause, CrateKind, Facing, Skill};
 
@@ -503,4 +503,313 @@ fn arm_meets_the_bank() {
             level.name
         );
     }
+}
+
+// ── Opening the bucket ──────────────────────────────────────────────────
+
+/// The level with this many walkers in the bucket, which has just been opened.
+fn opened(count: usize) -> Simulation {
+    let mut sim = loaded(&bank(), count);
+    act(&mut sim, Action::Bucket);
+    assert!(sim.catapult().unwrap().is_open());
+    sim
+}
+
+/// How many are on their feet on the bank before the arm.
+fn on_the_bank(sim: &Simulation) -> usize {
+    let there = |w: &&Walker| w.feet.x < END && w.feet.y == 74.0 && !is_body(w);
+    sim.walkers().iter().filter(there).count()
+}
+
+/// "All walk out", with 1, 10 and 100 walkers.
+#[test]
+fn open_bucket_lets_all_walk_out() {
+    for count in [1, 10, 100] {
+        let mut sim = opened(count);
+        for _ in 0..120 {
+            run(&mut sim, 1);
+            let inner = END + 21.0;
+            assert!(sim.walkers().iter().all(|w| w.feet.x <= inner));
+            assert!(!sim.walkers().iter().any(is_body));
+        }
+        assert_eq!((on_the_bank(&sim), sim.lost()), (count, 0));
+    }
+}
+
+/// "Walking up to an open bucket".
+#[test]
+fn open_bucket_keeps_nobody_who_comes() {
+    let mut level = bank();
+    level.walkers = (0..10)
+        .map(|k| Vector::new(END - 6.0 - 6.0 * k as f32, 74.0))
+        .collect();
+    let mut sim = start(&level);
+    act(&mut sim, Action::Bucket);
+    let mut came = [false; 10];
+    for _ in 0..360 {
+        run(&mut sim, 1);
+        for walker in sim.walkers().iter().filter(|w| in_it(w)) {
+            came[walker.id as usize] = true;
+        }
+        assert!(sim.walkers().iter().all(|w| !sim.is_kept(w) || in_it(w)));
+        assert!(sim.walkers().iter().all(|w| w.feet.x <= END + 21.0));
+    }
+    assert_eq!((came, on_the_bank(&sim)), ([true; 10], 10));
+}
+
+/// "Closed again": at every moment of walking out, those who are still in it stay, and the shot
+/// throws exactly them.
+#[test]
+fn closed_again_it_keeps_the_rest() {
+    let mut parts = 0;
+    for wait in (0..100).step_by(5) {
+        let mut sim = opened(10);
+        run(&mut sim, wait);
+        act(&mut sim, Action::Bucket);
+        run(&mut sim, 20); // one that was on its way out over the edge has left it
+        let stay: Vec<u32> = sim
+            .walkers()
+            .iter()
+            .filter(|w| in_it(w))
+            .map(|w| w.id)
+            .collect();
+        parts += usize::from((1..10).contains(&stay.len()));
+        run(&mut sim, 100);
+        assert!(stay.iter().all(|id| in_it(walker(&sim, *id))), "{wait}");
+        act(&mut sim, Action::Fire);
+        run(&mut sim, 150);
+        let far = |id: &u32| walker(&sim, *id).feet.x > HINGE.0 as f32 + 100.0;
+        assert!(stay.iter().all(far), "{wait}: {:?}", sim.walkers());
+    }
+    assert!(parts >= 5, "{parts}");
+}
+
+/// A bucket that was opened and closed again throws exactly as one that never was.
+#[test]
+fn opening_does_not_change_the_throw() {
+    let mut plain = start(&bank());
+    let mut used = start(&bank());
+    for tick in 0..400 {
+        let fire = [Action::Fire];
+        let turn = [Action::Bucket];
+        step(&mut plain, if tick == 60 { &fire } else { &[] });
+        let actions: &[Action] = match tick {
+            10 | 40 => &turn,
+            60 => &fire,
+            _ => &[],
+        };
+        assert_eq!(step(&mut used, actions).refused, vec![]);
+        let open = (10..40).contains(&tick);
+        assert_eq!(plain.hash() != used.hash(), open, "tick {tick}");
+    }
+}
+
+/// "Fire while it is open".
+#[test]
+fn open_bucket_does_not_fire() {
+    let mut sim = opened(10);
+    let refused = step(&mut sim, &[Action::Fire]).refused;
+    assert_eq!(refused, vec![(0, Refusal::BucketOpen)]);
+    let catapult = sim.catapult().unwrap();
+    assert!(!catapult.is_ready() && !catapult.is_away());
+    assert!(!sim.walkers().iter().any(is_body));
+    // Within one tick the order counts.
+    let both = [Action::Bucket, Action::Fire, Action::Bucket];
+    let refused = step(&mut sim, &both).refused;
+    assert_eq!(refused, vec![(2, Refusal::NotReady)]);
+    assert!(sim.catapult().unwrap().is_away());
+}
+
+/// "Arm away or being wound".
+#[test]
+fn bucket_opens_only_while_the_arm_lies_level() {
+    let ready = |opens: bool| {
+        let mut sim = start(&bank());
+        act(&mut sim, Action::Fire);
+        let mut opened = false;
+        for tick in 1.. {
+            let catapult = sim.catapult().unwrap();
+            if catapult.is_away() {
+                let refused = step(&mut sim, &[Action::Bucket]).refused;
+                assert_eq!(refused, vec![(0, Refusal::NotReady)], "tick {tick}");
+                assert!(!sim.catapult().unwrap().is_open());
+            } else if opens && !opened {
+                assert!(catapult.tension() < 0.1);
+                act(&mut sim, Action::Bucket);
+                opened = true;
+            } else {
+                run(&mut sim, 1);
+            }
+            if sim.catapult().unwrap().tension() == 1.0 {
+                assert_eq!(sim.catapult().unwrap().is_open(), opens);
+                return tick;
+            }
+        }
+        unreachable!()
+    };
+    assert_eq!(ready(false), ready(true));
+    // A level without a catapult has nothing to open.
+    let mut sim = start(&flat(256, 256, 64));
+    let refused = step(&mut sim, &[Action::Bucket]).refused;
+    assert_eq!(refused, vec![(0, Refusal::NotReady)]);
+}
+
+/// "Blocker in the open bucket".
+#[test]
+fn blocker_in_the_open_bucket() {
+    let mut sim = loaded(&bank(), 10);
+    act(
+        &mut sim,
+        Action::Assign {
+            walker: 5,
+            skill: Skill::Block,
+        },
+    );
+    run(&mut sim, 60);
+    let at = walker(&sim, 5).feet.x;
+    let behind = |sim: &Simulation| sim.walkers().iter().filter(|w| w.feet.x > at).count();
+    let held = behind(&sim);
+    assert!(held > 0);
+    act(&mut sim, Action::Bucket);
+    run(&mut sim, 300);
+    assert_eq!((behind(&sim), on_the_bank(&sim)), (held, 9 - held));
+    act(&mut sim, Action::Release { walker: 5 });
+    run(&mut sim, 60);
+    assert_eq!(aboard(&sim), 0);
+}
+
+/// "Crate in the way of the side": light and heavy, at every place across it, with walkers in the
+/// bucket and beside the crate.
+#[test]
+fn side_closes_against_a_crate() {
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in 192..=210 {
+            let case = format!("{kind:?} at {x}");
+            let mut sim = opened(10);
+            run(&mut sim, 60);
+            act(&mut sim, Action::Crate { kind, x, y: 100 });
+            run(&mut sim, 60);
+            act(&mut sim, Action::Bucket);
+            let mut fastest = 0f32;
+            for _ in 0..240 {
+                run(&mut sim, 1);
+                let body = &sim.world.bodies[sim.crates[0].body];
+                fastest = fastest.max(body.linvel().length());
+            }
+            assert_eq!(sim.lost(), 0, "{case}");
+            assert!(fastest < 100.0, "{case}: flung at {fastest}");
+            act(&mut sim, Action::Fire);
+            run(&mut sim, 600);
+            assert!(sim.catapult().unwrap().is_ready(), "{case}");
+        }
+    }
+}
+
+/// A crate that has come to rest on top of the side falls when the side goes. One in an open bucket
+/// does not keep those below it from getting up.
+#[test]
+fn crate_at_the_open_side() {
+    let mut sim = start(&bank());
+    let kind = CrateKind::Heavy;
+    act(
+        &mut sim,
+        Action::Crate {
+            kind,
+            x: 201,
+            y: 94,
+        },
+    );
+    run(&mut sim, 600);
+    let body = sim.crates[0].body;
+    assert!(sim.world.bodies[body].is_sleeping());
+    assert!(
+        crate_middle(&sim, 0).y > 87.0,
+        "it does not lie on the side"
+    );
+    act(&mut sim, Action::Bucket);
+    run(&mut sim, 120);
+    assert!(crate_middle(&sim, 0).y < 81.0);
+
+    for kind in [CrateKind::Light, CrateKind::Heavy] {
+        for x in (200..=224).step_by(4) {
+            let mut sim = opened(10);
+            act(&mut sim, Action::Crate { kind, x, y: 120 });
+            run(&mut sim, 1320);
+            let down = sim.walkers().iter().filter(|w| is_body(w)).count();
+            assert_eq!((down, sim.lost()), (0, 0), "{kind:?} at {x}");
+        }
+    }
+}
+
+/// "Water in the open bucket".
+#[test]
+fn water_in_the_open_bucket() {
+    let basin = |rows: usize| {
+        let mut level = bank();
+        level.ground = vec![
+            (0..1024, 0..64, Rock),
+            (100..200, 64..74, Rock),
+            (90..100, 64..120, Rock),
+            (270..290, 64..120, Rock),
+        ];
+        level.liquid = lattice(Vector::new(100.0, 64.0), 85, rows);
+        level.liquid.retain(|p| {
+            let ground = p.x < 201.0 && p.y < 75.0;
+            !ground && ((p.y - 72.0).abs() > 3.0 || p.x < 199.0)
+        });
+        level.walkers = in_bucket(HINGE, 3, 0.5);
+        let mut sim = start(&level);
+        act(&mut sim, Action::Bucket);
+        sim
+    };
+    let mut wet = basin(7);
+    run(&mut wet, 180);
+    assert_eq!(on_the_bank(&wet), 3, "{:?}", wet.walkers());
+    let mut deep = basin(18);
+    let mut carried = 0;
+    for _ in 0..300 {
+        run(&mut deep, 1);
+        carried = carried.max(deep.walkers().iter().filter(|w| is_body(w)).count());
+    }
+    assert_eq!(carried, 3);
+}
+
+/// Nothing is built or placed where the side was, so that it can close again.
+#[test]
+fn place_of_the_side_stays_free() {
+    let mut sim = start(&bank());
+    act(&mut sim, Action::Bucket);
+    let place = Action::Crate {
+        kind: CrateKind::Light,
+        x: END as i32 + 1,
+        y: 80,
+    };
+    let refused = step(&mut sim, &[place]).refused;
+    assert_eq!(refused, vec![(0, Refusal::NotFree)]);
+}
+
+/// Where the player can click: the bucket with those in it, wherever the arm is, and the folded
+/// side while it lies there.
+#[test]
+fn bucket_is_found_by_the_aim() {
+    let mut sim = start(&bank());
+    let at = |x: f32, y: f32| Vector::new(END + x, y);
+    let inside = [at(1.0, 80.0), at(12.0, 73.0), at(23.0, 83.0)];
+    let outside = [
+        at(-1.0, 75.0),
+        at(26.0, 75.0),
+        at(12.0, 86.0),
+        at(12.0, 68.0),
+    ];
+    assert!(inside.iter().all(|p| sim.is_on_bucket(*p)));
+    assert!(!outside.iter().any(|p| sim.is_on_bucket(*p)));
+    act(&mut sim, Action::Bucket);
+    assert!(sim.is_on_bucket(outside[0]) && !sim.is_on_bucket(at(-9.0, 75.0)));
+    act(&mut sim, Action::Bucket);
+    act(&mut sim, Action::Fire);
+    run(&mut sim, 40);
+    assert!(!inside.iter().any(|p| sim.is_on_bucket(*p)));
+    let turn = Vector::new(-RAISED.cos(), RAISED.sin());
+    let hinge = Vector::new(HINGE.0 as f32, HINGE.1 as f32);
+    assert!(sim.is_on_bucket(hinge + turn * 48.0));
 }

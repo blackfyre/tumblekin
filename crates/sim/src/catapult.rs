@@ -2,7 +2,7 @@
 //! then winds itself again. Rules and numbers: `launch-mechanics`.
 
 use crate::occupancy::{Cover, Occupancy};
-use crate::simulation::SUBSTEPS;
+use crate::simulation::{ARM, CRATE, SUBSTEPS, WALKER, contacts, groups};
 use rapier2d::prelude::*;
 
 /// From the hinge to the end of the arm.
@@ -18,6 +18,10 @@ const LIP_HEIGHTS: [f32; 2] = [8.0, 3.0];
 const ROOM_ABOVE: f32 = 3.0;
 /// Walkers that stay in the bucket turn round this far from its outer and its inner end.
 const TURN: [f32; 2] = [4.0, 3.0];
+/// Length of the outer side of the bucket when it lies folded down before the end of the arm.
+const FOLDED: f32 = LIP_HEIGHTS[0];
+/// Where a walker in the bucket reaches up to, from the middle of the arm's thickness.
+const HEADS: f32 = ARM_HALF_THICKNESS + crate::walker::HEIGHT;
 /// Angle of the arm at the crossbar, in radians.
 pub(crate) const RAISED: f32 = 1.15;
 /// How the motor drives the arm. The speed is in radians per second.
@@ -85,9 +89,13 @@ pub struct Catapult {
     pivot: (i32, i32),
     joint: ImpulseJointHandle,
     phase: Phase,
+    /// The outer lip. It touches nothing while the bucket is open.
+    side: ColliderHandle,
+    open: bool,
 }
 
-/// Centres, measured from the middle of the arm, and half extents of its three boxes.
+/// Centres, measured from the middle of the arm, and half extents of its three boxes: the beam, the
+/// outer lip and the inner one.
 pub(crate) fn boxes() -> [(Vector, Vector); 3] {
     let half = ARM_LENGTH / 2.0;
     let lip = |from_end: f32, height: f32| {
@@ -120,23 +128,19 @@ fn bounce(ticks: f32) -> f32 {
 }
 
 impl Catapult {
-    pub(crate) fn new(
-        pivot: (i32, i32),
-        world: &mut PhysicsWorld,
-        groups: InteractionGroups,
-    ) -> Self {
+    pub(crate) fn new(pivot: (i32, i32), world: &mut PhysicsWorld) -> Self {
         let hinge = Vector::new(pivot.0 as f32, pivot.1 as f32);
         let half = Vector::new(ARM_LENGTH / 2.0, 0.0);
         let base = world.insert_body(RigidBodyBuilder::fixed().translation(hinge));
         let arm = world.insert_body(RigidBodyBuilder::dynamic().translation(hinge - half));
-        for (centre, size) in boxes() {
+        let [_, side, _] = boxes().map(|(centre, size)| {
             let part = ColliderBuilder::cuboid(size.x, size.y)
                 .translation(centre)
                 .density(1.0)
                 .friction(0.8)
-                .collision_groups(groups);
-            world.insert_collider(part, Some(arm));
-        }
+                .collision_groups(groups(ARM, CRATE | WALKER));
+            world.insert_collider(part, Some(arm))
+        });
         let joint = RevoluteJointBuilder::new()
             .local_anchor1(Vector::ZERO)
             .local_anchor2(half)
@@ -148,11 +152,55 @@ impl Catapult {
             pivot,
             joint: world.insert_impulse_joint(base, arm, joint),
             phase: Phase::Ready,
+            side,
+            open: false,
         }
     }
 
+    /// Whether it can fire now.
     pub fn is_ready(&self) -> bool {
-        self.phase == Phase::Ready
+        self.phase == Phase::Ready && !self.open
+    }
+
+    /// Whether the outer side of its bucket is folded down, so that walkers can walk out.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
+    /// Opens the bucket, or closes it. Returns false while the arm is away.
+    ///
+    /// The side keeps its mass, so the arm turns as if nothing had happened. When it closes, it
+    /// pushes away what lies in its place: the player has no tool that removes a crate.
+    pub(crate) fn turn_side(&mut self, world: &mut PhysicsWorld) -> bool {
+        if self.is_away() {
+            return false;
+        }
+        // What leaned on the side has to notice that it is gone.
+        let leaning: Vec<RigidBodyHandle> = contacts(world, self.side)
+            .filter_map(|(_, other)| other.parent())
+            .collect();
+        for body in leaning {
+            world.bodies[body].wake_up(true);
+        }
+        self.open = !self.open;
+        world.colliders[self.side].set_collision_groups(if self.open {
+            groups(Group::NONE, Group::NONE)
+        } else {
+            groups(ARM, CRATE | WALKER)
+        });
+        true
+    }
+
+    /// Whether a point is on the bucket, up to the heads of the walkers in it, or on its folded
+    /// side. For the player's aim only.
+    pub(crate) fn is_on_bucket(&self, world: &PhysicsWorld, point: Vector) -> bool {
+        let arm = world.bodies[self.arm].position();
+        let at = arm.inverse_transform_point(point) + Vector::new(ARM_LENGTH / 2.0, 0.0);
+        let bucket =
+            (0.0..=BUCKET).contains(&at.x) && (-ARM_HALF_THICKNESS..=HEADS).contains(&at.y);
+        let side =
+            self.open && (-FOLDED..0.0).contains(&at.x) && at.y.abs() <= 2.0 * ARM_HALF_THICKNESS;
+        bucket || side
     }
 
     pub fn pivot(&self) -> Vector {
@@ -252,14 +300,17 @@ impl Catapult {
         };
         if at_rest {
             let middle = self.pivot() - Vector::new(ARM_LENGTH / 2.0, 0.0);
-            for (centre, half) in boxes() {
+            let [beam, side, inner] = boxes();
+            let side = (!self.open).then_some(side);
+            for (centre, half) in [Some(beam), side, Some(inner)].into_iter().flatten() {
                 let pose = Pose::from_translation(middle + centre);
                 occupancy.add_box(&pose, half, Cover::Arm);
             }
         }
     }
 
-    /// Whether a box reaches into the place of the resting arm.
+    /// Whether a box reaches into the place of the resting arm, with the bucket closed. An open one
+    /// has to find that place free when it closes.
     pub(crate) fn needs(&self, low: Vector, high: Vector) -> bool {
         let middle = self.pivot() - Vector::new(ARM_LENGTH / 2.0, 0.0);
         let [(beam, half), lips @ ..] = boxes();
@@ -274,7 +325,8 @@ impl Catapult {
     }
 
     /// Whether the bucket keeps a walker from this step: whoever is in it stays in it until the
-    /// catapult throws it. It keeps nobody while the arm is away.
+    /// catapult throws it. It keeps nobody while the arm is away. An open one keeps them only from
+    /// its inner end, so they turn there and walk out at the outer one.
     ///
     /// The player can always fire so far. A level that limits its shots has to end this when none
     /// is left: see "Nobody stays for good" in `launch-mechanics`.
@@ -284,7 +336,7 @@ impl Catapult {
         let (from, to) = (feet - self.pivot(), to - self.pivot());
         let on_floor = (from.y - ARM_HALF_THICKNESS).abs() < 1.0;
         let inside = from.x > outer && from.x < inner;
-        !self.is_away() && on_floor && inside && (to.x <= outer || to.x >= inner)
+        !self.is_away() && on_floor && inside && (to.x <= outer && !self.open || to.x >= inner)
     }
 
     /// Whether the arm lets a walker with its middle here through, given whether it did so before.
@@ -305,7 +357,8 @@ impl Catapult {
         self.is_away() && left < pivot && right > pivot - ARM_LENGTH
     }
 
-    pub(crate) fn is_away(&self) -> bool {
+    /// Whether the arm is raised or on its way back.
+    pub fn is_away(&self) -> bool {
         matches!(self.phase, Phase::Up { .. } | Phase::Returning { .. })
     }
 
@@ -357,8 +410,13 @@ impl Catapult {
         }
     }
 
-    /// The phase as numbers for the state hash.
-    pub(crate) fn phase_code(&self) -> [u64; 2] {
+    /// The phase, and whether the bucket is open, as numbers for the state hash.
+    pub(crate) fn state_code(&self) -> [u64; 2] {
+        let [phase, more] = self.phase_code();
+        [u64::from(self.open) << 40 | phase, more]
+    }
+
+    fn phase_code(&self) -> [u64; 2] {
         match self.phase {
             Phase::Ready => [0, 0],
             Phase::Returning {

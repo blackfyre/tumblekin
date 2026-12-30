@@ -79,6 +79,8 @@ pub enum Action {
     Carve { x: i32, y: i32, radius: i32 },
     /// Fires the catapult.
     Fire,
+    /// Opens the bucket of the catapult, or closes it.
+    Bucket,
     /// Gives a skill to the walker with this number.
     Assign { walker: u32, skill: Skill },
     /// Ends the skill of a blocking walker.
@@ -96,6 +98,8 @@ pub enum Refusal {
     NothingToRemove,
     /// The level has no such device, or it is not ready.
     NotReady,
+    /// The bucket of the catapult is open.
+    BucketOpen,
     NoSuchWalker,
     /// The walker is falling, thrown, floating or getting up.
     NotOnGround,
@@ -184,9 +188,7 @@ impl Simulation {
             terrain.fill(x.clone(), y.clone(), *material);
         }
         terrain.finish(&mut world);
-        let catapult = level
-            .catapult
-            .map(|pivot| Catapult::new(pivot, &mut world, groups(ARM, CRATE | WALKER)));
+        let catapult = level.catapult.map(|pivot| Catapult::new(pivot, &mut world));
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build();
         let mut sim = Self {
             world,
@@ -265,6 +267,19 @@ impl Simulation {
         self.catapult
             .as_ref()
             .map_or(0.0, |c| c.raised(&self.world))
+    }
+
+    /// Whether a point is on the catapult's bucket or the walkers in it, wherever the arm is.
+    pub fn is_on_bucket(&self, point: Vector) -> bool {
+        let on = |c: &Catapult| c.is_on_bucket(&self.world, point);
+        self.catapult.as_ref().is_some_and(on)
+    }
+
+    /// Whether a walker stands in the closed bucket, which keeps it.
+    pub fn is_kept(&self, walker: &Walker) -> bool {
+        let keeps = |c: &Catapult| c.keeps(walker.feet, walker.feet - Vector::new(100.0, 0.0));
+        let on_feet = !matches!(walker.state, State::Body { .. } | State::Fall { .. });
+        on_feet && self.catapult.as_ref().is_some_and(keeps)
     }
 
     /// Ticks simulated so far.
@@ -456,6 +471,7 @@ impl Simulation {
                 Ok(())
             }
             Action::Fire => self.fire(),
+            Action::Bucket => self.turn_side(),
             Action::Assign { walker, skill } => self.assign(walker, skill),
             Action::Release { walker } => self.release(walker),
         }
@@ -596,7 +612,11 @@ impl Simulation {
     }
 
     fn fire(&mut self) -> Result<(), Refusal> {
-        if !self.catapult.as_ref().is_some_and(Catapult::is_ready) {
+        let catapult = self.catapult.as_ref().ok_or(Refusal::NotReady)?;
+        if catapult.is_open() {
+            return Err(Refusal::BucketOpen);
+        }
+        if !catapult.is_ready() {
             return Err(Refusal::NotReady);
         }
         self.throw_from_arm();
@@ -604,6 +624,12 @@ impl Simulation {
             catapult.fire(&mut self.world);
         }
         Ok(())
+    }
+
+    fn turn_side(&mut self) -> Result<(), Refusal> {
+        let catapult = self.catapult.as_mut().ok_or(Refusal::NotReady)?;
+        let turned = catapult.turn_side(&mut self.world);
+        turned.then_some(()).ok_or(Refusal::NotReady)
     }
 
     // ── State hash ──────────────────────────────────────────────────────
@@ -645,7 +671,7 @@ impl Simulation {
             }
         }
         if let Some(catapult) = &self.catapult {
-            catapult.phase_code().into_iter().for_each(|w| h.word(w));
+            catapult.state_code().into_iter().for_each(|w| h.word(w));
             self.hash_body(&mut h, catapult.arm);
         }
         h.finish()

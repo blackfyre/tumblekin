@@ -6,7 +6,7 @@
 //! - `measure cost <threads> [sandbox]` runs the reference scene and prints the time that ticks
 //!   took. With `sandbox`, it runs 30 seconds of the practice level with 36 walkers instead.
 //! - `measure cost <threads> lake <walkers>` does the same for a lake with so many swimmers.
-//! - `measure play <file>` plays a recording and prints the state hash of every tick.
+//! - `measure play <file> [threads]` plays a recording and prints the state hash of every tick.
 //!
 //! `cost` calls the program that `SCREEN` names about every two seconds, always between two
 //! measured ticks, so that a device can show how far it is: see `packaging/trimui/screen.rs`.
@@ -32,9 +32,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             let ticks = (0..reference::TICKS).map(|tick| swim(tick, walkers));
             cost(threads.parse()?, &reference::lake(walkers), ticks)
         }
-        ["play", file] => play(file),
+        ["play", file] => play(file, 4),
+        ["play", file, threads] => play(file, threads.parse()?),
         _ => Err(
-            "usage: measure trace <threads> <ticks> [late] | cost <threads> [sandbox | lake <walkers>] | play <file>"
+            "usage: measure trace <threads> <ticks> [late] | cost <threads> [sandbox | lake <walkers>] | play <file> [threads]"
                 .into(),
         ),
     }
@@ -55,10 +56,10 @@ fn trace(threads: usize, ticks: u32, late: bool) -> Result<(), Box<dyn Error>> {
     print_hashes(&mut sim, ticks)
 }
 
-fn play(file: &str) -> Result<(), Box<dyn Error>> {
+fn play(file: &str, threads: usize) -> Result<(), Box<dyn Error>> {
     let recording = Recording::parse(&std::fs::read(file)?)?;
     let level = recording.suitable_level()?;
-    let mut sim = Simulation::new(&level, recording.seed, 4);
+    let mut sim = Simulation::new(&level, recording.seed, threads);
     print_hashes(&mut sim, recording.play())
 }
 

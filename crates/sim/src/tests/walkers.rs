@@ -621,8 +621,15 @@ fn outlines_match_the_asset_library() {
         "../../../../assets/collision/catapult-arm.toml"
     ));
     assert_eq!(arm.len(), 10);
+    // With an open bucket it has the same corners without those of the outer lip.
+    let open = points(include_str!(
+        "../../../../assets/collision/catapult-arm-open.toml"
+    ));
+    let [_, (lip, half), _] = crate::catapult::boxes();
+    assert_eq!(open.len(), 8);
+    assert!(open.iter().all(|(_, y)| *y < lip.y + half.y));
     let middle = -crate::catapult::ARM_LENGTH / 2.0;
-    for (x, y) in arm {
+    for (x, y) in arm.into_iter().chain(open) {
         let corner = |(centre, half): (Vector, Vector)| {
             let d = (Vector::new(x - middle, y) - centre).abs();
             near(d.x, half.x) && near(d.y, half.y)
