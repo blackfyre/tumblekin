@@ -189,6 +189,16 @@ That rule also says that ground shows layers. The other three worlds have rock, 
 
 The files are 2,048 × 1,024 art pixels. The chosen picture shows less than a quarter of that, so most of each layer is still to be designed. The windows of the tower and the cliff are lit, but stay small and do not move, so that the exit remains the clearest moving light. The key on the tower fits the story, in which clockwork lights the valley. The story writer checks what tower, clock and cliff mean, and the game designer checks that nothing looks like ground, danger or an exit.
 
+**Result of round 4** (30 December 2026):
+
+- **The horizon is 58 art pixels higher** than before, so that lake and island can be seen at 1920 × 1080 too.
+- **The sun and moon stand left of the island,** not beside the cliff as in the chosen picture. The layers shift against each other, and at the right end of the level the cliff would cover them there. In the middle of the level the tower passes in front of them.
+- **One fall, not three.** It stands at the left end of the cliff, because further right the exit hides it at 1920 × 1080.
+- **The game designer found two faults, and both are corrected.** The rock beside the cliff filled the gap over the pool like a stone to cross on. It is now an uneven crag without lit faces. The fall seemed to land on the path before the exit. Now most of it is a dull, still veil with few moving strands.
+- **After the story writer's check** the clock is dull and never says four, which is the hour of the toymaker's own clock. The rope of the lamps touches neither island nor cliff, the stair leads to a house, and nobody is seen in a window.
+- **Open for the boss,** from the story: the clock says seven, one chimney smokes, the shore lamps show rowers the way home, and the player never learns about the keeper.
+- **Drawing time is unchanged.** Both sets of pictures were painted in turn, 1,200 times each, twice, on a busy machine. The median differs by at most 1.5%, at 3440 × 1440 and at 1280 × 720, still and scrolling. Task 7.2 measures the whole change.
+
 ### Tree, props and water
 
 The crown of the great tree becomes large clusters of leaves, lit from one side. The cottage, posts, ribbons, mug and work bag keep the rules of `lantern-falls-props`. Water keeps its vibrant colours, its movement and its pale surface line, which must still reach 3:1.
