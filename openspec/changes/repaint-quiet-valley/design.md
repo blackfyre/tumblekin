@@ -424,3 +424,4 @@ Its rules are approved and stay. Only what its pictures say changes. The boss st
 - **Rounds accepted before are painted again.** Their rules and checks stay, so what was learnt is kept.
 - **Going back:** every round is a separate set of commits outside `main`. Until the last round is accepted, `main` has the present pictures.
 - **The size of the work grows** by 66 frames for the Shibas.
+- **The final Shibas are not judged in a large crowd or by moonlight.** The boss accepted them knowing this (decision 146). Watch in the first real levels whether single Shibas and their states can still be told apart there.
