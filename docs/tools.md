@@ -128,10 +128,22 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 | | |
 |---|---|
 | **What it does** | The arm snaps up, hits a crossbar and bounces. It throws everything that stands on it, walkers and crates alike, equally far whatever it carries |
-| **Refused** | Until the arm is back and wound, about 3.3 seconds after the last shot. Four lamps light up meanwhile, and a latch closes when it is ready |
+| **Refused** | While the basket is open, and until the arm is back and wound, about 3.3 seconds after the last shot. Four lamps light up meanwhile, and a latch closes when it is ready |
 | **Loading** | Walkers that walk into the bucket stay in it and turn at its ends until the next shot, also while the arm is being wound. A walker with Dig finds no ground there, one with Block stands still, and one with Bridge walks on |
 | **Effects** | Thrown walkers tumble, land, get up and walk on away from the catapult. From the bucket they land 148 to 205 cells from the hinge on level ground, 8 of 10 of them between 154 and 189, and all survive. On lower ground the impact is harder: 100 cells lower, all are lost. Those between the bucket and the hinge fly much less far: 9 to 97 cells from the hinge. In the practice level that is in front of the pool or in it |
-| **How to deal with it** | Wait until the walkers are in the bucket. The only way out without a shot is water 8 cells deep, or a crate that pushes them. A crate dropped on them knocks them down. They crawl out from below it and get up: within 10 seconds in at least 99% of drops, and in rare cases after about 20. In a pit less than 20 cells wide a crate can hold walkers down for good. Two or three crates can do it in wider pits too, but rarely: in 4 and 5 of 960 drops each. Then dig away the ground below them or beside them. That usually frees them, but not always: in one series all 20 digs did, in another one walker was still down in 4 of 20 |
+| **How to deal with it** | Wait until the walkers are in the bucket. Without a shot they get out by opening the basket: see below. Water 8 cells deep or a crate that pushes them takes them out too. A crate dropped on them knocks them down. They crawl out from below it and get up: within 10 seconds in at least 99% of drops, and in rare cases after about 20. In a pit less than 20 cells wide a crate can hold walkers down for good. Two or three crates can do it in wider pits too, but rarely: in 4 and 5 of 960 drops each. Then dig away the ground below them or beside them. That usually frees them, but not always: in one series all 20 digs did, in another one walker was still down in 4 of 20 |
+
+### Basket of the catapult (built, not judged by the boss yet)
+
+The player reads "basket". The code and the specifications call it the bucket. It has no button in the strip and no key of its own.
+
+| | |
+|---|---|
+| **What it does** | A click on it folds the side down where walkers come in, and all walk out there, within 2 seconds. Another click closes it. By keyboard: the aim (W, A, S, D) and Enter |
+| **When a click means something else** | With a skill or a tool chosen, the click uses that and never opens the basket. Esc puts it away. A walker chosen with Tab waits for a skill as well |
+| **Refused** | While the arm is raised or on its way back. While it is being wound it opens, and winding goes on |
+| **Effects** | While it is open it keeps nobody: whoever walks up turns at the inner side and walks out again. Fire is refused. A crate can fall out over the open side |
+| **How to deal with it** | Close it before the next load. A walker with Block holds those behind it back, so release it. A crate in the way does not stop the side from closing: it is pushed away. Starting again closes it |
 
 ## Dangers
 

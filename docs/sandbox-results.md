@@ -378,6 +378,36 @@ Where both versions take the same course, the rules for walkers cost the same: 2
 
 **The tick of 20.07 ms was a disturbance.** In the 72 runs 29 ticks took more than 16 ms, 22 with the old rule and 7 with the new, up to 68.6 ms. None was over 16 ms in another run of the same scene: there the same ticks took 5.1 to 7.1 ms. The simulation does the same work each time, so the cause lies outside it. Which program it is remains unknown. The limit of 16 ms for every tick is therefore missed in single runs, with both rules.
 
+## The basket that opens, 30 December 2026
+
+The boss played the catapult with plain shapes on 30 December 2026. The throw is accepted, staying in the basket helps, and a way out without firing was missed (decisions 122 to 125). A click on the basket now folds down the side where Shibas come in, and all walk out. The code calls the basket the bucket. The boss has not played this part yet.
+
+### The rest of the game is unchanged: passed
+
+Every tick of these has the same state hash as before the change: `sandbox.replay` with 3,402 ticks, both recordings of `trial-swim` with 2,400 each, and the reference scene with 3,600. The shots of the table under "Throws" give the same numbers again. A bucket that was opened and closed again throws exactly as one that never was, also tick by tick.
+
+A recording has one more word, `bucket`. The format keeps its number, as it did when `swim` was added. The game refuses recordings of another build in any case.
+
+### Repeatability: passed
+
+`cargo test --locked --release -p sim --test repeatability -- --ignored`: a session that opens and closes the bucket with walkers, crates and shots gave equal hashes at every tick in 10 processes, with 1, 4 and 16 threads. So did the reference scene.
+
+### Tick cost: not judged in milliseconds, practically the same work
+
+Other programs kept the machine at a load of 35 to 96, so five runs of `measure cost 4` for each version in turn say nothing about the limits. The medians were 10.0 to 24.9 ms before and 8.7 to 26.9 ms after. The 99th percentiles were 50 to 74 ms and 56 to 67 ms.
+
+The number of instructions does not depend on the load. Both versions ran the reference scene twice with one thread: 717.3 billion before and 718.4 billion after, **0.15% more**, with less than 0.001% between two runs of the same version. The scene does not open the bucket. The recorded miss of 8.0 ms at the 99th percentile stays a miss, and the five runs on a quiet machine are still to be done.
+
+### Review
+
+An independent review of the simulation found no crash, no lost walker and nothing that breaks repeatability.
+
+- **Fixed:** a crate that had come to rest across the folded side stayed there when the side closed, with the side inside it. Everything slept, and nothing woke it. Now both opening and closing wake what is there. In the test, all 22 crates are pushed away.
+- **Fixed:** four rules had no test that would fail without them. Three of them have one now. The fourth, waking what sleeps when the side opens, made no difference in the review's trial: such a crate falls anyway.
+- **Open, and older than this change:** in a test level where walls hold shallow water around the arm, random play with crates and shots left the arm 0.011 to 0.036 radians above level, just more than the 0.01 that counts as level. The catapult then never became ready, in 3 of 120 runs without any opening. Neither the cause nor whether the practice level can get there is known. Fire and opening are both refused then, so those in the bucket cannot get out by themselves.
+
+The fixes had no second review.
+
 ## Not judged by the boss yet
 
 The first playtest did not cover these points. The second gave one general verdict and named none of them. On the display, the boss said on 23 December 2026: "It ran without issues".
@@ -385,6 +415,7 @@ The first playtest did not cover these points. The second gave one general verdi
 - The drop from the ledge, which kills now, and drowning under crates.
 - How mouse and keyboard feel.
 - The 3 seconds between two catapult shots, now 3.3.
+- The basket that opens with a click: see above.
 - The pool. A floating Shiba that cannot swim is lost there after 10 seconds, and one with Swim gets out once the pool is full enough. Both were built after the playtests.
 - How a lost Shiba fades, and how a blocking crate breaks.
 - A dense crowd that holds up a bridge builder, and thrown Shibas that float in shallow water.
