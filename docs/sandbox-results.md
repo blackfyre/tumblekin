@@ -428,6 +428,12 @@ The boss decided that Fire closes an open basket and shoots (decision 137). Both
 
 **Filled or drained afterwards.** Digging away the ground on either side of the step lost nobody in any run. Water that was poured in at 5 places, in 4 amounts and at 2 moments washed some walkers over the basket into deep water, where they tired. Of 400 walkers this took 27. Without a step, where the water always acts on the arm, it took 230. None of the 27 was lost below the arm.
 
+**Second look.** The same reviewer found nothing that blocks. In 73 random scenes with swimmers, crates, pouring and digging, 124 walkers were lost with the fix, 499 with the first version and 337 without a step. All 124 tired in deep water, and none drowned below the arm. In 5 of the scenes the fix lost 1 or 2 more than the scene without a step: water or a crate knocked them over the hinge. The next Fire always ended the case, the shot landed as others in water, and the state hashes were equal with 1, 4 and 16 threads. In about 900 dry scenes and 35 in open water the case never began.
+
+- **Fixed:** one exactly at the side was thrown when the edge of the bank has a low step. That fix was tested, but not reviewed again.
+- **Open, probably older:** in one random scene in open water, with 5 crates and water poured in while the arm came back, the catapult needed between 1,600 and 1,660 ticks to be ready. The limit of 1,500 ticks is written for other scenes. This case never began there. Older versions were not tried.
+- **Not checked:** this case in the practice level itself, and what it costs per tick.
+
 **What remains:** in this rare case water passes through the arm while the catapult is ready. Whether that looks odd has not been judged.
 
 ## Not judged by the boss yet
