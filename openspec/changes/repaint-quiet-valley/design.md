@@ -196,7 +196,7 @@ The files are 2,048 × 1,024 art pixels. The chosen picture shows less than a qu
 - **One fall, not three.** It stands at the left end of the cliff, because further right the exit hides it at 1920 × 1080.
 - **The game designer found two faults, and both are corrected.** The rock beside the cliff filled the gap over the pool like a stone to cross on. It is now an uneven crag without lit faces. The fall seemed to land on the path before the exit. Now most of it is a dull, still veil with few moving strands.
 - **After the story writer's check** the clock is dull and never says four, which is the hour of the toymaker's own clock. The rope of the lamps touches neither island nor cliff, the stair leads to a house, and nobody is seen in a window.
-- **Open for the boss,** from the story: the clock says seven, one chimney smokes, the shore lamps show rowers the way home, and the player never learns about the keeper.
+- **The boss accepted it** on 30 December 2026, also in motion, with the sun beside the island, the clock at seven, the smoking chimney and the lamps for rowers (decisions 129 to 131). Whether the player ever learns who is awake in the tower stays open until the story is written (decision 132).
 - **Drawing time is unchanged.** Both sets of pictures were painted in turn, 1,200 times each, twice, on a busy machine. The median differs by at most 1.5%, at 3440 × 1440 and at 1280 × 720, still and scrolling. Task 7.2 measures the whole change.
 
 ### Tree, props and water

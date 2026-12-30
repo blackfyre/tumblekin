@@ -34,11 +34,11 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 
 ## 4. Round 4: background
 
-- [x] 4.1 Get the story writer's text for the tower, the cliff houses and the shore lamps, and the game designer's check that nothing looks like ground, danger or an exit; verify that every finding is resolved or listed for the boss. Every finding is resolved, except four points of the story that wait for the boss: see "Result of round 4" in `design.md`
+- [x] 4.1 Get the story writer's text for the tower, the cliff houses and the shore lamps, and the game designer's check that nothing looks like ground, danger or an exit; verify that every finding is resolved or listed for the boss. Every finding is resolved. The boss accepted three points of the story and left one open (decisions 131 and 132): see "Result of round 4" in `design.md`
 - [x] 4.2 Repaint sky, sun, moon, hills and lake in `background.backdrop`; verify that "Contrast" and "Back row stands out" pass, and in a grey picture of 100 walkers in front of the sun and of the moon that nobody who is uncovered is lost. Walkers have at least 3.9:1 and the back row 3.3:1. The picture has the old Shibas in one row
 - [x] 4.3 Repaint tower, cliff and falls in `background.distant`; verify the rules "Background stays behind" and the flash limit. Rock, bushes and buildings spread by 0.053 at dusk and 0.049 by moonlight, less than the ground with 0.059 and 0.051
 - [x] 4.4 Repaint `background.near` with its openings; verify that no pixel cycles, and in pictures from three camera positions at both sizes that falls and pool stay free
-- [ ] 4.5 (boss) Judge the background, also while scrolling in the game; verify that the answer and anything to redraw are recorded
+- [x] 4.5 (boss) Judge the background, also while scrolling in the game; verify that the answer and anything to redraw are recorded. The boss accepted it on 30 December 2026 (decisions 129 to 132). Nothing is to be redrawn
 
 ## 5. Round 5: tree, props, water and crowd
 

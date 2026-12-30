@@ -233,6 +233,10 @@ Given on 23 December 2026:
 118. The new ground of Lantern Falls is accepted: "Yes" (30 December 2026). The boss had been asked: "Do you accept the new ground?"
 119. The ground stays calm, without most of its small roots and some of its buried finds: "Yes, keep it calm" (30 December 2026). The boss had been asked: "Most small roots and some buried finds are gone, to keep the ground calm. Is that right?"
 120. No person who draws pixel art is looked for: "No" (30 December 2026). The boss had been asked: "Should we look for a person who draws pixel art? It would cost money." The boss finds generated pictures good enough as guides. This settles what decision 95 left open. *The producer's reading: the boss did not withdraw decision 108, so generated pictures stay a guide only, and every picture is drawn again for the game.*
+129. The new background of Lantern Falls is accepted, also in motion: "Yes" (30 December 2026). The boss had been asked: "Do you accept the new background, also while it scrolls?"
+130. The sun and the moon stand beside the island, not beside the cliff as in the chosen picture: "Yes, keep it beside the island" (30 December 2026). The boss had been told that at the right end the cliff would hide the sun.
+131. Three small details of the story stay in the background: "The tower clock says seven", "One chimney on the cliff smokes, because supper is on the table" and "Three lamps in the water show rowers the way home" (30 December 2026). The boss had been asked which of the three may stay, and chose all of them.
+132. Whether the player ever learns who is awake in the tower stays open: "Decide when the story is written" (30 December 2026).
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 
@@ -256,6 +260,8 @@ Given on 23 December 2026:
 
 The full story stays after the beta in this draft.
 
+Decisions 129 to 132 answer four questions about the background of the new look on 30 December 2026. The quoted words of decisions 130 to 132 are the options that the boss chose.
+
 Decisions 118 to 120 answer three questions about the ground of the new look on 30 December 2026.
 
 Decisions 112 to 114 answer questions about the tool strip on 30 December 2026. The quoted words of decision 114 are the options that the boss chose.
@@ -275,7 +281,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 4 on, whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 5 on, whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
