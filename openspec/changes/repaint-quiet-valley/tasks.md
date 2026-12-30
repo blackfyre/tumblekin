@@ -51,7 +51,7 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 ## 6. Round 6: Shibas
 
 - [x] 6.1 Draw `walker.walk`, `walker.dig` and `walker.block` at the game's size; verify with `check`, and with a picture at real size of 100 walkers in both lights, in colour and in grey. Drawn on 30 December 2026. Two of the set's own colours, `walker-main` and `walker-shade`, moved towards orange in both lights, so the 13 old states have the new coat too
-- [ ] 6.2 (boss) Judge these three before the rest is drawn; verify that the answer and its date are recorded
+- [x] 6.2 (boss) Judge these three before the rest is drawn; verify that the answer and its date are recorded. Accepted on 30 December 2026, with a blocking Shiba that holds no boards (decisions 115 and 116)
 - [ ] 6.3 Draw the other 13 states; verify with `check` that every frame count, pivot, outline, rim and the 15% between states hold, and that no contract value and no collision outline changed
 - [ ] 6.4 Get the story writer's check of loss, water and scarf against `docs/story/shiba.md`; verify that each finding is resolved or listed for the boss
 - [ ] 6.5 Play both recordings of the practice level and of `trial-swim`; verify that every state hash is unchanged

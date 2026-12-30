@@ -227,6 +227,8 @@ Given on 23 December 2026:
 109. The Shibas come out in Lantern Falls "From the small hanging house, as in the story and the level now" (29 December 2026). The door in the great tree of the chosen picture is only decoration.
 110. The wooden tool strip is the same in all four worlds: "Yes, one strip everywhere" (29 December 2026).
 111. The other three worlds are approved and get their place in the order of the work, after the feasibility test on the TrimUI Smart Pro and before `add-story-presentation`: "Yes: Copper Coast, then Glow Deep, then the Toymaker's Bench" (29 December 2026). *They are `add-copper-coast`, `add-glow-deep` and `add-toymakers-bench`, and have not started. The reading, not the boss's words: this answers both questions in each proposal, so it also approves the props named there.*
+115. The redrawn Shibas for walking, digging and blocking are accepted, and the other states follow them: "Yes, draw the other 13 states like this" (30 December 2026). *This includes the more orange coat, which these pictures show.*
+116. A blocking Shiba holds nothing: "No boards: arms spread wide, as drawn now" (30 December 2026). The two yellow boards of the first drawing are gone.
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -239,6 +241,8 @@ Given on 23 December 2026:
 - a crash leaves a file that a player can send.
 
 The full story stays after the beta in this draft.
+
+Decisions 115 and 116 answer the two questions of task 6.2 of `repaint-quiet-valley` on 30 December 2026. The quoted words are the options that the boss chose.
 
 Decisions 107 to 111 answer five questions about the plan for the new look on 29 December 2026. The quoted words are the options that the boss chose.
 
