@@ -221,7 +221,7 @@ The pose sheet gives the look: a large head, a short body, bright orange, a teal
 | Nothing | `walker.recover`, `walker.float`, `walker.drown`, `walker.lost-in-water` are drawn from the rules in `docs/story/shiba.md` |
 
 - **Drawn at real size from the start.** Nothing is scaled down from the sheet. At 22 art pixels a face has room for an eye, a muzzle and little else, so each pose has to work as an outline.
-- **On two legs,** except where a state lies or swims.
+- **On two legs,** except where a state lies, falls, floats or swims.
 - The drawing area, pivot, frame counts, timing and outline of the contract do not change, so nothing changes in play.
 - The scarf is the collar of the story, which the ribbons match. The story writer confirms that "collar" may stay in the texts.
 - Light comes from above only, the rim stays at 9:1 against the outline, and any two states keep 15% difference in outline.
