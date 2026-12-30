@@ -305,6 +305,8 @@ The number of layers and their size stay, so their cost should hardly change. Th
 
 ### A person who draws pixel art
 
+**Settled:** the boss decided on 30 December 2026 not to look for one (decision 120). What follows was the question.
+
 An option, not a condition. Three pieces would gain most: the crown of the great tree, the cliff with its houses, and the icons that show a Shiba, such as Gather, Jump and Push. Ground, water and the strip gain little. A person would paint over the finished PNG files with the same palette, which the library already allows, and the record would name the origin and the licence. It costs money and goes outside this machine, so the boss decides.
 
 ## Relations to other changes
