@@ -82,7 +82,7 @@ No walker gets a new state. Position, phase and supply decide, so a walker canno
 
 ### Opening the bucket
 
-The boss, 30 December 2026: "Click the basket: its side folds down and all walk out; click again to close it" (decision 125). The boss played it on the same day and accepted which side folds and what a click means (decisions 136 and 138). Fire on an open bucket: "No, Fire should close the basket and shoot" (decision 137). The rest below is a **proposal**, the smallest rule that does this.
+The boss, 30 December 2026: "Click the basket: its side folds down and all walk out; click again to close it" (decision 125). The boss played it on the same day and accepted which side folds and what a click means (decisions 136 and 138). Fire on an open bucket: "No, Fire should close the basket and shoot" (decision 137). The rest below is the smallest rule that does this. The boss played it and said on 31 December 2026 that the rules are finished (decision 149).
 
 | Question | Rule | Why |
 |---|---|---|
@@ -141,7 +141,7 @@ The boss approved the plan of the new look, `repaint-quiet-valley`, on the same 
 
 **The winding key** is a picture, and nothing collides with it. It must not look like the key that a stopped Shiba leaves in `add-necromancer-mode`. That one is made of light and stands in the ground. This one is brass, does not glow and sits on the frame.
 
-The final pictures belong to section 4 of `tasks.md`. The new look is taken in since 30 December 2026. They wait until the boss has accepted the rules (task 3.17).
+The final pictures belong to section 4 of `tasks.md`. The new look is taken in since 30 December 2026. The boss accepted the rules on 31 December 2026 (decision 149).
 
 | Asset | Frames | Change |
 |---|---:|---|

@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. Section 4 starts when the boss has accepted the rules (task 3.17). The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. The boss accepted the rules on 31 December 2026 (decision 149), so section 4 has started. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -34,7 +34,7 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 - [x] 3.14 Prove again that nothing else changed; verify that every tick of `sandbox.replay`, both recordings of `trial-swim` and the reference scene has the same state hash as before, and that recordings with shots from an open bucket repeat in 10 processes and with 1, 4 and 16 threads. Passed on 30 December 2026
 - [x] 3.15 Have 3.13 reviewed, together with the fix for a resting crate in the closing side; verify that no blocking finding is open. Reviewed on 30 December 2026. The crate fix was fine. One finding blocked: a walker at the edge stepped off the bank after the shot. It is fixed, and the second look found nothing that blocks
 - [x] 3.16 Find the cause of the catapult that never becomes ready in water held around its arm, and whether the practice level can get there, and fix it; verify with a test for "Water shut in below the arm", that `docs/sandbox-results.md` states the cause, that all accepted recordings and the reference scene keep every state hash, and that the fix is reviewed. Built on 30 December 2026: in this one case water passes through the arm until the next shot. The first version, until the arm lay level, lost walkers and was replaced. The second look found nothing that blocks
-- [ ] 3.17 (boss) Play it: Fire at an open basket; verify that the answer and its date are recorded in `docs/game-brief.md`
+- [x] 3.17 (boss) Play it: Fire at an open basket; verify that the answer and its date are recorded in `docs/game-brief.md`. Played and answered on 31 December 2026: decision 149
 
 ## 4. Final pictures
 
