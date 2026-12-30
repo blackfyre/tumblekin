@@ -929,6 +929,58 @@ fn walker_in_the_water_does_not_tumble() {
     assert!(fresh >= 10 && tired >= 10, "{fresh} and {tired} cases");
 }
 
+/// "Short bob": a walker whose head goes under for a moment keeps the picture it had.
+#[test]
+fn short_bob_does_not_show_drowning() {
+    let mut level = Level::find("trial-swim").unwrap();
+    level.walkers = vec![Vector::new(162.0, 332.0)];
+    let mut game = game(level);
+    game.camera.at = [200, 100];
+    let mut bobs = 0;
+    while bobs < 20 {
+        run(&mut game, 1);
+        let [walker] = game.sim.walkers() else {
+            panic!("lost after {bobs} ticks under the surface");
+        };
+        if walker.under > 0 && !walker.is_tired() {
+            assert!(walker.under < 40, "too long for a bob");
+            bobs += 1;
+            assert!(shows_upright(&mut game, "walker.float"));
+            assert!(!shows_upright(&mut game, "walker.drown"));
+        }
+    }
+}
+
+/// "Walker under liquid": below a roof of rock the picture changes after 40 ticks, and the
+/// walker is lost after 300, as before.
+#[test]
+fn sinking_shows_drowning_after_a_moment() {
+    let mut level = Level::empty("flooded cave", 1024, 512);
+    level.ground = vec![
+        (0..1024, 0..64, Rock),
+        (0..160, 64..200, Rock),
+        (240..1024, 64..200, Rock),
+        (160..240, 100..200, Rock),
+    ];
+    level.liquid = lattice(Vector::new(160.0, 64.0), 40, 18);
+    level.walkers = vec![Vector::new(200.0, 70.0)];
+    let mut game = game(level);
+    let mut shown = 0;
+    let mut last = 0;
+    while let [walker] = game.sim.walkers() {
+        let under = walker.under;
+        assert!(under == last + 1 || last == 0, "a break after {last} ticks");
+        last = under;
+        if (1..=60).contains(&under) {
+            assert_eq!(shows_upright(&mut game, "walker.drown"), under >= 40);
+            assert_eq!(shows_upright(&mut game, "walker.float"), under < 40);
+            shown += 1;
+        }
+        run(&mut game, 1);
+    }
+    assert_eq!((shown, last), (60, 299));
+}
+
 /// A walker that the catapult throws over a pool tumbles until it touches the water, and is
 /// upright soon afterwards.
 #[test]

@@ -13,6 +13,25 @@ Ground that can be removed SHALL be calmer than what stands on it. In Lantern Fa
 - **WHEN** 100 walkers are shown in greyscale at real size, some of them in a dug tunnel
 - **THEN** each walker that nobody covers can be told from the ground
 
+### Requirement: Gentle loss of a walker
+
+In every walker set, a lost walker SHALL be drawn as falling asleep. It SHALL NOT be drawn flattened, broken or in parts. The landing SHALL start upright and end lying with closed eyes, over at least 60 ticks. Loss in liquid SHALL have its own state, which differs from the state of a walker that can still be saved. The state of a walker in danger SHALL be shown once its head has been under liquid for 40 ticks without a break, and not before. The symbol of the lost count SHALL NOT be a cross.
+
+#### Scenario: Walker under liquid
+
+- **WHEN** a walker's head has been under liquid for 40 ticks without a break and it can still be saved
+- **THEN** it paddles upwards, and it curls up only when it is lost
+
+#### Scenario: Short bob
+
+- **WHEN** a walker's head goes under liquid for fewer than 40 ticks
+- **THEN** it is shown as floating, swimming or tired, as it would be with its head above the surface, and never as tumbling
+
+#### Scenario: Hard landing and getting up
+
+- **WHEN** `walker.impact` and `walker.recover` are shown side by side
+- **THEN** the first ends lying down and the second ends standing
+
 ## ADDED Requirements
 
 ### Requirement: Order of lightness

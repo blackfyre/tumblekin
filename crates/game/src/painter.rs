@@ -574,6 +574,11 @@ fn darker(sprite: &Sprite) -> Sprite {
     }
 }
 
+/// So many ticks under liquid without a break show nothing yet: a walker that bobs goes under for
+/// up to 36 ticks at a time and is in no danger. The boss chose 0.7 seconds (decision 142). Only
+/// the picture waits: the simulation counts from the first tick.
+const DROWN_SHOWS: u32 = 40;
+
 /// The walker as the picture shows it: a body that water reaches is afloat. In the simulation
 /// `afloat` asks whether enough water carries it in this tick, which comes and goes while it bobs.
 // Measured: as a part of `draw_walker` it made every picture up to 0.2 ms slower.
@@ -581,7 +586,7 @@ fn darker(sprite: &Sprite) -> Sprite {
 fn as_shown(sim: &Simulation, walker: &Walker) -> Walker {
     let mut walker = walker.clone();
     if let State::Body { afloat, .. } = &mut walker.state {
-        *afloat = *afloat || sim.liquid_reaches(walker.feet);
+        *afloat = *afloat || walker.under > 0 || sim.liquid_reaches(walker.feet);
     }
     walker
 }
@@ -600,7 +605,7 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Bridge { worked, .. } => ("walker.bridge", worked),
         State::Block => ("walker.block", age),
         State::Body { .. } if walker.is_tired() => ("walker.tired", walker.tired),
-        State::Body { .. } if walker.under > 0 => ("walker.drown", walker.under),
+        State::Body { .. } if walker.under >= DROWN_SHOWS => ("walker.drown", walker.under),
         State::Body { .. } if walker.climbs() => ("walker.climb", age),
         State::Body { .. } if walker.swims() => ("walker.swim", age),
         State::Body { afloat: true, .. } => ("walker.float", age),
