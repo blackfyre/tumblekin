@@ -1,6 +1,6 @@
 # Tumblekin
 
-A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. A full name check is still open, and a tabletop game has the same name: see `docs/story/names.md`. Folders, crates and the repository keep their names.
+A 2D puzzle game in Rust: a crowd of autonomous walkers, skills that the player assigns, and a rescue goal, with rigid bodies, catapults, destructible terrain and liquids. The title is "Tumblekin: Back by Morning", approved by the boss on 22 December 2026. On 30 December 2026 the boss confirmed "Tumblekin" as the final title (decision 121). No full name check has been done, and a tabletop game has the same name: see `docs/story/names.md`. Folders, crates and the repository keep their names.
 
 This project follows the VeryCreatives architecture framework.
 

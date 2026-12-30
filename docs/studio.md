@@ -3,7 +3,7 @@
 A small team for Tumblekin, adapted from the MIT-licensed kit named in `.claude/THIRD-PARTY.md`. OpenSpec is the only plan.
 
 - **The boss** is the creative director.
-- **Asha** is the producer. She plans, assigns every piece of work, watches scope and reports to the boss. She runs in the main session and has no agent file.
+- **Toymaker** is the producer (decision 100 in `docs/game-brief.md`), not the toymaker of the story. Toymaker plans, assigns every piece of work, watches scope and reports to the boss. Toymaker is a coordinating bot, works through Orca workers and has no agent file.
 - **Eight agents** in `.claude/agents/` do the work.
 
 ## Who decides
@@ -13,8 +13,8 @@ An owner decides the content of an area. This is not a fence: whoever carries a 
 | Decision | Files | Owner |
 |---|---|---|
 | Look, feel, scope, licence, final name, what ships | none | The boss |
-| Order of work, record of the boss's decisions | `docs/game-brief.md`, `docs/studio.md`, `AGENTS.md`, `README.md`, `.claude/`, `openspec/config.yaml`, `openspec/specs/` | Asha |
-| Builds and releases, with measured values from the `simulation-programmer` | `docs/builds.md` | Asha |
+| Order of work, record of the boss's decisions | `docs/game-brief.md`, `docs/studio.md`, `AGENTS.md`, `README.md`, `.claude/`, `openspec/config.yaml`, `openspec/specs/` | Toymaker |
+| Builds and releases, with measured values from the `simulation-programmer` | `docs/builds.md` | Toymaker |
 | Rules, skills, their numbers, feel of a theme in play, whether a prop confuses play | The requirements about them in any change, `docs/tools.md`, `docs/skill-catalogue.md` | `game-designer` |
 | Levels: layout, materials, positions, supply, solutions, order, difficulty | The requirements about them in any change, the data in each level's module in `crates/sim/src/`, its recordings and expected results in `crates/sim/tests/` | `level-designer` |
 | Everything else in one OpenSpec change | `openspec/changes/<change>/` | Whoever carries it |
@@ -31,13 +31,13 @@ Tests belong to the code that they test. Some paths do not exist yet. The branch
 
 ## From change to done
 
-1. **Propose.** Asha assigns the proposal to the role that decides its main question. For story work she writes the OpenSpec files herself, from the story writer's text.
+1. **Propose.** Toymaker assigns the proposal to the role that decides its main question. For story work Toymaker has a worker write the OpenSpec files, from the story writer's text.
 2. **Approve.** The boss approves the change. Nothing is built before that.
-3. **Build.** One agent carries the change from start to finish, with tests and documents, across areas. Asha normally picks the owner of the largest part. New art, lore, rules or levels come first, from their owner, as a separate piece of work.
-4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Asha runs `/scope-check`. Before she accepts any work, she checks that the report names the changed documents, or a reason for none, and that those documents match the work. She also checks that whatever a person starts shows its state, from the start to the result or the error.
-5. **Review, if risky:** simulation state, threads, walker states, loaded files, a contract between parts, or anything hard to undo. Asha gives `qa-playtester` the spec, the diff and the check results, and passes the findings on unchanged. The carrier fixes the valid ones and answers the rest. A second round covers only the fixes.
-6. **Judge.** The boss plays it or looks at the pictures. Asha records this with `/playtest-report`.
-7. **Done** when every task is ticked, the checks pass, the documentation is up to date, no blocking finding is open and the boss has accepted what needs a person. Asha then archives the change.
+3. **Build.** One agent carries the change from start to finish, with tests and documents, across areas. Toymaker normally picks the owner of the largest part. New art, lore, rules or levels come first, from their owner, as a separate piece of work.
+4. **Check.** The carrier runs the checks in `AGENTS.md` and of each task. Toymaker has a worker run `/scope-check`. Before accepting any work, Toymaker checks that the report names the changed documents, or a reason for none, and that those documents match the work. Toymaker also checks that whatever a person starts shows its state, from the start to the result or the error.
+5. **Review, if risky:** simulation state, threads, walker states, loaded files, a contract between parts, or anything hard to undo. Toymaker gives `qa-playtester` the spec, the diff and the check results, and passes the findings on unchanged. The carrier fixes the valid ones and answers the rest. A second round covers only the fixes.
+6. **Judge.** The boss plays it or looks at the pictures. Toymaker passes the boss's exact words to a worker, who records them with `/playtest-report`.
+7. **Done** when every task is ticked, the checks pass, the documentation is up to date, no blocking finding is open and the boss has accepted what needs a person. Toymaker then has a worker archive the change.
 
 A new level starts with the level designer, inside an approved change. A rule that it needs changed goes to the game designer first, and missing code to the gameplay programmer. The level designer hands over a level that can be played, with a recorded solution that the level check replays. Then the pixel artist places the scenery, and the boss plays it. Names and texts come from the story writer.
 
@@ -60,7 +60,7 @@ Remove an extra worktree only when it holds nothing that is missing elsewhere.
 ## Rules for every role
 
 - The boss's own instructions and `AGENTS.md` come before an agent file.
-- Do only the assigned work. Do not start other agents, by any tool. Ask Asha when you need another role.
+- Do only the assigned work. Do not start other agents, by any tool. Ask Toymaker when you need another role.
 - Inside an approved change, do not ask before each file.
 - Commit only when the boss has authorised it and the assignment says so. Push only when the boss asks: the repository is public.
 - Work is not done until its documentation is, in the same piece of work. Write what changed for the player or for the next worker in the document that already owns the subject. Add no new file when one fits. Give each number its source. Correct or remove statements that are no longer true. Your report names the documents that you changed, or says why none was needed. Each agent file names the documents of its role.
@@ -70,7 +70,7 @@ Remove an extra worktree only when it holds nothing that is missing elsewhere.
 
 ## When to stop and ask
 
-Finish what does not depend on the answer. Then give Asha one question with options and a recommendation. She answers from the brief or an approved change, or asks the boss. The boss decides:
+Finish what does not depend on the answer. Then give Toymaker one question with options and a recommendation. Toymaker answers from the brief or an approved change, or asks the boss. The boss decides:
 
 - new or dropped scope, and any change to a confirmed decision or an approved limit;
 - a look, a feel or a story that nobody has accepted yet;
