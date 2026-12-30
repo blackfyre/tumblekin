@@ -174,7 +174,7 @@ All stay below the 300 ms after which the game shows its loading page. With 20% 
 
 Task 4.1 of `add-game-menu`, outside the shipped game: `spikes/saved-games/`, whose README has every command. The questions and the rows are those of `design.md`, "Saved games". Way A plays the actions again. Way B stores the whole state, in a lasting part for every later version and an exact part for the build that wrote it.
 
-**Result: the first row of "How the trial decides" applies.** Way B loads within 2 s, its file is below 8 MB, and questions 3 to 6 hold. Whether and when saved games are built is the boss's decision (task 4.2).
+**Result: the first row of "How the trial decides" applies.** Way B loads within 2 s, its file is below 8 MB, and questions 3 to 6 hold. On 30 December 2026 the boss decided that way B is built after the rules of `add-skills-and-supply` (decision 117).
 
 **How it was measured.** On the boss's machine, a Ryzen 7 7800X3D, with release builds, 4 threads unless stated, and no window. The trial compiles the simulation of commit `583c152` without changing a line. With the new dependencies, it gave the same state hash as the shipped program in all 3,600 ticks of the reference scene. Both scenes ran for 21,700 ticks: the reference scene with its own script, and the practice level with its stored solution and then a script that uses every tool, with up to 25 walkers. Other projects used much of the computer in the afternoon. That does not affect sizes, equality and distances. The times were taken in the evening, one run after another, and each one states what else ran.
 
