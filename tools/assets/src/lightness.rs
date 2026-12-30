@@ -199,16 +199,12 @@ pub(crate) fn order(c: &Collection, lib: &Library, art: &GroundArt, r: &mut Repo
                 WALKER_OVER_EDGE,
             ));
         }
-        // Only a notice until the ground is painted again: task 3.1 of `repaint-quiet-valley`.
-        r.notes.extend(
-            short(
-                "the edge is not clear enough",
-                (walkable, dimmest),
-                ("the ground below", below),
-                EDGE_OVER_GROUND,
-            )
-            .map(|text| format!("notice, {text}")),
-        );
+        r.problems.extend(short(
+            "the edge is not clear enough",
+            (walkable, dimmest),
+            ("the ground below", below),
+            EDGE_OVER_GROUND,
+        ));
         let mut lightest = (0.0, String::new());
         for (layer, areas) in &layers {
             for ([x, y], count) in areas {

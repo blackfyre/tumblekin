@@ -1406,21 +1406,17 @@ fn grey(lib: &mut Library, role: &str, value: u8) {
 /// "Order of lightness". `the_library_passes_every_check` is the sample that passes.
 #[test]
 fn order_of_lightness() {
-    let notices = |change: &dyn Fn(&mut Library)| {
-        let c = Copy::new();
-        let mut lib = c.good();
-        change(&mut lib);
-        let notes = check::art(&lib).notes;
-        let edge = |n: &&String| n.contains("notice, ") && n.contains("the edge is not clear");
-        notes.iter().filter(edge).cloned().collect::<Vec<_>>()
-    };
-    // The edge keeps its grass, and the ground takes a lightness close to it. This is only a
-    // notice until the ground is painted again.
-    let close = notices(&|l| grey(l, "earth", 100));
-    assert_eq!(close.len(), 2, "{close:?}");
-    assert!(close[0].contains("dusk") && close[0].contains("the ground below 42."));
-    assert!(close[1].contains("moonlight"));
-    assert_eq!(notices(&|l| grey(l, "earth", 40)), [""; 0]);
+    // The edge keeps its grass, and the ground takes a lightness close to it.
+    for (way, edge) in [("dusk", "53."), ("moonlight", "48.")] {
+        ugly(
+            |l| grey(l, "earth", 100),
+            &[
+                "lantern-falls: the edge is not clear enough",
+                &format!("in {way}: the walkable edge has a lightness of {edge}"),
+                "the ground below 42.",
+            ],
+        );
+    }
     for way in ["dusk", "moonlight"] {
         // Grey 170 has a lightness of 69, the front row 69 and 71.
         ugly(

@@ -47,10 +47,10 @@ node tools/assets/pixels.mjs compare HEAD
 - Give every walker frame a dark outline (1) and a rim of light (4) on edges that face up. The two are at least 9:1 apart, so a set stays readable in any theme.
 - A lost walker falls asleep. Do not draw it flattened, broken or limp.
 - The catapult has five parts. `arm` fills its collision outline exactly in all 18 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle.
-- `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
+- `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. In Lantern Falls the grown edge has grass and moss, and the cut edge only a thin orange rim, so a fresh hole shows. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
 - Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette: run `node tools/assets/pixels.mjs palette assets/themes/<theme>`. It changes no pixel's number, and writes nothing if one file has another order of entries.
-- A walker is lighter than the edge on which it walks, and the edge is lighter than the ground. The background may be lighter than all of them, as the boss allowed on 29 December 2026: there the outline and the rim keep a walker clear. `check` measures this. That the edge is not yet 15 lighter than the ground is only a notice until task 3.1 of `openspec/changes/repaint-quiet-valley`.
+- A walker is lighter than the edge on which it walks, and the edge is lighter than the ground. The background may be lighter than all of them, as the boss allowed on 29 December 2026: there the outline and the rim keep a walker clear. `check` measures this.
 - Icons and counts are ink (`ui-dark`), drawn on light grounds. `hud.tag`, `hud.block` and `hud.plate` are the grounds of skills, of tools, and of time and the menu. Every theme shapes them so that the kinds differ in grey. `check` measures each icon against its ground in all four states, and that the ground behind it is quiet. The bar of an unavailable control ends above the row of the key and the number. The middle rows of `hud.counter` are plain, because a low strip leaves some of them out.
 - The silhouettes of any two icons differ in at least 30% of their combined area.
 - `hud.refused` and `hud.limit` bring their own dark ground, because they stand on paper, on the dark menu and in the level.
@@ -70,9 +70,9 @@ The colours are the vibrant ones from the start. On 27 December 2026 the boss co
 | Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
 | Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
-| Largest spread of the ground's brightness in grey, on 23 December 2026, before one piece of the ground was calmed: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
+| Largest spread of the ground's brightness in grey, on 30 December 2026: at dusk, by moonlight | 0.074, 0.063 | 0.075 |
 | Lightness (CIE L*) of the front row over the walkable edge: at dusk, by moonlight | 15.2, 22.6 | 15 |
-| The same for the walkable edge over the ground below, a notice until the ground is painted again | **13.7, 14.2** | 15 |
+| The same for the walkable edge over the ground below, on 30 December 2026 | 19.2, 19.2 | 15 |
 | Lowest contrast of a darker back row of Shibas, which the game does not draw yet, against any other entry | 3.3:1 | 3:1 |
 | Closest two icons, `icon.time-pause` and `icon.time-resume`, on 29 December 2026 | 48% apart | 30% |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
