@@ -254,12 +254,33 @@ The pose sheet gives the look: a large head, a short body, bright orange, a teal
 | Nothing | `walker.recover`, `walker.float`, `walker.drown`, `walker.lost-in-water` are drawn from the rules in `docs/story/shiba.md` |
 
 - **Drawn at real size from the start.** Nothing is scaled down from the sheet. At 22 art pixels a face has room for an eye, a muzzle and little else, so each pose has to work as an outline.
-- **On two legs,** except where a state lies, falls, floats or swims.
+- **On two legs,** except where a state lies, gets up, falls, floats or swims.
 - The drawing area, pivot, frame counts, timing and outline of the contract do not change, so nothing changes in play.
 - The scarf is the collar of the story, which the ribbons match. The story writer confirms that "collar" may stay in the texts.
 - Light comes from above only, the rim stays at 9:1 against the outline, and any two states keep 15% difference in outline.
 - The set's own colours may move towards the orange of the sheet. They are not colours of Lantern Falls. All limits are then measured again.
 - **Why a round of its own, after the strip:** `add-skills-and-supply` still has to draw Soft landing, Tunnel, Jump, Gather and Push for the Shibas. Drawn before this round they would be drawn twice. The numbers of rounds 2 to 5 stay, because other changes name them.
+
+**Model sheet** (30 December 2026). The boss recognised most states in motion, but found fault with the proportions of five (decision 141). These numbers are measured from `walker.walk` and `walker.stand`, in art pixels with the outline:
+
+| Part | In `walker.walk` and `walker.stand` | Limit for every other pose |
+|---|---|---|
+| Head from the side | 16 wide with the nose, 12 high with the ears | The same. Ears may hang, or stand 2 to 3 higher in a fall |
+| Head from the front, from `walker.block` | 16 wide, 13 high | The same. With hanging ears or full cheeks up to 20 wide |
+| Trunk from the side | 10 or 11 wide, 9 from the neck to its lower end | Up to 11 long when it lies or stretches |
+| Trunk from the front, from `walker.block` | 14 wide, 8 high | The same |
+| Hind leg | At most 10 from the hip to the tip of the foot, 3 or 4 of them below the trunk. 5 thick | At most 12 from the hip |
+| Front leg | 5 long where it hangs at the side. 4 or 5 thick | At most 12 from the shoulder to the tip of the paw |
+| Paw or foot | 5 or 6 wide, 3 to 5 high | The same |
+| Tail | 8 wide, 7 high | The same |
+| Scarf | A band 2 or 3 high at the neck, its end 7 to 9 long behind it | Its end may be up to 14 long when wind or water pulls it |
+| Key | 9 wide and 8 high, 3 wide when seen from its edge | The same, also turned by a quarter |
+
+- **Where the limits come from.** At most 2 more than the longest leg of `walker.walk`, the same head, and a body at most a quarter longer: the producer's proposal, and the pictures of `walker.walk` agree with it. The longest leg there is 10, so the limit is 12.
+- **Kept as they are, because the boss accepted them:** `walker.stand`, `walker.dig`, `walker.bridge` and `walker.block`. The arms of `walker.block` reach 10 beyond its trunk, more than the sheet would allow. `walker.impact` and `walker.lost-in-water` were not part of this round. The lying body of `walker.impact` is longer than the sheet allows.
+- **No check measures this.** In a finished picture a leg cannot be told from the trunk by its colour, so a check would guess. The limits are kept where the poses are laid out, and judged with all states beside `walker.walk` at the same scale.
+- **In the water** a Shiba that floats or tires shows its whole body. What lies under the surface has the darker numbers of the set, and broken white lines show the ripples. Afloat it has raised ears, open eyes and quick paws. Tired it lies lower, with hanging ears, heavy lids and slow paws, and its head dips with full cheeks.
+- **Why getting up could not be read:** 3 frames in 42 ticks, which is 0.7 seconds, straight after a tumble and before a walk, and its first frame looked like sleep. Now it has stars above its head, stands on all fours, then on two legs. The contract has not changed. Five frames in about 70 ticks would show more, but the simulation sets the 42 ticks, so that is a change of the rules.
 
 ### Generated pictures
 

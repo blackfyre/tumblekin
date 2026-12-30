@@ -304,7 +304,7 @@ Given on 23 December 2026:
 
 *What "proportions are weird" means is the producer's reading too: the Shiba that walks and stands is a compact toy with a big head, a small round body and very short legs. In drowning, climbing, falling, being rescued and flying, its arms and legs are long tubes, longer than the body. The swimming body is stretched to about twice its length. The heads of the floating and the tired Shiba have become a box without a body.*
 
-*Open for the boss: how a Shiba is lost in the water. Answer 10 contradicts decision 17 and the story, which say that it curls up as if asleep. Until the boss chooses, the picture stays.*
+*Open for the boss: how a Shiba is lost in the water. Answer 10 contradicts the story, which says that it curls up as a dog sleeps, and so the picture made for decision 17. Until the boss chooses, the picture stays.*
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
