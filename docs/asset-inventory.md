@@ -77,15 +77,15 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 |---|---|---:|
 | `walker.stand` | Standing still | 1 |
 | `walker.walk` | Walking, and climbing steps of up to 4 cells | 8 |
-| `walker.fall` | Falling upright under its own control | 2 |
+| `walker.fall` | Falling upright under its own control. A Shiba falls bottom first, with paws, ears and scarf up | 2 |
 | `walker.thrown` | Tumbling as a physics body. The simulation supplies the rotation | 2 |
-| `walker.recover` | Lying after a throw, then getting up | 3 |
-| `walker.dig` | Removing the ground below | 6 |
-| `walker.bridge` | Laying one step | 6 |
-| `walker.block` | Standing and turning others round | 2 |
-| `walker.float` | Carried by liquid, head above it | 4 |
+| `walker.recover` | Lying after a throw, then getting up. A Shiba starts flat on its belly and pushes up on its front paws | 3 |
+| `walker.dig` | Removing the ground below. The Shibas dig with a spade | 6 |
+| `walker.bridge` | Laying one step. The Shibas put a plank down and hit it with a mallet | 6 |
+| `walker.block` | Standing and turning others round. The Shibas face the player with both arms out, and hold nothing | 2 |
+| `walker.float` | Carried by liquid, head above it, arms resting on the surface. Of a Shiba only the head, laid back, and the front paws show | 4 |
 | `walker.swim` | Swimming with its head up, lying along the surface | 6 |
-| `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes closed and arms hanging under the surface, and a drop beside its head | 4 |
+| `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes nearly closed and arms hanging under the surface, and a drop beside its head. A Shiba has its chin on the water, its ears hang, and one paw sinks | 4 |
 | `walker.climb` | Climbing a wall ahead of it, and pulling itself out of liquid | 4 |
 | `walker.drown` | Head under liquid, still in time: paddling upwards | 4 |
 | `walker.lost-in-water` | Lost in liquid: curled up asleep, with one last bubble | 3 |

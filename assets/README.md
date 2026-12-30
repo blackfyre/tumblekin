@@ -67,11 +67,11 @@ The colours are the vibrant ones from the start. On 27 December 2026 the boss co
 | Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
 | The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |
-| Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
+| Closest two walker states: Shibas (`walker.stand` and `walker.walk`, on 30 December 2026), travellers, hoppers, newts (`walker.stand` and `walker.walk`) | 20%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
 | Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
 | Largest spread of the ground's brightness in grey, on 30 December 2026: at dusk, by moonlight | 0.074, 0.063 | 0.075 |
-| Lightness (CIE L*) of the front row over the walkable edge: at dusk, by moonlight | 15.2, 22.6 | 15 |
+| Lightness (CIE L*) of the front row over the walkable edge, on 30 December 2026: at dusk, by moonlight | 15.9, 23.0 | 15 |
 | The same for the walkable edge over the ground below, on 30 December 2026 | 19.2, 19.2 | 15 |
 | Lowest contrast of a darker back row of Shibas against any other entry | 3.3:1 | 3:1 |
 | Closest two icons, `icon.time-pause` and `icon.time-resume`, on 29 December 2026 | 48% apart | 30% |

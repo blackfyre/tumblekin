@@ -89,6 +89,7 @@ What then keeps a walker clear is not that it is lighter, but that it has a dark
 
 - The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` repeats it at every position of every range, and gives 3.3:1 as the lowest value.
 - **The back row depends on its face.** Without the shade of the face, 29 entries at dusk come only to between 2.4:1 and 3:1. So the face and belly of the redrawn Shibas must stay as large as they are now.
+- **The digging pictures may show less face and belly,** 54 pixels instead of 75. This is the producer's decision, not the boss's. It relies on task 5.3, which draws a digging Shiba in full light and in front.
 - **The missed rule is not weakened.** Round 3 met it with darker entries of the same ramp. Until then `check` only reported a miss as a notice. Since then a miss fails the check again.
 - **Numbers do not prove that a crowd is easy to follow** in front of the sun. The boss judges that in grey in round 4.
 - The limit of 15 between walkers and edge holds in Lantern Falls only. In the pictures of the other worlds the edge is lighter than the walkers: 88, 81 and 79 against about 74, measured by hand. There the dark outline does the work. The 15 between edge and ground hold in every world.
@@ -243,7 +244,7 @@ The pose sheet gives the look: a large head, a short body, bright orange, a teal
 | Nothing | `walker.recover`, `walker.float`, `walker.drown`, `walker.lost-in-water` are drawn from the rules in `docs/story/shiba.md` |
 
 - **Drawn at real size from the start.** Nothing is scaled down from the sheet. At 22 art pixels a face has room for an eye, a muzzle and little else, so each pose has to work as an outline.
-- **On two legs,** except where a state lies or swims.
+- **On two legs,** except where a state lies, falls, floats or swims.
 - The drawing area, pivot, frame counts, timing and outline of the contract do not change, so nothing changes in play.
 - The scarf is the collar of the story, which the ribbons match. The story writer confirms that "collar" may stay in the texts.
 - Light comes from above only, the rim stays at 9:1 against the outline, and any two states keep 15% difference in outline.

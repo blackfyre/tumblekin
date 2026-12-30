@@ -574,7 +574,29 @@ fn darker(sprite: &Sprite) -> Sprite {
     }
 }
 
+/// The walker as the picture shows it: a body that water reaches is afloat. In the simulation
+/// `afloat` asks whether enough water carries it in this tick, which comes and goes while it bobs.
+fn as_shown(sim: &Simulation, walker: &Walker) -> Walker {
+    let mut walker = walker.clone();
+    let feet = walker.feet;
+    if let State::Body { afloat, .. } = &mut walker.state {
+        // A particle reaches 1 cell above its centre. Fewer than 3 are spray.
+        let near =
+            |p: &&Vector| (p.x - feet.x).abs() < 9.0 && (-1.0..11.0).contains(&(p.y - feet.y));
+        *afloat = *afloat
+            || sim
+                .liquid()
+                .positions()
+                .iter()
+                .filter(near)
+                .nth(2)
+                .is_some();
+    }
+    walker
+}
+
 fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker, row: Row) {
+    let walker = &as_shown(sim, walker);
     let age = sim.tick().saturating_sub(walker.since);
     let mirror = walker.facing == Facing::Left;
     let pose = sim.walker_pose(walker);
