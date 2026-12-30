@@ -314,10 +314,12 @@ An option, not a condition. Three pieces would gain most: the crown of the great
 | `refine-lantern-falls-art`, `add-skills-and-supply`, `add-gamepad-controls` | What the plan of 27 December 2026 asked of them. This branch took in `main` on 29 December 2026, and with it the text of the first two. `add-gamepad-controls` now asks for a comparison of its layout with the new strip before it starts. **Open:** section 4 of `refine-lantern-falls-art` | Before it is archived |
 | `add-game-menu` | The scenario "Strip at 1920 × 1080" says "it has two rows" and becomes "one row". "Running slow" keeps one place: the slip at the right. **Adopted**, with `main` | With task 2.1 |
 | `add-skills-and-supply` | Its new Shiba states follow round 6. Its icon for Dig is a spade. **Adopted** on 29 December 2026 | Before its section 3 |
-| `rebuild-catapult` | The list below. **Open** | Before its final pictures |
+| `rebuild-catapult` | The list below. **Adopted** on 29 December 2026, on its own branch | Before its final pictures |
 | `add-necromancer-mode` | The list below. **Adopted** on 29 December 2026 | Before its task 1.1 |
 
 ### Text that `rebuild-catapult` needs
+
+**Adopted on 29 December 2026**, all seven points, in its `design.md` and `tasks.md` on its own branch.
 
 The change is on its own branch and is not edited here. Look A is decided (decision 105). Its motion and rules do not change.
 
