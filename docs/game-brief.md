@@ -248,6 +248,9 @@ Given on 23 December 2026:
 133. The tree, the props, the water and the crates of round 5 are accepted: "Yes" (30 December 2026). The boss had been asked: "Do you accept the tree, the props, the water and the crates? Look at the small tufts of leaves too: could they be taken for platforms?" *The choices were "Yes", "Yes, with the changes I name" and "No", so the answer names no change.*
 134. The crowd walks in two rows: "Yes, two rows" (30 December 2026).
 135. The back row is not raised: "No, it hovers: put it on the grass and keep only the darker coat" (30 December 2026). The boss had been asked: "A Shiba of the back row stands slightly above the grass. Does that look right when it walks alone?" *This replaces the raise by one cell in decision 94.*
+141. The boss named 12 states of the Shibas from clips of the game, without words (30 December 2026). The boss had been asked: "What is the Shiba doing in each of the animations 1 to 12?" The second table below has the exact answers.
+142. The picture of `walker.drown` waits until a Shiba has been under water for 0.7 seconds: "Yes, wait 0.7 seconds" (30 December 2026). The boss had been asked: "May the drowning picture wait until a Shiba has been under water for 0.7 seconds?" *This changes only the picture. The rule stays that a Shiba is lost after 5 seconds under water. The game waits 40 ticks, which is 0.67 seconds.*
+143. The look and the motion of the Shibas are accepted, with work left: "Yes, but some animations need tweaking" (30 December 2026). The boss had been asked: "Do you like how these Shibas look and move?" *Which ones is in the answers of decision 141.*
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 
@@ -282,6 +285,27 @@ Given on 23 December 2026:
 
 *Also the producer's reading: the style is accepted. A still picture hides motion and place, so the states that were not recognised are shown again in motion, in their real place, before any of them is redrawn.*
 
+**The answers of decision 141:**
+
+| Number | State | The boss's words | The producer's reading, not the boss's words |
+|---:|---|---|---|
+| 1 | `walker.thrown` | "flying" | Recognised |
+| 2 | `walker.block` | "blocking the path" | Recognised, stays as it is |
+| 3 | `walker.drown` | "trying to swim up, but proportions are weird" | Recognised, with a fault: the proportions |
+| 4 | `walker.walk` | "walking" | Recognised, stays as it is |
+| 5 | `walker.tired` | "dunno" | Not recognised |
+| 6 | `walker.climb` | "climbing out of water, but again proportions are weird" | Recognised, with a fault: the proportions |
+| 7 | `walker.fall` | "free falling, but again proportions are weird" | Recognised, with a fault: the proportions |
+| 8 | `walker.float` | "dunno" | Not recognised |
+| 9 | `walker.rescued` | "happy about being rescued, but again, proportions are weird" | Recognised, with a fault: the proportions |
+| 10 | `walker.lost-in-water` | "drowning I guess, but curling up water is not how one drowns..." | Recognised, but the pose is wrong |
+| 11 | `walker.recover` | "no idea" | Not recognised |
+| 12 | `walker.swim` | "swimming, but proportions need a little tweak" | Recognised, with a small fault: the proportions |
+
+*What "proportions are weird" means is the producer's reading too: the Shiba that walks and stands is a compact toy with a big head, a small round body and very short legs. In drowning, climbing, falling, being rescued and flying, its arms and legs are long tubes, longer than the body. The swimming body is stretched to about twice its length. The heads of the floating and the tired Shiba have become a box without a body.*
+
+*Open for the boss: how a Shiba is lost in the water. Answer 10 contradicts decision 17 and the story, which say that it curls up as if asleep. Until the boss chooses, the picture stays.*
+
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
 - a first set of levels with a beginning, an end and a win screen;
@@ -293,6 +317,8 @@ Given on 23 December 2026:
 - a crash leaves a file that a player can send.
 
 The full story stays after the beta in this draft.
+
+Decisions 141 to 143 answer three questions of task 6.6 of `repaint-quiet-valley` on 30 December 2026. The quoted words of decision 142 are the option that the boss chose. Decisions 136 to 140 are recorded with other work.
 
 Decisions 133 to 135 answer the three questions of task 5.5 of `repaint-quiet-valley` on 30 December 2026. The quoted words of decisions 134 and 135 are the options that the boss chose.
 
@@ -321,7 +347,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of the last round of `repaint-quiet-valley`, the Shibas, whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), a full name check, which has not been done (decision 121), and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of the last round of `repaint-quiet-valley`, the Shibas, how a Shiba is lost in the water (decision 141), whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), a full name check, which has not been done (decision 121), and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
