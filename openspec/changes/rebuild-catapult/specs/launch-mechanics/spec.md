@@ -32,7 +32,7 @@ A shot SHALL raise the arm from level to 1.15 radians within 25 to 35 ticks, and
 - **THEN** the state hashes are equal at every tick
 
 ### Requirement: Walkers stay in the bucket
-While the arm lies level and the player can fire the catapult in this level, now or after it has been wound, a walker on the floor of the bucket and more than 4 cells from its outer end SHALL NOT walk out of it on either side. It SHALL turn round there as at an obstacle. Walkers outside SHALL be able to walk in.
+While the bucket is closed, the arm lies level and the player can fire the catapult in this level, now or after it has been wound, a walker on the floor of the bucket and more than 4 cells from its outer end SHALL NOT walk out of it on either side. It SHALL turn round there as at an obstacle. Walkers outside SHALL be able to walk in.
 
 #### Scenario: Whole crowd aboard
 - **WHEN** 10 walkers walk towards the bucket, 6 cells apart and in another run 15 cells apart, and nobody fires
@@ -47,7 +47,7 @@ While the arm lies level and the player can fire the catapult in this level, now
 - **THEN** no walker has left the bucket, and all are thrown by the next shot
 
 ### Requirement: Nobody stays for good
-Staying SHALL end in the tick in which the catapult fires, in which a body or liquid moves the walker, or in which the player can no longer fire in this level because the level does not offer it or its number is used up. Then the walker SHALL follow the usual rules. The catapult SHALL throw everyone on the floor of the bucket.
+Staying SHALL end in the tick in which the catapult fires, in which a body or liquid moves the walker, in which the player opens the bucket, or in which the player can no longer fire in this level because the level does not offer it or its number is used up. Then the walker SHALL follow the usual rules. The catapult SHALL throw everyone on the floor of the bucket.
 
 #### Scenario: Shot after a long wait
 - **WHEN** 10 walkers have been in the bucket for 3,600 ticks and the player fires
@@ -60,6 +60,45 @@ Staying SHALL end in the tick in which the catapult fires, in which a body or li
 #### Scenario: No shot left
 - **WHEN** a level offers one shot, it has been fired, and 5 more walkers walk onto the arm
 - **THEN** they walk off it again and none stays
+
+### Requirement: The player can open the bucket
+One action SHALL open the bucket when it is closed, and close it when it is open. It SHALL be refused while the arm is away. While the bucket is open, its outer side SHALL stop neither walkers nor crates, and walkers SHALL still turn at its inner side. Fire SHALL be refused while it is open. A level SHALL start with a closed bucket. Opening and closing SHALL NOT change how a closed bucket throws.
+
+#### Scenario: All walk out
+- **WHEN** 10 walkers are in the bucket and the player opens it
+- **THEN** all 10 are on the bank before its outer end within 2 simulated seconds, on their feet, and none has passed its inner side
+
+#### Scenario: Walking up to an open bucket
+- **WHEN** 10 walkers walk to an open bucket
+- **THEN** each walks out again on the outer side, and none stays
+
+#### Scenario: Closed again
+- **WHEN** the player closes the bucket while some walkers are in it, and fires when it is ready
+- **THEN** those in the bucket stay in it until the shot, which throws all of them behind the hinge
+
+#### Scenario: Fire while it is open
+- **WHEN** the player fires while the bucket is open
+- **THEN** the shot is refused with a reason of its own, and nobody is thrown
+
+#### Scenario: Arm away or being wound
+- **WHEN** the player opens the bucket in the swing, on the way back, and while the arm lies level and is being wound
+- **THEN** the first two are refused, the third opens it, and the catapult is wound at the same tick as without it
+
+#### Scenario: Blocker in the open bucket
+- **WHEN** a walker blocks in the open bucket with others behind it, and is released later
+- **THEN** those behind it stay until the release, and then all walk out
+
+#### Scenario: Crate in the way of the side
+- **WHEN** a crate lies across the place of the outer side, and the player closes the bucket and fires
+- **THEN** both are accepted, no walker is lost by the closing, and the catapult is ready again afterwards
+
+#### Scenario: Water in the open bucket
+- **WHEN** liquid less than 8 cells deep stands in the open bucket, and in another run liquid deeper than that
+- **THEN** the walkers walk out in the first run, and the liquid carries them in the second
+
+#### Scenario: Recorded
+- **WHEN** a session that opens and closes the bucket is recorded and played in other processes with 1, 4 and 16 threads
+- **THEN** the state hashes are equal at every tick
 
 ### Requirement: Walkers get up after a crate
 When one crate falls among walkers in the bucket, all of them SHALL be on their feet within 10 simulated seconds in at least 99% of drops, and within about 20 in the others. Elsewhere crates MAY keep walkers down: in a narrow pit, or below several crates. They SHALL get up when the crate is gone.

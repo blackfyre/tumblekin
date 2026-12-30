@@ -56,11 +56,12 @@ It is ready again about 198 ticks after Fire, against 179 today.
 | What | Then |
 |---|---|
 | The catapult fires | Every walker on the arm is thrown, facing the way of the throw |
+| The player opens the bucket | It walks out on the outer side: see "Opening the bucket" |
 | The player can no longer fire in this level, because the level does not offer Fire or its number is used up | It walks out on either side, as today |
 | Water 8 deep, a crate or another body moves it, or it stands on a crate in the bucket | It floats, falls or walks out by the usual rules |
 | Clear all, or the level starts again | It is gone |
 
-**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
+**Why the bucket keeps nobody for good:** the catapult always becomes ready again, which is a requirement already, so while Fire is offered the player can always end it, with a shot or by opening the bucket. When Fire is not offered, the bucket keeps nobody. Without Fire's number there is no limit today, so the second row needs a test only once `add-skills-and-supply` has built the supply.
 
 What the player does meanwhile:
 
@@ -78,6 +79,32 @@ No walker gets a new state. Position, phase and supply decide, so a walker canno
 **Facing forwards is needed.** The first trial of the rule let them pace and changed nothing else. Half of them were then thrown facing backwards and walked back into the pool: after 7 seconds only 247 of 320 stood behind it. Some also stood on the outer edge at the moment of the shot and were left behind. With the distance of 4 cells and the turn forwards it was 637 of 640.
 
 **Alternative:** they stand still in rows. That is calmer to look at but needs a picture for all four walker sets. Judge it after playing.
+
+### Opening the bucket
+
+The boss, 30 December 2026: "Click the basket: its side folds down and all walk out; click again to close it" (decision 125). Everything below is a **proposal**, the smallest rule that does this.
+
+| Question | Rule | Why |
+|---|---|---|
+| Which side folds | The outer one, where walkers come in. The inner side still turns them, so all leave the way they came | It lies level with the bank. On the inner side they would walk on past the catapult, in the practice level into the pool |
+| Who walks up while it is open | Walks in, turns at the inner side and walks out again | Nothing new is needed for it. A closed door would need a rule of its own |
+| What a click means | With no skill or tool chosen, a click on the bucket opens or closes it, also with a walker under the pointer. With one chosen, the click does what that skill or tool does and never opens the bucket | So a skill can be given to a walker in the bucket, and a click for something else cannot open it. A click in the level without a tool did nothing before |
+| By keyboard | The same with the aim (W, A, S, D) and Enter. A walker chosen with Tab counts as a choice, so Enter does not open the bucket then | No new key |
+| Fire while it is open | Refused, with the reason. The player closes it first | The throw is made for a closed bucket and must not change |
+| Opening while the arm is away | Refused until the arm lies level again | The bucket is in the air |
+| Opening while it is being wound | Allowed. Winding goes on | The arm lies level, and walkers come in already |
+| A blocking walker | Goes on blocking and holds those behind it back. The player releases it as anywhere else | The usual rule |
+| Crates | One that leaned on the side can fall out. One that lies where the side was does not stop it from closing: the side pushes it away | The player has no tool that removes a crate, so a refusal could end every further shot |
+| Water | Below 8 cells they walk out through it, from 8 it carries them, as with a closed bucket | The usual rule |
+| Start again | The bucket is closed | A level starts with a wound, closed catapult |
+| Place of the side | Nothing is built or placed there, also while it is open | It has to be free for closing |
+
+- **Only the outer lip changes.** While the bucket is open it touches nothing. The arm's mass stays, so a closed bucket throws as before. The folded side on the bank is a picture.
+- **State:** one more value, in the state hash only while the bucket is open. So every state with a closed bucket keeps its hash.
+- **Recording:** one action, `bucket`, which opens or closes. Two clicks before the same tick open and close it.
+- **Hint:** no button shows this, so the game says it in three places. The first time that a walker stays in the bucket, a message says it once in a session. While the player points at the bucket without a tool, the strip says what a click does. The help page has a line. When a skill is chosen and no walker is under the pointer, the refusal names the way: Esc, then a click.
+- **Player's word:** the game says "basket", as the boss does.
+- **Sound:** that of a skill. New sounds are out of scope.
 
 ### How it shows that it is wound
 
@@ -111,7 +138,7 @@ The boss approved the plan of the new look, `repaint-quiet-valley`, on the same 
 
 **The winding key** is a picture, and nothing collides with it. It must not look like the key that a stopped Shiba leaves in `add-necromancer-mode`. That one is made of light and stands in the ground. This one is brass, does not glow and sits on the frame.
 
-The final pictures belong to section 4 of `tasks.md`. They wait for the boss's playtest, task 3.6.
+The final pictures belong to section 4 of `tasks.md`. They wait until the boss has judged the open bucket, task 3.12.
 
 | Asset | Frames | Change |
 |---|---:|---|
@@ -120,9 +147,11 @@ The final pictures belong to section 4 of `tasks.md`. They wait for the boss's p
 | `catapult.base` | 1 | Frame, wheels, the one crossbar, ribbon. Much lower than the tower |
 | `catapult.winding` | 9 | Winding key, gear, lamps and latch, in nine steps |
 | `catapult.hinge` | 1 | The end of the rope bundle |
+| `catapult.arm-open` | 1 | The level arm without its outer lip, in place of the first frame of `catapult.arm` while the bucket is open |
+| `catapult.side` | 1 | The folded side, 8 cells long, on the bank before the arm. It does not collide |
 
 - The bucket has to look open from the bank, although its outer lip stands 8 cells high there.
-- **Plain shapes first.** The boss can judge the motion before the art exists: a command draws the five assets as flat shapes from the outline and the numbers above. They are marked as placeholders in their records, stay on the work branch and are replaced by painted sources.
+- **Plain shapes first.** The boss can judge the motion before the art exists: a command draws the assets as flat shapes from the outline and the numbers above. They are marked as placeholders in their records, stay on the work branch and are replaced by painted sources.
 
 ## What the trial showed
 
@@ -177,9 +206,9 @@ This change edits none of them. Whoever carries each one adapts its text before 
 | `add-skills-and-supply`, supply | `trial-gather` offers one shot. A second group would stay for good without the rule about Fire | Its task 2.1 adds the test for "No shot left" if this change is built first |
 | `add-skills-and-supply`, Jump and Push | Both can take a walker out of the bucket | Wanted: they are ways out without a shot |
 | `add-necromancer-mode` | Raised walkers and remains on the resting arm. A raised walker walks as a living one does | The same rule keeps both. Its owner confirms this, and gets the new distances for "Thrown into the pool" |
-| `add-game-menu` | Saved games list the catapult's phase and angle | Add the count since the hit |
+| `add-game-menu` | Saved games list the catapult's phase and angle | Add the count since the hit, and whether the bucket is open |
 | `add-sound` | One sound for the throw, none for the hit on the crossbar half a second later | The sound designer listens after the art. A new sound needs an addition there |
-| `add-gamepad-controls` | None. Fire stays one button | |
+| `add-gamepad-controls` | Use has to open the bucket when no skill or tool is chosen | It does so with the same command as Enter. The hint has to name its button |
 | `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change follow the approved plan of the new look |
 | `repaint-quiet-valley` | The red wheels need its last three palette entries, and the catapult uses its ramps `timber`, `iron`, `gold`, `stone` and `tension` | Its palette is taken in before the painting. It tells whoever carries this change when one of these ramps changes later |
 | `add-story-presentation` | None found. No text there names the machine | |
@@ -189,6 +218,8 @@ This change edits none of them. Whoever carries each one adapts its text before 
 ## Risks / Trade-offs
 
 - **The bucket is a trap by design** in the plain sense: a crowd that should walk past is collected. A blocker before it, or a way below the arm, is the answer.
+- **An open bucket collects nobody,** so whoever forgets to close it waits in vain. The folded side, the unavailable Fire and its refusal show it.
+- **Opening makes a trial shot cheaper:** a crowd can be called back. The boss judges in task 3.12 whether that makes the level too easy.
 - **Block and Gather lose a use.** Holding a crowd in the bucket needs no skill any more, so the catapult gets easier.
 - **Landing ground matters more.** The lower arc reaches less far up. A wall higher than about 60 cells stops it.
 - **Losses are close to the limit:** a swing 4% faster multiplies them by about eight.

@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has accepted the motion in task 3.6. The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. Section 4 starts after the boss has judged the open bucket in task 3.12. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -23,13 +23,19 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 - [x] 3.3 Measure the reference scene without a window, 5 runs each of the version before and the new one; verify at most 8.0 ms at the 99th percentile and 16.0 ms for the longest tick in every run, or record the miss with its cause. Measured without the later rule for crates: passed. With it: a miss, recorded in `docs/sandbox-results.md`. The scene has 8.22 to 8.41 ms at the 99th percentile, because it takes another course. The rule itself costs under 2 µs for each tick. Over 12 slightly moved starts both rules are at the limit, with medians of 7.99 and 8.05 ms. Single ticks over 16 ms come with both rules and never repeat, so they are disturbances. After the second review the machine was never quiet: the four least disturbed of nine runs had 8.48 to 8.64 ms. QA had 8.41 to 8.57 ms in six runs at a load of 3 to 5, so it stays a miss. Five quiet runs are still to be done
 - [x] 3.4 Prove repeatability with staying, crates, water and shots; verify equal hashes at every tick in 10 processes and with 1, 4 and 16 threads
 - [x] 3.5 Have sections 1 and 2 reviewed, because they change simulation state; verify that no blocking finding is open. Reviewed three times on 27 December 2026. The crash that the first review found is fixed, and the last check found nothing that blocks. Its findings are documented in `docs/sandbox-results.md`. The boss accepted the rule for crates and the late drops on 29 December 2026. The solution of 2.4 did not exist yet and was not reviewed
-- [ ] 3.6 (boss) Play the practice level with plain shapes. Judge the snap, the bounce, the arc, the landing, whether staying in the bucket helps or annoys, whether pacing looks right, and whether a way out without a shot is missed; verify that the answer and its date are recorded in `docs/game-brief.md`
+- [x] 3.6 (boss) Play the practice level with plain shapes. Judge the snap, the bounce, the arc, the landing, whether staying in the bucket helps or annoys, whether pacing looks right, and whether a way out without a shot is missed; verify that the answer and its date are recorded in `docs/game-brief.md`. Played and answered on 30 December 2026: decisions 122 to 125
+- [ ] 3.7 Build the open bucket in the simulation, with the action and its word in recordings; verify with a test for every scenario of "The player can open the bucket", and that every tick of `sandbox.replay`, both recordings of `trial-swim` and the reference scene has the same state hash as before
+- [ ] 3.8 Build the click, Enter, messages, the hint and the help page; verify with a test for every scenario of "Opening the bucket by hand" and "The player learns that the bucket opens"
+- [ ] 3.9 Draw the open bucket as flat shapes, marked as placeholders; verify with `build`, `check` and `preview` of the asset tool, and with tests for "Open in grey" and "Open bucket"
+- [ ] 3.10 Repeat 3.3 and 3.4 with the open bucket: the tick time of the version before and the new one in turn, and equal hashes in 10 processes and with 1, 4 and 16 threads; verify that both are recorded in `docs/sandbox-results.md`, with the load of the machine
+- [ ] 3.11 Have 3.7 reviewed as in 3.5; verify that no blocking finding is open
+- [ ] 3.12 (boss) Play it with the open bucket. Judge which side folds, that Fire is refused while it is open, that a chosen tool has to be put away first, and the hint; verify that the answer and its date are recorded in `docs/game-brief.md`
 
 ## 4. Final pictures
 
 Task 4.6 comes before 4.1. It has the last number so that the others keep theirs.
 
-- [ ] 4.1 Paint the five assets as "Pictures" in `design.md` says, in the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources. Verify in the preview that there is one crossbar, that the raised arm touches it at most 18 cells from the hinge, that the outer lip is 8 cells high, and that the gear shows nine different steps
+- [ ] 4.1 Paint the seven assets as "Pictures" in `design.md` says, in the accepted colours, without a stone face; verify with `check`, that no placeholder is left, and that no picture of the lantern tower is left among the sources. Verify in the preview that there is one crossbar, that the raised arm touches it at most 18 cells from the hinge, that the outer lip is 8 cells high, and that the gear shows nine different steps
 - [ ] 4.2 Extend `check` for the lamps; verify with one passing and one failing sample for "Wound without colour"
 - [ ] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off
 - [ ] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable"
