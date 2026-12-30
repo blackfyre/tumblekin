@@ -80,9 +80,9 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.fall` | Falling upright under its own control | 2 |
 | `walker.thrown` | Tumbling as a physics body. The simulation supplies the rotation | 2 |
 | `walker.recover` | Lying after a throw, then getting up | 3 |
-| `walker.dig` | Removing the ground below | 6 |
+| `walker.dig` | Removing the ground below. The Shibas dig with a spade | 6 |
 | `walker.bridge` | Laying one step | 6 |
-| `walker.block` | Standing and turning others round | 2 |
+| `walker.block` | Standing and turning others round. The Shibas face the player with both arms out, and hold nothing | 2 |
 | `walker.float` | Carried by liquid, head above it | 4 |
 | `walker.swim` | Swimming with its head up, lying along the surface | 6 |
 | `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes closed and arms hanging under the surface, and a drop beside its head | 4 |

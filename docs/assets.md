@@ -137,10 +137,10 @@ The licence text is in `LICENSE` at the root of the repository.
 
 | Asset | Frames | Origin | Author | Method | Licence | Originality compared |
 |---|---:|---|---|---|---|---|
-| `walker.block` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.block` | 2 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.bridge` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.climb` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
-| `walker.dig` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.dig` | 6 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.drown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.fall` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.float` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -152,7 +152,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.tired` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
-| `walker.walk` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.walk` | 8 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 
 ## Walkers: Hooded travellers, not used by the game yet
 
