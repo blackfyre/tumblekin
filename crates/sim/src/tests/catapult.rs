@@ -783,8 +783,8 @@ fn pool_changes_after_water_was_shut_in() {
         let x = 207 + 4 * i32::try_from(tick % 5).unwrap();
         (tick < 2).then_some(Action::Pour { x, y: 110 })
     };
-    let changes: [(&str, &dyn Fn(u32) -> Option<Action>); 3] =
-        [("left", &dig(215)), ("right", &dig(262)), ("filled", &pour)];
+    type Change<'a> = (&'a str, &'a dyn Fn(u32) -> Option<Action>);
+    let changes: [Change; 3] = [("left", &dig(215)), ("right", &dig(262)), ("filled", &pour)];
     for (case, change) in changes {
         let mut sim = start(&wet(Some(228), 4));
         run(&mut sim, 200);
