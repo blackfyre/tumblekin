@@ -89,6 +89,7 @@ What then keeps a walker clear is not that it is lighter, but that it has a dark
 
 - The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` repeats it at every position of every range, and gives 3.3:1 as the lowest value.
 - **The back row depends on its face.** Without the shade of the face, 29 entries at dusk come only to between 2.4:1 and 3:1. So the face and belly of the redrawn Shibas must stay as large as they are now.
+- **The digging pictures may show less face and belly,** 54 pixels instead of 75. This is the producer's decision, not the boss's. It relies on task 5.3, which draws a digging Shiba in full light and in front. Until then all walkers are in full light, and others can cover a digging one.
 - **The missed rule is not weakened.** Round 3 can meet it with darker entries of the same ramp. Until then `check` reports it as a notice and does not fail. Task 3.1 makes it fail again. This keeps the tests useful in between.
 - **Numbers do not prove that a crowd is easy to follow** in front of the sun. The boss judges that in grey in round 4.
 - The limit of 15 between walkers and edge holds in Lantern Falls only. In the pictures of the other worlds the edge is lighter than the walkers: 88, 81 and 79 against about 74, measured by hand. There the dark outline does the work. The 15 between edge and ground hold in every world.
