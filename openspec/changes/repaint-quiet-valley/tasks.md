@@ -23,7 +23,7 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 - [x] 2.3 Change the layout in `crates/game/src/strip.rs` with flat shapes; verify with a test for every scenario of "Controls stay in view", "Messages stand on paper" and "Word for the lost count", with 14 and with 21 controls, at 640, 860, 960 and 1,720 art pixels
 - [x] 2.4 Draw every icon again in ink, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, at least 3:1 against its ground in every state, and that Dig shows a spade and Remove a pickaxe
 - [x] 2.5 Paint tags, blocks, plates, card and board; verify in a grey picture that the four states can be told apart, with a limit reached and with the pointer on a selected control
-- [ ] 2.6 (boss) Name each icon without its label from the grey picture, then judge the strip in the game, and a picture with all 21 controls; verify that the answer and anything to redraw are recorded
+- [ ] 2.6 (boss) Name each icon without its label from the grey picture, then judge the strip in the game, and a picture with all 21 controls; verify that the answer and anything to redraw are recorded. On 30 December 2026 the boss accepted the strip and kept dark ink (decisions 112 and 113), and named the icons: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". The producer reads this, 13 names for 14 icons, as one tick passed over: see "Names of the icons" in `docs/game-brief.md`. To redraw: Crate, Remove and Spawn. Still open: the boss's choice between two versions of each, and a name for the icon of one tick
 
 ## 3. Round 3: ground
 

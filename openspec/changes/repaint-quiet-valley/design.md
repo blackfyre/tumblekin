@@ -41,7 +41,7 @@ The rule stays in each case. The boss approved the plan with these answers (deci
 | Chosen picture | Accepted rule | Answer in this plan |
 |---|---|---|
 | The tree's door is the way in | `docs/story/lantern-falls.md`: the trail "enters through the little hanging house", and somebody small in the tree "has gone to bed". `portal.hatch` hangs above the ledge of the practice level | The hanging house stays (decision 109) |
-| Icons in several colours | "Shared assets" and "Reserved palette numbers": icons use only shared numbers, and only walkers use the walker's colours | Ink. The strip still has colour in its paper, wood and brass |
+| Icons in several colours | "Shared assets" and "Reserved palette numbers": icons use only shared numbers, and only walkers use the walker's colours | Ink, which the boss confirmed on 30 December 2026 (decision 113). The strip still has colour in its paper, wood and brass |
 | The strip picture has no numbers, keys or word "Stopped" | "Numbers can be seen" in `add-skills-and-supply`, "Word for the lost count" | All three are added as planned |
 | The walkers are only about 10 lighter than the grass edge: 74 and 64, measured by hand | "Order of lightness": walkers at least 15 lighter than the edge | The rule stays. In the vibrant palette the difference is 15.2 at dusk and 22.6 by moonlight, so the edge must not get lighter than today |
 
