@@ -88,7 +88,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes nearly closed and arms hanging under the surface, and a drop beside its head. A Shiba lies lower than when it floats, its ears hang, and its head dips with full cheeks | 4 |
 | `walker.climb` | Climbing a wall ahead of it, and pulling itself out of liquid | 4 |
 | `walker.drown` | Head under liquid for 40 ticks or longer, still in time: paddling upwards. Until then the picture of floating, swimming or tiring stays | 4 |
-| `walker.lost-in-water` | Lost in liquid: curled up asleep, with one last bubble | 3 |
+| `walker.lost-in-water` | Lost in liquid: eyes closed, with one last bubble. A Shiba stops paddling, folds its paws and sinks slowly. The other sets curl up | 3 |
 | `walker.rescued` | Leaving through the exit | 6 |
 | `walker.impact` | Lost on a hard landing: sits, lies down and falls asleep | 5 |
 

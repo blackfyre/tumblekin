@@ -251,6 +251,9 @@ Given on 23 December 2026:
 141. The boss named 12 states of the Shibas from clips of the game, without words (30 December 2026). The boss had been asked: "What is the Shiba doing in each of the animations 1 to 12?" The second table below has the exact answers.
 142. The picture of `walker.drown` waits until a Shiba has been under water for 0.7 seconds: "Yes, wait 0.7 seconds" (30 December 2026). The boss had been asked: "May the drowning picture wait until a Shiba has been under water for 0.7 seconds?" *This changes only the picture. The rule stays that a Shiba is lost after 5 seconds under water. The game waits 40 ticks, which is 0.67 seconds.*
 143. The look and the motion of the Shibas are accepted, with work left: "Yes, but some animations need tweaking" (30 December 2026). The boss had been asked: "Do you like how these Shibas look and move?" *Which ones is in the answers of decision 141.*
+144. The boss named the nine states that were drawn again, from new clips of the game without words (30 December 2026). The third table below has the exact answers.
+145. A Shiba that could not be saved from the water stops paddling and sinks: "A: stops paddling, closes its eyes, sinks slowly" (30 December 2026). The boss had been shown three versions in motion. *Decision 17 stays: it asks for a gentle loss and does not say how the Shiba lies. The other two versions, one of them the curled-up Shiba from before, are not kept.*
+146. The new Shibas are accepted, with these proportions: "Yes" (30 December 2026). The boss had been asked: "Do you accept the new Shibas, with these proportions?"
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 
@@ -304,7 +307,21 @@ Given on 23 December 2026:
 
 *What "proportions are weird" means is the producer's reading too: the Shiba that walks and stands is a compact toy with a big head, a small round body and very short legs. In drowning, climbing, falling, being rescued and flying, its arms and legs are long tubes, longer than the body. The swimming body is stretched to about twice its length. The heads of the floating and the tired Shiba have become a box without a body.*
 
-*Open for the boss: how a Shiba is lost in the water. Answer 10 contradicts the story, which says that it curls up as a dog sleeps, and so the picture made for decision 17. Until the boss chooses, the picture stays.*
+*How a Shiba is lost in the water was open after these answers: answer 10 contradicted the story, which said that it curls up as a dog sleeps. Decision 145 settles it.*
+
+**The answers of decision 144:**
+
+| Number | State | The boss's words | The producer's reading, not the boss's words |
+|---:|---|---|---|
+| 1 | `walker.climb` | "climbing out of the water" | Recognised |
+| 2 | `walker.tired` | "drowning i guess" | Read as the next stage of the same danger. Accepted with decision 146, so it stays |
+| 3 | `walker.rescued` | "happy about being saved" | Recognised |
+| 4 | `walker.float` | "floating on water" | Recognised |
+| 5 | `walker.drown` | "trying to swim up but blocked" | Recognised |
+| 6 | `walker.fall` | "falling" | Recognised |
+| 7 | `walker.recover` | "hit the ground, then standing up" | Recognised |
+| 8 | `walker.swim` | "swimming" | Recognised |
+| 9 | `walker.thrown` | "getting shot from the catapult" | Recognised |
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -317,6 +334,8 @@ Given on 23 December 2026:
 - a crash leaves a file that a player can send.
 
 The full story stays after the beta in this draft.
+
+Decisions 144 to 146 answer the last three questions of task 6.6 of `repaint-quiet-valley` on 30 December 2026. The quoted words of decision 145 are the option that the boss chose.
 
 Decisions 141 to 143 answer three questions of task 6.6 of `repaint-quiet-valley` on 30 December 2026. The quoted words of decision 142 are the option that the boss chose. Decisions 136 to 140 are recorded with other work.
 
@@ -347,7 +366,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of the last round of `repaint-quiet-valley`, the Shibas, how a Shiba is lost in the water (decision 141), whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), a full name check, which has not been done (decision 121), and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), a full name check, which has not been done (decision 121), and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 

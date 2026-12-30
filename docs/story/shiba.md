@@ -39,7 +39,7 @@ This replaces the flattened traveller of `walker.impact`, in the same five frame
 Two moments, which must look different:
 
 - **Still in time** (`walker.drown`, four frames in a loop): it paddles upwards with all four paws, cheeks full, eyes on the surface, and bubbles rise. Busy and stubborn, not in panic. It says: this one can still be saved.
-- **Lost:** the paddling stops. It curls up, nose under tail, as a dog sleeps. The key stands still, one last bubble rises and it fades out.
+- **Lost:** the paddling stops. Its eyes close, its paws fold against its chest and it sinks slowly. The key stands still, one last bubble rises and it fades out. The boss chose this on 30 December 2026 (decision 145 in `docs/game-brief.md`).
 
 **The second moment has its own picture,** `walker.lost-in-water`, with three frames of 25 ticks each, in every walker set. `walker.impact` stands on ground, so it would look wrong in the middle of a lake. The boss approved the new picture.
 

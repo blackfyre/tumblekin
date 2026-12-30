@@ -20,7 +20,7 @@ In every walker set, a lost walker SHALL be drawn as falling asleep. It SHALL NO
 #### Scenario: Walker under liquid
 
 - **WHEN** a walker's head has been under liquid for 40 ticks without a break and it can still be saved
-- **THEN** it paddles upwards, and it curls up only when it is lost
+- **THEN** it paddles upwards, and it stops paddling and closes its eyes only when it is lost
 
 #### Scenario: Short bob
 
