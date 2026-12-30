@@ -77,7 +77,8 @@ enum Phase {
         left: u32,
         /// Its angle at the last look.
         angle: f32,
-        /// How often the winch has doubled its strength.
+        /// How often the winch has doubled its strength. One more than it can: the arm ignores the
+        /// liquid.
         doubled: u32,
     },
     /// At rest and being wound, for this many more ticks.
@@ -380,12 +381,25 @@ impl Catapult {
         }
     }
 
+    /// Whether the returning arm ignores the liquid: see [`Self::pass_liquid`].
+    pub(crate) fn passes_liquid(&self) -> bool {
+        matches!(self.phase, Phase::Returning { doubled, .. } if doubled > DOUBLINGS)
+    }
+
+    /// Lets the arm ignore the liquid until it lies level. For liquid that is shut in below it, by a
+    /// step of a bridge for example: it cannot give way, however hard the winch pulls.
+    pub(crate) fn pass_liquid(&mut self) {
+        if let Phase::Returning { doubled, .. } = &mut self.phase {
+            *doubled = DOUBLINGS + 1;
+        }
+    }
+
     /// Lets the winch pull twice as hard. Returns false when it cannot.
     pub(crate) fn pull_harder(&mut self, world: &mut PhysicsWorld) -> bool {
         let Phase::Returning { doubled, .. } = &mut self.phase else {
             return false;
         };
-        if *doubled == DOUBLINGS {
+        if *doubled >= DOUBLINGS {
             return false;
         }
         *doubled += 1;

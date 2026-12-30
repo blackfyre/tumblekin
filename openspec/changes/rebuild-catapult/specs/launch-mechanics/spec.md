@@ -135,3 +135,10 @@ A walker that the catapult throws SHALL face in the direction of the throw from 
 #### Scenario: Turned round in the bucket
 - **WHEN** 10 walkers walk to and fro in the bucket, half of them facing back, and the catapult throws them over flat ground
 - **THEN** all 10 walk on away from the catapult after the landing
+
+### Requirement: Water that is shut in does not hold the arm
+When the winch pulls as hard as it can, nothing is left to break and the returning arm still does not move, liquid SHALL NOT act on the arm until it lies level. In every other case it SHALL act on it as before.
+
+#### Scenario: Water shut in below the arm
+- **WHEN** a step of a bridge below the arm shuts in the water between itself and the bank, and the catapult fires twice
+- **THEN** it becomes ready again within 1,500 ticks after each shot

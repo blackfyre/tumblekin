@@ -690,3 +690,33 @@ fn shots_onto_shafts() {
         assert_eq!(lying, 0, "shift {shift}");
     }
 }
+
+/// "Water shut in below the arm": the arm cannot press it out, however hard the winch pulls.
+#[test]
+fn water_shut_in_below_the_arm_does_not_stop_the_catapult() {
+    for step in [208, 228, 248] {
+        for rows in [4, 8] {
+            let mut level = flat(512, 256, 64);
+            level.ground = vec![
+                (0..512, 0..64, Rock),
+                (0..200, 64..74, Rock), // the bank
+                (120..130, 74..130, Rock),
+                (280..290, 64..130, Rock),
+                (step..step + 6, 64..70, Rock), // a step of a bridge, up to the arm
+            ];
+            level.catapult = Some((260, 72));
+            level.liquid = lattice(Vector::new(130.0, 76.0), 74, rows);
+            let mut sim = start(&level);
+            run(&mut sim, 200);
+            for shot in 0..2 {
+                let case = format!("step at {step}, {rows} rows, shot {shot}");
+                act(&mut sim, Action::Fire);
+                let ready = (0..1500).any(|_| {
+                    run(&mut sim, 1);
+                    sim.catapult().is_some_and(|c| c.is_ready())
+                });
+                assert!(ready, "{case}: {}", sim.catapult_angle());
+            }
+        }
+    }
+}

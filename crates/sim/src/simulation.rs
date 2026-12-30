@@ -344,7 +344,8 @@ impl Simulation {
                 handles.push((body, walker::OUTLINE));
             }
         }
-        if let Some(catapult) = &self.catapult {
+        let arm = self.catapult.as_ref().filter(|c| !c.passes_liquid());
+        if let Some(catapult) = arm {
             let (_, half) = catapult::boxes()[0];
             handles.push((catapult.arm, Outline::Box(half)));
         }
@@ -408,7 +409,8 @@ impl Simulation {
     }
 
     /// Frees the arm when something stops it on its way back, so that it always comes to rest.
-    /// Liquid gives way to a stronger pull, and crates break. Walkers below it pass anyway.
+    /// Liquid gives way to a stronger pull, and crates break. Walkers below it pass anyway. When all
+    /// that is done and it still does not move, liquid is shut in below it, and it passes that too.
     fn free_arm(&mut self, report: &mut Report) {
         let Some(catapult) = &mut self.catapult else {
             return;
@@ -437,6 +439,9 @@ impl Simulation {
             }
             let touches = |item: &&Crate| touched.contains(&item.body);
             broken.extend(self.crates.iter().filter(touches).map(|c| c.body));
+            if broken.is_empty() {
+                catapult.pass_liquid();
+            }
         }
         self.crates.retain(|item| {
             let breaks = broken.contains(&item.body);

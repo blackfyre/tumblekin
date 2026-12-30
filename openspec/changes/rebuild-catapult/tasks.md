@@ -33,7 +33,7 @@ The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3
 - [ ] 3.13 Fire on an open bucket closes it and shoots, in the simulation and in the game; verify with a test for every scenario of "Fire closes an open bucket", and for "Fire at an open bucket"
 - [ ] 3.14 Prove again that nothing else changed; verify that every tick of `sandbox.replay`, both recordings of `trial-swim` and the reference scene has the same state hash as before, and that recordings with shots from an open bucket repeat in 10 processes and with 1, 4 and 16 threads
 - [ ] 3.15 Have 3.13 reviewed, together with the fix for a resting crate in the closing side; verify that no blocking finding is open
-- [ ] 3.16 Find the cause of the catapult that never becomes ready in water held around its arm, and whether the practice level can get there; verify that `docs/sandbox-results.md` states both. The fix is not part of this task
+- [ ] 3.16 Find the cause of the catapult that never becomes ready in water held around its arm, and whether the practice level can get there, and fix it; verify with a test for "Water shut in below the arm", that `docs/sandbox-results.md` states the cause, that all accepted recordings and the reference scene keep every state hash, and that the fix is reviewed
 - [ ] 3.17 (boss) Play it: Fire at an open basket; verify that the answer and its date are recorded in `docs/game-brief.md`
 
 ## 4. Final pictures
