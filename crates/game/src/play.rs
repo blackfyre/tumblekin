@@ -60,6 +60,9 @@ const AIM_SPEED: [f64; 2] = [120.0, 480.0];
 const START: [i32; 2] = [0, 118];
 /// Files looked at when the newest replay is searched.
 const MAX_FILES: usize = 10_000;
+/// Said once in a session, when the bucket of the catapult first keeps a walker. The player calls it
+/// the basket.
+const BASKET: &str = "With no tool chosen, click the basket to let walkers out.";
 /// Said once in a session, when the sound is first on.
 const NO_DEVICE: &str = "No sound device was found. The game goes on without sound.";
 
@@ -174,6 +177,8 @@ pub struct Game {
     /// Whether the game has found no sound device, and whether the player still has to be told.
     no_device: bool,
     untold: bool,
+    /// Whether the player has been told how to open the bucket.
+    knows_basket: bool,
     /// The last volume of the music above 0.
     last_music: u8,
     /// Time of the cycle clock, in nanoseconds. The simulation never reads it.
@@ -224,6 +229,7 @@ impl Game {
             clock: 0,
             no_device: false,
             untold: false,
+            knows_basket: false,
             sim,
             library: Arc::new(library),
             level,
@@ -422,7 +428,13 @@ impl Game {
 
     fn use_tool(&mut self) {
         let Some(tool) = self.tool else {
-            self.refuse("Choose a skill or a tool first.", None);
+            if self.aims_at_bucket() {
+                self.message = None;
+                self.knows_basket = true;
+                self.act(Action::Bucket);
+            } else {
+                self.refuse("Choose a skill or a tool first.", None);
+            }
             return;
         };
         if let Some(skill) = skill(tool) {
@@ -436,7 +448,15 @@ impl Game {
                         Action::Assign { walker, skill }
                     });
                 }
-                None => self.refuse(&format!("{tool:?}: point at a walker."), self.aimed()),
+                None => {
+                    let at = self.aimed();
+                    let way = if at.is_some_and(|at| self.sim.is_on_bucket(at)) {
+                        " For the basket itself, press Esc first."
+                    } else {
+                        ""
+                    };
+                    self.refuse(&format!("{tool:?}: point at a walker.{way}"), at);
+                }
             }
         } else if let Some(action) = self.placed(tool) {
             self.act(action);
@@ -476,6 +496,13 @@ impl Game {
 
     fn aimed(&self) -> Option<Vector> {
         self.aimed_pixel().map(|pixel| self.camera.position(pixel))
+    }
+
+    /// Whether using what the player aims at opens or closes the bucket. A selected skill or tool,
+    /// or a chosen walker, means something else.
+    fn aims_at_bucket(&self) -> bool {
+        let on = |at| self.sim.is_on_bucket(at);
+        self.tool.is_none() && self.chosen.is_none() && self.aimed().is_some_and(on)
     }
 
     fn chosen_walker(&self) -> Option<&sim::Walker> {
@@ -558,6 +585,7 @@ impl Game {
             self.untold = false;
             self.say(Sign::None, NO_DEVICE);
         }
+        self.tell_of_basket();
         if self.help || self.menu.is_some() {
             return;
         }
@@ -570,6 +598,17 @@ impl Game {
         }
         self.camera.scroll(held.scroll, self.pointer, seconds);
         self.move_aim(held, seconds);
+    }
+
+    fn tell_of_basket(&mut self) {
+        let free = self.message.is_none() && !self.help && self.menu.is_none();
+        if self.knows_basket || !free || self.playback.is_some() {
+            return;
+        }
+        if self.sim.walkers().iter().any(|w| self.sim.is_kept(w)) {
+            self.knows_basket = true;
+            self.say(Sign::None, BASKET);
+        }
     }
 
     fn move_aim(&mut self, held: Held, seconds: f64) {
@@ -742,6 +781,7 @@ impl Game {
             Action::Pour { x, y } => ("Pour", Some((x, y))),
             Action::Carve { x, y, .. } => ("Remove", Some((x, y))),
             Action::Fire => ("Fire", None),
+            Action::Bucket => ("Basket", None),
             Action::Release { .. } => ("Block", None),
             Action::Assign { skill, .. } => (
                 match skill {
@@ -766,6 +806,8 @@ impl Game {
             Refusal::NotFree if action == Action::Spawn => "the hatch is not free.".into(),
             Refusal::NotFree => "this place is not free.".into(),
             Refusal::NothingToRemove => "nothing to remove here.".into(),
+            Refusal::NotReady if action == Action::Bucket => "wait until the arm is down.".into(),
+            Refusal::BucketOpen => "the basket is open. Click it to close it.".into(),
             Refusal::NotReady => "the catapult is not ready.".into(),
             Refusal::NoSuchWalker => "that walker is gone.".into(),
             Refusal::NotOnGround => match who.map(|w| w.state) {
@@ -919,7 +961,23 @@ impl Game {
             let left = playback.ticks().saturating_sub(self.sim.tick()) / sim::TICKS_PER_SECOND;
             return format!("{paused}Replay: {left} s left. Esc stops.");
         }
+        let bucket = self.sim.catapult().filter(|_| self.aims_at_bucket());
+        let by_keys = self.pointer.is_none();
         let hint = match (self.tool, self.crate_kind) {
+            _ if bucket.is_some_and(|c| c.is_open()) => {
+                if by_keys {
+                    "Basket: Enter closes it."
+                } else {
+                    "Basket: click to close it."
+                }
+            }
+            _ if bucket.is_some_and(|c| !c.is_away()) => {
+                if by_keys {
+                    "Basket: Enter lets all walk out."
+                } else {
+                    "Basket: click to let all walk out."
+                }
+            }
             (Some(Button::Crate), CrateKind::Light) => "Light crate. 5: heavy crate.",
             (Some(Button::Crate), CrateKind::Heavy) => "Heavy crate. 5: light crate.",
             (Some(Button::Pour), _) => "Pour: hold to pour more.",
@@ -965,6 +1023,8 @@ impl Game {
             "1 Dig   2 Bridge   3 Block, or end blocking   9 Swim",
             "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
             "7 Remove ground   8 Fire the catapult",
+            "Click the basket of the catapult with no tool chosen to open",
+            "it and let all walk out. Click it again to close it.",
             "",
             "Space  Pause, or go on       N  One tick while paused",
             "R      Start again           F5 Save a replay",
@@ -974,7 +1034,7 @@ impl Game {
             "Without a mouse:",
             "W A S D  Move the aim, with Shift faster",
             "Tab      Choose the next walker, with Shift the previous one",
-            "Enter    Use the skill or the tool",
+            "Enter    Use the skill or the tool, or open the basket",
             "Arrows   Scroll the level",
             "",
             "C Dusk or moonlight   M Moving colours on or off",

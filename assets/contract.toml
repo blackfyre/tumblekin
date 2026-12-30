@@ -468,6 +468,21 @@ value = "catapult-angle"
 size = [68.0, 70.0]
 pivot = [64.0, 61.0]
 
+# The level arm while the bucket is open, without its outer lip.
+[[asset]]
+id = "catapult.arm-open"
+set = "core"
+size = [68.0, 70.0]
+pivot = [64.0, 61.0]
+outline = "catapult-arm-open"
+
+# The outer side of the open bucket, folded down on the bank before the arm. It does not collide.
+[[asset]]
+id = "catapult.side"
+set = "core"
+size = [72.0, 8.0]
+pivot = [70.0, 5.0]
+
 [[asset]]
 id = "catapult.hinge"
 set = "core"

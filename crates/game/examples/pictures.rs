@@ -23,6 +23,7 @@ fn main() {
     trial_swim(&folder, [1920, 1080], "-at-1080");
     trial_swim(&folder, [3440, 1440], "");
     broken_crate(&folder);
+    open_bucket(&folder, [1920, 1080]);
     for (name, level) in [("12-landing", landing()), ("13-water", water())] {
         loss(&folder, name, level);
     }
@@ -158,6 +159,34 @@ fn broken_crate(folder: &Path) {
         shoot(&mut game, folder, &format!("11-broken-crate-{age:02}"));
         run(&mut game, if age == 20 { 12 } else { 10 });
     }
+}
+
+/// The bucket of the practice level with 10 walkers in it: closed, just opened, and while they walk
+/// out.
+fn open_bucket(folder: &Path, screen: [u32; 2]) {
+    let mut level = Level::sandbox();
+    level.walkers = (0..10)
+        .map(|k| Vector::new(452.0 - 6.0 * k as f32, 220.0))
+        .collect();
+    let mut game = start(folder, level);
+    game.camera.fit(screen);
+    let kept = |g: &Game| {
+        let walkers = g.sim().walkers().iter();
+        walkers.filter(|w| g.sim().is_kept(w)).count()
+    };
+    until(&mut game, 600, |g| kept(g) == 10);
+    let bucket = game.camera.pixel(Vector::new(470.0, 214.0));
+    game.camera.show(bucket, 300);
+    let at = game.camera.at;
+    // The first message is over by then, so the strip shows what a click does.
+    run(&mut game, 400);
+    game.point(Some([bucket[0] - at[0], bucket[1] - at[1]]));
+    shoot(&mut game, folder, "16-bucket-1-closed");
+    game.click(size(&game).map(|v| v as i32));
+    run(&mut game, 2);
+    shoot(&mut game, folder, "16-bucket-2-open");
+    run(&mut game, 50);
+    shoot(&mut game, folder, "16-bucket-3-walking-out");
 }
 
 fn landing() -> Level {

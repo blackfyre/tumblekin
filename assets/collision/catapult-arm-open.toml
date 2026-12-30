@@ -1,0 +1,13 @@
+# The arm while the bucket is open: as `catapult-arm.toml`, without the outer lip, which touches
+# nothing then. See `launch-mechanics`, "The player can open the bucket".
+# In cells from the pivot, clockwise. y grows downwards.
+points = [
+  [-60.000, -2.000],
+  [-38.000, -2.000],
+  [-38.000, -5.000],
+  [-36.000, -5.000],
+  [-36.000, -2.000],
+  [0.000, -2.000],
+  [0.000, 2.000],
+  [-60.000, 2.000],
+]

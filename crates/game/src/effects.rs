@@ -79,7 +79,8 @@ fn done(action: Action) -> Effect {
         Action::Pour { .. } => Effect::Pour,
         Action::Carve { .. } => Effect::Remove,
         Action::Fire => Effect::Throw,
-        Action::Assign { .. } | Action::Release { .. } => Effect::Skill,
+        // The open bucket has no sound of its own.
+        Action::Assign { .. } | Action::Release { .. } | Action::Bucket => Effect::Skill,
     }
 }
 
@@ -278,6 +279,7 @@ mod tests {
             (Action::Fire, Effect::Throw),
             (Action::Assign { walker: 0, skill }, Effect::Skill),
             (Action::Release { walker: 0 }, Effect::Skill),
+            (Action::Bucket, Effect::Skill),
         ] {
             let mut effects = Effects::default();
             effects.after_tick(&[action], &Report::default(), &[]);

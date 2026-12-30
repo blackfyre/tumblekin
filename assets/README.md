@@ -46,7 +46,7 @@ node tools/assets/pixels.mjs compare HEAD
 - Walkers use only numbers 1 to 12, and nothing else uses those. Icons use no entry that cycles.
 - Give every walker frame a dark outline (1) and a rim of light (4) on edges that face up. The two are at least 9:1 apart, so a set stays readable in any theme.
 - A lost walker falls asleep. Do not draw it flattened, broken or limp.
-- The catapult has five parts. `arm` fills its collision outline exactly in all 24 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle.
+- The catapult has seven parts. `arm` fills its collision outline exactly in all 24 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle. `arm-open` takes the place of `arm` while the bucket is open, and `side` is the part that lies folded down then.
 - `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
 - Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette.

@@ -143,7 +143,12 @@ impl Painter {
         }
         if let Some(catapult) = sim.catapult() {
             let raised = sim.catapult_angle();
-            for name in ["catapult.arm", "catapult.sling", "catapult.hinge"] {
+            let arm: &[&str] = if catapult.is_open() {
+                &["catapult.side", "catapult.arm-open"]
+            } else {
+                &["catapult.arm"]
+            };
+            for name in arm.iter().chain(&["catapult.sling", "catapult.hinge"]) {
                 let art = library.sprite(name);
                 let frame = &art.frames[driven(art, raised, 0.0)];
                 pen.sprite(frame, catapult.pivot(), false);

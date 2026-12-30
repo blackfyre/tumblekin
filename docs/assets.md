@@ -49,8 +49,10 @@ The licence text is in `LICENSE` at the root of the repository.
 | `body.crate-heavy` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `body.crate-light` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `catapult.arm` | 24 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-27 |
+| `catapult.arm-open` | 1 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-30 |
 | `catapult.base` | 1 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-27 |
 | `catapult.hinge` | 1 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-27 |
+| `catapult.side` | 1 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-30 |
 | `catapult.sling` | 24 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-27 |
 | `catapult.winding` | 9 | original | Tumblekin project | PLACEHOLDER: flat shapes drawn by a command. A painted picture replaces it: task 4.1 of rebuild-catapult | MIT | 2026-12-27 |
 | `effect.fragment` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |

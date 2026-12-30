@@ -903,6 +903,7 @@ fn refusals_are_told() {
     let actions = [
         Action::Spawn,
         Action::Fire,
+        Action::Bucket,
         Action::Pour { x: 1, y: 1 },
         Action::Carve {
             x: 1,
@@ -926,6 +927,7 @@ fn refusals_are_told() {
             Refusal::NotFree,
             Refusal::NothingToRemove,
             Refusal::NotReady,
+            Refusal::BucketOpen,
             Refusal::NoSuchWalker,
             Refusal::NotOnGround,
             Refusal::NotPossible,
@@ -965,6 +967,220 @@ fn refusals_are_told() {
         game.message.as_ref().unwrap().at,
         Some(Vector::new(200.0, 30.0))
     );
+}
+
+/// The meadow with walkers in the bucket of its catapult.
+fn aboard(count: usize) -> Game {
+    let mut level = meadow();
+    level.ground.push((8..240, 64..74, Earth));
+    level.walkers = (0..count)
+        .map(|i| Vector::new(245.0 + 14.0 * i as f32 / count as f32, 74.0))
+        .collect();
+    let mut game = game(level);
+    run(&mut game, 5);
+    game
+}
+
+const BUCKET: Vector = Vector::new(252.0, 76.0);
+
+fn is_open(game: &Game) -> bool {
+    game.sim.catapult().unwrap().is_open()
+}
+
+fn clicks_at(game: &mut Game, at: Vector) {
+    point_at(game, at);
+    click(game);
+    run(game, 1);
+}
+
+/// "Click and Enter" and "Pointing at it".
+#[test]
+fn bucket_opens_with_a_click_or_enter() {
+    // Full, so that the pointer is over a walker.
+    let mut game = aboard(10);
+    point_at(&mut game, BUCKET);
+    assert!(game.target().is_some());
+    game.message = None;
+    assert_eq!(game.hint(), "Basket: click to let all walk out.");
+    click(&mut game);
+    run(&mut game, 1);
+    assert!(is_open(&game));
+    assert_eq!(
+        (game.message(), &*game.hint()),
+        (None, "Basket: click to close it.")
+    );
+    // Holding the button is no second click.
+    for _ in 0..120 {
+        let dragging = true;
+        game.update(
+            TICK,
+            Held {
+                dragging,
+                ..Held::default()
+            },
+        );
+    }
+    assert!(is_open(&game));
+    assert!(game.sim.walkers().iter().all(|w| w.feet.x < 240.0));
+    click(&mut game);
+    run(&mut game, 1);
+    assert!(!is_open(&game));
+    // Beside the bucket nothing opens.
+    clicks_at(&mut game, Vector::new(200.0, 90.0));
+    assert_eq!(game.message(), Some("Choose a skill or a tool first."));
+    assert!(!is_open(&game));
+
+    // By keyboard alone: W, A, S and D move the aim.
+    let mut game = aboard(3);
+    game.message = None;
+    for _ in 0..2000 {
+        let goal = game.camera.pixel(BUCKET);
+        let middle = [0, 1].map(|i| game.camera.at[i] + game.camera.size[i] / 2);
+        let from = game.aim.map_or(middle, |aim| aim.map(|v| v as i32));
+        let aim = [0, 1].map(|i| {
+            let way = goal[i] - from[i];
+            if way.abs() < 6 { 0 } else { way.signum() }
+        });
+        if aim == [0, 0] {
+            break;
+        }
+        game.update(
+            TICK,
+            Held {
+                aim,
+                ..Held::default()
+            },
+        );
+    }
+    game.message = None;
+    assert_eq!(game.hint(), "Basket: Enter lets all walk out.");
+    for open in [true, false] {
+        game.command(Command::Use);
+        run(&mut game, 1);
+        assert_eq!(is_open(&game), open);
+    }
+    // A walker chosen with Tab waits for a skill.
+    game.command(Command::Choose { back: false });
+    game.command(Command::Use);
+    run(&mut game, 1);
+    assert!(!is_open(&game));
+}
+
+/// "Skill for a walker in the bucket" and "Tool chosen, nobody there".
+#[test]
+fn chosen_tool_does_not_open_the_bucket() {
+    let mut game = aboard(1);
+    game.command(Command::Press(Button::Block));
+    let at = game.sim.walker_pose(&game.sim.walkers()[0]).translation;
+    clicks_at(&mut game, at);
+    assert_eq!(game.sim.walkers()[0].state, State::Block);
+    assert!(!is_open(&game));
+
+    let mut game = aboard(0);
+    game.command(Command::Press(Button::Block));
+    clicks_at(&mut game, BUCKET);
+    assert!(!is_open(&game));
+    let text = "Block: point at a walker. For the basket itself, press Esc first.";
+    assert_eq!(game.message(), Some(text));
+    assert!(strip::tests::fits(text));
+    for tool in [Button::Pour, Button::Remove, Button::Crate] {
+        game.command(Command::Press(tool));
+        clicks_at(&mut game, BUCKET + Vector::new(0.0, 6.0));
+        assert!(!is_open(&game), "{tool:?}");
+    }
+    // The way that the message names.
+    game.command(Command::Leave);
+    clicks_at(&mut game, BUCKET);
+    assert!(is_open(&game));
+}
+
+/// What the player reads when Fire or the bucket is refused, and "start again".
+#[test]
+fn open_bucket_is_told() {
+    let mut game = aboard(2);
+    clicks_at(&mut game, BUCKET);
+    click_button(&mut game, Button::Fire);
+    run(&mut game, 1);
+    let text = "Fire: the basket is open. Click it to close it.";
+    assert_eq!(game.message(), Some(text));
+    clicks_at(&mut game, BUCKET);
+    click_button(&mut game, Button::Fire);
+    run(&mut game, 1);
+    assert!(game.sim.catapult().unwrap().is_away());
+    clicks_at(&mut game, BUCKET);
+    assert_eq!(game.message(), Some("Basket: wait until the arm is down."));
+
+    let mut game = aboard(2);
+    clicks_at(&mut game, BUCKET);
+    click_button(&mut game, Button::Reset);
+    assert!(!is_open(&game));
+    assert_eq!(game.sim.tick(), 0);
+}
+
+/// "First walker aboard": once, after another message, and not when the player knows it already.
+#[test]
+fn first_walker_in_the_bucket_is_told() {
+    assert!(strip::tests::fits(BASKET));
+    let mut empty = aboard(0);
+    run(&mut empty, 60);
+    assert_eq!(empty.message(), None);
+
+    let mut game = aboard(1);
+    assert_eq!(game.message(), Some(BASKET));
+    let seconds = |game: &mut Game| run(game, (MESSAGE / TICK) as u32 + 2);
+    seconds(&mut game);
+    assert_eq!(game.message(), None);
+    click_button(&mut game, Button::Reset);
+    for _ in 0..(2.0 * MESSAGE / TICK) as u32 {
+        run(&mut game, 1);
+        assert_ne!(game.message(), Some(BASKET));
+    }
+    assert!(game.sim.is_kept(&game.sim.walkers()[0]));
+
+    let mut knows = aboard(0);
+    clicks_at(&mut knows, BUCKET);
+    clicks_at(&mut knows, BUCKET);
+    click_button(&mut knows, Button::Spawn);
+    run(&mut knows, 1500);
+    let kept = |w: &sim::Walker| knows.sim.is_kept(w);
+    assert!(knows.sim.walkers().iter().any(kept), "nobody came");
+    assert!(knows.knows_basket);
+    assert_eq!(knows.message(), None);
+}
+
+/// "Open in grey" and "Open bucket": the side stands or lies, also without colour. A closed bucket
+/// looks as before it was opened.
+#[test]
+fn open_bucket_can_be_seen() {
+    let mut game = aboard(0);
+    game.set_cycling(false);
+    game.knows_basket = true;
+    let look = |game: &mut Game| {
+        game.point(None);
+        let (picture, colours) = (picture(game), game.colours());
+        let [x, y] = game.camera.pixel(Vector::new(240.0, 74.0));
+        let [left, top] = [x - game.camera.at[0], y - game.camera.at[1]];
+        let grey = |p: Image| -> Vec<f32> {
+            let grey =
+                p.px.iter()
+                    .map(|n| palette::luminance(colours[usize::from(*n)]));
+            grey.collect()
+        };
+        // Where the side stands, and where it lies.
+        [
+            grey(picture.crop(left, top - 16, 4, 16)),
+            grey(picture.crop(left - 16, top - 4, 16, 4)),
+        ]
+    };
+    let closed = look(&mut game);
+    clicks_at(&mut game, BUCKET);
+    let open = look(&mut game);
+    clicks_at(&mut game, BUCKET);
+    assert!(look(&mut game) == closed);
+    for (a, b) in closed.iter().zip(&open) {
+        let differ = a.iter().zip(b).filter(|(a, b)| (*a - *b).abs() > 0.02);
+        assert!(2 * differ.count() > a.len());
+    }
 }
 
 /// "Hatch is not free" and "Crate that falls below the arm": the player learns both.

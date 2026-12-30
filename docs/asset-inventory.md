@@ -102,6 +102,8 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `catapult.winding` | The winch and its latch, from rest to fully wound. Placeholder | 9 |
 | `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised. Placeholder | 24 |
 | `catapult.sling` | The bucket and the rope that move with the arm. They do not collide. Placeholder | 24 |
+| `catapult.arm-open` | The level arm without its outer lip, exactly as it collides while the bucket is open. Placeholder | 1 |
+| `catapult.side` | The outer side of the open bucket, folded down on the bank. It does not collide. Placeholder | 1 |
 | `catapult.hinge` | The cover over the pivot. Placeholder | 1 |
 | `terrain.diggable` | Repeating pattern of ground that can be removed | 1 |
 | `terrain.detail` | Stones, roots and finds over that pattern. It repeats at a different distance, which hides the repeat | 1 |
