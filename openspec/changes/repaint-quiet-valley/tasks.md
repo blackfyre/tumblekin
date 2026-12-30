@@ -42,10 +42,10 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 
 ## 5. Round 5: tree, props, water and crowd
 
-- [ ] 5.1 Repaint the great tree, its branch and canopy, and the other scenery; verify in pictures of the practice level that the tree hides neither the hatch nor the ledge, and every scenario of `lantern-falls-props` that `check` or a test decides
-- [ ] 5.2 Repaint water, crates, hatch and exit; verify "Liquid inputs", "Outline of wooden crates" and that the exit is still the clearest moving light
-- [ ] 5.3 Draw the crowd in two rows in `crates/game/src/painter.rs`; verify with a test for every scenario of "Crowd in two rows" and "Walkers with an order stand in front" that a test can decide, and that both recordings of the practice level and of `trial-swim` give the same state hashes
-- [ ] 5.4 Get the game designer's check of the whole picture; verify that each finding is resolved or listed for the boss
+- [x] 5.1 Repaint the great tree, its branch and canopy, and the other scenery; verify in pictures of the practice level that the tree hides neither the hatch nor the ledge, and every scenario of `lantern-falls-props` that `check` or a test decides
+- [x] 5.2 Repaint water, crates, hatch and exit; verify "Liquid inputs", "Outline of wooden crates" and that the exit is still the clearest moving light
+- [x] 5.3 Draw the crowd in two rows in `crates/game/src/painter.rs`; verify with a test for every scenario of "Crowd in two rows" and "Walkers with an order stand in front" that a test can decide, and that both recordings of the practice level and of `trial-swim` give the same state hashes
+- [x] 5.4 Get the game designer's check of the whole picture; verify that each finding is resolved or listed for the boss
 - [ ] 5.5 (boss) Judge it in play: 100 Shibas, a single Shiba of the back row, and both colourways; verify that the answer and its date are recorded
 
 ## 6. Round 6: Shibas

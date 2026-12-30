@@ -205,11 +205,24 @@ The crown of the great tree becomes large clusters of leaves, lit from one side.
 
 The tree of the chosen picture is much thicker than today's. It stands behind walkers, and its roots must not look like steps or walls. If the wider trunk hides the ledge or the hatch in the practice level, the trunk gets thinner and the level stays.
 
+**Result of round 5, before the boss's judgement** (30 December 2026):
+
+- **The trunk is about 95 art pixels wide instead of about 65,** wider at its foot. It hides neither the hatch nor the ledge. The door is dark and closed, and the round window is dim, so neither is taken for the exit. The fungi are gone, because they looked like steps.
+- **The low branch carries three small clusters of leaves with sky between them.** A single wide one looked like a platform.
+- **Some pieces stand elsewhere in the practice level,** a few cells away where they hung over a slope, and further where the wider trunk needed the place: signpost, one lantern post, one fern and the second tree, whose door would have stood beside the exit. All scenery there now stands behind the walkers. No collision changed.
+- **Water** has long flat bands of light instead of many short strokes. Colours, ranges and the surface line are the same. The light of the exit is the same picture as before, inside a new arch and hedge.
+- **Swimming walkers of the back row stay in it,** at their true place. Swim is learnt and kept, so it does not count as carrying out a skill here.
+- **The game designer found seven faults, and all are corrected:** white warnings in the back row, a door in the colour of the Shibas, reeds in front of walkers, leaves like platforms, bushes like humps at the foot of the tree, pieces over slopes, and the straight sides of the exit's hedge.
+- **For the boss:** in a dense crowd, mostly ears and keys of the back row can be seen in grey, less of the heads. And a single Shiba of the back row on open grass shows a gap of one cell under its feet. The boss judges both with the new Shibas (task 5.5).
+- **An independent review of the code** led to one more step in the order: the walker under the pointer or chosen is drawn last, in front of those at work too. Two tests were added.
+- **Open conflict between two specifications:** `asset-presentation`, "Change of walker state", allows the drawn outline to move by the simulated change plus 1 art pixel when a walker becomes a physics body or back. The raise of the back row moves it by 2. The approved rule for the two rows is built. If the raise stays after task 5.5, the older scenario needs an exception for it. If the raise goes, the conflict goes too.
+- **Drawing time:** three runs each, with 58 walkers in the level, on a busy machine. The median is 0.40 to 0.45 ms before and 0.41 to 0.47 ms after with a still camera, and 0.85 to 0.98 ms before and 1.04 to 1.16 ms after while scrolling. Task 7.2 measures the whole change.
+
 ### The crowd's back row
 
 - Every second walker, by its number, belongs to the back row for its whole life. A walker so never changes its look because others come near.
 - It is drawn first, so the front row covers it. While it walks or stands on something, it is drawn one cell higher. In the air, in water and at work it is drawn at its true place.
-- It is darker by using the darker numbers that every walker set already has: light becomes main, main becomes shade, face and white become face shade. By calculation this gives 54 / 56, close to the 53 / 55 of the trial. It needs no palette entry.
+- It is darker by using the darker numbers that every walker set already has: light becomes main, main becomes shade, face becomes face shade. White stays, because the bubbles of a drowning walker and the drops of a tired one are white: a warning must not depend on a walker's number (corrected in round 5, before that white became face shade too). By calculation this gives 54 / 56, close to the 53 / 55 of the trial. It needs no palette entry.
 - A walker under the pointer, one that has been chosen and one that carries out a skill are drawn in full light, at their true place and in front. The player must see who gets an order.
 - The simulation does not know about rows. Clicking uses the true position.
 

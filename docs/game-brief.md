@@ -281,7 +281,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 5 on, whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the boss's judgement of each round of `repaint-quiet-valley` from round 5 on (round 5 is built, and the boss judges it together with the new Shibas), whether the player ever learns who is awake in the tower (decision 132), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, and the pictures of the necromancer mode. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
