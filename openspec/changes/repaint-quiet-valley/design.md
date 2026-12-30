@@ -81,7 +81,7 @@ What then keeps a walker clear is not that it is lighter, but that it has a dark
 | Rule | Limit | Vibrant colours, dusk / moonlight | |
 |---|---:|---:|---|
 | Front row lighter than the walkable edge | 15 | 15.2 / 22.6 | Stays, passes |
-| Walkable edge lighter than the ground below | 15 | 13.7 / 14.2 | Stays. Missed until round 3 paints new ground |
+| Walkable edge lighter than the ground below | 15 | 13.7 / 14.2, since round 3 19.2 / 19.2 | Stays, passes |
 | Walkable edge lighter than any background area | 4 | -43.8 / -50.6 | **Goes** |
 | Back row lighter than any background area | 5 | -43.2 / -43.1 | **Goes** |
 | Front row: outline, body or rim against every colour behind it | 3:1 | 3.9:1 / 4.1:1 | Exists already, passes |
@@ -89,7 +89,7 @@ What then keeps a walker clear is not that it is lighter, but that it has a dark
 
 - The last row was calculated on 29 December 2026 from the palette entries and the set's colours, at rest. `check` repeats it at every position of every range, and gives 3.3:1 as the lowest value.
 - **The back row depends on its face.** Without the shade of the face, 29 entries at dusk come only to between 2.4:1 and 3:1. So the face and belly of the redrawn Shibas must stay as large as they are now.
-- **The missed rule is not weakened.** Round 3 can meet it with darker entries of the same ramp. Until then `check` reports it as a notice and does not fail. Task 3.1 makes it fail again. This keeps the tests useful in between.
+- **The missed rule is not weakened.** Round 3 met it with darker entries of the same ramp. Until then `check` only reported a miss as a notice. Since then a miss fails the check again.
 - **Numbers do not prove that a crowd is easy to follow** in front of the sun. The boss judges that in grey in round 4.
 - The limit of 15 between walkers and edge holds in Lantern Falls only. In the pictures of the other worlds the edge is lighter than the walkers: 88, 81 and 79 against about 74, measured by hand. There the dark outline does the work. The 15 between edge and ground hold in every world.
 

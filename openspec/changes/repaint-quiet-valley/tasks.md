@@ -27,9 +27,9 @@ The boss approved this change on 27 December 2026. The boss approved its changes
 
 ## 3. Round 3: ground
 
-- [ ] 3.1 Repaint `terrain.diggable` and `terrain.detail`, and let `check` fail again when the edge is less than 15 lighter than the ground; verify that this rule and those for seams, repeats and "Quiet ground" pass in both colourways
-- [ ] 3.2 Repaint the grown, cut and solid edges, the masonry and the bridge; verify the scenarios of "Terrain edges", and that both ground materials differ in grey
-- [ ] 3.3 Look at hollows, far rims, deadly holes and mist in the new colours; verify that their tests pass and that the deadly gap can be told from the others in both colourways
+- [x] 3.1 Repaint `terrain.diggable` and `terrain.detail`, and let `check` fail again when the edge is less than 15 lighter than the ground; verify that this rule and those for seams, repeats and "Quiet ground" pass in both colourways. The edge is 19.2 lighter at dusk and 19.2 by moonlight, and the ground spreads by 0.074 and 0.063
+- [x] 3.2 Repaint the grown, cut and solid edges, the masonry and the bridge; verify the scenarios of "Terrain edges", and that both ground materials differ in grey
+- [x] 3.3 Look at hollows, far rims, deadly holes and mist in the new colours; verify that their tests pass and that the deadly gap can be told from the others in both colourways
 - [ ] 3.4 (boss) Judge the ground, and decide whether to look for a person who draws pixel art; verify that the answers and anything to redraw are recorded
 
 ## 4. Round 4: background

@@ -83,13 +83,13 @@ The licence text is in `LICENSE` at the root of the repository.
 | `scenery.signpost` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `scenery.tree` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `scenery.work-bag` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `terrain.bridge` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `terrain.bridge` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNG. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
 | `terrain.detail` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. Repainted on 30 December 2026 with a command that started from the PNG: fewer stones, in places of the old ones, and ten finds and five roots unchanged. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
 | `terrain.diggable` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNG and kept its layers. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
-| `terrain.edge-cut` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `terrain.edge-grown` | 4 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `terrain.edge-solid` | 8 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `terrain.solid` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `terrain.edge-cut` | 4 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNGs. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
+| `terrain.edge-grown` | 4 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNGs and kept places of flowers and moss. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
+| `terrain.edge-solid` | 8 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNGs and kept their places of moss. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
+| `terrain.solid` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with a command that started from the PNG and kept its places of moss. A generated picture was the guide. The PNG is the source | MIT | 2026-12-30 |
 
 ## Walkers: Horned hoppers, not used by the game yet
 
