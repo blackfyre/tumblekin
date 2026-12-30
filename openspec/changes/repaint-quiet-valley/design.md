@@ -227,7 +227,21 @@ The tree of the chosen picture is much thicker than today's. It stands behind wa
 - **White stays white with the new Shibas too:** all loose bubbles and drops of floating, tired, drowning and swimming use it. They were compared in both rows and both lights.
 - **How often a walker in the water still tumbles in the picture:** 22 of 17,071 ticks in `trial-swim`, in 5 short leaps after a fall, in which fewer than 3 particles are near the body. Without the rule it was 1,668 ticks and 185 changes. Counted from the first tick afloat, in both recordings and 12 runs with one walker each. Neither recording has such a leap.
 - **The search for water uses the grid** that the simulation already sorts in each tick for its rules about walkers. With 100 floating walkers and 4,965 particles, a picture takes about 0.46 ms instead of 0.77 ms (medians), and 200 pictures were the same. The simulation got a question that only reads, and no rule uses it. In a tick in which a new plank pushes particles aside, the answer can be from just before that.
-- **First measurement for task 7.2, against `main`:** painting alone, in the practice level, with 58 walkers. With a still camera the median grows from 0.20 to 0.24 ms, and while scrolling from about 0.52 to 0.62 ms, at 3440 × 1440 and at 1280 × 720. That is about 20%, more than the 10% of the task, and at most 0.1 ms. With a still camera nearly all of it came with the higher tool strip. While scrolling, strip, background and round 5 have about equal parts. `frame_times.rs --hidden` shows no clear difference: with a full level the simulation takes nearly all of its time. Task 7.2 stays open until the last pictures are in.
+- **First measurement for task 7.2, against `main`:** painting alone, in the practice level, with 58 walkers. With a still camera the median grows from 0.20 to 0.24 ms, and while scrolling from about 0.52 to 0.62 ms, at 3440 × 1440 and at 1280 × 720. That is about 20%, more than the 10% of the task, and at most 0.1 ms. With a still camera nearly all of it came with the higher tool strip. While scrolling, strip, background and round 5 have about equal parts. `frame_times.rs --hidden` shows no clear difference: with a full level the simulation takes nearly all of its time. The numbers for the finished change are below.
+
+**Drawing time of the finished change against `main`** (task 7.2, 30 December 2026, development machine). Painting alone, medians of four runs of 200 pictures each, both builds in turn, the liquid found again for every picture:
+
+| Scene | View | Camera | `main` | This change | |
+|---|---|---|---:|---:|---:|
+| Practice level, 58 walkers, 905 particles | 3440 × 1440 | Still | 0.46 ms | 0.52 ms | +13% |
+| | | Scrolling | 0.81 ms | 0.92 ms | +13% |
+| | 1280 × 720 | Still | 0.46 ms | 0.51 ms | +13% |
+| | | Scrolling | 0.77 ms | 0.88 ms | +14% |
+| With 3,905 particles, 8 to 58 walkers | Both | Both | 3.2 to 3.6 ms | 3.0 to 3.4 ms | 1 to 6% less |
+
+- **The limit of 10% is missed in the practice level,** by at most 0.11 ms for a picture. A picture has 16.7 ms at 60 Hz. The cause is the one of the first measurement: the higher tool strip, and while scrolling also the new background and the pieces of round 5.
+- **With much liquid nothing is lost,** because finding its pixels takes most of the time, and that work has hardly changed.
+- **`frame_times.rs --hidden` shows no clear difference:** with 41 walkers and 4,936 particles the game's work for a frame has a median of 10.2 to 10.6 ms on `main` and 10.3 to 10.6 ms with this change, in runs taken in turn. It draws at 3440 × 1440 only. The machine was shared: single runs beside other builds were slower and are left out, up to 19.3 ms with this change and 11.3 ms on `main`.
 
 ### The crowd's back row
 
@@ -277,7 +291,7 @@ The pose sheet gives the look: a large head, a short body, bright orange, a teal
 | Key | 9 wide and 8 high, 3 wide when seen from its edge | The same, also turned by a quarter |
 
 - **Where the limits come from.** At most 2 more than the longest leg of `walker.walk`, the same head, and a body at most a quarter longer: the producer's proposal, and the pictures of `walker.walk` agree with it. The longest leg there is 10, so the limit is 12.
-- **Kept as they are, because the boss accepted them:** `walker.stand`, `walker.dig`, `walker.bridge` and `walker.block`. The arms of `walker.block` reach 10 beyond its trunk, more than the sheet would allow. `walker.impact` and `walker.lost-in-water` were not part of this round. The lying body of `walker.impact` is longer than the sheet allows.
+- **Kept as they are, because the boss accepted them:** `walker.stand`, `walker.dig`, `walker.bridge` and `walker.block`. The arms of `walker.block` reach 10 beyond its trunk, more than the sheet would allow. `walker.impact` was not part of this round, and its lying body is longer than the sheet allows. `walker.lost-in-water` was drawn again afterwards, as the boss chose (decision 145): the paddling stops, the eyes close, the paws fold against the chest and it sinks slowly.
 - **No check measures this.** In a finished picture a leg cannot be told from the trunk by its colour, so a check would guess. The limits are kept where the poses are laid out, and judged with all states beside `walker.walk` at the same scale.
 - **In the water** a Shiba that floats or tires shows its whole body. What lies under the surface has the darker numbers of the set, and broken white lines show the ripples. Afloat it has raised ears, open eyes and quick paws. Tired it lies lower, with hanging ears, heavy lids and slow paws, and its head dips with full cheeks.
 - **Why getting up could not be read:** 3 frames in 42 ticks, which is 0.7 seconds, straight after a tumble and before a walk, and its first frame looked like sleep. Now it has stars above its head, stands on all fours, then on two legs. The contract has not changed. Five frames in about 70 ticks would show more, but the simulation sets the 42 ticks, so that is a change of the rules.

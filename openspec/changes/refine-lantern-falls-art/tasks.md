@@ -31,6 +31,6 @@ The boss approved this change on 23 December 2026. Nothing enters the project be
 
 ## 4. Completion
 
-- [ ] 4.1 Run the four commands under "Checks" in `AGENTS.md` in the root and in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass and that the previews were looked at
+- [x] 4.1 Run the four commands under "Checks" in `AGENTS.md` in the root and in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass and that the previews were looked at. Done on 30 December 2026, with the pictures of `repaint-quiet-valley` that replace those of rounds 1 and 2
 - [ ] 4.2 Measure the time for a picture with `crates/game/examples/frame_times.rs` before and after; verify that the display gate of `add-sandbox-level` still passes
-- [ ] 4.3 Update the records beside the changed assets, the measurements in `assets/README.md`, `docs/asset-inventory.md` and `docs/screenshots/`; verify that every changed asset is listed and that no walker source differs from the start of this change
+- [x] 4.3 Update the records beside the changed assets, the measurements in `assets/README.md`, `docs/asset-inventory.md` and `docs/screenshots/`; verify that every changed asset is listed and that no walker source differs from the start of this change. Done on 30 December 2026 together with `repaint-quiet-valley`. This change touched no walker source. That one redrew the Shibas afterwards, as the boss approved (decision 107)
