@@ -1427,9 +1427,8 @@ fn crowd(game: &mut Game, lit: Option<u32>) -> Image {
     picture
 }
 
-/// Whether the picture shows the whole walker at its true place, `raised` art pixels higher, in
-/// full light or in the darker numbers of the back row.
-fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, raised: i32, dark: bool) -> bool {
+/// Whether the picture shows the whole walker at its true place, in full light or in the darker numbers of the back row.
+fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, dark: bool) -> bool {
     let found = game.sim.walkers().iter().find(|w| w.id == walker).unwrap();
     let at = match found.state {
         State::Body { .. } => game.sim.walker_pose(found).translation,
@@ -1452,7 +1451,7 @@ fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, raised: i32, da
                 5 if dark => 6,
                 n => *n,
             };
-            n == 0 || picture.get(x + across, y + row - frame.pivot[1] - raised) == n
+            n == 0 || picture.get(x + across, y + row - frame.pivot[1]) == n
         })
     })
 }
@@ -1468,8 +1467,8 @@ fn changed(a: &Image, b: &Image) -> Option<[i32; 2]> {
     Some([*columns.iter().min()?, *columns.iter().max()?])
 }
 
-/// "Crowd in two rows": every second walker is darker and 1 cell higher while it walks. The
-/// others are drawn as before.
+/// "Crowd in two rows" and "Alone on the grass": every second walker is darker. All of them
+/// stand at their true place.
 #[test]
 fn every_second_walker_is_in_the_back_row() {
     let mut level = meadow();
@@ -1481,30 +1480,23 @@ fn every_second_walker_is_in_the_back_row() {
     let picture = crowd(&mut game, None);
     for id in 0..6 {
         let back = id % 2 == 1;
-        let raised = if back { SCALE } else { 0 };
         assert_eq!(game.sim.walkers()[id as usize].state, State::Walk);
-        assert!(
-            shows(&game, &picture, id, "walker.walk", raised, back),
-            "{id}"
-        );
-        assert!(
-            !shows(&game, &picture, id, "walker.walk", raised, !back),
-            "{id}"
-        );
+        assert!(shows(&game, &picture, id, "walker.walk", back), "{id}");
+        assert!(!shows(&game, &picture, id, "walker.walk", !back), "{id}");
     }
 }
 
-/// "Dense crowd": the front row covers the back row even if it came first, and the head behind it
-/// still shows, darker in greyscale. The pictures of 100 walkers are judged by eye.
+/// "Dense crowd": the front row covers the back row even if it came first, and what shows of the
+/// walker behind it is darker in greyscale. The pictures of 100 walkers are judged by eye.
 #[test]
-fn heads_of_the_back_row_show_above_the_front_row() {
+fn back_row_shows_darker_behind_the_front_row() {
     let [front, both] = [1, 2].map(|count| {
         let mut level = meadow();
-        level.walkers = vec![Vector::new(100.0, 64.0); count];
+        level.walkers = [100.0, 104.0].map(|x| Vector::new(x, 64.0))[..count].to_vec();
         let mut game = game(level);
         run(&mut game, 10);
         let picture = crowd(&mut game, None);
-        assert!(shows(&game, &picture, 0, "walker.walk", 0, false));
+        assert!(shows(&game, &picture, 0, "walker.walk", false));
         (picture, game.colours())
     });
     let ((front, colours), (both, _)) = (front, both);
@@ -1520,7 +1512,8 @@ fn heads_of_the_back_row_show_above_the_front_row() {
         .count();
     assert!(highest >= 8, "only {highest} pixels of its head show");
     let light = palette::luminance(colours[4]);
-    for (_, n) in behind {
+    // White stays white, because it also warns of drowning and tiring.
+    for (_, n) in behind.into_iter().filter(|(_, n)| *n != 10) {
         assert!(
             n != 4 && palette::luminance(colours[usize::from(n)]) < light,
             "{n}"
@@ -1538,8 +1531,8 @@ fn back_row_in_the_air_and_in_water() {
     let mut falling = game(level.clone());
     run(&mut falling, 10);
     let picture = crowd(&mut falling, None);
-    assert!(shows(&falling, &picture, 0, "walker.fall", 0, false));
-    assert!(shows(&falling, &picture, 1, "walker.fall", 0, true));
+    assert!(shows(&falling, &picture, 0, "walker.fall", false));
+    assert!(shows(&falling, &picture, 1, "walker.fall", true));
 
     level.ground.push((180..188, 64..160, Rock));
     level.liquid = lattice(Vector::new(8.0, 64.0), 86, 24);
@@ -1555,7 +1548,7 @@ fn back_row_in_the_air_and_in_water() {
         run(&mut floating, 1);
     }
     let picture = crowd(&mut floating, None);
-    assert!(shows(&floating, &picture, 1, "walker.float", 0, true));
+    assert!(shows(&floating, &picture, 1, "walker.float", true));
 
     // While it bobs, the liquid does not carry it in every tick. Nothing about its row changes.
     let bobs = |g: &Game| {
@@ -1570,7 +1563,7 @@ fn back_row_in_the_air_and_in_water() {
         run(&mut floating, 1);
     }
     let picture = crowd(&mut floating, None);
-    assert!(shows(&floating, &picture, 1, "walker.float", 0, true));
+    assert!(shows(&floating, &picture, 1, "walker.float", true));
 }
 
 /// "Pointer on the back row": that walker is in full light, at its true place and in front. The
@@ -1589,13 +1582,12 @@ fn pointer_brings_a_walker_to_the_front() {
     assert_eq!(game.target(), Some(1));
     let after = crowd(&mut game, Some(1));
     assert!(
-        !shows(&game, &before, 1, "walker.walk", SCALE, true),
+        !shows(&game, &before, 1, "walker.walk", true),
         "the front row covers it"
     );
-    assert!(shows(&game, &after, 1, "walker.walk", 0, false));
+    assert!(shows(&game, &after, 1, "walker.walk", false));
     for (id, back) in [(2, false), (3, true)] {
-        let raised = if back { SCALE } else { 0 };
-        assert!(shows(&game, &after, id, "walker.walk", raised, back));
+        assert!(shows(&game, &after, id, "walker.walk", back));
     }
     let [left, right] = changed(&before, &after).unwrap();
     let middle = game.camera.pixel(feet)[0] - game.camera.at[0];
@@ -1642,14 +1634,14 @@ fn nobody_covers_the_walker_under_the_pointer() {
     });
     run(&mut game, 1);
     let covered = crowd(&mut game, None);
-    assert!(!shows(&game, &covered, 0, "walker.walk", 0, false));
+    assert!(!shows(&game, &covered, 0, "walker.walk", false));
     let lit = crowd(&mut game, Some(0));
-    assert!(shows(&game, &lit, 0, "walker.walk", 0, false));
+    assert!(shows(&game, &lit, 0, "walker.walk", false));
 }
 
-/// A walker of the back row is 1 cell higher also while it only stands.
+/// A walker of the back row is on the ground also while it only stands.
 #[test]
-fn back_row_stands_higher() {
+fn back_row_stands_on_the_ground() {
     let mut level = meadow();
     level.catapult = None;
     level.ground.push((146..154, 64..90, Rock));
@@ -1664,7 +1656,7 @@ fn back_row_stands_higher() {
     }
     assert_eq!(standing.sim.walkers()[1].state, State::Stand);
     let picture = crowd(&mut standing, None);
-    assert!(shows(&standing, &picture, 1, "walker.stand", SCALE, true));
+    assert!(shows(&standing, &picture, 1, "walker.stand", true));
 }
 
 /// "Digging walker of the back row", and the same for the other two kinds of work.
@@ -1680,11 +1672,11 @@ fn walkers_at_work_stand_in_front() {
         let mut game = game(level);
         run(&mut game, 10);
         let waiting = crowd(&mut game, None);
-        assert!(shows(&game, &waiting, 2, "walker.walk", 0, false));
+        assert!(shows(&game, &waiting, 2, "walker.walk", false));
         game.act(Action::Assign { walker: 1, skill });
         run(&mut game, 1);
         let picture = crowd(&mut game, None);
-        assert!(shows(&game, &picture, 1, asset, 0, false), "{asset}");
+        assert!(shows(&game, &picture, 1, asset, false), "{asset}");
         if skill != Skill::Block {
             continue; // these two end by themselves
         }
@@ -1694,8 +1686,8 @@ fn walkers_at_work_stand_in_front() {
         let state = game.sim.walkers()[1].state;
         assert!(matches!(state, State::Walk | State::Stand), "{state:?}");
         let front = crowd(&mut game, None);
-        assert!(shows(&game, &front, 2, "walker.walk", 0, false), "{asset}");
-        assert!(!shows(&game, &front, 1, "walker.walk", 0, false), "{asset}");
+        assert!(shows(&game, &front, 2, "walker.walk", false), "{asset}");
+        assert!(!shows(&game, &front, 1, "walker.walk", false), "{asset}");
     }
 }
 

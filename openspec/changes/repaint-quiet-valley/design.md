@@ -206,7 +206,7 @@ The crown of the great tree becomes large clusters of leaves, lit from one side.
 
 The tree of the chosen picture is much thicker than today's. It stands behind walkers, and its roots must not look like steps or walls. If the wider trunk hides the ledge or the hatch in the practice level, the trunk gets thinner and the level stays.
 
-**Result of round 5, before the boss's judgement** (30 December 2026):
+**Result of round 5** (30 December 2026). The boss accepted it on the same day, with two rows and without the raise (decisions 133 to 135):
 
 - **The trunk is about 95 art pixels wide instead of about 65,** wider at its foot. It hides neither the hatch nor the ledge. The door is dark and closed, and the round window is dim, so neither is taken for the exit. The fungi are gone, because they looked like steps.
 - **The low branch carries three small clusters of leaves with sky between them.** A single wide one looked like a platform.
@@ -214,14 +214,15 @@ The tree of the chosen picture is much thicker than today's. It stands behind wa
 - **Water** has long flat bands of light instead of many short strokes. Colours, ranges and the surface line are the same. The light of the exit is the same picture as before, inside a new arch and hedge.
 - **Swimming walkers of the back row stay in it,** at their true place. Swim is learnt and kept, so it does not count as carrying out a skill here.
 - **The game designer found seven faults, and all are corrected:** white warnings in the back row, a door in the colour of the Shibas, reeds in front of walkers, leaves like platforms, bushes like humps at the foot of the tree, pieces over slopes, and the straight sides of the exit's hedge.
-- **For the boss:** in a dense crowd, mostly ears and keys of the back row can be seen in grey, less of the heads. And a single Shiba of the back row on open grass shows a gap of one cell under its feet. The boss judges both with the new Shibas (task 5.5).
+- **The raise is gone.** The back row was drawn one cell higher at first. A single Shiba of it on open grass showed a gap under its feet, and the boss wants it on the grass (decision 135).
+- **What this costs in a dense crowd:** by calculation from the walking pictures, with walkers 3.5 cells apart, 4% of a head of the back row can be seen instead of 17%. Its face is hidden either way. At 7 cells it is 55% instead of 61%. The front row shows as much as before: 73% of a head and 64% of a face at 3.5 cells. So the scenario "Dense crowd" now asks for the front row's heads and faces, and only for a darker look of what shows behind them.
 - **An independent review of the code** led to one more step in the order: the walker under the pointer or chosen is drawn last, in front of those at work too. Two tests were added.
-- **Open conflict between two specifications:** `asset-presentation`, "Change of walker state", allows the drawn outline to move by the simulated change plus 1 art pixel when a walker becomes a physics body or back. The raise of the back row moves it by 2. The approved rule for the two rows is built. If the raise stays after task 5.5, the older scenario needs an exception for it. If the raise goes, the conflict goes too.
+- **No conflict with `asset-presentation` any more:** "Change of walker state" allows the drawn outline to move by the simulated change plus 1 art pixel when a walker becomes a physics body or back. The raise moved it by 2. Without it both rows are drawn at their true place, so that specification stays as it is.
 - **Drawing time:** three runs each, with 58 walkers in the level, on a busy machine. The median is 0.40 to 0.45 ms before and 0.41 to 0.47 ms after with a still camera, and 0.85 to 0.98 ms before and 1.04 to 1.16 ms after while scrolling. Task 7.2 measures the whole change.
 
-**Rounds 5 and 6 joined, before the boss's judgement** (30 December 2026):
+**Rounds 5 and 6 joined** (30 December 2026):
 
-- **A bobbing walker keeps its row, coat and place.** The picture treats a body as afloat while water reaches it. This changes only which picture of a body is drawn. The raise needs a walker on its feet, and the front row of walkers at work needs one that digs, builds or blocks, so none of them can contradict it. A test covers a bobbing walker of the back row.
+- **A bobbing walker keeps its row, coat and place.** The picture treats a body as afloat while water reaches it. This changes only which picture of a body is drawn. The front row of walkers at work needs one that digs, builds or blocks, so it cannot contradict this. A test covers a bobbing walker of the back row.
 - **White stays white with the new Shibas too:** all loose bubbles and drops of floating, tired, drowning and swimming use it. They were compared in both rows and both lights.
 - **How often a walker in the water still tumbles in the picture:** 22 of 17,071 ticks in `trial-swim`, in 5 short leaps after a fall, in which fewer than 3 particles are near the body. Without the rule it was 1,668 ticks and 185 changes. Counted from the first tick afloat, in both recordings and 12 runs with one walker each. Neither recording has such a leap.
 - **The search for water uses the grid** that the simulation already sorts in each tick for its rules about walkers. With 100 floating walkers and 4,965 particles, a picture takes about 0.46 ms instead of 0.77 ms (medians), and 200 pictures were the same. The simulation got a question that only reads, and no rule uses it. In a tick in which a new plank pushes particles aside, the answer can be from just before that.
@@ -230,14 +231,14 @@ The tree of the chosen picture is much thicker than today's. It stands behind wa
 ### The crowd's back row
 
 - Every second walker, by its number, belongs to the back row for its whole life. A walker so never changes its look because others come near.
-- It is drawn first, so the front row covers it. While it walks or stands on something, it is drawn one cell higher. In the air, in water and at work it is drawn at its true place.
+- It is drawn first, so the front row covers it. Like every walker, it is always drawn at its true place (decision 135).
 - It is darker by using the darker numbers that every walker set already has: light becomes main, main becomes shade, face becomes face shade. White stays, because the bubbles of a drowning walker and the drops of a tired one are white: a warning must not depend on a walker's number (corrected in round 5, before that white became face shade too). By calculation this gives 54 / 56, close to the 53 / 55 of the trial. It needs no palette entry.
 - A walker under the pointer, one that has been chosen and one that carries out a skill are drawn in full light, at their true place and in front. The player must see who gets an order.
 - The simulation does not know about rows. Clicking uses the true position.
 
 **A limit:** the rule of 9:1 between light and outline guarantees that a walker stands out against any colour. The darker look reaches only about 5.6:1, so it does not have that guarantee. It is measured against the background instead, and the front row keeps the full rule.
 
-**Risk:** a single Shiba of the back row far from others may look as if it hovers by one cell, or as if its darker coat means something. The round shows this case in motion. If the boss sees it so, the raise goes and only the order and the darker coat stay.
+**Risk:** a single Shiba of the back row far from others may look as if its darker coat means something. The boss saw this case and wants to keep the coat (decision 135).
 
 ### The Shibas
 

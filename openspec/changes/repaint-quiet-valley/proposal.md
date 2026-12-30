@@ -12,7 +12,7 @@ On 29 December 2026 the boss chose the pictures that the look follows: "A", and 
 |---|---|
 | Pixel art, the vibrant colours, the new drawings, the strip of paper tags, wooden blocks and brass plates, a sky that may be brighter than the Shibas | Decided by the boss |
 | A lower, broader cliff | Decided by the boss, and shown again in the chosen picture |
-| The back row of the crowd, one cell higher and a little darker | The producer's reading (decision 94). The boss saw it and raised no objection. The chosen picture does not show it |
+| The back row of the crowd, a little darker | Decided by the boss (decisions 134 and 135). The producer's reading in decision 94 also raised it by one cell, and the boss dropped that |
 | Everything that the boss was told would be fixed, among it Shibas at the game's real size and one digging tool | Announced to the boss, and approved with this plan (decision 107) |
 | New limits for brightness, the redrawn Shibas as a round of their own, every size and number | Approved with this plan (decision 107). The boss still judges the pictures of each round |
 
@@ -25,7 +25,7 @@ The chosen pictures are concepts from an image generator. They do not sit on the
 - **Ground.** Broad, calm layers with few stones and a bright grass edge.
 - **Background.** A wide sunset with its sun, and by moonlight the moon. The island tower, the low, broad cliff with lit houses and one fall, and dark bushes. The three layers and their speeds stay.
 - **Great tree, props, water and crates** in the same style.
-- **Crowd.** Every second walker is drawn one cell higher and a little darker, behind the others. Only the picture changes.
+- **Crowd.** Every second walker is drawn a little darker, behind the others. Only the picture changes.
 - **Shibas.** All 16 states of the wind-up Shibas are drawn again after the pose sheet, at the size that the game has now. They dig with a spade.
 - **Tool strip.** Skills are paper tags, tools are wooden blocks, time and menu are brass plates, and the counts stand on one paper card. It needs one row at 1920 × 1080 with all 21 planned controls. Today it needs two with 14.
 - **Every icon is drawn again,** larger, in dark ink on a light ground.

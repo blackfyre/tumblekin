@@ -68,11 +68,15 @@ A message SHALL stand on a slip directly above the strip, and the slip SHALL be 
 - **THEN** the level is visible down to the upper border of the strip
 
 ### Requirement: Crowd in two rows
-Every second walker, by its number, SHALL belong to the back row until it leaves the level. The back row SHALL be drawn behind the front row and darker, with palette numbers that its walker set already has. While such a walker walks or stands on something, it SHALL be drawn 1 cell higher than its position. The rows SHALL NOT affect the simulation or where a click finds a walker.
+Every second walker, by its number, SHALL belong to the back row until it leaves the level. The back row SHALL be drawn behind the front row and darker, with palette numbers that its walker set already has. Every walker SHALL be drawn at its true position. The rows SHALL NOT affect the simulation or where a click finds a walker.
 
 #### Scenario: Dense crowd
 - **WHEN** 100 walkers wait close together and are shown in greyscale at real size
-- **THEN** the heads of the back row can be told from the front row
+- **THEN** the single heads and faces of the front row can be told apart, and whatever shows of the back row is darker
+
+#### Scenario: Alone on the grass
+- **WHEN** a walker of the back row walks or stands with no other walker near
+- **THEN** its feet touch the ground like those of the front row, and only its darker coat differs
 
 #### Scenario: Leaves the ground
 - **WHEN** a walker of the back row falls or floats

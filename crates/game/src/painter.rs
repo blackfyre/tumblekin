@@ -625,10 +625,6 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { .. } if name == "walker.climb" => pen.sprite(frame, walker.feet, mirror),
         // In water a walker stays upright, whatever its body does.
         State::Body { .. } => pen.sprite(frame, pose.translation, mirror),
-        // On its feet, a walker of the back row shows its head above the front row.
-        State::Walk | State::Stand if row == Row::Back => {
-            pen.sprite(frame, walker.feet + Vector::new(0.0, 1.0), mirror);
-        }
         _ => pen.sprite(frame, walker.feet, mirror),
     }
 }
