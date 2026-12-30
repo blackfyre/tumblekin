@@ -131,7 +131,7 @@ Given on 22 December 2026:
 15. Lantern Falls gets four new props: a steaming mug, the toymaker's shadow in the cottage window, teal ribbons and an open work bag.
 16. The game shows level names, short texts, three opening pictures and four ending pictures.
 17. A lost Shiba winds down gently. The landing picture gets longer, every walker set gets a picture for a loss in the water, and the counter gets a softer symbol than the cross.
-18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed. *Decision 32 published the repository before a full check: see `docs/story/names.md`.*
+18. The title is "Tumblekin: Back by Morning". It needs a proper name check before anything is published. The repository, folders and crates are not renamed. *Decision 32 published the repository before a full check: see `docs/story/names.md`. Decision 121 makes "Tumblekin" the final title.*
 19. Lantern Falls uses catapult A, the lantern tower. *Replaced by decision 84.*
 20. Names, texts and pictures appear as the OpenSpec change `add-story-presentation` plans it.
 21. The boat of Lantern Falls lies on the bank, at least 12 cells from the water, without a ribbon. The jetty stands on solid ground.
@@ -169,7 +169,7 @@ Given on 23 December 2026:
 50. The first sketch of the music and the effects for skill, rescue and loss are accepted: "all fine". An agent composes the rest in the same manner.
 51. Two rules of Swim change after its trial. A swimming walker turns round only when something solid is directly ahead: a current that merely holds it up does not turn it. From the full practice pool, at least 9 of 10 swimmers get out within 30 seconds, instead of all of them.
 52. The necromancer is kind and never careless: "One can turn to necromancy due to kindness and a necromancer is never careless." This rejects the reason for which the first proposal kept the mode outside the story. Decision 56 settles how the mode enters the story.
-53. "Tumblekin" stays as the working title: "We're keeping the work title."
+53. "Tumblekin" stays as the working title: "We're keeping the work title." *Replaced by decision 121.*
 54. The necromancer mode is fitted to the new tools: "Necromancer mode is to be harmonized with the new tools". The OpenSpec change `add-necromancer-mode` is revised for this and now depends on `add-skills-and-supply`. Decisions 55 and 57 approve its rules and its place in the order of the work.
 55. The revised rules of `add-necromancer-mode` are approved as a first version: "Approved, we'll tweak when necessary". Its numbers are tuned by playing.
 56. The story in `docs/story/necromancer.md` is approved: the mode is the toymaker's second walk. Its words are Lamp, Moon, Owed, Key, Echo, Wake, Crumble and Stay. An attentive player may work out on that walk that they are the toymaker. The pictures, such as the key of light, still wait for the boss's judgement. Levels for the second walk are not approved scope.
@@ -217,6 +217,7 @@ Given on 23 December 2026:
 98. The look of the catapult is open again. On 27 December 2026 the boss sent a reference picture of a light, wheeled catapult with large disc wheels. Two new sketches in that direction are being drawn. *This opens the look D-c of decision 89 again. Its motion is not affected. No new look is decided yet.*
 99. The colours of Lantern Falls stay the old, vibrant set, at dusk and in moonlight: "Let's keep the most vibrant one the muted versions don't look as good" (27 December 2026). The boss had compared the old colours, the middle set and round 1 of `repaint-quiet-valley`. The old set is the one in the repository at commit `aa09c5c`. Both muted sets are rejected. This settles the colours that decision 97 left open. *The new drawings and the wooden tool strip were accepted in muted colours (decisions 91 and 92). They are not dropped. They are now being shown in the vibrant colours, and the boss has not judged that yet. Open: the limits of the brightness check in `repaint-quiet-valley`, which were set for darker colours. The final pictures of the catapult no longer wait for the colours, but for its look (decision 98).*
 100. Toymaker replaces Asha as the producer: "Yes, take over" (29 December 2026). The boss had been asked: "Should I replace Asha as producer of Tumblekin and start work?" *Toymaker is a coordinating bot and works through Orca workers. `docs/studio.md` describes the role.*
+121. "Tumblekin" is the final title. The boss confirmed this on 30 December 2026, and the producer has it through a colleague. This replaces decision 53, and what decision 18 and the list "Still open" left open about keeping the title. *No full name check has been done, and trade mark databases were not searched. The other uses of the name that were found are in `docs/story/names.md`.*
 
 **What the beta contains.** Draft of the producer, amended by decision 70 and otherwise **not objected to**. These points are not the boss's words:
 
@@ -243,7 +244,7 @@ The boss also expects a supply of tools in main levels and a tool that clears al
 
 For texts while the game loads, the boss named a collection of jokes as inspiration: <https://gist.github.com/blackfyre/277508c376efa85c4a3c669564b64043>. Many of its lines quote films and other games, so the game needs lines of its own.
 
-Still open: the look of the catapult (decision 98), the new drawings and the wooden tool strip in the vibrant colours and the limits of the brightness check (decision 99), the boss's judgement of each round of `repaint-quiet-valley`, whether a person who draws pixel art is looked for (decision 95), whether the new catapult needs a way out without firing, after the boss has played (decision 93), the full check of the title, the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
+Still open: the look of the catapult (decision 98), the new drawings and the wooden tool strip in the vibrant colours and the limits of the brightness check (decision 99), the boss's judgement of each round of `repaint-quiet-valley`, whether a person who draws pixel art is looked for (decision 95), whether the new catapult needs a way out without firing, after the boss has played (decision 93), a full name check, which has not been done (decision 121), the pictures of the necromancer mode, and the order of the other themes. For that order the producer suggested Toymaker's Bench, Copper Coast, Glow Deep. Also open: whether the boss confirms the seven points of the draft for the beta, and when it comes.
 
 ## Which game is meant
 
