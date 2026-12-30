@@ -62,8 +62,8 @@ The colours are the vibrant ones from the start. On 27 December 2026 the boss co
 
 | Measure | Value | Limit |
 |---|---:|---:|
-| Palette entries used | 213 | 216 |
-| Palette entries free | 43 | at least 40 |
+| Palette entries used, with the red of the wheels since 31 December 2026 | 216 | 216 |
+| Palette entries free | 40 | at least 40 |
 | Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
 | The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |

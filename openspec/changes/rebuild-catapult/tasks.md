@@ -45,7 +45,7 @@ Task 4.6 comes before 4.1. It has the last number so that the others keep theirs
 - [ ] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off
 - [ ] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable"
 - [ ] 4.5 (boss) Judge the pictures in the game at real size; verify that the answer and its date are recorded
-- [ ] 4.6 Take in the palette of `repaint-quiet-valley` (done on 30 December 2026: 213 entries, also in the plain shapes), then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette
+- [x] 4.6 Take in the palette of `repaint-quiet-valley` (done on 30 December 2026: 213 entries, also in the plain shapes), then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette. Done on 31 December 2026: role `wheel`, entries 213 to 215. 216 entries are used and 40 are free
 
 ## 5. Completion
 

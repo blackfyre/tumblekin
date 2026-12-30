@@ -1,6 +1,6 @@
 # Every entry belongs to one role. A ramp runs from dark to light.
 # Add new entries at the end: a change of order makes every PNG out of date.
-# Free for later levels: 213 to 255.
+# Free for later levels: 216 to 255. Lantern Falls itself is full: 40 entries have to stay free.
 still_ms = 2200
 
 [[role]]
@@ -337,6 +337,13 @@ name = "paper"
 first = 210
 last = 212
 purpose = "Tags, the card of the counts and slips with messages"
+ramp = true
+
+[[role]]
+name = "wheel"
+first = 213
+last = 215
+purpose = "The red of the catapult's wheels. Their shadow is timber"
 ramp = true
 
 [[cycle]]
