@@ -226,6 +226,12 @@ impl Simulation {
         &self.liquid
     }
 
+    /// Whether liquid reached a body with its feet here in the last tick, for the picture. No rule
+    /// uses it.
+    pub fn liquid_reaches(&self, feet: Vector) -> bool {
+        self.gauge.reaches(feet)
+    }
+
     pub fn walkers(&self) -> &[Walker] {
         &self.walkers
     }

@@ -169,7 +169,7 @@ Approved by the boss on 24 December 2026 (decision 78). Texts and numbers are a 
 | Problem, what to do | "Unpack the whole download again into a new folder, and start the game from there. Your settings and replays are kept." |
 | Problem, detail | "Detail: " with the path inside the game's folder and the reason, for example "assets/build/lantern-falls/...: The file is too short." |
 | Problem, entry | "Quit" |
-| Strip | "Running slow" |
+| Slip above the strip, at the right | "Running slow" |
 | Controls page | "Running slow: this computer cannot keep up, so time in the level passes more slowly. The result stays the same." |
 
 **Why a count of seconds:** it changes although one file hangs, it needs no moving picture, and the player can report it: "Loading the sound, 40 seconds". A bar stands still when a file hangs, and a turning sign is motion. The page is not held longer than loading takes, so on a fast machine it may be seen for only a moment.
@@ -183,7 +183,7 @@ Approved by the boss on 24 December 2026 (decision 78). Texts and numbers are a 
 - The question about reduced motion has a thread of its own. The game waits for the answer until 1.5 seconds after loading began, and otherwise starts as on a desktop that does not know the question.
 - Later on a thread builds the level or reads the replay. The game waits 0.3 seconds for it, during which the picture stands still, and then shows the page. Every start, also "Start again", goes this way.
 - Keys that are down when loading ends do nothing until they are released.
-- "Running slow" stands above the text of the message, between the border of the strip and the message panel, at every width.
+- "Running slow" stands above the text of the message, between the border of the strip and the message panel, at every width. Round 2 of `repaint-quiet-valley` moves it to a slip of its own, at the right end of the line above the strip.
 - The loading page shows no number in the first second.
 
 **Before the first picture** (task 6.1, measured on 24 December 2026 on the development machine, in full screen and in a window of a hidden `gamescope`, with the art in the memory of the system). The start is the moment before the program is run. The first picture is the first one that the program hands to the compositor, from the times that `WAYLAND_DEBUG=1` prints.
@@ -282,6 +282,8 @@ The same build loads both parts and goes on exactly. A later version reads the l
 | 5 | Lasting part only: how far things move in the first 60 ticks, and whether anybody is lost or anything breaks through ground | no | yes, at the same 10 moments |
 | 6 | An older file: one with a field missing, one with an older number, one from a level whose ground has changed, and one written with another version of the physics library | no | yes |
 
+**Measured on 29 December 2026:** the values are in `docs/sandbox-results.md`, "Trial for saved games". They replace the estimates in the table of the two ways. The first row below applies. On 30 December 2026 the boss decided when B is built: after the rules of `add-skills-and-supply` (decision 117).
+
 **How the trial decides:**
 
 | Result | Next step |
@@ -300,7 +302,7 @@ Progress through levels, once a campaign exists, is much easier to keep than a l
 1. Progress, when it comes, gets a file of its own, with a number and stated defaults from its first day. It never depends on a saved game. The change that adds story levels owns it, as `add-story-presentation` already asks that change for the results.
 2. The draft for the beta has a first set of levels, so progress is needed by then. Lasting progress comes before lasting saved games. If time is short, only saved games may wait.
 3. The trial comes after the menu and the options, as decided. It is cheap, and its answer tells the simulation programmer what each new skill has to put in the lasting part.
-4. **Proposal:** build B after the simulation part of `add-skills-and-supply`, so that its new states are written once. The boss or the producer decides this with the trial's result.
+4. **Decided:** B is built after the rules of `add-skills-and-supply`: "After the rules of the new skills are built, so their saved data is written once" (the boss, 30 December 2026, decision 117).
 
 **Kept safe:** on the same build the file's state hash is compared after loading. If it differs, the game refuses to load. The running session is replaced only when loading has succeeded.
 
@@ -317,7 +319,7 @@ Updated on 23 December 2026, after the boss's approval.
 | `add-sound` | No buttons and no icons. V goes through full, quiet and off until this change replaces "quiet" by the volumes | Done there |
 | `add-skills-and-supply`, "Controls stay in view", "Rows of the tool strip" | 5 controls for time and the menu, where 8 were planned for time, replays and sound. 21 together | Done there |
 | `add-skills-and-supply`, "Open a trial level" | Without the option the practice level opens under the menu, and `sandbox` names it | Done there |
-| `refine-lantern-falls-art`, round 3 | Starts with 13 buttons in four groups, and has room for the 21 | Done there |
+| `repaint-quiet-valley`, round 2 | The new strip, in place of round 3 of `refine-lantern-falls-art`. One row at 1920 × 1080 with all 21 controls. "Running slow" keeps one place: the slip at the right | **Open**, built there |
 | `add-gamepad-controls` | Using the pages with a gamepad, and an exception to the pairs of buttons | A note in its `design.md`. Its specification follows before it is built |
 | `add-necromancer-mode` | F2 and `--two-sides` stay. The levels page gets the mode as an entry, `--two-sides` goes past the menu, and the row for colours is unavailable | **Open.** Its design also still counts 25 controls, where 22 are left |
 | `add-skills-and-supply` | Swimmers make ticks dearer: 5.60 ms at the median with 20 of them | Loading gets slower with them. Its new actions reach saved games through the recording |

@@ -71,6 +71,7 @@ fn main() {
             fallen: &vec![false; scenery.len()],
             ghosts: &[],
             pieces: &[],
+            lit: None,
         },
     );
     // The still picture and 1.4 seconds later, when every range of the liquid has moved.

@@ -5,7 +5,7 @@
 //! upwards. Nothing here changes the simulation.
 
 use crate::library::{Asset, Library, Place, SCALE, Sprite};
-use draw::{AIR, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
+use draw::{AIR, BACK_ROW, BRIDGE, Canvas, DIGGABLE, Grid, Image, Particle, SOLID, dither};
 use sim::{
     BrokenCrate, Facing, Material, SURVIVABLE_FALL, Simulation, State, TICKS_PER_SECOND, Vector,
     Walker,
@@ -16,6 +16,11 @@ use std::f32::consts::TAU;
 const EDGE: i32 = 9;
 /// The catapult's base stands on the ground, this far below the hinge of the arm.
 const HINGE_HEIGHT: f32 = 8.0;
+/// Half the width and height of the hole that a walker's body makes in liquid, in art pixels.
+/// The body is 6 cells wide and 10 high, and the drops at its sides keep a distance.
+const HOLE: [i32; 2] = [5 * SCALE, 5 * SCALE];
+/// Art pixels between a body and the drops below it.
+const CLEARANCE: i32 = 3;
 /// A turning body is drawn at one of this many angles.
 const ANGLES: f32 = 32.0;
 
@@ -56,6 +61,8 @@ pub struct View<'a> {
     pub fallen: &'a [bool],
     pub ghosts: &'a [Ghost],
     pub pieces: &'a [Pieces],
+    /// The walker that is chosen or under the pointer. It is drawn in full light.
+    pub lit: Option<u32>,
 }
 
 /// What the part of the picture that rarely changes depends on.
@@ -83,6 +90,9 @@ pub struct Painter {
     /// Pixels of the level that crates cover.
     crates: Image,
     crate_areas: Vec<[i32; 4]>,
+    /// Pixels of the level where a walker's body or the catapult's arm keeps liquid away.
+    bodies: Image,
+    body_areas: Vec<[i32; 4]>,
     /// The liquid's pixels in the level, for a run, tick and state of the ground.
     liquid: Vec<(u16, u16, u8)>,
     liquid_for: Option<(u32, u32, u32)>,
@@ -113,6 +123,8 @@ impl Painter {
             canvas: Canvas::new(size[0], size[1]),
             crates: Image::new(size[0], size[1]),
             crate_areas: vec![],
+            bodies: Image::new(size[0], size[1]),
+            body_areas: vec![],
             liquid: vec![],
             liquid_for: None,
         }
@@ -154,8 +166,12 @@ impl Painter {
                 pen.sprite(frame, catapult.pivot(), false);
             }
         }
-        for walker in sim.walkers() {
-            draw_walker(pen, library, sim, walker);
+        for row in [Row::Back, Row::Front, Row::Work, Row::Lit] {
+            for walker in sim.walkers() {
+                if Row::of(walker, view.lit) == row {
+                    draw_walker(pen, library, sim, walker, row);
+                }
+            }
         }
         for ghost in view.ghosts {
             let art = library.sprite(ghost.asset);
@@ -312,6 +328,7 @@ impl Painter {
             self.crate_areas
                 .push(pen.turned(&art.frames[0], at, angle, false, 0.0));
         }
+        self.find_bodies(library, sim);
         let (positions, velocities) = (sim.liquid().positions(), sim.liquid().velocities());
         let drops: Vec<Particle> = positions
             .iter()
@@ -322,18 +339,59 @@ impl Painter {
                 speed: velocity.length() / TICKS_PER_SECOND as f32,
             })
             .collect();
-        let (grid, crates) = (&self.grid, &self.crates);
+        let (grid, crates, bodies) = (&self.grid, &self.crates, &self.bodies);
         let blocked = |x: i32, y: i32| {
             grid.now(x.div_euclid(SCALE), y.div_euclid(SCALE)) != AIR || crates.get(x, y) != 0
         };
+        let body = |x: i32, y: i32| bodies.get(x, y) != 0;
         self.liquid.clear();
         let mut found = std::mem::take(&mut self.liquid);
         library
             .liquid
-            .paint(&mut self.canvas, &drops, blocked, |x, y, n| {
+            .paint(&mut self.canvas, &drops, blocked, body, |x, y, n| {
                 found.push((x as u16, y as u16, n));
             });
         self.liquid = found;
+    }
+
+    /// Marks the walkers' bodies and the catapult's arm. The hole that they make in liquid is
+    /// not air, so the liquid below them has no surface there.
+    fn find_bodies(&mut self, library: &Library, sim: &Simulation) {
+        for [x, y, w, h] in self.body_areas.drain(..) {
+            self.bodies.fill(x, y, w, h, 0);
+        }
+        let pen = Pen {
+            to: &mut self.bodies,
+            camera: [0, 0],
+            height: self.grid.h,
+        };
+        for walker in sim.walkers() {
+            if matches!(walker.state, State::Body { .. }) {
+                let [x, y] = pen.place(sim.walker_pose(walker).translation);
+                let [across, down] = HOLE;
+                let area = [x - across, y - down, 2 * across, 2 * down + CLEARANCE];
+                pen.to.fill(area[0], area[1], area[2], area[3], 1);
+                self.body_areas.push(area);
+            }
+        }
+        if let Some(catapult) = sim.catapult() {
+            let [x, y] = pen.place(catapult.pivot());
+            // The hole reaches a little beyond the arm's end, below the hinge.
+            let arm = if catapult.is_open() {
+                "catapult.arm-open"
+            } else {
+                "catapult.arm"
+            };
+            for name in [arm, "catapult.hinge"] {
+                let art = library.sprite(name);
+                let frame = &art.frames[driven(art, sim.catapult_angle(), 0.0)];
+                let (left, top) = (x - frame.pivot[0], y - frame.pivot[1]);
+                pen.to.draw(&frame.art, left, top);
+                pen.to.draw(&frame.art, left, top + CLEARANCE);
+                let (w, h) = (frame.art.w as i32, frame.art.h as i32);
+                self.body_areas.push([left, top, w, h + CLEARANCE]);
+            }
+        }
     }
 }
 
@@ -529,7 +587,69 @@ fn once(art: &Asset, age: u32) -> usize {
     ((age / art.ticks) as usize).min(art.frames.len() - 1)
 }
 
-fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker) {
+/// The rows of the crowd, in the order in which they are drawn. The simulation does not know them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Row {
+    /// Every second walker, for as long as it is in the level: darker, and behind the others.
+    Back,
+    Front,
+    /// Walkers at work, so that the player sees who has an order.
+    Work,
+    /// The walker under the pointer or chosen, which nobody covers.
+    Lit,
+}
+
+impl Row {
+    pub fn of(walker: &Walker, lit: Option<u32>) -> Self {
+        let works = matches!(
+            walker.state,
+            State::Dig { .. } | State::Bridge { .. } | State::Block
+        );
+        if lit == Some(walker.id) {
+            Self::Lit
+        } else if works {
+            Self::Work
+        } else if walker.id % 2 == 1 {
+            Self::Back
+        } else {
+            Self::Front
+        }
+    }
+}
+
+/// The same picture in the darker numbers of the back row.
+fn darker(sprite: &Sprite) -> Sprite {
+    let mut art = sprite.art.clone();
+    for n in &mut art.px {
+        if let Some((_, dark)) = BACK_ROW.iter().find(|(light, _)| light == n) {
+            *n = *dark;
+        }
+    }
+    Sprite {
+        art,
+        pivot: sprite.pivot,
+    }
+}
+
+/// So many ticks under liquid without a break show nothing yet: a walker that bobs goes under for
+/// up to 36 ticks at a time and is in no danger. The boss chose 0.7 seconds (decision 142). Only
+/// the picture waits: the simulation counts from the first tick.
+const DROWN_SHOWS: u32 = 40;
+
+/// The walker as the picture shows it: a body that water reaches is afloat. In the simulation
+/// `afloat` asks whether enough water carries it in this tick, which comes and goes while it bobs.
+// Measured: as a part of `draw_walker` it made every picture up to 0.2 ms slower.
+#[inline(never)]
+fn as_shown(sim: &Simulation, walker: &Walker) -> Walker {
+    let mut walker = walker.clone();
+    if let State::Body { afloat, .. } = &mut walker.state {
+        *afloat = *afloat || walker.under > 0 || sim.liquid_reaches(walker.feet);
+    }
+    walker
+}
+
+fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walker, row: Row) {
+    let walker = &as_shown(sim, walker);
     let age = sim.tick().saturating_sub(walker.since);
     let mirror = walker.facing == Facing::Left;
     let pose = sim.walker_pose(walker);
@@ -542,24 +662,31 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Bridge { worked, .. } => ("walker.bridge", worked),
         State::Block => ("walker.block", age),
         State::Body { .. } if walker.is_tired() => ("walker.tired", walker.tired),
-        State::Body { .. } if walker.under > 0 => ("walker.drown", walker.under),
+        State::Body { .. } if walker.under >= DROWN_SHOWS => ("walker.drown", walker.under),
         State::Body { .. } if walker.climbs() => ("walker.climb", age),
         State::Body { .. } if walker.swims() => ("walker.swim", age),
         State::Body { afloat: true, .. } => ("walker.float", age),
         State::Body { .. } => ("walker.thrown", age),
     };
     let art = library.sprite(name);
+    let frame = match walker.state {
+        State::Recover { .. } => once(art, age),
+        _ => looped(art, age),
+    };
+    let dark;
+    let frame = if row == Row::Back {
+        dark = darker(&art.frames[frame]);
+        &dark
+    } else {
+        &art.frames[frame]
+    };
     match walker.state {
-        State::Recover { .. } => pen.sprite(&art.frames[once(art, age)], walker.feet, mirror),
         State::Body { .. } if name == "walker.thrown" => {
-            let frame = &art.frames[looped(art, age)];
             pen.turned(frame, pose.translation, pose.rotation.angle(), mirror, 0.0);
         }
-        State::Body { .. } if name == "walker.climb" => {
-            pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror);
-        }
+        State::Body { .. } if name == "walker.climb" => pen.sprite(frame, walker.feet, mirror),
         // In water a walker stays upright, whatever its body does.
-        State::Body { .. } => pen.sprite(&art.frames[looped(art, age)], pose.translation, mirror),
-        _ => pen.sprite(&art.frames[looped(art, age)], walker.feet, mirror),
+        State::Body { .. } => pen.sprite(frame, pose.translation, mirror),
+        _ => pen.sprite(frame, walker.feet, mirror),
     }
 }

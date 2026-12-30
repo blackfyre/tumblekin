@@ -702,6 +702,24 @@ impl Gauge {
         self.count(columns.start as f32, columns.end as f32, low).0
     }
 
+    /// Whether liquid reaches a body with its feet here. Fewer than 3 particles are spray.
+    pub fn reaches(&self, feet: Vector) -> bool {
+        // A particle reaches 1 cell above its centre.
+        const SIDE: f32 = 9.0;
+        const DOWN: f32 = 1.0;
+        const UP: f32 = 11.0;
+        if self.points.is_empty() {
+            return false;
+        }
+        let (left, right) = (feet.x - SIDE, feet.x + SIDE);
+        let (left, right) = (self.grid.column(left), self.grid.column(right));
+        (self.grid.row(feet.y - DOWN)..=self.grid.row(feet.y + UP))
+            .flat_map(|row| &self.points[self.grid.span(row, left, right)])
+            .filter(|p| (p.x - feet.x).abs() < SIDE && (-DOWN..UP).contains(&(p.y - feet.y)))
+            .nth(Self::FULL - 1)
+            .is_some()
+    }
+
     /// Whether any particle is so near to this point, to each side and up and down.
     pub fn wets(&self, p: Vector, reach: f32) -> bool {
         if self.points.is_empty() {

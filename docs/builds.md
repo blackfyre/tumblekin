@@ -154,7 +154,7 @@ A picture has at most 38.4 ms. In that time the game runs two or three ticks, be
 - **Does not hold:** every measured load with liquid. With 1,000 particles, even 10 walkers need 50 ms for the slowest three ticks alone.
 - **Estimate, not a measurement:** about 250 to 400 particles might fit with 100 walkers, if the cost grows evenly between the measured points. Showing the picture is not part of that. The practice level has 905 particles.
 
-**Not proven:** the time to show a picture on the device's screen, colours on its graphics chip, drawing with 1,000 or 2,500 particles, sound, swimmers, the third layer of the background, and play for longer than 3 minutes.
+**Not proven:** the time to show a picture on the device's screen, colours on its graphics chip, drawing with 1,000 or 2,500 particles, sound, swimmers, the new look of Lantern Falls with its third layer, back row and tool strip, and play for longer than 3 minutes.
 
 **The way forward:** smaller crowds alone do not help. On 24 December 2026 the boss approved an experiment with a cheaper simulation of the liquid: a simpler calculation of its pressure, and special instructions of ARM processors (decision 76 in `docs/game-brief.md`). It runs in a separate copy, and nothing in the game changes yet.
 

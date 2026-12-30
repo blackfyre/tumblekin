@@ -15,16 +15,16 @@ The tool strip, the counts and messages SHALL keep their place on the screen whi
 
 #### Scenario: Room for new tools
 - **WHEN** the strip is laid out for 1920 × 1080 with 21 controls: 16 skills and tools, and 5 for time and the menu
-- **THEN** it has two rows, and nothing overlaps or is cut off
+- **THEN** it has one row, and nothing overlaps or is cut off
 
 ## ADDED Requirements
 
 ### Requirement: Rows of the tool strip
-Where one row is too narrow, the counts, the message and the controls for time and the menu SHALL share the first row, and skills and tools SHALL take as many more as they need. Where that first row is too narrow as well, the controls for time and the menu SHALL follow the tools. With up to 16 skills and tools and 5 other controls, the strip SHALL need one row in a picture 1,720 art pixels wide and at most two in one 960 wide.
+Messages SHALL stand on a line above these rows. Where one row is too narrow, the counts and the controls for time and the menu SHALL share the first row, and skills and tools SHALL take as many more as they need. Where that first row is too narrow as well, the controls for time and the menu SHALL follow the tools. With up to 16 skills and tools and 5 other controls, the strip SHALL need one row in a picture at least 960 art pixels wide, and at most two in a narrower one.
 
 #### Scenario: All tools of the practice level
 - **WHEN** the strip is laid out for 1920 × 1080 with 10 skills, 6 tools, and 5 controls for time and the menu
-- **THEN** it has two rows, and nothing overlaps or is cut off
+- **THEN** it has one row, and nothing overlaps or is cut off
 
 #### Scenario: Level that offers less
 - **WHEN** a level offers four skills and one tool

@@ -292,7 +292,7 @@ fn indexed_sources() {
     );
     broken(
         |c| edit(c.path("contract.toml"), "\"idle\", ", ""),
-        &["hud.slot", "one state for each"],
+        &["hud.tag", "one state for each"],
     );
     broken(
         |c| edit(c.path("contract.toml"), "cell = [6, 10]", "cell = [7, 10]"),
@@ -436,7 +436,7 @@ fn records_and_outlines() {
         &["walker.stand", "must state the licence"],
     );
     broken(
-        |c| edit(c.set(record), "\"2026-12-22\"", "\"not yet\""),
+        |c| edit(c.set(record), "\"2026-12-30\"", "\"not yet\""),
         &["walker.stand", "not yet", "not a date"],
     );
     broken(
@@ -505,7 +505,7 @@ fn theme_contract() {
                 "min_free_entries = 48",
             )
         },
-        &["46 palette entries are free and 48 are required"],
+        &["43 palette entries are free and 48 are required"],
     );
     broken(
         |c| {
@@ -954,8 +954,8 @@ fn metadata_says_how_frames_are_used() {
     assert_eq!(value("catapult.winding"), Some("catapult-tension"));
     assert_eq!(theme.assets["catapult.arm"].turn, Some(1.15));
     assert_eq!(play("scenery.boulder"), Some(Play::Variants));
-    assert_eq!(play("hud.slot"), Some(Play::States));
-    assert_eq!(theme.assets["hud.slot"].states.as_ref().unwrap().len(), 4);
+    assert_eq!(play("hud.tag"), Some(Play::States));
+    assert_eq!(theme.assets["hud.tag"].states.as_ref().unwrap().len(), 4);
     assert!(theme.assets["hud.strip"].tiles && !walkers.assets["walker.walk"].tiles);
     assert_eq!(atlas("shared").assets["liquid.kernel"].scale, 2);
     let runtime = fs::read_to_string(build.join("lantern-falls/runtime.json")).unwrap();
@@ -1144,10 +1144,90 @@ fn contrast_and_interface() {
         },
         &["ui-warn of hud.refused", "moonlight", "3:1"],
     );
+}
+
+/// "None left", "Readable at real size" and the contrast of ink in every state.
+/// `the_library_passes_every_check` is the sample that passes.
+#[test]
+fn grounds_of_controls() {
+    // The entry next to the darkest timber is too dark for ink, in one state only.
+    for (id, frame, state) in [
+        ("hud.tag", 0, "idle"),
+        ("hud.block", 2, "selected"),
+        ("hud.plate", 3, "unavailable"),
+    ] {
+        ugly(
+            |l| {
+                let px = &mut source(l, id).frames[frame].px;
+                px.iter_mut().filter(|n| **n > 13).for_each(|n| *n = 111);
+            },
+            &["ui-dark of icon.", &format!("{id} when {state}"), "3:1"],
+        );
+    }
     ugly(
-        |l| source(l, "hud.slot").frames[0].set(20, 20, 18),
-        &["hud.slot frame 0", "plain"],
+        |l| {
+            // Grain over half of the block.
+            let art = &mut source(l, "hud.block").frames[0];
+            for y in (14..56).step_by(2) {
+                art.fill(2, y, 36, 1, 114);
+            }
+        },
+        &["hud.block frame 0 is not quiet"],
     );
+    ugly(
+        |l| source(l, "hud.tag").frames[3].fill(4, 60, 20, 3, 20),
+        &["hud.tag frame 3 has its bar in the row of the key"],
+    );
+    ugly(
+        |l| source(l, "hud.counter").frames[0].fill(60, 20, 8, 8, 110),
+        &["hud.counter frame 0 is not plain"],
+    );
+    ugly(
+        |l| l.themes[0].colourways[0].1[211..=212].fill([90, 90, 90]),
+        &["ink reaches", "the card", "dusk", "4.5"],
+    );
+}
+
+/// "Two similar icons": one of them is the other with a few pixels less.
+#[test]
+fn icons_differ() {
+    let similar = |share: usize| {
+        let c = Copy::new();
+        let mut lib = c.good();
+        let mut art = Image::new(26, 26);
+        art.fill(0, 0, 20, 20, 13);
+        let icon = |lib: &mut Library, id: &str, art: &Image| {
+            let icons = &mut lib.shared.sources;
+            let icon = icons.iter_mut().find(|s| s.asset.id == id).unwrap();
+            icon.frames[0] = art.clone();
+        };
+        icon(&mut lib, "icon.skill-dig", &art);
+        art.fill(0, 0, 20, share as i32 / 5, 0);
+        icon(&mut lib, "icon.tool-remove", &art);
+        let found = check::art(&lib).problems;
+        let both = |p: &&String| p.contains("icon.skill-dig") && p.contains("icon.tool-remove");
+        found.iter().find(both).cloned()
+    };
+    let found = similar(20).expect("the check fails");
+    assert!(found.contains("differ in 20%"), "{found}");
+    assert_eq!(similar(35), None);
+}
+
+/// The sizes of the strip before this one.
+#[test]
+fn old_sizes_of_the_strip_fail() {
+    for (path, [w, h]) in [
+        ("shared/icon/skill-dig/00.png", [18, 18]),
+        ("shared/icon/tool-fire/00.png", [18, 18]),
+        ("themes/lantern-falls/sources/hud/tag/00.png", [40, 40]),
+        ("themes/lantern-falls/sources/hud/strip/00.png", [512, 48]),
+        ("themes/lantern-falls/sources/hud/counter/00.png", [80, 36]),
+    ] {
+        broken(
+            |c| repaint(c.path(path), |i| *i = i.crop(0, 0, w, h)),
+            &[path, &format!("is {w} × {h} pixels")],
+        );
+    }
 }
 
 #[test]
@@ -1311,6 +1391,72 @@ fn quiet_ground() {
             &["lantern-falls", &format!("too loud in {way}, 0."), "0.075"],
         );
     }
+}
+
+/// Gives every colour of one role this grey, in both colourways.
+fn grey(lib: &mut Library, role: &str, value: u8) {
+    let theme = &mut lib.themes[0];
+    let role = theme.palette.role(role).unwrap();
+    let own = usize::from(role.first)..=usize::from(role.last);
+    for (_, colours) in &mut theme.colourways {
+        colours[own.clone()].fill([value; 3]);
+    }
+}
+
+/// "Order of lightness". `the_library_passes_every_check` is the sample that passes.
+#[test]
+fn order_of_lightness() {
+    // The edge keeps its grass, and the ground takes a lightness close to it.
+    for (way, edge) in [("dusk", "53."), ("moonlight", "48.")] {
+        ugly(
+            |l| grey(l, "earth", 100),
+            &[
+                "lantern-falls: the edge is not clear enough",
+                &format!("in {way}: the walkable edge has a lightness of {edge}"),
+                "the ground below 42.",
+            ],
+        );
+    }
+    for way in ["dusk", "moonlight"] {
+        // Grey 170 has a lightness of 69, the front row 69 and 71.
+        ugly(
+            |l| grey(l, "leaf", 170),
+            &[
+                "walkers are not clear enough",
+                way,
+                "the walkable edge",
+                "69.",
+            ],
+        );
+    }
+}
+
+/// "Sky brighter than the walkers": grey 250 has a lightness of 98. The sun or moon gets the same
+/// grey, because its disc alone may be lighter.
+#[test]
+fn a_bright_sky_passes() {
+    let c = Copy::new();
+    let mut lib = c.good();
+    grey(&mut lib, "sky", 250);
+    grey(&mut lib, "sun", 250);
+    let found = check::art(&lib);
+    assert_eq!(found.problems, [""; 0]);
+    let light = ["lightest background 98.", "lightest background 99."];
+    let measured = |n: &&String| light.iter().any(|l| n.contains(l));
+    assert_eq!(found.notes.iter().filter(measured).count(), 2);
+}
+
+/// "Colour that hides the back row": without a dark outline, only its lighter parts are left.
+/// The front row still has its rim.
+#[test]
+fn back_row_stands_out() {
+    let hide = |l: &mut Library| {
+        let own = warm(l);
+        own[3] = own[2];
+        own[6] = own[2];
+        own[1] = own[2];
+    };
+    ugly(hide, &["the back row of shiba reach only", "entry", "dusk"]);
 }
 
 /// Air beside ground: a hollow of 40 cells with a lower rim on its right, and a valley that is
@@ -1641,7 +1787,13 @@ fn liquid_ignores_the_order_of_particles() {
     let mut canvas = Canvas::new(100, 60);
     let mut paint = |drops: &[Particle]| {
         let mut out = Image::new(100, 60);
-        art.paint(&mut canvas, drops, |_, _| false, |x, y, n| out.set(x, y, n));
+        art.paint(
+            &mut canvas,
+            drops,
+            |_, _| false,
+            |_, _| false,
+            |x, y, n| out.set(x, y, n),
+        );
         out
     };
     let one = paint(&drops);
@@ -1671,6 +1823,7 @@ fn even_rows_of_drops_have_one_surface() {
     art.paint(
         &mut canvas,
         &drops,
+        |_, _| false,
         |_, _| false,
         |x, y, n| out.set(x, y, n),
     );
@@ -1711,7 +1864,13 @@ fn only_air_makes_a_surface() {
     let mut out = Image::new(112, 260);
     let mut canvas = Canvas::new(out.w, out.h);
     let blocked = |x: i32, y: i32| ledge(x as f32 / 2.0, y as f32 / 2.0);
-    art.paint(&mut canvas, &drops, blocked, |x, y, n| out.set(x, y, n));
+    art.paint(
+        &mut canvas,
+        &drops,
+        blocked,
+        |_, _| false,
+        |x, y, n| out.set(x, y, n),
+    );
     let line = art.surface.0..art.surface.0 + art.surface.1;
     let shallow = art.bodies[0].0..art.bodies[0].0 + art.bodies[0].1;
     for y in 100..180 {

@@ -55,56 +55,56 @@ driven = { tension = "catapult-tension" }
 [[asset]]
 id = "icon.skill-dig"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.skill-bridge"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.skill-block"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.skill-swim"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.tool-spawn"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.tool-crate"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.tool-pour"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.tool-remove"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.tool-fire"
 set = "shared"
-size = [9.0, 9.0]
-pivot = [4.5, 4.5]
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
 
 [[asset]]
 id = "icon.time-pause"
@@ -533,25 +533,48 @@ pivot = [2.0, 2.0]
 [[asset]]
 id = "hud.strip"
 set = "core"
-size = [256.0, 24.0]
+size = [256.0, 38.0]
 pivot = [0.0, 0.0]
 tiles = true
 interface = true
 
+# The grounds of skills, of tools, and of time and the menu. Each has its own shape. The pivot is the left top
+# corner of the ground in all states but `selected`, which is raised by 3 cells and has its lamp above it.
 [[asset]]
-id = "hud.slot"
+id = "hud.tag"
 set = "core"
 frames = 4
 play = "states"
 states = ["idle", "focused", "selected", "unavailable"]
-size = [20.0, 20.0]
-pivot = [10.0, 10.0]
+size = [20.0, 35.0]
+pivot = [1.0, 9.0]
 interface = true
 
 [[asset]]
+id = "hud.block"
+set = "core"
+frames = 4
+play = "states"
+states = ["idle", "focused", "selected", "unavailable"]
+size = [20.0, 29.0]
+pivot = [1.0, 7.0]
+interface = true
+
+[[asset]]
+id = "hud.plate"
+set = "core"
+frames = 4
+play = "states"
+states = ["idle", "focused", "selected", "unavailable"]
+size = [16.0, 22.0]
+pivot = [1.0, 7.0]
+interface = true
+
+# The card of the counts, with its shadow.
+[[asset]]
 id = "hud.counter"
 set = "core"
-size = [40.0, 18.0]
+size = [83.0, 28.0]
 pivot = [0.0, 0.0]
 interface = true
 

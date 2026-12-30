@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before the game plays sound (tasks 3.1 to 3.6 of `add-sound`). Do not archive this change before `add-sound` is archived. The new tool strip, which is round 3 of `refine-lantern-falls-art` and task 2.4 of `add-skills-and-supply`, comes after section 2. Section 4 starts after sections 1 to 3, with its trial.
+The boss approved this change on 23 December 2026. Do not start before the game plays sound (tasks 3.1 to 3.6 of `add-sound`). Do not archive this change before `add-sound` is archived. Do not archive it before round 2 of `repaint-quiet-valley` is built either: "Strip at 1920 × 1080" promises one row, and "Slow play stays discreet" a slip above the strip, and the game has neither until then (decision 95 in `docs/game-brief.md`). The new tool strip, which is that round 2 and task 2.4 of `add-skills-and-supply`, comes after section 2. Section 4 starts after sections 1 to 3, with its trial. The building in section 4, from task 4.3 on, starts after the rules of `add-skills-and-supply` are built (decision 117).
 
 ## 1. Menu
 
@@ -24,10 +24,10 @@ The boss approved this change on 23 December 2026. Do not start before the game 
 
 ## 4. Saved games
 
-Saved games are added only if the trial in 4.1 proves that loading is fast and exact (decision 67). From the first beta on they must load in later versions (decision 68). `specs/saved-games/` describes way B of `design.md`. If the trial leads elsewhere, revise it before building. If the section waits, move it with its specification to a change of its own, so that the menu and the options can be archived.
+Saved games are added only if the trial in 4.1 proves that loading is fast and exact (decision 67). From the first beta on they must load in later versions (decision 68). `specs/saved-games/` describes way B of `design.md`. If the trial leads elsewhere, revise it before building. The trial passed, and way B, storing the whole state, is built after the rules of `add-skills-and-supply` (decision 117). Do not start 4.3 before that. If the section waits, move it with its specification to a change of its own, so that the menu and the options can be archived.
 
-- [ ] 4.1 Try both ways, outside the shipped game; verify that every cell of "What the trial measures" in `design.md` that says yes has a value in `docs/sandbox-results.md`, and name the row of "How the trial decides" that applies
-- [ ] 4.2 (boss) Decide from the trial whether and when saved games are built, knowing that a level goes on differently in a later version; verify that the answer and its date are recorded
+- [x] 4.1 Try both ways, outside the shipped game; verify that every cell of "What the trial measures" in `design.md` that says yes has a value in `docs/sandbox-results.md`, and name the row of "How the trial decides" that applies. Measured on 29 December 2026: the first row applies, "Build B at once. A is not built"
+- [x] 4.2 (boss) Decide from the trial whether and when saved games are built, knowing that a level goes on differently in a later version; verify that the answer and its date are recorded. Answered on 30 December 2026: "After the rules of the new skills are built, so their saved data is written once" (decision 117 in `docs/game-brief.md`)
 - [ ] 4.3 Record the reason for each new dependency or feature in `docs/dependency-inventory.md`; verify that `cargo deny --locked check` and the limits of `simulation-timestep` pass
 - [ ] 4.4 Write and read the state and the slot files; verify with tests for every scenario of "Saving", "Loading", "Size and time", "Unsuitable saved games", "Faulty files do no harm" and "Saved games stay local"
 - [ ] 4.5 Add the page with its slots and questions; verify with tests for every scenario of "Eight slots" and "Replace and delete", by keyboard alone and by mouse alone

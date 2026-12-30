@@ -1,11 +1,11 @@
 # Tasks
 
-The boss approved this change on 23 December 2026. Do not start before `add-skills-and-supply` is archived and the feasibility test on the TrimUI Smart Pro is done. `add-story-presentation` comes after it.
+The boss approved this change on 23 December 2026. Do not start before `add-skills-and-supply` is archived. `add-gamepad-controls`, the feasibility test on the TrimUI Smart Pro and `add-story-presentation` come after it (decision 96).
 
 ## 1. Look and words first
 
-- [ ] 1.1 Draw one raised walker walking, the remains, the button for the side and the meter, in both colourways; verify with a picture of 20 raised among 80 living walkers at real size, in colour and in grey
-- [ ] 1.2 (boss) Judge these pictures and their tone, among them the key of light and dusk read as lamplight. The words are approved; verify that the answer and its date are recorded
+- [ ] 1.1 Draw one raised walker walking, the remains, the button for the side and the meter, in both colourways, as "Pictures" in `design.md` says; verify with a picture of 20 raised among 80 living walkers at real size, in colour and in grey, and that the line of a raised walker with its dark edge reaches 3:1 in front of the moon and of its light on the water
+- [ ] 1.2 (boss) Judge these pictures and their tone, among them the proposed outline of the echo, the key of light and dusk read as lamplight. The words are approved; verify that the answer and its date are recorded
 - [ ] 1.3 Get the messages from the story writer; verify that each fits its place in the strip in the shared typeface
 
 ## 2. Simulation
@@ -27,7 +27,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-skil
 
 ## 4. Art
 
-- [ ] 4.1 Draw the remaining pictures of the raised walker, the three skills and their effects; verify with `build`, `check` and `preview` of the asset tool
+- [ ] 4.1 Draw the remaining pictures of the raised walker, the three skills and their effects, with paper tags for the skills; verify that a wall looks no longer than the place where it stops walkers, on a bank and on the floor of a pool, and with `build`, `check` and `preview` of the asset tool
 
 ## 5. Completion
 

@@ -163,3 +163,32 @@ fn liquid_limit_holds() {
     let refused = step(&mut sim, &[Action::Pour { x: 160, y: 300 }]).refused;
     assert_eq!(refused, vec![(0, crate::Refusal::LiquidLimit)]);
 }
+
+/// The picture asks through the grid whether liquid reaches a body. The answer is that of a look
+/// at every particle, also at the edges of the pool, in its spray and outside the level.
+#[test]
+fn liquid_that_reaches_a_body() {
+    let mut level = Level::find("trial-swim").unwrap();
+    level.walkers = [160.0, 176.0, 192.0]
+        .map(|x| Vector::new(x, 332.0))
+        .to_vec();
+    let mut sim = Simulation::new(&level, 1, 1);
+    let mut answers = [0, 0];
+    for tick in 0..240 {
+        sim.step(&[]);
+        if tick % 8 > 0 {
+            continue;
+        }
+        let grid = (0..60).flat_map(|x| (0..60).map(move |y| (x, y)));
+        let places = grid.map(|(x, y)| Vector::new(x as f32 * 8.3 - 20.0, y as f32 * 9.1 - 20.0));
+        let bodies = sim.walkers().iter().map(|walker| walker.feet);
+        for feet in places.chain(bodies) {
+            let near =
+                |p: &&Vector| (p.x - feet.x).abs() < 9.0 && (-1.0..11.0).contains(&(p.y - feet.y));
+            let all = sim.liquid().positions().iter().filter(near).count() >= 3;
+            assert_eq!(sim.liquid_reaches(feet), all, "tick {tick}, {feet}");
+            answers[usize::from(all)] += 1;
+        }
+    }
+    assert!(answers.iter().all(|n| *n > 100), "{answers:?}");
+}

@@ -4,7 +4,7 @@ Status: 22 December 2026. Results of web searches made on this day. They show wh
 
 ## Would "Back by Morning" work as the title of the game?
 
-**Confirmed** by the boss on 22 December 2026: the title is **"Tumblekin: Back by Morning"**. It still needs a proper name check before anything is published. The repository, folders and crates keep their names. The rest of this section is the reasoning before the decision.
+**Confirmed** by the boss on 22 December 2026: the title is **"Tumblekin: Back by Morning"**. On 30 December 2026 the boss confirmed "Tumblekin" as the final title (decision 121 in `docs/game-brief.md`). A proper name check has not been done. The repository, folders and crates keep their names. The rest of this section is the reasoning before the decision.
 
 **Second search, 23 December 2026.** The boss made the repository public on this day. A web search now found the name "Tumblekin" in use:
 
@@ -14,7 +14,7 @@ Status: 22 December 2026. Results of web searches made on this day. They show wh
 | `tumblekin` by bryanbroll1-ai | A party game for phones, on GitHub | The same word, also for a video game. Not known to be released |
 | TUMBLEKINS | A US trade mark for toy figures and vehicles, cancelled in 2018 | Almost the same word. No longer registered |
 
-No result in the Steam store search and no crate on crates.io has the name. Trade mark databases were not searched directly. The boss still has to decide whether to keep the title before a release.
+No result in the Steam store search and no crate on crates.io has the name. Trade mark databases were not searched directly. The boss has since decided to keep the title (decision 121).
 
 No game, book, film or song called exactly "Back by Morning" was found. These come near:
 
@@ -37,7 +37,7 @@ No game, book, film or song called exactly "Back by Morning" was found. These co
 
 ## Alternatives to the title, 23 December 2026
 
-**Decided** by the boss on the same day: "Tumblekin" stays as the working title.
+**Decided** by the boss on the same day: "Tumblekin" stays as the working title. *Since 30 December 2026 it is the final title (decision 121), so the alternatives below are kept only for reference.*
 
 **Proposal.** The boss asked for alternatives, because of the uses of "Tumblekin" listed above. Nothing is renamed. Each title can keep the subtitle "Back by Morning". They are in order of preference.
 

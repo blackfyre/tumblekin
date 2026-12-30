@@ -27,18 +27,10 @@ The boss approved this change on 23 December 2026. Nothing enters the project be
 
 ## 3. Round 3: tool strip
 
-Starts after section 2 of `add-game-menu`, which changes the buttons: see "Room" in `design.md`.
-
-**Waits:** on 27 December 2026 the boss accepted the quiet valley as the new direction for the pictures (decision 91 in `docs/game-brief.md`). This round does not start until a plan for that direction is approved. No plan exists yet.
-
-- [ ] 3.1 Read what the boss has decided about `docs/skill-catalogue.md` by then; verify that the number of tools fits the layout, or tell the producer before drawing
-- [ ] 3.2 Redraw the icons that `design.md` names, and add the measurement of "Tool icons" to `check`; verify with one passing and one failing sample, and that icons still have at least 3:1 against their slot
-- [ ] 3.3 Repaint `hud.slot` and `hud.strip`; verify that the four states can be told apart in a grey picture, with the pointer on a button and with a limit reached
-- [ ] 3.4 Change the layout in `crates/game/src/strip.rs` and draw the lines between groups; verify with tests for every scenario of "Controls stay in view", including 21 controls at 960 px, and for both scenarios of "Word for the lost count"
-- [ ] 3.5 (boss) Name each icon without its label from the grey picture, then judge round 3 at 3440 × 1440 and 1920 × 1080; verify that the answer, its date and anything to redraw are recorded in `docs/game-brief.md`
+**Closed on 27 December 2026, not built here.** The boss moved the tool strip to `repaint-quiet-valley`, where it is round 2 (decision 95 in `docs/game-brief.md`). Its tasks, "Tool icons" and the changes to `level-view` are there.
 
 ## 4. Completion
 
-- [ ] 4.1 Run the four commands under "Checks" in `AGENTS.md` in the root and in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass and that the previews were looked at
+- [x] 4.1 Run the four commands under "Checks" in `AGENTS.md` in the root and in `tools/assets/`, then `build`, `check` and `preview`; verify that all pass and that the previews were looked at. Done on 30 December 2026, with the pictures of `repaint-quiet-valley` that replace those of rounds 1 and 2
 - [ ] 4.2 Measure the time for a picture with `crates/game/examples/frame_times.rs` before and after; verify that the display gate of `add-sandbox-level` still passes
-- [ ] 4.3 Update the records beside the changed assets, the measurements in `assets/README.md`, `docs/asset-inventory.md` and `docs/screenshots/`; verify that every changed asset is listed and that no walker source differs from the start of this change
+- [x] 4.3 Update the records beside the changed assets, the measurements in `assets/README.md`, `docs/asset-inventory.md` and `docs/screenshots/`; verify that every changed asset is listed and that no walker source differs from the start of this change. Done on 30 December 2026 together with `repaint-quiet-valley`. This change touched no walker source. That one redrew the Shibas afterwards, as the boss approved (decision 107)

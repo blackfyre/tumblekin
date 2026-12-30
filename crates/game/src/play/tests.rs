@@ -54,7 +54,7 @@ fn with(library: Library, level: Level) -> Game {
     let mut game = Game::new(library, level, folder("unused"));
     game.camera.fit([3440, 1440]);
     if game.level.name != "sandbox" {
-        game.camera.at = [0, 352]; // the ground of the other levels is low
+        game.camera.at = [0, 380]; // the ground of the other levels is low
     }
     game
 }
@@ -228,7 +228,7 @@ fn only_the_walkers_look_different() {
 #[test]
 fn strip_stays_while_the_camera_moves() {
     let mut game = game(Level::sandbox());
-    let mut pictures = [[0, 0], [328, 352], [328, 0], [0, 352], [100, 50]].map(|at| {
+    let mut pictures = [[0, 0], [328, 380], [328, 0], [0, 380], [100, 50]].map(|at| {
         game.camera.at = at;
         picture(&mut game)
     });
@@ -611,6 +611,10 @@ fn strip_can_be_read_at_every_size() {
         let seen = Seen(&picture, &game.library);
         assert_eq!(seen.message(), "F1 shows all keys.");
         assert_eq!(seen.sign(), Sign::None);
+        // Later no slip hides the level.
+        run(&mut game, HINT);
+        let picture = shown(&mut game);
+        assert_eq!(Seen(&picture, &game.library).message(), "");
         // Every button can be clicked where it is shown.
         let size = size.map(|v| v as i32);
         for button in Button::ALL {
@@ -647,9 +651,9 @@ fn buttons_show_the_state() {
     assert_eq!(look(&mut game, Button::Resume), Look::Idle);
 }
 
-/// "A walker is lost": each count stands on its own plate.
+/// "A walker is lost": each count stands on its own part of the card.
 #[test]
-fn counts_stand_on_their_plates() {
+fn counts_stand_on_their_card() {
     let mut level = meadow();
     level.exit = Some(Vector::new(150.0, 64.0));
     // Two walk into the exit, one falls to its death, and three stay on a high ledge.
@@ -740,7 +744,7 @@ fn pointer_at_the_edge_scrolls() {
     game.camera.at = [0, 0];
     game.point(Some([SIZE[0] as i32 - 1, SIZE[1] as i32 - STRIP - 1]));
     run(&mut game, 60);
-    assert_eq!(game.camera.at, [328, 352]);
+    assert_eq!(game.camera.at, [328, 380]);
 }
 
 /// "Overlapping walkers": the marker stands over the walker that receives the skill.
@@ -848,6 +852,17 @@ fn highlighted_walker_shows_what_it_has_learnt() {
     assert!(different * 4 > a.len(), "{different} of {}", a.len());
 }
 
+/// Whether the first walker is drawn upright with this sprite, in any of its frames.
+fn shows_upright(game: &mut Game, name: &str) -> bool {
+    let shown = picture(game);
+    let walker = &game.sim.walkers()[0];
+    let pixel = game.camera.pixel(game.sim.walker_pose(walker).translation);
+    let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+    let frames = game.library.sprite(name).frames.len();
+    let seen = Seen(&shown, &game.library);
+    (0..frames).any(|frame| seen.sprite(name, frame, at))
+}
+
 /// "Last three seconds": floating, then tired after 420 ticks, then swimming. Without Swim the
 /// walker is lost, with the picture of a loss in liquid.
 #[test]
@@ -862,30 +877,23 @@ fn tiring_can_be_seen() {
         level.liquid = lattice(Vector::new(100.0, 64.0), 100, 30);
         level.walkers = vec![Vector::new(200.0, 126.0)];
         let mut game = game(level);
-        let shows = |game: &mut Game, name: &str| {
-            let shown = picture(game);
-            let walker = &game.sim.walkers()[0];
-            let pixel = game.camera.pixel(game.sim.walker_pose(walker).translation);
-            let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
-            let frames = game.library.sprite(name).frames.len();
-            let seen = Seen(&shown, &game.library);
-            (0..frames).any(|frame| seen.sprite(name, frame, at))
-        };
         while game.sim.walkers()[0].tired < 419 {
             run(&mut game, 1);
             assert!(!game.sim.walkers()[0].is_tired());
         }
-        assert!(!shows(&mut game, "walker.tired") && !shows(&mut game, "walker.swim"));
+        assert!(
+            !shows_upright(&mut game, "walker.tired") && !shows_upright(&mut game, "walker.swim")
+        );
         run(&mut game, 1);
-        assert!(shows(&mut game, "walker.tired"));
+        assert!(shows_upright(&mut game, "walker.tired"));
         if saved {
             game.command(Command::Choose { back: false });
             game.command(Command::Press(Button::Swim));
             game.command(Command::Use);
             run(&mut game, 30);
             game.command(Command::Leave);
-            assert!(shows(&mut game, "walker.swim"));
-            assert!(!shows(&mut game, "walker.tired"));
+            assert!(shows_upright(&mut game, "walker.swim"));
+            assert!(!shows_upright(&mut game, "walker.tired"));
         } else {
             run(&mut game, 180);
             assert_eq!(game.sim.lost(), 1);
@@ -893,6 +901,127 @@ fn tiring_can_be_seen() {
             assert_eq!(ghosts, ["walker.lost-in-water"]);
         }
     }
+}
+
+/// A walker that bobs in the water stays upright, also in ticks in which the simulation says that
+/// the liquid does not carry it. This holds for a tired one too.
+#[test]
+fn walker_in_the_water_does_not_tumble() {
+    let mut level = Level::find("trial-swim").unwrap();
+    level.walkers = vec![Vector::new(162.0, 332.0)];
+    let mut game = game(level);
+    game.camera.at = [200, 100];
+    let (mut fresh, mut tired) = (0, 0);
+    while let [walker] = game.sim.walkers() {
+        let bobs = matches!(walker.state, State::Body { afloat: false, .. }) && walker.under == 0;
+        if walker.tired > 60 && bobs {
+            let late = walker.tired >= 420;
+            let name = if late { "walker.tired" } else { "walker.float" };
+            let count = if late { &mut tired } else { &mut fresh };
+            *count += 1;
+            // Painting takes long, so not every case is looked at.
+            if *count <= 10 {
+                assert!(shows_upright(&mut game, name), "tick {}", game.sim.tick());
+            }
+        }
+        run(&mut game, 1);
+    }
+    assert!(fresh >= 10 && tired >= 10, "{fresh} and {tired} cases");
+}
+
+/// "Short bob": a walker whose head goes under for a moment keeps the picture it had.
+#[test]
+fn short_bob_does_not_show_drowning() {
+    let mut level = Level::find("trial-swim").unwrap();
+    level.walkers = vec![Vector::new(162.0, 332.0)];
+    let mut game = game(level);
+    game.camera.at = [200, 100];
+    let mut bobs = 0;
+    while bobs < 20 {
+        run(&mut game, 1);
+        let [walker] = game.sim.walkers() else {
+            panic!("lost after {bobs} ticks under the surface");
+        };
+        if walker.under > 0 && !walker.is_tired() {
+            assert!(walker.under < 40, "too long for a bob");
+            bobs += 1;
+            assert!(shows_upright(&mut game, "walker.float"));
+            assert!(!shows_upright(&mut game, "walker.drown"));
+        }
+    }
+}
+
+/// "Walker under liquid": below a roof of rock the picture changes after 40 ticks, and the
+/// walker is lost after 300, as before.
+#[test]
+fn sinking_shows_drowning_after_a_moment() {
+    let mut level = Level::empty("flooded cave", 1024, 512);
+    level.ground = vec![
+        (0..1024, 0..64, Rock),
+        (0..160, 64..200, Rock),
+        (240..1024, 64..200, Rock),
+        (160..240, 100..200, Rock),
+    ];
+    level.liquid = lattice(Vector::new(160.0, 64.0), 40, 18);
+    level.walkers = vec![Vector::new(200.0, 70.0)];
+    let mut game = game(level);
+    let mut shown = 0;
+    let mut last = 0;
+    while let [walker] = game.sim.walkers() {
+        let under = walker.under;
+        assert!(under == last + 1 || last == 0, "a break after {last} ticks");
+        last = under;
+        if (1..=60).contains(&under) {
+            assert_eq!(shows_upright(&mut game, "walker.drown"), under >= 40);
+            assert_eq!(shows_upright(&mut game, "walker.float"), under < 40);
+            shown += 1;
+        }
+        run(&mut game, 1);
+    }
+    assert_eq!((shown, last), (60, 299));
+}
+
+/// A walker that the catapult throws over a pool tumbles until it touches the water, and is
+/// upright soon afterwards.
+#[test]
+fn thrown_walker_tumbles_down_to_the_water() {
+    let mut level = Level::empty("shot", 1024, 512);
+    level.ground = vec![
+        (0..340, 0..64, Rock),
+        (340..640, 0..30, Rock),
+        (640..1024, 0..64, Rock),
+    ];
+    level.liquid = lattice(Vector::new(340.0, 30.0), 150, 15);
+    level.catapult = Some((300, 72));
+    level.walkers = vec![Vector::new(240.0, 80.0)];
+    let mut game = game(level);
+    run(&mut game, 60);
+    game.command(Command::Press(Button::Fire));
+    let (mut close, mut wet) = (0, 0);
+    while wet < 30 {
+        run(&mut game, 1);
+        let walker = &game.sim.walkers()[0];
+        let State::Body { afloat, .. } = walker.state else {
+            assert!(close == 0 && game.sim.tick() < 600, "it never flew");
+            continue;
+        };
+        let feet = walker.feet;
+        let below = game.sim.liquid().positions().iter();
+        let below = below.filter(|p| (p.x - feet.x).abs() < 9.0);
+        // A particle reaches 1 cell above its centre.
+        let water = below.map(|p| p.y + 1.0).fold(f32::MIN, f32::max);
+        wet += u32::from(wet > 0 || afloat);
+        if wet == 0 && (0.5..12.0).contains(&(feet.y - water)) {
+            close += 1;
+            assert!(!shows_upright(&mut game, "walker.float"));
+        }
+    }
+    assert!(close > 0, "never seen close above the water");
+    assert!(
+        ["walker.float", "walker.drown"]
+            .iter()
+            .any(|name| shows_upright(&mut game, name))
+    );
 }
 
 /// Every refusal has a text that the panel shows completely, and a sign beside it. "Walker
@@ -1482,7 +1611,8 @@ fn lantern_post_undermined() {
     assert!(game.scenery.fallen[post]);
     game.command(Command::Press(Button::Reset));
     assert!(!game.scenery.fallen[post]);
-    assert!(picture(&mut game).crop(0, 0, 1720, 660).px == whole.crop(0, 0, 1720, 660).px);
+    // The slip of a message lies below this.
+    assert!(picture(&mut game).crop(0, 0, 1720, 620).px == whole.crop(0, 0, 1720, 620).px);
 }
 
 /// "Ground partly dug": exactly half of the cells that carry a cottage are gone, and it stays.
@@ -1571,6 +1701,319 @@ fn scenery_of_the_sandbox_stands() {
     }
 }
 
+// ── The crowd in two rows ───────────────────────────────────────────────
+
+/// Paints the level alone, with this walker under the pointer.
+fn crowd(game: &mut Game, lit: Option<u32>) -> Image {
+    let mut picture = Image::new(SIZE[0], SIZE[1] - STRIP as usize);
+    let view = View {
+        sim: &game.sim,
+        run: game.run,
+        camera: game.camera.at,
+        scenery: &[],
+        fallen: &[],
+        ghosts: &[],
+        pieces: &[],
+        lit,
+    };
+    game.painter.paint(&mut picture, &game.library, &view);
+    picture
+}
+
+/// Whether the picture shows the whole walker at its true place, in full light or in the darker numbers of the back row.
+fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, dark: bool) -> bool {
+    let found = game.sim.walkers().iter().find(|w| w.id == walker).unwrap();
+    let at = match found.state {
+        State::Body { .. } => game.sim.walker_pose(found).translation,
+        _ => found.feet,
+    };
+    let pixel = game.camera.pixel(at);
+    let [x, y] = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+    let mirror = found.facing == sim::Facing::Left;
+    game.library.sprite(asset).frames.iter().any(|frame| {
+        frame.art.px.iter().enumerate().all(|(i, n)| {
+            let (column, row) = ((i % frame.art.w) as i32, (i / frame.art.w) as i32);
+            let across = if mirror {
+                frame.pivot[0] - 1 - column
+            } else {
+                column - frame.pivot[0]
+            };
+            let n = match n {
+                2 if dark => 3,
+                4 if dark => 2,
+                5 if dark => 6,
+                n => *n,
+            };
+            n == 0 || picture.get(x + across, y + row - frame.pivot[1]) == n
+        })
+    })
+}
+
+/// Where two pictures differ, as the smallest and largest column.
+fn changed(a: &Image, b: &Image) -> Option<[i32; 2]> {
+    let different =
+        a.px.iter()
+            .zip(&b.px)
+            .enumerate()
+            .filter(|(_, (a, b))| a != b);
+    let columns: Vec<i32> = different.map(|(i, _)| (i % a.w) as i32).collect();
+    Some([*columns.iter().min()?, *columns.iter().max()?])
+}
+
+/// "Crowd in two rows" and "Alone on the grass": every second walker is darker. All of them
+/// stand at their true place.
+#[test]
+fn every_second_walker_is_in_the_back_row() {
+    let mut level = meadow();
+    level.walkers = (0..6)
+        .map(|i| Vector::new(40.0 + 30.0 * i as f32, 64.0))
+        .collect();
+    let mut game = game(level);
+    run(&mut game, 30);
+    let picture = crowd(&mut game, None);
+    for id in 0..6 {
+        let back = id % 2 == 1;
+        assert_eq!(game.sim.walkers()[id as usize].state, State::Walk);
+        assert!(shows(&game, &picture, id, "walker.walk", back), "{id}");
+        assert!(!shows(&game, &picture, id, "walker.walk", !back), "{id}");
+    }
+}
+
+/// "Dense crowd": the front row covers the back row even if it came first, and what shows of the
+/// walker behind it is darker in greyscale. The pictures of 100 walkers are judged by eye.
+#[test]
+fn back_row_shows_darker_behind_the_front_row() {
+    let [front, both] = [1, 2].map(|count| {
+        let mut level = meadow();
+        level.walkers = [100.0, 104.0].map(|x| Vector::new(x, 64.0))[..count].to_vec();
+        let mut game = game(level);
+        run(&mut game, 10);
+        let picture = crowd(&mut game, None);
+        assert!(shows(&game, &picture, 0, "walker.walk", false));
+        (picture, game.colours())
+    });
+    let ((front, colours), (both, _)) = (front, both);
+    let behind = both.px.iter().zip(&front.px).enumerate();
+    let behind: Vec<(usize, u8)> = behind
+        .filter(|(_, (a, b))| a != b)
+        .map(|(i, (a, _))| (i / both.w, *a))
+        .collect();
+    let top = behind.iter().map(|(row, _)| *row).min().unwrap();
+    let highest = behind
+        .iter()
+        .filter(|(row, _)| *row < top + 2 * SCALE as usize)
+        .count();
+    assert!(highest >= 8, "only {highest} pixels of its head show");
+    let light = palette::luminance(colours[4]);
+    // White stays white, because it also warns of drowning and tiring.
+    for (_, n) in behind.into_iter().filter(|(_, n)| *n != 10) {
+        assert!(
+            n != 4 && palette::luminance(colours[usize::from(n)]) < light,
+            "{n}"
+        );
+    }
+}
+
+/// "Leaves the ground": falling and floating walkers of the back row are at their true place, and
+/// still darker.
+#[test]
+fn back_row_in_the_air_and_in_water() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.walkers = [100.0, 160.0].map(|x| Vector::new(x, 110.0)).to_vec();
+    let mut falling = game(level.clone());
+    run(&mut falling, 10);
+    let picture = crowd(&mut falling, None);
+    assert!(shows(&falling, &picture, 0, "walker.fall", false));
+    assert!(shows(&falling, &picture, 1, "walker.fall", true));
+
+    level.ground.push((180..188, 64..160, Rock));
+    level.liquid = lattice(Vector::new(8.0, 64.0), 86, 24);
+    let mut floating = game(level);
+    let afloat = |g: &Game| {
+        let mut walkers = g.sim.walkers().iter();
+        walkers.any(|w| {
+            w.id == 1 && matches!(w.state, State::Body { afloat: true, .. }) && w.under == 0
+        })
+    };
+    while !afloat(&floating) {
+        assert!(floating.sim.tick() < 600, "it never floats");
+        run(&mut floating, 1);
+    }
+    let picture = crowd(&mut floating, None);
+    assert!(shows(&floating, &picture, 1, "walker.float", true));
+
+    // While it bobs, the liquid does not carry it in every tick. Nothing about its row changes.
+    let bobs = |g: &Game| {
+        let mut walkers = g.sim.walkers().iter();
+        walkers.any(|w| {
+            let body = matches!(w.state, State::Body { afloat: false, .. });
+            w.id == 1 && body && w.under == 0 && w.tired > 60
+        })
+    };
+    while !bobs(&floating) {
+        assert!(floating.sim.tick() < 600, "it never bobs");
+        run(&mut floating, 1);
+    }
+    let picture = crowd(&mut floating, None);
+    assert!(shows(&floating, &picture, 1, "walker.float", true));
+}
+
+/// "Pointer on the back row": that walker is in full light, at its true place and in front. The
+/// others do not change.
+#[test]
+fn pointer_brings_a_walker_to_the_front() {
+    let mut level = meadow();
+    level.walkers = [100.0, 104.0, 160.0, 220.0]
+        .map(|x| Vector::new(x, 64.0))
+        .to_vec();
+    let mut game = game(level);
+    run(&mut game, 10);
+    let before = crowd(&mut game, None);
+    let feet = game.sim.walkers()[1].feet;
+    point_at(&mut game, feet + Vector::new(1.0, 5.0));
+    assert_eq!(game.target(), Some(1));
+    let after = crowd(&mut game, Some(1));
+    assert!(
+        !shows(&game, &before, 1, "walker.walk", true),
+        "the front row covers it"
+    );
+    assert!(shows(&game, &after, 1, "walker.walk", false));
+    for (id, back) in [(2, false), (3, true)] {
+        assert!(shows(&game, &after, id, "walker.walk", back));
+    }
+    let [left, right] = changed(&before, &after).unwrap();
+    let middle = game.camera.pixel(feet)[0] - game.camera.at[0];
+    assert!(
+        middle - left <= 20 && right - middle <= 20,
+        "{left} to {right}, {middle}"
+    );
+    // The game itself passes the walker on: under the pointer, or chosen without a pointer. The
+    // marker covers the tips of its ears, so only the lower 8 cells count.
+    let [x, y] = game.camera.pixel(feet);
+    let [x, y] = [x - game.camera.at[0], y - game.camera.at[1]];
+    let body = |p: &Image| p.crop(x - 6, y - 8 * SCALE, 12, 8 * SCALE as usize).px;
+    let [behind, in_front] = [body(&before), body(&after)];
+    assert_ne!(behind, in_front);
+    // The cursor stands on the walker. Its numbers are none of those of the level.
+    let shown = |game: &mut Game| {
+        let mut picture = picture(game);
+        for (n, level) in picture.px.iter_mut().zip(&after.px) {
+            if (13..24).contains(n) {
+                *n = *level;
+            }
+        }
+        body(&picture)
+    };
+    game.tool = None;
+    assert_eq!(shown(&mut game), in_front);
+    game.point(None);
+    assert_eq!(shown(&mut game), behind);
+    game.chosen = Some(1);
+    assert_eq!(shown(&mut game), in_front);
+}
+
+/// A walker under the pointer is in front of one at work, whichever number is higher.
+#[test]
+fn nobody_covers_the_walker_under_the_pointer() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.walkers = [100.0, 104.0].map(|x| Vector::new(x, 64.0)).to_vec();
+    let mut game = game(level);
+    run(&mut game, 5);
+    game.act(Action::Assign {
+        walker: 1,
+        skill: Skill::Block,
+    });
+    run(&mut game, 1);
+    let covered = crowd(&mut game, None);
+    assert!(!shows(&game, &covered, 0, "walker.walk", false));
+    let lit = crowd(&mut game, Some(0));
+    assert!(shows(&game, &lit, 0, "walker.walk", false));
+}
+
+/// A walker of the back row is on the ground also while it only stands.
+#[test]
+fn back_row_stands_on_the_ground() {
+    let mut level = meadow();
+    level.catapult = None;
+    level.ground.push((146..154, 64..90, Rock));
+    level.ground.push((160..168, 64..90, Rock));
+    level.walkers = [100.0, 157.0].map(|x| Vector::new(x, 64.0)).to_vec();
+    let mut standing = game(level);
+    for _ in 0..200 {
+        if standing.sim.walkers()[1].state == State::Stand {
+            break;
+        }
+        run(&mut standing, 1);
+    }
+    assert_eq!(standing.sim.walkers()[1].state, State::Stand);
+    let picture = crowd(&mut standing, None);
+    assert!(shows(&standing, &picture, 1, "walker.stand", true));
+}
+
+/// "Digging walker of the back row", and the same for the other two kinds of work.
+#[test]
+fn walkers_at_work_stand_in_front() {
+    for (skill, asset) in [
+        (Skill::Dig, "walker.dig"),
+        (Skill::Bridge, "walker.bridge"),
+        (Skill::Block, "walker.block"),
+    ] {
+        let mut level = meadow();
+        level.walkers = [100.0; 3].map(|x| Vector::new(x, 64.0)).to_vec();
+        let mut game = game(level);
+        run(&mut game, 10);
+        let waiting = crowd(&mut game, None);
+        assert!(shows(&game, &waiting, 2, "walker.walk", false));
+        game.act(Action::Assign { walker: 1, skill });
+        run(&mut game, 1);
+        let picture = crowd(&mut game, None);
+        assert!(shows(&game, &picture, 1, asset, false), "{asset}");
+        if skill != Skill::Block {
+            continue; // these two end by themselves
+        }
+        // Back to its row as soon as it stops.
+        game.act(Action::Release { walker: 1 });
+        run(&mut game, 1);
+        let state = game.sim.walkers()[1].state;
+        assert!(matches!(state, State::Walk | State::Stand), "{state:?}");
+        let front = crowd(&mut game, None);
+        assert!(shows(&game, &front, 2, "walker.walk", false), "{asset}");
+        assert!(!shows(&game, &front, 1, "walker.walk", false), "{asset}");
+    }
+}
+
+/// "Same simulation": painting the rows and pointing at walkers changes no state hash.
+#[test]
+fn rows_do_not_affect_the_simulation() {
+    let mut level = Level::sandbox();
+    level.walkers = (0..40)
+        .map(|i| Vector::new(228.0 + 4.0 * i as f32, 226.0))
+        .collect();
+    let mut games = [game(level.clone()), game(level)];
+    let mut small = Image::new(SIZE[0], SIZE[1]);
+    for tick in 0..600 {
+        for game in &mut games {
+            if tick == 100 {
+                for (walker, skill) in [(1, Skill::Dig), (4, Skill::Block), (7, Skill::Bridge)] {
+                    game.act(Action::Assign { walker, skill });
+                }
+            }
+            run(game, 1);
+        }
+        if tick % 10 == 0 {
+            let at = games[0].sim.walkers()[tick / 10 % 30].feet;
+            let place = games[0].camera.pixel(at);
+            let from = games[0].camera.at;
+            games[0].point(Some([place[0] - from[0], place[1] - from[1]]));
+            games[0].paint(&mut small);
+            games[0].point(None);
+        }
+        assert_eq!(games[0].sim.hash(), games[1].sim.hash(), "tick {tick}");
+    }
+}
+
 // ── The end of a walker ─────────────────────────────────────────────────
 
 /// "Picture of a loss ends": 75 ticks, then a fade, then nothing. The lost count rises at once.
@@ -1604,6 +2047,7 @@ fn loss_ends(level: &Level, asset: &str, most: u32) {
                 fallen: &[],
                 ghosts,
                 pieces: &[],
+                lit: None,
             };
             game.painter.paint(to, &game.library, &view);
         }
@@ -1724,7 +2168,7 @@ fn stopped_stands_above_the_number() {
         let mut to = Image::new(1720, STRIP as usize);
         let strip = Strip {
             counts: [0, 0, lost],
-            look: &|_| Look::Idle,
+            controls: &[],
             sign: Sign::None,
             text: "",
             slow: false,
@@ -1733,7 +2177,8 @@ fn stopped_stands_above_the_number() {
         to
     };
     let font = library.sprite("hud.typeface");
-    let (left, top) = (10 + 2 * 88 + 30, 27 - 14);
+    // From the left top corner of the card, whose third part has its middle at 134.
+    let (left, top) = (10 + 134 - 21, 19 + 4);
     let mut word = vec![];
     for (i, letter) in "Stopped".chars().enumerate() {
         let art = font.letter(letter).unwrap();
@@ -1777,7 +2222,7 @@ fn stopped_stands_above_the_number() {
     assert!(
         changed
             .iter()
-            .all(|(x, y)| *y > lowest && (left..left + 50).contains(x))
+            .all(|(x, y)| *y > lowest && (left..left + 42).contains(x))
     );
 }
 
@@ -1881,6 +2326,71 @@ fn pool_has_no_frame_at_the_start() {
     assert!((top - 2..top + 2).any(|y| row(y) > 85), "the line has gaps");
 }
 
+/// "Liquid inputs": the water below a walker and below the catapult's arm is as dark as the water
+/// beside them, down to the floor.
+#[test]
+fn bodies_do_not_light_the_water_below() {
+    let mut level = Level::empty("pool", 1024, 512);
+    level.ground = vec![
+        (0..1024, 0..64, Rock),
+        (0..300, 64..200, Rock),
+        (500..1024, 64..200, Rock),
+        // It keeps the walker 25 cells below the surface.
+        (320..350, 130..140, Rock),
+    ];
+    level.liquid = lattice(Vector::new(300.0, 64.0), 100, 49);
+    let in_roof = |p: &Vector| (319.0..351.0).contains(&p.x) && (129.0..141.0).contains(&p.y);
+    level.liquid.retain(|p| !in_roof(p));
+    level.walkers = vec![Vector::new(335.0, 105.0)];
+    level.catapult = Some((480, 110));
+    let mut game = game(level);
+    run(&mut game, 240);
+    let feet = game.sim.walkers()[0].feet;
+    assert!((110.0..125.0).contains(&feet.y), "{feet}");
+    game.camera.at = [560, 600];
+    let shown = picture(&mut game);
+    let (line, shallow) = (game.library.liquid.surface, game.library.liquid.bodies[0]);
+    let light = |n: u8| {
+        [line, shallow]
+            .iter()
+            .any(|r| (r.0..r.0 + r.1).contains(&n))
+    };
+    // Below the arm's basket, and everywhere under the roof and beside it.
+    for (columns, top) in [(302..360, 105), (400..498, 95)] {
+        for y in 2 * (512 - top) - 600..2 * (512 - 66) - 600 {
+            for x in 2 * columns.start - 560..2 * columns.end - 560 {
+                assert!(!light(shown.get(x, y)), "{x}, {y}");
+            }
+        }
+    }
+}
+
+/// "Liquid inputs" with an open bucket: the surface has no gap where the outer side of the bucket
+/// stood.
+#[test]
+fn open_bucket_leaves_no_gap_in_the_water() {
+    let mut level = Level::empty("pool", 1024, 512);
+    level.ground = vec![
+        (0..1024, 0..64, Rock),
+        (0..300, 64..200, Rock),
+        (500..1024, 64..200, Rock),
+    ];
+    level.liquid = lattice(Vector::new(300.0, 64.0), 100, 26);
+    level.catapult = Some((480, 110));
+    let mut game = game(level);
+    game.act(Action::Bucket);
+    run(&mut game, 300);
+    assert!(game.sim.catapult().unwrap().is_open());
+    game.camera.at = [560, 600];
+    let shown = picture(&mut game);
+    let line = game.library.liquid.surface;
+    // The side stood at columns 420 and 421, up to 10 cells above the hinge.
+    for x in 2 * 418 - 560..2 * 422 - 560 {
+        let mut rows = 2 * (512 - 124) - 600..2 * (512 - 112) - 600;
+        assert!(rows.any(|y| shown.get(x, y) == line.0), "column {x}");
+    }
+}
+
 /// A painter that has followed the digging shows the same as one that paints everything anew.
 #[test]
 fn repainted_ground_equals_a_new_picture() {
@@ -1972,7 +2482,7 @@ fn only_the_gap_of_the_sandbox_is_deadly() {
     let holes = game.painter.holes();
     assert_eq!(holes.len(), 1, "{holes:?}");
     assert!(holes[0].columns.contains(&815) && !holes[0].wet);
-    game.camera.at = [328, 352];
+    game.camera.at = [328, 380];
     let before = foggy(&mut game);
     for _ in 0..12 {
         game.act(Action::Pour { x: 817, y: 60 });

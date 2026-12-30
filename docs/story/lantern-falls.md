@@ -11,6 +11,12 @@ A river valley at dusk. The falls are loud and everything else is quiet. People 
 - **Who lives in the cliff village:** people who travel for a living and come home by lantern light. Their houses hang on the rock because the view is worth the stairs. Tonight they are indoors at supper.
 - **Who lives in the cottage and the great tree:** neighbours of the toymaker's sort, who leave a door unlocked.
 
+**In the distance.** Added on 30 December 2026 for the new background, and seen across the water. The boss accepted the clock, the smoke and the lamps on that day (decision 131).
+
+- **The island tower.** The player sees a dark tower with a great winding key and lit windows, and can work out that it is clockwork and that somebody is awake. Its clock says seven. **Open:** whether the player ever learns who it is. The boss decides that when the story is written (decision 132).
+- **The cliff houses.** The player sees that every house is lit and nobody is outside, and can work out that people are at home. One chimney smokes, because supper is on the table.
+- **The shore lamps.** The player sees three lit lamps on posts in the shallows, joined by a slack rope. They show rowers the way home after dark. The player can work out that somebody comes this way by boat, and never learns who set them up.
+
 | Fact | Player |
 |---|---|
 | Every lantern is lit, and nobody is beside them | Sees |

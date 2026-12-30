@@ -76,7 +76,7 @@ The loading page and the problem page SHALL need no packed file. Both SHALL be c
 - **THEN** all its text and its entry are complete and can be read
 
 ### Requirement: Slow play is shown
-The game SHALL compare the ticks that it simulated in each second of running play with 60. When there were fewer than 54 in 2 such seconds in a row, the tool strip SHALL show the words "Running slow". They SHALL go when there were at least 57 in 3 such seconds in a row, or when a level starts. A single picture that lasts longer than 1 second SHALL count as 1 second. Time in a pause, in the menu, in the help and while loading SHALL NOT count.
+The game SHALL compare the ticks that it simulated in each second of running play with 60. When there were fewer than 54 in 2 such seconds in a row, the game SHALL show the words "Running slow". They SHALL go when there were at least 57 in 3 such seconds in a row, or when a level starts. A single picture that lasts longer than 1 second SHALL count as 1 second. Time in a pause, in the menu, in the help and while loading SHALL NOT count.
 
 #### Scenario: Too slow
 - **WHEN** every picture takes 100 ms for 3 seconds of play
@@ -95,7 +95,7 @@ The game SHALL compare the ticks that it simulated in each second of running pla
 - **THEN** the words do not appear
 
 ### Requirement: Slow play stays discreet
-"Running slow" SHALL keep one place on the strip, SHALL NOT cover or move a count, a message or a control, and SHALL NOT blink, move or make a sound. It SHALL be readable without colour. The controls page SHALL explain it. It SHALL NOT enter the state hash or a recording.
+"Running slow" SHALL stand on a slip of its own at the right end of the line directly above the strip, where messages stand at the left. It SHALL NOT cover or move a count, a message or a control, and SHALL NOT blink, move or make a sound. It SHALL be readable without colour. The controls page SHALL explain it. It SHALL NOT enter the state hash or a recording.
 
 #### Scenario: Beside a long message
 - **WHEN** the words are shown together with the longest message at 1280 × 400 and at 1920 × 1080

@@ -1,6 +1,6 @@
 # Every entry belongs to one role. A ramp runs from dark to light.
 # Add new entries at the end: a change of order makes every PNG out of date.
-# Free for later levels: 210 to 255.
+# Free for later levels: 213 to 255.
 still_ms = 2200
 
 [[role]]
@@ -331,6 +331,13 @@ name = "ribbon"
 first = 209
 last = 209
 purpose = "Ribbons, in the teal of the Shibas' collars. It never cycles"
+
+[[role]]
+name = "paper"
+first = 210
+last = 212
+purpose = "Tags, the card of the counts and slips with messages"
+ramp = true
 
 [[cycle]]
 name = "cloud-shade"

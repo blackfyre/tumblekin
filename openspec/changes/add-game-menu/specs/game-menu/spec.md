@@ -151,7 +151,7 @@ The tool strip SHALL have buttons for pausing, going on, one tick, starting agai
 
 #### Scenario: Strip at 1920 × 1080
 - **WHEN** the strip is laid out for 1920 × 1080 with 10 skills, 6 tools and these 5 controls
-- **THEN** it has two rows, and nothing overlaps or is cut off
+- **THEN** it has one row, and nothing overlaps or is cut off
 
 #### Scenario: Replay by key
 - **WHEN** the player presses F5 during play

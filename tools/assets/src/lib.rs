@@ -4,6 +4,7 @@ pub use draw;
 
 pub mod check;
 pub mod image;
+mod lightness;
 pub mod model;
 pub mod pack;
 pub mod preview;

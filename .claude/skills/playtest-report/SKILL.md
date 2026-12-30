@@ -44,4 +44,4 @@ Build: <commit>. Level and theme: <names>. Input: <mouse, keyboard>. Length: <ti
 - Keep the boss's words. Do not soften, merge or rank them.
 - Write "the boss" and no other personal detail.
 
-A finding is not an assignment. Asha decides with the boss what becomes work. Anything outside the current OpenSpec change needs a new one.
+A finding is not an assignment. Toymaker decides with the boss what becomes work. Anything outside the current OpenSpec change needs a new one.

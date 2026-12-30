@@ -17,11 +17,12 @@ use std::{
 /// Extra cycle times for the crowd pictures, besides the still frame.
 const TIMES_MS: [u64; 3] = [0, 700, 1500];
 const VIEW: (usize, usize) = (1720, 720);
-const STRIP: usize = 48;
+const STRIP: usize = 76;
 
 const DARK: u8 = 13;
 const PANEL: u8 = 14;
 const DIM: u8 = 15;
+const WARN: u8 = 20;
 const TEXT: u8 = 16;
 const LIGHT: u8 = 17;
 const ACCENT: u8 = 18;
@@ -633,8 +634,13 @@ impl Kit<'_> {
                 || scene.in_body(at[0], at[1], 0.0)
         };
         let mut canvas = Canvas::new(level.w, level.h);
-        self.liquid
-            .paint(&mut canvas, &drops, blocked, |x, y, n| level.set(x, y, n));
+        self.liquid.paint(
+            &mut canvas,
+            &drops,
+            blocked,
+            |_, _| false,
+            |x, y, n| level.set(x, y, n),
+        );
         self.things(&mut level, &scene.before, [0.0; 2], tension, angle)?;
         let mut level = self.up(level);
         let (fine, art) = (self.fine() as f32, &self.walkers.packed);
@@ -672,23 +678,31 @@ impl Kit<'_> {
         Ok(out)
     }
 
-    /// The tool strip along the lower border.
+    /// The tool strip along the lower border, as `strip.rs` of the game places it in one row. Each
+    /// kind of control shows its four states in turn.
     fn strip(&self, to: &mut Image, scene: &Scene) -> Result<(), String> {
-        const TOOLS: [&str; 14] = [
-            "icon.skill-dig",
-            "icon.skill-bridge",
-            "icon.skill-block",
-            "icon.tool-spawn",
-            "icon.tool-crate",
-            "icon.tool-pour",
-            "icon.tool-remove",
-            "icon.tool-fire",
-            "icon.time-pause",
-            "icon.time-resume",
-            "icon.time-step",
-            "icon.time-reset",
-            "icon.replay-save",
-            "icon.replay-open",
+        // The ground, the space between two, the upper border, the middle of the icon and where
+        // the key stands. Then the icons with their keys.
+        type Icons<'a> = &'a [(&'a str, &'a str)];
+        const SKILLS: Icons = &[
+            ("icon.skill-dig", "1"),
+            ("icon.skill-bridge", "2"),
+            ("icon.skill-block", "3"),
+            ("icon.skill-swim", "9"),
+        ];
+        const TOOLS: Icons = &[
+            ("icon.tool-spawn", "4"),
+            ("icon.tool-crate", "5"),
+            ("icon.tool-pour", "6"),
+            ("icon.tool-remove", "7"),
+            ("icon.tool-fire", "8"),
+        ];
+        const GAME: Icons = &[
+            ("icon.time-pause", ""),
+            ("icon.time-resume", ""),
+            ("icon.time-step", ""),
+            ("icon.time-reset", ""),
+            ("icon.game-menu", ""),
         ];
         let (packed, shared) = (&self.theme.packed, self.shared);
         let top = (to.h - STRIP) as i32;
@@ -696,61 +710,61 @@ impl Kit<'_> {
         for i in 0..to.w.div_ceil(strip.w) {
             to.draw(&strip, (i * strip.w) as i32, top);
         }
-        let mid = top + 27;
-        for (i, (symbol, count)) in ["hud.count-active", "hud.count-rescued", "hud.count-lost"]
-            .iter()
-            .zip(scene.counts)
-            .enumerate()
-        {
-            let x = 10 + i as i32 * 88;
-            put(to, packed, "hud.counter", 0, [x, mid - 18], false)?;
-            put(to, shared, symbol, 0, [x + 17, mid], false)?;
-            write(
-                to,
-                shared,
-                "hud.digits",
-                &format!("{count:>3}").replace(' ', "0"),
-                x + 34,
-                mid - 7,
-                TEXT,
-            )?;
+        let (card, _) = packed.frame("hud.counter", 0)?;
+        let paper = card.get(card.w as i32 / 2, card.h as i32 / 2);
+        let [x, y] = [10, top + 19];
+        to.draw(&card, x, y);
+        let symbols = ["hud.count-active", "hud.count-rescued", "hud.count-lost"];
+        for ((symbol, count), middle) in symbols.iter().zip(scene.counts).zip([25, 77, 134]) {
+            put(to, shared, symbol, 0, [x + middle, y + 23], false)?;
+            let number = format!("{count:>3}").replace(' ', "0");
+            let at = [x + middle - 15, y + 34];
+            write(to, shared, "hud.digits", &number, at[0], at[1], DARK)?;
         }
-        let mut x = 312;
-        for (i, icon) in TOOLS.iter().enumerate() {
-            if [3, 8, 12].contains(&i) {
-                x += 18;
+        write(to, shared, "hud.typeface", "Stopped", x + 113, y + 4, DARK)?;
+        let mut x = 190;
+        for (ground, icons, step, [y, middle, width, key]) in [
+            ("hud.tag", SKILLS, 38, [23, 25, 36, 39]),
+            ("hud.block", TOOLS, 38, [31, 18, 36, 31]),
+            ("hud.plate", GAME, 31, [38, 14, 28, 0]),
+        ] {
+            for (i, (icon, letter)) in icons.iter().enumerate() {
+                let state = i % 4;
+                let y = top + y - if state == 2 { 6 } else { 0 };
+                put(
+                    to,
+                    packed,
+                    ground,
+                    state,
+                    [x, y + if state == 2 { 6 } else { 0 }],
+                    false,
+                )?;
+                put(to, shared, icon, 0, [x + width / 2, y + middle], false)?;
+                if state == 3 {
+                    // The bar lies over the icon.
+                    let (mut bar, pivot) = packed.frame(ground, state)?;
+                    bar.px
+                        .iter_mut()
+                        .filter(|n| **n != WARN)
+                        .for_each(|n| *n = 0);
+                    to.draw(&bar, x - pivot[0], y - pivot[1]);
+                }
+                if !letter.is_empty() {
+                    if ground == "hud.block" {
+                        to.fill(x + 3, y + key - 1, 9, 10, paper);
+                    }
+                    write(to, shared, "hud.typeface", letter, x + 5, y + key, DARK)?;
+                }
+                x += step;
             }
-            // One slot in each state, so that the picture shows all four.
-            let state = match i {
-                1 => 2,
-                4 => 1,
-                9 => 3,
-                _ => 0,
-            };
-            put(to, packed, "hud.slot", state, [x, mid], false)?;
-            let (mut art, pivot) = shared.frame(icon, 0)?;
-            if state == 3 {
-                // Unavailable: the whole icon takes the dim entry.
-                art.px
-                    .iter_mut()
-                    .filter(|n| **n != 0)
-                    .for_each(|n| *n = DIM);
-            }
-            to.draw(&art, x - pivot[0], mid - pivot[1]);
-            x += 42;
+            x += 14;
         }
-        to.fill(x + 6, mid - 10, 268, 20, DARK);
-        to.fill(x + 7, mid - 9, 266, 18, PANEL);
-        put(to, shared, "hud.refused", 0, [x + 18, mid], false)?;
-        write(
-            to,
-            shared,
-            "hud.typeface",
-            "Bridge: that walker is in the water.",
-            x + 32,
-            mid - 4,
-            TEXT,
-        )?;
+        let text = "Bridge: that walker is in the water.";
+        let [w, h] = [text.len() as i32 * 6 + 28, 18];
+        to.fill(10, top - h, w, h, DARK);
+        to.fill(11, top - h + 1, w - 2, h - 2, paper);
+        put(to, shared, "hud.refused", 0, [22, top - h + 9], false)?;
+        write(to, shared, "hud.typeface", text, 32, top - h + 5, DARK)?;
         Ok(())
     }
 
@@ -908,6 +922,10 @@ impl Kit<'_> {
                             (x, y, row) = (6, y + row + 8, 0);
                         }
                         write(&mut out, self.shared, "hud.typeface", title, x, y, TEXT)?;
+                        if id.starts_with("icon.") || id.starts_with("hud.count-") {
+                            // They are ink, which needs a light ground.
+                            out.fill(x, y + 12, w, h, LIGHT);
+                        }
                         out.draw(&packed.frame(id, i)?.0, x, y + 12);
                         x += wide;
                         row = row.max(h + 12);

@@ -21,18 +21,18 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 |---|---:|
 | Shared by all themes | 30 |
 | Walkers, for each walker set | 16 |
-| Core, for each theme | 24 |
+| Core, for each theme | 26 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **86** |
+| **First playable: shared, one walker set, core and scenery** | **88** |
 | Story props of Lantern Falls, which the sandbox does not use | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls, with the optional layer | 25 | 20 | 45 |
-| Copper Coast | 24 | 3 | 27 |
-| Toymaker's Bench | 24 | 7 | 31 |
-| Glow Deep | 24 | 6 | 30 |
+| Lantern Falls, with the optional layer | 27 | 20 | 47 |
+| Copper Coast | 26 | 3 | 29 |
+| Toymaker's Bench | 26 | 7 | 33 |
+| Glow Deep | 26 | 6 | 32 |
 
 | Walker set | Assets | Used by the game |
 |---|---:|---|
@@ -41,7 +41,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 16 | not yet |
 | Glow newts (`newts`) | 16 | not yet |
 
-With the 30 shared assets, all four themes and all four walker sets together need 227. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 30 shared assets, all four themes and all four walker sets together need 235. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -77,18 +77,18 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 |---|---|---:|
 | `walker.stand` | Standing still | 1 |
 | `walker.walk` | Walking, and climbing steps of up to 4 cells | 8 |
-| `walker.fall` | Falling upright under its own control | 2 |
+| `walker.fall` | Falling upright under its own control. Paws, ears and scarf of a Shiba stream upwards | 2 |
 | `walker.thrown` | Tumbling as a physics body. The simulation supplies the rotation | 2 |
-| `walker.recover` | Lying after a throw, then getting up | 3 |
-| `walker.dig` | Removing the ground below | 6 |
-| `walker.bridge` | Laying one step | 6 |
-| `walker.block` | Standing and turning others round | 2 |
-| `walker.float` | Carried by liquid, head above it | 4 |
+| `walker.recover` | Lying after a throw, then getting up. A Shiba lies dazed with stars above its head, gets on all fours, then on two legs | 3 |
+| `walker.dig` | Removing the ground below. The Shibas dig with a spade | 6 |
+| `walker.bridge` | Laying one step. The Shibas put a plank down and hit it with a mallet | 6 |
+| `walker.block` | Standing and turning others round. The Shibas face the player with both arms out, and hold nothing | 2 |
+| `walker.float` | Carried by liquid, head above it, arms resting on the surface. A Shiba treads water: its ears are up, and its body shows darker under the surface | 4 |
 | `walker.swim` | Swimming with its head up, lying along the surface | 6 |
-| `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes closed and arms hanging under the surface, and a drop beside its head | 4 |
+| `walker.tired` | The last 3 seconds afloat for a walker that cannot swim: slumped, with its head sunk to one side, eyes nearly closed and arms hanging under the surface, and a drop beside its head. A Shiba lies lower than when it floats, its ears hang, and its head dips with full cheeks | 4 |
 | `walker.climb` | Climbing a wall ahead of it, and pulling itself out of liquid | 4 |
-| `walker.drown` | Head under liquid, still in time: paddling upwards | 4 |
-| `walker.lost-in-water` | Lost in liquid: curled up asleep, with one last bubble | 3 |
+| `walker.drown` | Head under liquid for 40 ticks or longer, still in time: paddling upwards. Until then the picture of floating, swimming or tiring stays | 4 |
+| `walker.lost-in-water` | Lost in liquid: eyes closed, with one last bubble. A Shiba stops paddling, folds its paws and sinks slowly. The other sets curl up | 3 |
 | `walker.rescued` | Leaving through the exit | 6 |
 | `walker.impact` | Lost on a hard landing: sits, lies down and falls asleep | 5 |
 
@@ -115,9 +115,10 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `portal.hatch`, `portal.exit` | Where walkers enter and leave | 1 each |
 | `liquid.spout` | Where liquid enters the level | 1 |
 | `body.crate-light`, `body.crate-heavy` | A crate that floats and one that sinks. They differ in shape | 1 each |
-| `hud.strip`, `hud.slot`, `hud.counter` | The panel, one control's frame in four states (idle, focused, selected, unavailable), and the plate behind a count | 1, 4, 1 |
+| `hud.strip`, `hud.counter` | The board of the tool strip, and the card of the three counts | 1 each |
+| `hud.tag`, `hud.block`, `hud.plate` | The grounds of a skill, of a tool, and of a control for time or the menu, each with a shape of its own and in four states (idle, focused, selected, unavailable) | 4 each |
 | `background.backdrop`, `background.distant` | Behind everything, and one quieter layer in front of it | 1 each |
-| `background.near` | Optional: a few near trees between the other layers and the level. It moves faster than they do when the player scrolls, and never by itself | 1 |
+| `background.near` | Optional: near plants between the other layers and the level, in Lantern Falls dark bushes and reeds. It moves faster than they do when the player scrolls, and never by itself | 1 |
 | `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |
 | `effect.fragment` | Pieces of ground thrown up by digging. The game draws them without simulating them | 4 |
 
@@ -129,7 +130,7 @@ Scenery is placed by the theme's own dressing file for a level. A level without 
 
 | Theme | Scenery | In the background |
 |---|---|---|
-| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.cottage-shadow`, `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, clouds, stars, mountains, lake, forest, falls, cliff village |
+| Lantern Falls | `scenery.tree`, `scenery.branch`, `scenery.canopy`, `scenery.cottage`, `scenery.lantern-hanging`, `scenery.lantern-post`, `scenery.signpost`, `scenery.fence`, `scenery.reeds`, `scenery.fern`, `scenery.flowers`, `scenery.mushrooms`, `scenery.boulder`, `scenery.jetty`, `scenery.boat`, and the story props `scenery.cottage-shadow`, `scenery.mug`, `scenery.lantern-post-ribbon`, `scenery.ribbon`, `scenery.work-bag` | Sky, sun or moon, clouds, stars, hills, lake, island tower, shore lamps, cliff village with one fall, bushes and reeds |
 | Copper Coast | Palm, signpost, fence | Mountains, striped hills, sun, sea, paddle steamer |
 | Toymaker's Bench | Toy shelf, clock, tools, fairy lights, lamp, stove, reels | Panelling, window with snow, curtains |
 | Glow Deep | Fungus, crystal, skeleton, stalactite, glow-worm threads, fossil | Pillars and caves, lava falls |

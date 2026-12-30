@@ -32,16 +32,16 @@ This replaces the flattened traveller of `walker.impact`, in the same five frame
 
 - **Difference from getting up:** `walker.recover` starts lying and ends standing. This starts high and ends low. The two must not share a pose.
 - **Difference from blocking:** a blocking Shiba stands wide and faces the player. This one is low, from the side, chin on its paws.
-- **Timing.** The contract gives each of the five frames 5 ticks. That is 25 in all, less than half a second. That suits a flattening, but is too quick for sitting and lying down to be read. The boss approved a longer time. It needs a change to the contract, and applies to every walker set. The simulation has already removed the walker, so only the picture gets longer.
+- **Timing.** The contract gives each of the five frames 15 ticks. That is 75 in all, a second and a quarter, so sitting and lying down can be read. Before, it was 5 ticks for each, which suited only a flattening. The boss approved the longer time, and it applies to every walker set. The simulation has already removed the walker, so only the picture takes longer.
 
 ### In the water
 
 Two moments, which must look different:
 
 - **Still in time** (`walker.drown`, four frames in a loop): it paddles upwards with all four paws, cheeks full, eyes on the surface, and bubbles rise. Busy and stubborn, not in panic. It says: this one can still be saved.
-- **Lost:** the paddling stops. It curls up, nose under tail, as a dog sleeps. The key stands still, one last bubble rises and it fades out.
+- **Lost:** the paddling stops. Its eyes close, its paws fold against its chest and it sinks slowly. The key stands still, one last bubble rises and it fades out. The boss chose this on 30 December 2026 (decision 145 in `docs/game-brief.md`).
 
-**There is no picture for the second moment.** The contract has none, and `walker.impact` stands on ground, so it would look wrong in the middle of a lake. The boss approved one new walker picture, in every set. It needs a change to the asset contract.
+**The second moment has its own picture,** `walker.lost-in-water`, with three frames of 25 ticks each, in every walker set. `walker.impact` stands on ground, so it would look wrong in the middle of a lake. The boss approved the new picture.
 
 ### Afterwards
 

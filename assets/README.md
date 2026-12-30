@@ -47,24 +47,34 @@ node tools/assets/pixels.mjs compare HEAD
 - Give every walker frame a dark outline (1) and a rim of light (4) on edges that face up. The two are at least 9:1 apart, so a set stays readable in any theme.
 - A lost walker falls asleep. Do not draw it flattened, broken or limp.
 - The catapult has seven parts. `arm` fills its collision outline exactly in all 24 frames, 0.05 radians apart. `sling` holds the bucket and rope and never covers the arm. `winding` follows the tension, `arm` and `sling` the angle. `arm-open` takes the place of `arm` while the bucket is open, and `side` is the part that lies folded down then.
-- `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
+- `terrain.edge-*` holds four strips: top, underside, left and right. `terrain.edge-solid` has a second four without moss, for masonry that digging uncovers. In Lantern Falls the grown edge has grass and moss, and the cut edge only a thin orange rim, so a fresh hole shows. The top strip has 6 cells of air above 6 cells of ground, the underside 4 of ground above 8 of air, and the sides 2 of air beside 4 of ground.
 - `liquid.kernel` and `liquid.phase` are greyscale amounts, not palette numbers. In `liquid.phase`, 256 stands for one whole turn of a range.
-- Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette.
+- Put new palette entries at the end. If a reference colour changes, every PNG of the theme must get the new palette: run `node tools/assets/pixels.mjs palette assets/themes/<theme>`. It changes no pixel's number, and writes nothing if one file has another order of entries.
+- A walker is lighter than the edge on which it walks, and the edge is lighter than the ground. The background may be lighter than all of them, as the boss allowed on 29 December 2026: there the outline and the rim keep a walker clear. `check` measures this.
+- Icons and counts are ink (`ui-dark`), drawn on light grounds. `hud.tag`, `hud.block` and `hud.plate` are the grounds of skills, of tools, and of time and the menu. Every theme shapes them so that the kinds differ in grey. `check` measures each icon against its ground in all four states, and that the ground behind it is quiet. The bar of an unavailable control ends above the row of the key and the number. The middle rows of `hud.counter` are plain, because a low strip leaves some of them out.
+- The silhouettes of any two icons differ in at least 30% of their combined area.
+- `hud.refused` and `hud.limit` bring their own dark ground, because they stand on paper, on the dark menu and in the level.
 - Everything is original. Do not copy, trace or recolour art from another game or an asset pack.
 
 ## Lantern Falls, measured on 22 December 2026
 
+The colours are the vibrant ones from the start. On 27 December 2026 the boss compared them with two muted sets and kept them. Lightness was measured on that day.
+
 | Measure | Value | Limit |
 |---|---:|---:|
-| Palette entries used | 210 | 216 |
-| Palette entries free | 46 | at least 40 |
+| Palette entries used | 213 | 216 |
+| Palette entries free | 43 | at least 40 |
 | Lowest contrast of a walker's outline, body or rim against any other entry | 3.9:1 (Shibas) | 3:1 |
 | The same for the travellers, hoppers and newts | 3.2:1, 3.4:1, 4.5:1 | 3:1 |
 | Rim light against outline: Shibas, travellers, hoppers, newts | 14.7:1, 9.8:1, 11.2:1, 19.2:1 | 9:1 |
-| Closest two walker states, `walker.stand` and `walker.walk` | 17%, 21%, 16%, 16% apart | 15% |
+| Closest two walker states: Shibas (`walker.stand` and `walker.walk`, on 30 December 2026), travellers, hoppers, newts (`walker.stand` and `walker.walk`) | 20%, 21%, 16%, 16% apart | 15% |
 | Most flashes in a second, at the fastest cycling | 3 | 3 |
 | Ground repeats after | 9,984 × 1,280 cells | 1,024 × 512 |
-| Largest spread of the ground's brightness in grey, on 23 December 2026: at dusk, by moonlight | 0.073, 0.069 | 0.075 |
+| Largest spread of the ground's brightness in grey, on 30 December 2026: at dusk, by moonlight | 0.074, 0.063 | 0.075 |
+| Lightness (CIE L*) of the front row over the walkable edge, on 30 December 2026: at dusk, by moonlight | 15.9, 23.0 | 15 |
+| The same for the walkable edge over the ground below, on 30 December 2026 | 19.2, 19.2 | 15 |
+| Lowest contrast of a darker back row of Shibas against any other entry | 3.3:1 | 3:1 |
+| Closest two icons, `icon.time-pause` and `icon.time-resume`, on 29 December 2026 | 48% apart | 30% |
 | Light of the empty cottage window against the light of the exit, on 23 December 2026. `check` does not measure it | 27% at dusk, 26% by moonlight | 50% |
 
 The options page used 242 entries. `docs/palette-merge.png` shows its scene with its own palette on the left and the merged ramps on the right, at dusk and by moonlight.

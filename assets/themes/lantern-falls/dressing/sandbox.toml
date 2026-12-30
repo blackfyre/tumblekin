@@ -36,31 +36,28 @@ at = [120, 293]
 
 [[place]]
 asset = "scenery.lantern-post"
-at = [326, 302]
+at = [330, 302]
 
 [[place]]
 asset = "scenery.signpost"
-at = [299, 301]
+at = [350, 302]
 
 [[place]]
 asset = "scenery.lantern-post"
-at = [154, 177]
+at = [152, 178]
 
 [[place]]
 asset = "scenery.fern"
 at = [24, 179]
-front = true
 
 [[place]]
 asset = "scenery.flowers"
 at = [46, 179]
 frame = 1
-front = true
 
 [[place]]
 asset = "scenery.mushrooms"
 at = [136, 178]
-front = true
 
 [[place]]
 asset = "scenery.boulder"
@@ -71,12 +68,10 @@ frame = 1
 asset = "scenery.fern"
 at = [150, 293]
 frame = 1
-front = true
 
 [[place]]
 asset = "scenery.flowers"
 at = [172, 294]
-front = true
 
 [[place]]
 asset = "scenery.boulder"
@@ -86,7 +81,7 @@ at = [400, 301]
 # The mushrooms keep away from the catapult's bucket: there they look like walkers.
 [[place]]
 asset = "scenery.fern"
-at = [354, 301]
+at = [417, 301]
 frame = 1
 
 [[place]]
@@ -100,49 +95,42 @@ at = [434, 301]
 [[place]]
 asset = "scenery.reeds"
 at = [566, 308]
-front = true
 
 # Its feet stand in the bank, so nobody expects it to carry walkers over water.
 [[place]]
 asset = "scenery.jetty"
-at = [630, 290]
+at = [634, 290]
 
 [[place]]
 asset = "scenery.reeds"
-at = [640, 298]
+at = [650, 297]
 frame = 1
-front = true
 
 [[place]]
 asset = "scenery.fern"
 at = [690, 295]
-front = true
 
 [[place]]
 asset = "scenery.mushrooms"
 at = [771, 290]
-front = true
 
 [[place]]
 asset = "scenery.flowers"
-at = [664, 296]
-front = true
+at = [668, 298]
 
 [[place]]
 asset = "scenery.flowers"
 at = [890, 252]
 frame = 1
-front = true
 
 [[place]]
 asset = "scenery.fern"
 at = [932, 250]
 frame = 1
-front = true
 
 [[place]]
 asset = "scenery.lantern-post"
-at = [872, 252]
+at = [879, 252]
 
 [[place]]
 asset = "scenery.signpost"
@@ -154,7 +142,7 @@ at = [918, 249]
 
 [[place]]
 asset = "scenery.tree"
-at = [1030, 250]
+at = [1046, 250]
 mirror = true
 
 [[place]]

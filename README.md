@@ -2,7 +2,7 @@
 
 A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you give them skills to bring them home: through ground that you can dig away, past a catapult that throws whatever stands on it, and over water that flows, pushes and floats.
 
-![The practice level at dusk: Shibas climb out of a tree house and walk towards a catapult, with a pool, a waterfall and mountains behind](docs/screenshots/lantern-falls-dusk.png)
+![The practice level at dusk: Shibas come out of a small hanging house and drop past a ledge, with a great tree, a catapult, a pool, and behind them a lake with a clock tower and lit houses on a cliff](docs/screenshots/lantern-falls-dusk.png)
 
 **Status:** in development. A practice level and a first small trial level, for swimming, are playable. They have no goal to win yet, and there are no story levels and no finished release.
 
@@ -17,7 +17,7 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 | The catapult throws a group | The same level by moonlight |
 |---|---|
-| ![Shibas in the bucket of the catapult as its arm swings up](docs/screenshots/catapult.png) | ![The level in cool colours, with one Shiba marked for the dig skill](docs/screenshots/moonlight.png) |
+| ![Shibas in the bucket of the catapult as its arm swings up](docs/screenshots/catapult.png) | ![The level in cool colours, with the dig skill chosen on the tool strip of paper tags, wooden blocks and brass plates](docs/screenshots/moonlight.png) |
 
 The pictures are drawn by the game itself, without a window.
 
@@ -72,10 +72,10 @@ Ready-made builds of the newest code for Linux and Windows, without support: [re
 
 ## Plans
 
-1. More tools, sound, and a round of art for the landscape and the tool strip.
-2. Gamepads beside keyboard and mouse: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
-3. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
-4. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
+1. More skills, a limited supply of them, and a simpler catapult.
+2. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
+3. Gamepads beside keyboard and mouse, for both modes: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
+4. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.
 5. Show the story. The toymaker has gone out for the night, and the Shibas follow the trail.
 
 ## Find your way around

@@ -39,7 +39,7 @@ One row for each prop: a working name, whether it exists or is new, where it sta
 
 Scenery has no collision and no rule depends on it. Do not propose a prop that must be touched, moved or understood to solve a level.
 
-A list goes to the game designer, who checks that no prop confuses play, and then to the pixel artist, who decides how to draw it. New props are new scope: Asha takes them to the boss before anyone draws.
+A list goes to the game designer, who checks that no prop confuses play, and then to the pixel artist, who decides how to draw it. New props are new scope: Toymaker, the producer, takes them to the boss before anyone draws.
 
 ## You do not decide
 
