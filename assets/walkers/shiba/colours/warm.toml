@@ -1,8 +1,8 @@
 # Colours of the walker entries in warm light.
 [colours]
 walker-outline = ["#1e0c14"]
-walker-main = ["#c87838"]
-walker-shade = ["#8c4824"]
+walker-main = ["#e07c20"]
+walker-shade = ["#a04a1c"]
 walker-light = ["#ffe0a0"]
 walker-face = ["#fff0d0"]
 walker-face-shade = ["#e0b890"]
