@@ -282,6 +282,8 @@ The same build loads both parts and goes on exactly. A later version reads the l
 | 5 | Lasting part only: how far things move in the first 60 ticks, and whether anybody is lost or anything breaks through ground | no | yes, at the same 10 moments |
 | 6 | An older file: one with a field missing, one with an older number, one from a level whose ground has changed, and one written with another version of the physics library | no | yes |
 
+**Measured on 29 December 2026:** the values are in `docs/sandbox-results.md`, "Trial for saved games". They replace the estimates in the table of the two ways. The first row below applies. On 30 December 2026 the boss decided when B is built: after the rules of `add-skills-and-supply` (decision 117).
+
 **How the trial decides:**
 
 | Result | Next step |
@@ -300,7 +302,7 @@ Progress through levels, once a campaign exists, is much easier to keep than a l
 1. Progress, when it comes, gets a file of its own, with a number and stated defaults from its first day. It never depends on a saved game. The change that adds story levels owns it, as `add-story-presentation` already asks that change for the results.
 2. The draft for the beta has a first set of levels, so progress is needed by then. Lasting progress comes before lasting saved games. If time is short, only saved games may wait.
 3. The trial comes after the menu and the options, as decided. It is cheap, and its answer tells the simulation programmer what each new skill has to put in the lasting part.
-4. **Proposal:** build B after the simulation part of `add-skills-and-supply`, so that its new states are written once. The boss or the producer decides this with the trial's result.
+4. **Decided:** B is built after the rules of `add-skills-and-supply`: "After the rules of the new skills are built, so their saved data is written once" (the boss, 30 December 2026, decision 117).
 
 **Kept safe:** on the same build the file's state hash is compared after loading. If it differs, the game refuses to load. The running session is replaced only when loading has succeeded.
 
