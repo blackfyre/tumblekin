@@ -153,7 +153,7 @@ The final pictures belong to section 4 of `tasks.md`. The new look is taken in s
 | `catapult.arm-open` | 1 | The level arm without its outer lip, in place of the first frame of `catapult.arm` while the bucket is open |
 | `catapult.side` | 1 | The folded side, 8 cells long, on the bank before the arm. It does not collide |
 
-**How they were painted** (31 December 2026). The boss has not judged this yet: task 4.5.
+**How they were painted** (31 December 2026). The boss accepted them on the same day (decision 150).
 
 | Point | In the game | Why |
 |---|---|---|

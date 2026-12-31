@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. The boss accepted the rules on 31 December 2026 (decision 149), so section 4 has started. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. The boss accepted the rules on 31 December 2026 (decision 149), and the final pictures on the same day (decision 150). The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -44,7 +44,7 @@ Task 4.6 comes before 4.1. It has the last number so that the others keep theirs
 - [x] 4.2 Extend `check` for the lamps; verify with one passing and one failing sample for "Wound without colour". Built on 31 December 2026: 8.3:1 at dusk and 8.8:1 by moonlight
 - [x] 4.3 Look at the scenery that the tower used to cover; verify in pictures at dusk, by moonlight and in grey that nothing hangs or looks cut off. Looked at on 31 December 2026: nothing hangs. The reeds at the edge of the pool stood tangled behind the winding key and are taken out of the practice level
 - [x] 4.4 Put the ribbon where the boss decided, and get the line in `docs/story/lantern-falls.md` from the story writer; verify with the scenario "Catapult fires" of "Ribbons do not mean usable". Done on 31 December 2026, with a test over all poses. The ribbon stays a piece of scenery of its own: see "How they were painted" in `design.md`
-- [ ] 4.5 (boss) Judge the pictures in the game at real size; verify that the answer and its date are recorded
+- [x] 4.5 (boss) Judge the pictures in the game at real size; verify that the answer and its date are recorded. Accepted on 31 December 2026: decision 150
 - [x] 4.6 Take in the palette of `repaint-quiet-valley` (done on 30 December 2026: 213 entries, also in the plain shapes), then add its last three entries as the red of the wheels, with a role and with colours for dusk and moonlight; verify with `check` that at least 40 entries stay free and that every source of the theme has the new palette. Done on 31 December 2026: role `wheel`, entries 213 to 215. 216 entries are used and 40 are free
 
 ## 5. Completion
