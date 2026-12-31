@@ -79,7 +79,7 @@ When a walker that has Soft landing moves down through air at more than 80 cells
 
 #### Scenario: Shot over level ground
 - **WHEN** a catapult throws walkers with Soft landing from its bucket over flat ground
-- **THEN** each first touches the ground 75 to 260 cells from the hinge, and survives
+- **THEN** each first touches the ground 160 to 230 cells from the hinge, and survives
 
 #### Scenario: Shot onto low ground
 - **WHEN** the same walkers land on ground 100 cells below the catapult's ground

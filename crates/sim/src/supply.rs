@@ -18,11 +18,12 @@ pub enum Item {
 }
 
 impl Item {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Skill(Skill::Dig),
         Self::Skill(Skill::Bridge),
         Self::Skill(Skill::Block),
         Self::Skill(Skill::Swim),
+        Self::Skill(Skill::SoftLanding),
         Self::Spawn,
         Self::Crate,
         Self::Pour,
@@ -37,11 +38,12 @@ impl Item {
             Self::Skill(Skill::Bridge) => 1,
             Self::Skill(Skill::Block) => 2,
             Self::Skill(Skill::Swim) => 3,
-            Self::Spawn => 4,
-            Self::Crate => 5,
-            Self::Pour => 6,
-            Self::Remove => 7,
-            Self::Fire => 8,
+            Self::Skill(Skill::SoftLanding) => 4,
+            Self::Spawn => 5,
+            Self::Crate => 6,
+            Self::Pour => 7,
+            Self::Remove => 8,
+            Self::Fire => 9,
         }
     }
 

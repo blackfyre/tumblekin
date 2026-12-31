@@ -31,6 +31,10 @@ fn sample() -> Recording {
             walker: 6,
             skill: Skill::Swim,
         },
+        Action::Assign {
+            walker: 6,
+            skill: Skill::SoftLanding,
+        },
         Action::Release { walker: 7 },
         Action::Bucket,
         Action::Clear,
@@ -46,7 +50,7 @@ fn text_and_back() {
     let read = Recording::parse(text.as_bytes()).unwrap();
     assert_eq!(read, recording);
     let lengths: Vec<usize> = read.play().map(|actions| actions.len()).collect();
-    assert_eq!(lengths, [2, 0, 8, 0]);
+    assert_eq!(lengths, [2, 0, 9, 0]);
     assert_eq!(read.suitable_level().unwrap().name, "reference");
 }
 
@@ -102,7 +106,7 @@ fn nonsense_with_a_correct_checksum() {
 /// "Replay of a trial level", and a name that no level has.
 #[test]
 fn levels_are_found_by_name() {
-    for name in ["sandbox", "trial-swim", "reference"] {
+    for name in ["sandbox", "trial-swim", "trial-soft-landing", "reference"] {
         let mut recording = sample();
         recording.level = name.into();
         assert_eq!(recording.suitable_level().unwrap().name, name);

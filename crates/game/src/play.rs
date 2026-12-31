@@ -56,6 +56,8 @@ const SIGN: f64 = 1.0;
 /// Height of the marker over the highlighted walker, in cells. The signs of what it has learnt
 /// stand on it.
 const MARKER: f32 = 6.0;
+/// How much higher they stand above a walker whose aid for Soft landing is open.
+const AID: f32 = 12.0;
 /// Art pixels between the aim and the edge of the view.
 const MARGIN: i32 = 60;
 /// Art pixels that the aim moves in a second, slowly and fast.
@@ -392,7 +394,7 @@ impl Game {
 
     fn press(&mut self, button: Button) {
         if self.left(button) == Some(Offer::Missing) {
-            self.refuse(&format!("{button:?}: {NOT_OFFERED}"), None);
+            self.refuse(&format!("{button}: {NOT_OFFERED}"), None);
             return;
         }
         match button {
@@ -407,6 +409,7 @@ impl Game {
             | Button::Bridge
             | Button::Block
             | Button::Swim
+            | Button::SoftLanding
             | Button::Crate
             | Button::Pour
             | Button::Remove => {
@@ -541,7 +544,7 @@ impl Game {
                     } else {
                         ""
                     };
-                    self.refuse(&format!("{tool:?}: point at a walker.{way}"), at);
+                    self.refuse(&format!("{tool}: point at a walker.{way}"), at);
                 }
             }
         } else if let Some(action) = self.placed(tool) {
@@ -878,6 +881,7 @@ impl Game {
                     Skill::Bridge => "Bridge",
                     Skill::Block => "Block",
                     Skill::Swim => "Swim",
+                    Skill::SoftLanding => "Soft landing",
                 },
                 None,
             ),
@@ -904,6 +908,9 @@ impl Game {
                 _ => "that walker is in the air.".into(),
             },
             Refusal::NotPossible if name == "Swim" => "that walker can swim already.".into(),
+            Refusal::NotPossible if name == "Soft landing" => {
+                "that walker has learnt it already.".into()
+            }
             Refusal::NotPossible => "not possible for that walker.".into(),
             Refusal::NotOffered => NOT_OFFERED.into(),
             Refusal::UsedUp => "none is left in this level.".into(),
@@ -978,13 +985,26 @@ impl Game {
         for walker in self.sim.walkers() {
             let marked = Some(walker.id) == target;
             let mut above = self.sim.walker_pose(walker).translation + Vector::new(0.0, 7.5);
+            if walker.aid_is_open() {
+                above.y += AID;
+            }
             if marked {
                 let marker = &self.library.sprite("marker.walker").frames[0];
                 pen.sprite(marker, above, false);
                 above.y += MARKER;
             }
-            if walker.can_swim() && (marked || self.tool == Some(Button::Swim)) {
-                pen.sprite(&self.library.sprite("marker.swim").frames[0], above, false);
+            for (learnt, button, sign) in [
+                (walker.can_swim(), Button::Swim, "marker.swim"),
+                (
+                    walker.can_land_softly(),
+                    Button::SoftLanding,
+                    "marker.soft-landing",
+                ),
+            ] {
+                if learnt && (marked || self.tool == Some(button)) {
+                    pen.sprite(&self.library.sprite(sign).frames[0], above, false);
+                    above.y += MARKER;
+                }
             }
         }
         if let Some(Message {
@@ -1094,7 +1114,7 @@ impl Game {
             } else {
                 ""
             };
-            return format!("{paused}{tool:?}: none is left.{more}");
+            return format!("{paused}{tool}: none is left.{more}");
         }
         let bucket = self.sim.catapult().filter(|_| self.aims_at_bucket());
         let by_keys = self.pointer.is_none();
@@ -1121,6 +1141,7 @@ impl Game {
             (Some(Button::Bridge), _) => "Bridge: click on a walker.",
             (Some(Button::Block), _) => "Block: click on a walker.",
             (Some(Button::Swim), _) => "Swim: click on a walker.",
+            (Some(Button::SoftLanding), _) => "Soft landing: click on a walker.",
             _ if self.sim.tick() < HINT => "F1 shows all keys.",
             _ => "",
         };
@@ -1156,7 +1177,7 @@ impl Game {
         let mut lines: Vec<String> = [
             "Click a skill or a tool in the strip, then click in the level.",
             "A number on it says how often it can still be used.",
-            "1 Dig   2 Bridge   3 Block, or end blocking   9 Swim",
+            "1 Dig   2 Bridge   3 Block, or end it   9 Swim   0 Soft landing",
             "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
             "7 Remove ground   8 Fire the catapult   X twice: Clear all",
             "Click the basket of the catapult with no tool chosen to open",
@@ -1210,6 +1231,7 @@ fn skill(tool: Button) -> Option<Skill> {
         Button::Bridge => Some(Skill::Bridge),
         Button::Block => Some(Skill::Block),
         Button::Swim => Some(Skill::Swim),
+        Button::SoftLanding => Some(Skill::SoftLanding),
         _ => None,
     }
 }

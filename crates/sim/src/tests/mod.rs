@@ -11,6 +11,7 @@ mod parts;
 mod replay;
 mod sandbox;
 mod skills;
+mod soft_landing;
 mod supply;
 mod swim;
 mod terrain;

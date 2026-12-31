@@ -537,6 +537,40 @@ Commit `f9b29ee`, from before the supply, and the code with the supply, Clear al
 
 Painting takes about 1.5% longer. The practice level shows one button more and no numbers. The tick shows no slowdown, but its 99th percentile was not judged: it was disturbed in both versions.
 
+## Soft landing, 31 December 2026
+
+### How far a shot carries walkers
+
+Measured before the scenario was corrected, with the catapult of `rebuild-catapult`, in cells from the hinge to the first touch of the ground:
+
+| Shots | Least | 10% | Median | 90% | Most | Survived |
+|---|---:|---:|---:|---:|---:|---|
+| Over level ground | 161.0 | 166.9 | 177.7 | 205.3 | 225.8 | All |
+| The same, with crowds that walked into the bucket | 162.3 | 168.4 | 176.1 | 211.7 | 215.6 | All |
+| Onto ground 100 cells lower | 213.0 | 220.4 | 229.7 | 265.5 | 282.0 | All. Without the skill all are lost |
+
+Without Soft landing the same catapult throws them 148 to 205 cells. So "Shot over level ground" says 160 to 230 in place of 75 to 260. The tests are in `crates/sim/src/tests/soft_landing.rs`.
+
+### Recorded games run as before: passed
+
+Every tick has the same state hash as at `cff8db6` for the reference scene with 3,600 ticks and `sandbox.replay` with 3,402. Both recordings of `trial-swim` have new hashes, because the supply of that level now lists one more skill. Their course is the same: with the limits taken off, they give the old hash at each of their 2,400 ticks.
+
+### Trial level: passed
+
+`trial-soft-landing.replay` rescues 10 of 10: half of the walkers learn the skill on the ledge, the others while they fall. A bridge from the ledge rescues nobody, and without the skill all are lost by the impact. `cargo test --locked --release -p sim --test solution` replays them.
+
+### Repeatability: passed
+
+A game of the practice level in which walkers get Soft landing on the ground, in a fall and in the bucket, with three shots, gives equal hashes at every tick with 1, 4 and 16 threads, each in its own process.
+
+### Review: one fault corrected, two limits left
+
+An independent reviewer read the simulation part and tried it with programs of its own. The hashes of walkers without the skill, the supply, and 24 random scenes with 1, 4 and 16 threads held.
+
+- **Corrected: lost together with a falling crate.** A walker that lay on a crate whose ground was removed never opened its aid, because the crate that fell with it counted as carrying it. Test: `falls_together_with_a_crate`.
+- **Left: a heavy crate from above.** A walker that sinks is slower than a crate that falls behind it. A heavy crate catches up, presses it down and it is lost by the impact, for example in a fall of 130 cells with a heavy crate 80 cells above it. Without the skill that walker survives, because the crate never reaches it. To prevent that, the aid would have to carry a heavy crate, or the rule for deadly impacts would have to change. No light crate did this.
+- **Left: flicker in falling water.** In a falling column of water the aid opens and closes a few times, because the walker floats for single ticks. It survives.
+
 ## Trial for saved games, 29 December 2026
 
 Task 4.1 of `add-game-menu`, outside the shipped game: `spikes/saved-games/`, whose README has every command. The questions and the rows are those of `design.md`, "Saved games". Way A plays the actions again. Way B stores the whole state, in a lasting part for every later version and an exact part for the build that wrote it.

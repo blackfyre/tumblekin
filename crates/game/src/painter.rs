@@ -645,6 +645,8 @@ fn darker(sprite: &Sprite) -> Sprite {
 /// the picture waits: the simulation counts from the first tick.
 const DROWN_SHOWS: u32 = 40;
 
+const SOFT_LANDING: &str = "walker.soft-landing";
+
 /// The walker as the picture shows it: a body that water reaches is afloat. In the simulation
 /// `afloat` asks whether enough water carries it in this tick, which comes and goes while it bobs.
 // Measured: as a part of `draw_walker` it made every picture up to 0.2 ms slower.
@@ -663,6 +665,7 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
     let mirror = walker.facing == Facing::Left;
     let pose = sim.walker_pose(walker);
     let (name, age) = match walker.state {
+        _ if walker.aid_is_open() => (SOFT_LANDING, age),
         State::Walk => ("walker.walk", age),
         State::Stand => ("walker.stand", age),
         State::Fall { .. } => ("walker.fall", age),
@@ -677,6 +680,9 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { afloat: true, .. } => ("walker.float", age),
         State::Body { .. } => ("walker.thrown", age),
     };
+    // Not every set of walkers has this picture yet.
+    let missing = name == SOFT_LANDING && library.optional(name).is_none();
+    let name = if missing { "walker.fall" } else { name };
     let art = library.sprite(name);
     let frame = match walker.state {
         State::Recover { .. } => once(art, age),
@@ -693,7 +699,9 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { .. } if name == "walker.thrown" => {
             pen.turned(frame, pose.translation, pose.rotation.angle(), mirror, 0.0);
         }
-        State::Body { .. } if name == "walker.climb" => pen.sprite(frame, walker.feet, mirror),
+        State::Body { .. } if name == "walker.climb" || walker.aid_is_open() => {
+            pen.sprite(frame, walker.feet, mirror);
+        }
         // In water a walker stays upright, whatever its body does.
         State::Body { .. } => pen.sprite(frame, pose.translation, mirror),
         _ => pen.sprite(frame, walker.feet, mirror),

@@ -22,7 +22,7 @@ A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second 
 | Remove | 7 | Ground | Open a way, or drain water | Built |
 | Fire | 8 | The catapult | Throw walkers and crates | Built |
 | Swim | 9 | A walker | Cross water, or get out of it | Built |
-| Soft landing | 0 | A walker | Survive a long fall | Adopted, not built |
+| Soft landing | 0 | A walker | Survive a long fall | Built |
 | Tunnel | G | A walker | Go through a wall of ground | Adopted, not built |
 | Climb | H | A walker | Go up a wall | Adopted, not built |
 | Jump | J | A walker | Cross a gap below a low ceiling | Adopted, not built |
@@ -39,7 +39,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 - A skill goes to one walker, which is highlighted before the click. It starts in the next tick.
 - It is refused for a walker that is falling, thrown, floating or getting up, and for one that has the skill already. A refusal changes nothing and is shown.
 - A new skill replaces the old one.
-- A **learnt** skill is different: so far that is Swim. It goes to a walker in any state, also a falling, thrown or floating one, does not interrupt what it does, and is kept until the walker leaves the level. While the skill is selected, every walker that has it carries its sign. The highlighted walker shows its sign whatever is selected.
+- A **learnt** skill is different: so far these are Swim and Soft landing. It goes to a walker in any state, also a falling, thrown or floating one, does not interrupt what it does, and is kept until the walker leaves the level. While the skill is selected, every walker that has it carries its sign. The highlighted walker shows the signs of all that it has learnt, whatever is selected.
 - In the practice level nothing runs out. Other levels can give a number: see "Supply".
 
 ## Supply
@@ -49,7 +49,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 - What a level does not offer has no button, and its key only says so.
 - Clear all is always there and has no number.
 - When the last shot is used up, the bucket of the catapult keeps nobody any more.
-- The practice level has no limits. `trial-swim` offers Swim 10, Bridge 2, Block 1 and Spawn 10, and nothing else.
+- The practice level has no limits. `trial-swim` offers Swim 10, Bridge 2, Block 1 and Spawn 10, and nothing else. `trial-soft-landing` offers Soft landing 10, Bridge 1, Block 1 and Spawn 10.
 - A main level offers at most eight kinds of skills. The limit of eight is still a proposal, and there are no main levels yet.
 
 ## Skills
@@ -104,6 +104,18 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 | **Known limit** | A swimmer does not push water aside and is not lifted by it, so it swims on evenly but makes no waves. A walker that falls in does push water aside until it has slowed down |
 | **How to deal with it** | A higher bank or a light crate turns it round. Fill the pool to at most 4 cells below the bank. The practice pool takes about 360 particles. In a test at least 9 of 10 swimmers get out of it within 30 seconds (`crates/sim/src/tests/swim.rs`) |
 | **Not judged yet** | The speed of 15 and the bank of 4 cells are first values, to be tuned by playing |
+
+### Soft landing (built)
+
+| | |
+|---|---|
+| **What it does** | Learnt. When the walker falls faster than 80 cells per second, which takes a fall of about 20 cells, its aid opens. It slows down to 60 cells per second and survives the landing, whatever the height. Sideways it slows down to 30 |
+| **Ends when** | The aid closes on ground, on a crate, on the catapult and afloat. The skill stays, and the aid opens again in the next fall |
+| **Refused** | For a walker that has it already |
+| **Effects** | Works after a shot of the catapult too: over level ground the walkers come down 161 to 226 cells from the hinge, and also survive on ground 100 cells lower. Given too late, it does not slow the fall enough: 5 cells above the ground a walker that falls at 240 is lost |
+| **Does not help** | Against a wall hit sideways at more than 207 cells per second, or in water, where the walker floats and tires. A heavy crate that falls onto a sinking walker presses it down, and the impact can end it |
+| **How to deal with it** | It helps only the walker that has it. For a crowd, make the fall shorter |
+| **Not judged yet** | The numbers are first values, to be tuned by playing. The picture is provisional: the boss chooses what the aid is |
 
 ### Crate, light or heavy (built)
 
@@ -179,15 +191,6 @@ The player reads "basket". The code and the specifications call it the bucket. I
 Nothing here is built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026 (decision 48 in `docs/game-brief.md`). Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
 
 **Learnt** skills are Swim, Soft landing and Climb: see "Rules for all skills". The four others are **done** once and follow the rules for all skills above.
-
-### Soft landing (adopted, not built)
-
-| | |
-|---|---|
-| **What it does** | Learnt. In a fall of more than about 20 cells the walker slows down to 60 cells per second and survives the landing, whatever the height |
-| **Refused** | For a walker that has it already |
-| **Effects** | Works after a shot of the catapult too. Given too late, it does not slow the fall enough. It does not help against a wall hit sideways, or in water |
-| **How to deal with it** | It helps only the walker that has it. For a crowd, make the fall shorter |
 
 ### Tunnel (adopted, not built)
 

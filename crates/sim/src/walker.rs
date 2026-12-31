@@ -98,10 +98,22 @@ const CLIMB_PATIENCE: u32 = 120;
 const SWIM_STROKE: Vector = Vector::new(1.0, 2.0);
 /// Depth at which a swimmer holds its middle: where a floating walker lies by itself.
 const DRAUGHT: f32 = 1.5;
+/// How fast a swimmer, and a walker with an open aid, turns upright: radians per second for each
+/// radian.
+const UPRIGHT: f32 = -5.0;
 /// Below this speed a body begins to swim. Before that the liquid brakes it.
 const CATCH_SPEED: f32 = 60.0;
 /// Share of a new reading of the surface in the average. Waves and bobbing move single readings.
 const SURFACE_SHARE: f32 = 0.05;
+
+/// Faster downwards than this, a walker that has Soft landing opens its aid, in cells per second.
+/// That is after a fall of about 20 cells.
+const OPENING_SPEED: f32 = 80.0;
+/// The aid slows a walker down to these speeds downwards and sideways, by so much in each tick.
+const SINKING: f32 = 60.0;
+const SINKING_BRAKE: f32 = 10.0;
+const DRIFT: f32 = 30.0;
+const DRIFT_BRAKE: f32 = 2.0;
 
 /// Ticks for each row of cells that a digging walker removes.
 const DIG_TICKS: u32 = 6;
@@ -151,6 +163,15 @@ pub enum Skill {
     Block,
     /// Learnt: a walker accepts it in any state and keeps it.
     Swim,
+    /// Learnt as well.
+    SoftLanding,
+}
+
+impl Skill {
+    /// Whether a walker keeps it once it has it, whatever it does.
+    fn is_learnt(self) -> bool {
+        matches!(self, Self::Swim | Self::SoftLanding)
+    }
 }
 
 /// Why a walker was lost.
@@ -241,6 +262,9 @@ pub struct Walker {
     covered: bool,
     /// How it swims, if it has learnt it.
     swim: Option<Swim>,
+    /// Whether it has learnt Soft landing, and whether its aid is open.
+    soft_landing: bool,
+    open: bool,
     /// Fastest hit against something solid in this tick.
     impact: f32,
 }
@@ -274,6 +298,8 @@ impl Walker {
             tired: 0,
             covered: false,
             swim: None,
+            soft_landing: false,
+            open: false,
             impact: 0.0,
         }
     }
@@ -281,6 +307,27 @@ impl Walker {
     /// Whether it has learnt to swim.
     pub fn can_swim(&self) -> bool {
         self.swim.is_some()
+    }
+
+    /// Whether it has learnt Soft landing.
+    pub fn can_land_softly(&self) -> bool {
+        self.soft_landing
+    }
+
+    /// Whether the aid of Soft landing is open.
+    pub fn aid_is_open(&self) -> bool {
+        self.open
+    }
+
+    /// Opens the aid of a walker that has one, if it moves down so fast. Returns the speed after a
+    /// tick, in which the walker has already gained that of falling freely.
+    fn brake(&mut self, speed: f32) -> f32 {
+        self.open |= self.soft_landing && speed > OPENING_SPEED;
+        if self.open && speed > SINKING {
+            (speed - GRAVITY * TICK - SINKING_BRAKE).max(SINKING)
+        } else {
+            speed
+        }
     }
 
     /// Whether it swims at the moment.
@@ -314,7 +361,10 @@ impl Walker {
     pub(crate) fn hash(&self, h: &mut Hasher) {
         h.word(u64::from(self.id));
         h.vector(self.feet);
-        h.word(u64::from(self.covered) << 1 | u64::from(self.facing == Facing::Right));
+        // Without Soft landing the word is the same as before there was one.
+        let soft = u64::from(self.open) << 3 | u64::from(self.soft_landing) << 2;
+        let covered = u64::from(self.covered) << 1;
+        h.word(soft | covered | u64::from(self.facing == Facing::Right));
         h.word(u64::from(self.since) << 32 | u64::from(self.under));
         h.word(u64::from(self.tired));
         let pack = |kind: u64, a: u32, b: u32| kind << 56 | u64::from(a) << 28 | u64::from(b);
@@ -488,7 +538,7 @@ impl Simulation {
     pub(crate) fn assign(&mut self, id: u32, skill: Skill) -> Result<(), Refusal> {
         let i = self.find_walker(id)?;
         let Walker { feet, state, .. } = self.walkers[i];
-        if !state.takes_skill() && skill != Skill::Swim {
+        if !state.takes_skill() && !skill.is_learnt() {
             return Err(Refusal::NotOnGround);
         }
         let start = match skill {
@@ -496,6 +546,13 @@ impl Simulation {
             Skill::Swim => {
                 self.walkers[i].swim = Some(Swim::default());
                 self.walkers[i].tired = 0;
+                return Ok(());
+            }
+            Skill::SoftLanding if self.walkers[i].soft_landing => {
+                return Err(Refusal::NotPossible);
+            }
+            Skill::SoftLanding => {
+                self.walkers[i].soft_landing = true;
                 return Ok(());
             }
             Skill::Dig => State::Dig { worked: 0 },
@@ -547,6 +604,7 @@ impl Simulation {
             passes,
         };
         self.walkers[i].set(state, self.tick);
+        self.walkers[i].open = false;
         self.walkers[i].swim = self.walkers[i].swim.map(|_| Swim::default());
         debug_assert!((self.body_feet(body) - self.walkers[i].feet).length() <= 1.0);
     }
@@ -769,6 +827,16 @@ impl Simulation {
     /// and is also below its middle. The edge of a step in a steep wall touches from below too, but
     /// only at the side, and the body goes on falling.
     fn is_held_up(&self, body: RigidBodyHandle, feet: Vector) -> bool {
+        self.is_held_up_by(body, feet, |_| true)
+    }
+
+    /// The same, if only what moves with such a speed counts.
+    fn is_held_up_by(
+        &self,
+        body: RigidBodyHandle,
+        feet: Vector,
+        counts: impl Fn(Vector) -> bool,
+    ) -> bool {
         let (x, y) = (feet.x.floor() as i32, feet.y.floor() as i32);
         if !(y - 2..=y).any(|y| self.filled(x, y)) {
             return false;
@@ -776,11 +844,18 @@ impl Simulation {
         let own = self.world.bodies[body].colliders()[0];
         contacts(&self.world, own).any(|(pair, _)| {
             // Contact normals point from the first collider to the second.
-            let towards = if pair.collider1 == own { 1.0 } else { -1.0 };
-            pair.solver_manifolds().iter().any(|manifold| {
+            let (towards, other) = if pair.collider1 == own {
+                (1.0, pair.collider2)
+            } else {
+                (-1.0, pair.collider1)
+            };
+            let other = self.world.colliders[other].parent();
+            let speed = other.map_or(Vector::ZERO, |b| self.world.bodies[b].linvel());
+            let below = pair.solver_manifolds().iter().any(|manifold| {
                 let touches = !manifold.data.solver_contacts.is_empty();
                 touches && manifold.data.normal.y * towards < -PRESSES_DOWN
-            })
+            });
+            below && counts(speed)
         })
     }
 
@@ -895,6 +970,7 @@ impl Simulation {
         let still = velocity.length() < CALM_SPEED && depth < DEPTH_TO_STAND;
         let footing = self.footing(feet).filter(|_| still);
         let rests = footing.is_some() || still && self.touches_support(body);
+        self.land_softly(i, body, afloat || rests);
         let mut calm = if rests { calm + 1 } else { 0 };
         let mut upright = None;
         // A walker on the grid holds nothing up. A crate on it would sink and knock it down again.
@@ -947,6 +1023,28 @@ impl Simulation {
             },
         };
         self.walkers[i].set(state, self.tick);
+    }
+
+    /// One tick of Soft landing for a body, which turns upright below its open aid.
+    ///
+    /// The aid closes when something carries the body from below or throws it up, and when it `ends`
+    /// for another reason. A crate that falls as fast itself carries nobody. Sliding down a wall does not close it: the walker would fall on without it.
+    fn land_softly(&mut self, i: usize, body: RigidBodyHandle, ends: bool) {
+        let velocity = self.world.bodies[body].linvel();
+        let walker = &self.walkers[i];
+        if !walker.open && !(walker.soft_landing && -velocity.y > OPENING_SPEED) {
+            return;
+        }
+        let carries = |speed: Vector| -speed.y <= OPENING_SPEED;
+        if ends || velocity.y >= 0.0 || self.is_held_up_by(body, walker.feet, carries) {
+            self.walkers[i].open = false;
+            return;
+        }
+        let down = self.walkers[i].brake(-velocity.y);
+        let most = (velocity.x.abs() - DRIFT_BRAKE).max(DRIFT);
+        let item = &mut self.world.bodies[body];
+        item.set_linvel(Vector::new(velocity.x.clamp(-most, most), -down), true);
+        item.set_angvel(item.rotation().angle() * UPRIGHT, true);
     }
 
     // ── Swimming ────────────────────────────────────────────────────────
@@ -1019,7 +1117,7 @@ impl Simulation {
         item.set_gravity_scale(0.0, true);
         item.set_linvel(velocity + lack.clamp(-SWIM_STROKE, SWIM_STROKE), true);
         // It comes upright.
-        item.set_angvel(item.rotation().angle() * -5.0, true);
+        item.set_angvel(item.rotation().angle() * UPRIGHT, true);
         swim.ticks += 1;
         if swim.ticks >= SWIM_PATIENCE {
             let stopped = (feet.x - swim.from) * facing.sign() < 1.0;
@@ -1356,11 +1454,12 @@ impl Simulation {
                 let height = feet.y - place.y;
                 walker.impact = (speed * speed + 2.0 * GRAVITY * height).sqrt();
                 walker.feet = place;
+                walker.open = false;
                 walker.set(State::Walk, tick);
             }
             None => {
                 walker.feet.y = end;
-                let speed = speed + GRAVITY * TICK;
+                let speed = walker.brake(speed + GRAVITY * TICK);
                 walker.set(State::Fall { speed }, tick);
             }
         }

@@ -77,6 +77,12 @@ size = [13.0, 13.0]
 pivot = [6.5, 6.5]
 
 [[asset]]
+id = "icon.skill-soft-landing"
+set = "shared"
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
+
+[[asset]]
 id = "icon.tool-spawn"
 set = "shared"
 size = [13.0, 13.0]
@@ -239,6 +245,13 @@ set = "shared"
 size = [7.0, 6.0]
 pivot = [3.5, 6.0]
 
+# At a walker that has learnt Soft landing. The pivot is its lower middle.
+[[asset]]
+id = "marker.soft-landing"
+set = "shared"
+size = [7.0, 6.0]
+pivot = [3.5, 6.0]
+
 [[asset]]
 id = "debug.missing"
 set = "shared"
@@ -287,6 +300,20 @@ play = "loop"
 ticks = 8
 mirror = true
 stands = true
+
+# Sinking upright below its open aid, which stands above the walker. Only the Shibas have it so
+# far: the boss first chooses what the aid is.
+[[asset]]
+id = "walker.soft-landing"
+set = "walker"
+optional = true
+frames = 2
+size = [24.0, 32.0]
+pivot = [12.0, 28.0]
+outline = "walker"
+play = "loop"
+ticks = 12
+mirror = true
 
 [[asset]]
 id = "walker.thrown"

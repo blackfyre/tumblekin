@@ -252,6 +252,11 @@ impl Library {
             .expect("checked while loading")
     }
 
+    /// An asset that the contract allows to be missing.
+    pub fn optional(&self, name: &str) -> Option<&Asset> {
+        self.sprites.get(name)
+    }
+
     /// The scenery that the theme places in a level.
     pub fn scenery(&self, level: &str) -> &[Place] {
         self.dressing.get(level).map_or(&[], Vec::as_slice)
@@ -276,7 +281,7 @@ impl Library {
 const MISSING: &str = "debug.missing";
 
 /// The assets that the game names itself.
-const REQUIRED: [&str; 61] = [
+const REQUIRED: [&str; 63] = [
     MISSING,
     "body.crate-heavy",
     "body.crate-light",
@@ -307,6 +312,7 @@ const REQUIRED: [&str; 61] = [
     "icon.skill-block",
     "icon.skill-bridge",
     "icon.skill-dig",
+    "icon.skill-soft-landing",
     "icon.skill-swim",
     "icon.time-pause",
     "icon.time-reset",
@@ -318,6 +324,7 @@ const REQUIRED: [&str; 61] = [
     "icon.tool-pour",
     "icon.tool-remove",
     "icon.tool-spawn",
+    "marker.soft-landing",
     "marker.swim",
     "marker.walker",
     "portal.exit",

@@ -38,13 +38,14 @@ fn not_offered() {
         assign(0, Skill::Bridge),
         assign(0, Skill::Block),
         assign(0, Skill::Swim),
+        assign(0, Skill::SoftLanding),
         Action::Spawn,
         Action::Crate { kind, x, y },
         Action::Pour { x, y },
         Action::Carve { x, y, radius: 4 },
         Action::Fire,
     ];
-    let expected: Vec<_> = (0..9).map(|place| (place, Refusal::NotOffered)).collect();
+    let expected: Vec<_> = (0..10).map(|place| (place, Refusal::NotOffered)).collect();
     assert_eq!(refused(&mut sim, &actions), expected);
     // The bucket and Clear all need no supply.
     assert_eq!(refused(&mut sim, &[Action::Bucket, Action::Clear]), []);
@@ -65,6 +66,7 @@ fn accepted_actions_use_one_up() {
         assign(1, Skill::Bridge),
         assign(2, Skill::Block),
         assign(3, Skill::Swim),
+        assign(3, Skill::SoftLanding),
         Action::Spawn,
         Action::Pour { x: 100, y },
         Action::Carve {
@@ -99,7 +101,7 @@ fn accepted_actions_use_one_up() {
             y,
         },
     );
-    assert_eq!(sim.supply().offer(Item::Crate), Offer::Left(14));
+    assert_eq!(sim.supply().offer(Item::Crate), Offer::Left(15));
 }
 
 /// "Reset", in the simulation: using a level leaves its supply as it was. The game's own reset is

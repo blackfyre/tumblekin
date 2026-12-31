@@ -16,7 +16,7 @@ const ZOOM: usize = 2;
 /// Width of the picture at 1920 × 1080.
 const WIDTH: usize = 960;
 /// An order in which the neighbours of the strip do not stand together.
-const ORDER: [usize; 15] = [6, 0, 13, 8, 3, 11, 5, 9, 1, 14, 7, 2, 12, 4, 10];
+const ORDER: [usize; 16] = [6, 0, 13, 8, 3, 11, 5, 9, 1, 14, 7, 2, 15, 12, 4, 10];
 
 fn main() {
     let folder = std::env::args().nth(1);

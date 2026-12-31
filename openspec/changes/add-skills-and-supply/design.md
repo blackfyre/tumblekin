@@ -36,7 +36,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 | Swimmers out of the full practice pool | At least 9 of 10 in 30 seconds | The trial had 9 to 10 of 10 | Decided (decision 51) |
 | Soft landing opens at | 80 cells per second downwards | A fall of about 20 cells. Jumps and low steps stay as they are | **Guess** |
 | Speed while open | 60 down, sideways down to 30 | Slow enough to watch, and far below 207 | **Guess** |
-| Braking | 10 down and 2 sideways, for each tick | 10: help at the last moment comes too late. 2: worked out so that a shot over level ground lands within about 3 cells of the usual place | **Guess** and derived |
+| Braking | 10 down and 2 sideways, for each tick | 10: help at the last moment comes too late. 2: worked out for the old catapult, so that a shot over level ground lands near the usual place. Measured with the new one: 161 to 226 cells from the hinge, against 148 to 205 without the skill | **Guess** and derived |
 | Tunnel | 12 high, 1 cell in 4 ticks | 2 cells of room above a walker. Half of walking speed | **Guess** |
 | Looking ahead for Tunnel and Jump | 30 cells | One second of walking. Without it, a press has to hit a few ticks, which is hard with a gamepad | **Guess** |
 | Climbing speed | 15 cells per second | Half of walking | **Guess** |
@@ -128,6 +128,19 @@ A bridge at the bank ends at the ceiling and then turns round everyone who comes
 Two counters, each with one cause. The one for a head under liquid stays at 300 ticks, restarts at each breath, and applies to swimmers too. The new one counts ticks afloat and restarts only when the walker is back on its feet. One counter for both was rejected: a breath must save a walker from the first and must not save it from the second.
 
 Three scenarios of `add-sandbox-level` say that a floating walker "survives" or that nobody dies in a normal shot. Tiring makes them untrue, so this change modifies them. The picture of a loss in water serves both causes.
+
+### When the aid closes
+
+Task 3.1, built on 31 December 2026. The specification says that the aid closes "when the walker touches ground, a crate or the catapult". Four cases needed a reading:
+
+- **Touching means being carried from below, or lying still.** A walker that brushes a wall in the air keeps its aid open. If it closed there, the walker would fall on beside the wall, get faster, and open and close again and again. Clear all reads touching in the same way.
+- **An open aid also closes when something throws the walker upwards.** The aid brakes only a way down.
+- **A crate that falls faster than 80 cells per second carries nobody.** Otherwise a walker on a crate whose ground is removed would fall to its end with a closed aid.
+- **Under an open aid the body turns upright**, as that of a swimmer does, so that the walker lands on its feet and the picture agrees with the body. This changes no speed.
+
+The aid does not hold up a load: a heavy crate that falls onto a sinking walker presses it down, and the walker can be lost.
+
+The hash of a walker without the skill is what it was before, so recorded games without it keep every state hash, unless the level has a supply with limits: the supply lists one more skill, which is a part of the state.
 
 ### Meeting the rest of the level
 
@@ -222,7 +235,7 @@ Seven levels of 1,024 × 512 cells, so that every background fits, except `trial
 | Level | Materials and shape, from hatch to exit | Supply | Goal | Intended solution | Wrong attempt that fails |
 |---|---|---|---|---|---|
 | `trial-swim` | Rock pool 200 wide and 20 deep, banks 2 above the surface, rock ceiling 16 above it. A room 100 wide with the hatch before it, and one with the exit behind it | Swim 10, Bridge 2, Block 1 | 8 of 10 | Swim for each | Bridge ends at the ceiling. Without Swim they tire |
-| `trial-soft-landing` | Rock ledge 180 above a rock floor, exit on the floor. The impact is about 238 | Soft landing 10, Bridge 1, Block 1 | 8 of 10 | Soft landing for each | Walking off the ledge, or off a bridge, which is higher still |
+| `trial-soft-landing` | Rock ledge 180 above a rock floor, exit on the floor. The ledge is 120 long, the exit 242 from its edge. The impact is about 238 | Soft landing 10, Bridge 1, Block 1 | 8 of 10 | Soft landing for each | Walking off the ledge, or off a bridge, which is higher still |
 | `trial-tunnel` | Wall of earth 40 thick from floor to ceiling, exit behind it | Tunnel 1, Dig 1, Block 1 | 9 of 10 | One Tunnel for all | Dig is refused on the rock floor |
 | `trial-climb` | Floor 45 long, then a rock wall 60 high, exit on top | Climb 10, Bridge 1, Block 1 | 8 of 10 | Climb for each | One bridge rises at most 24 |
 | `trial-jump` | Gap 32 wide without a floor, rock ceiling 22 above the ground, exit beyond | Jump 10, Bridge 1, Block 1 | 8 of 10 | Jump for each | Bridge ends at the ceiling after about 26 cells |

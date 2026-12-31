@@ -1,6 +1,6 @@
 # Skill catalogue
 
-All 52 skills of *Lemmings 2: The Tribes*, the inspiration for how the game plays. The boss asked for this list on 23 December 2026, to decide afterwards what to adopt. **Decided** on the same day: the seven skills of the first set below are adopted, with the working names Swim, Soft landing, Tunnel, Climb, Jump, Gather and Push. Swim is built: see its sheet in `docs/tools.md`. The others are not. `openspec/changes/add-skills-and-supply/` has their rules. Nothing else here is decided. What the game adopts gets names, pictures and rules of its own.
+All 52 skills of *Lemmings 2: The Tribes*, the inspiration for how the game plays. The boss asked for this list on 23 December 2026, to decide afterwards what to adopt. **Decided** on the same day: the seven skills of the first set below are adopted, with the working names Swim, Soft landing, Tunnel, Climb, Jump, Gather and Push. Swim and Soft landing are built: see their sheets in `docs/tools.md`. The others are not. `openspec/changes/add-skills-and-supply/` has their rules. Nothing else here is decided. What the game adopts gets names, pictures and rules of its own.
 
 | Fit | Meaning |
 |---|---|

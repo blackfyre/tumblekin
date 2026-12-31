@@ -2,7 +2,7 @@
 
 use crate::supply::Supply;
 use crate::terrain::Material;
-use crate::{reference, sandbox, trial_swim};
+use crate::{reference, sandbox, trial_soft_landing, trial_swim};
 use rapier2d::prelude::Vector;
 use std::ops::Range;
 
@@ -66,6 +66,7 @@ impl Level {
         match name {
             sandbox::NAME => Some(sandbox::level()),
             trial_swim::NAME => Some(trial_swim::level()),
+            trial_soft_landing::NAME => Some(trial_soft_landing::level()),
             reference::NAME => Some(reference::level()),
             _ => None,
         }

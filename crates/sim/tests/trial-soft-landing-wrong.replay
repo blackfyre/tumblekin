@@ -1,0 +1,18 @@
+tumblekin-replay 1
+build cff8db6fce9a/760da18ab9fbf98d/d99b64bb9b42b615/rustc_1.100.1_(20ddd0171_2026-11-25)/release
+level trial-soft-landing
+seed 0
+ticks 1628
+actions 11
+0 spawn
+166 assign 0 bridge
+900 spawn
+945 spawn
+990 spawn
+1035 spawn
+1080 spawn
+1125 spawn
+1170 spawn
+1215 spawn
+1260 spawn
+end 65659d44baa32d75

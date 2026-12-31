@@ -223,7 +223,7 @@ fn number_is_bolder_than_the_key() {
 #[test]
 fn level_that_offers_less() {
     let mut numbers = Item::ALL[..5].to_vec();
-    assert_eq!(numbers.pop(), Some(Item::Spawn));
+    assert_eq!(numbers.pop(), Some(Item::Skill(Skill::SoftLanding)));
     numbers.push(Item::Crate);
     let numbers: Vec<(Item, u8)> = numbers.into_iter().map(|item| (item, 7)).collect();
     let game = offering(&numbers);

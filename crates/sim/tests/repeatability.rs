@@ -2,7 +2,7 @@
 //! is a process of its own.
 
 use sim::replay::Recording;
-use sim::{Action, CrateKind, Level, Refusal, Simulation, reference};
+use sim::{Action, CrateKind, Level, Refusal, Simulation, Skill, State, reference};
 use std::process::{Child, Command, Stdio};
 
 /// Ticks of the shorter runs. The dam breaks in tick 899.
@@ -137,6 +137,47 @@ fn supply_and_clear_all_are_played_back_exactly() {
         "nobody wound down"
     );
     let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("clear.replay");
+    std::fs::write(&file, recording.to_text().unwrap()).unwrap();
+    agree(&file, &["1", "4", "16"]);
+}
+
+/// Soft landing, given on the ground, in a fall and in the bucket, over a whole shot.
+#[test]
+fn soft_landing_is_played_back_exactly() {
+    let level = Level::sandbox();
+    let learn = |walker| Action::Assign {
+        walker,
+        skill: Skill::SoftLanding,
+    };
+    let mut recording = Recording::new(&level, 7);
+    let mut sim = Simulation::new(&level, 7, 4);
+    let (mut fell, mut flew) = (0, 0);
+    for tick in 0..1500 {
+        let mut actions = vec![];
+        if tick % 25 == 0 && sim.spawned() < 20 {
+            actions.push(Action::Spawn);
+        }
+        let without = sim.walkers().iter().filter(|w| !w.can_land_softly());
+        actions.extend(
+            without
+                .filter(|w| w.id % 4 != 3)
+                .map(|w| learn(w.id))
+                .take(1),
+        );
+        if tick % 400 == 399 {
+            actions.push(Action::Fire);
+        }
+        sim.step(&actions);
+        recording.note(&actions);
+        for walker in sim.walkers().iter().filter(|w| w.aid_is_open()) {
+            match walker.state {
+                State::Body { .. } => flew += 1,
+                _ => fell += 1,
+            }
+        }
+    }
+    assert!(fell > 0 && flew > 0, "{fell} and {flew} ticks");
+    let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("soft-landing.replay");
     std::fs::write(&file, recording.to_text().unwrap()).unwrap();
     agree(&file, &["1", "4", "16"]);
 }

@@ -19,6 +19,7 @@ mod supply;
 mod terrain;
 #[cfg(test)]
 mod tests;
+pub mod trial_soft_landing;
 pub mod trial_swim;
 mod walker;
 

@@ -229,7 +229,7 @@ fn level_page(seconds: u64) -> Page<'static> {
 }
 
 /// Keys that do one thing when they go down. The place on the keyboard counts, not the letter.
-const KEYS: [(KeyCode, Command); 22] = [
+const KEYS: [(KeyCode, Command); 23] = [
     (KeyCode::Digit1, Command::Press(Button::Dig)),
     (KeyCode::Digit2, Command::Press(Button::Bridge)),
     (KeyCode::Digit3, Command::Press(Button::Block)),
@@ -239,6 +239,7 @@ const KEYS: [(KeyCode, Command); 22] = [
     (KeyCode::Digit7, Command::Press(Button::Remove)),
     (KeyCode::Digit8, Command::Press(Button::Fire)),
     (KeyCode::Digit9, Command::Press(Button::Swim)),
+    (KeyCode::Digit0, Command::Press(Button::SoftLanding)),
     (KeyCode::KeyX, Command::Press(Button::Clear)),
     (KeyCode::Space, Command::Pause),
     (KeyCode::KeyN, Command::Press(Button::Step)),
@@ -571,6 +572,9 @@ pub(crate) mod tests {
         desk.press(KeyCode::Digit9);
         desk.press(KeyCode::Enter);
         assert!(desk.game().sim().walkers()[0].can_swim());
+        desk.press(KeyCode::Digit0);
+        desk.press(KeyCode::Enter);
+        assert!(desk.game().sim().walkers()[0].can_land_softly());
         desk.press(KeyCode::Escape);
 
         // The aim starts in the middle of the view and moves with W, A, S and D.

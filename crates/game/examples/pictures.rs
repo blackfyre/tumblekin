@@ -22,6 +22,8 @@ fn main() {
     play(&folder, [1920, 1080], "-at-1080");
     trial_swim(&folder, [1920, 1080], "-at-1080");
     trial_swim(&folder, [3440, 1440], "");
+    trial_soft_landing(&folder, [1920, 1080], "-at-1080");
+    trial_soft_landing(&folder, [3440, 1440], "");
     broken_crate(&folder);
     open_bucket(&folder, [1920, 1080]);
     for (name, level) in [("12-landing", landing()), ("13-water", water())] {
@@ -128,6 +130,33 @@ fn trial_swim(folder: &Path, screen: [u32; 2], suffix: &str) {
     }
     game.point(None);
     shoot(&mut game, folder, &format!("15-swimmers{suffix}"));
+}
+
+/// The trial level for Soft landing at its start, and while walkers sink beside one that falls.
+fn trial_soft_landing(folder: &Path, screen: [u32; 2], suffix: &str) {
+    let mut game = start(folder, sim::trial_soft_landing::level());
+    game.camera.fit(screen);
+    shoot(&mut game, folder, &format!("17-trial-soft-landing{suffix}"));
+    game.command(Command::Press(Button::SoftLanding));
+    for i in 0..6 {
+        game.command(Command::Press(Button::Spawn));
+        run(&mut game, 25);
+        if i != 2 {
+            let newest = game.sim().walkers().last().expect("a walker");
+            let pixel = game
+                .camera
+                .pixel(game.sim().walker_pose(newest).translation);
+            place(&mut game, pixel);
+        }
+        run(&mut game, 14);
+    }
+    game.point(None);
+    // The one without help is the third that falls.
+    until(&mut game, 600, |g| {
+        let mut walkers = g.sim().walkers().iter();
+        walkers.any(|w| !w.can_land_softly() && w.feet.y < 360.0)
+    });
+    shoot(&mut game, folder, &format!("18-soft-landing{suffix}"));
 }
 
 /// Width and height of the whole picture.

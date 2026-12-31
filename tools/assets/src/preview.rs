@@ -699,6 +699,7 @@ impl Kit<'_> {
             ("icon.skill-bridge", "2"),
             ("icon.skill-block", "3"),
             ("icon.skill-swim", "9"),
+            ("icon.skill-soft-landing", "0"),
         ];
         const TOOLS: Icons = &[
             ("icon.tool-spawn", "4"),
@@ -840,6 +841,7 @@ impl Kit<'_> {
                 "walker.drown",
                 "walker.lost-in-water",
                 "walker.fall",
+                "walker.soft-landing",
             ]
             .contains(&id.as_str());
             let lift = if body {

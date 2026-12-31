@@ -383,6 +383,7 @@ fn every_command_with_the_mouse() {
     };
     for (button, skill) in [
         (Button::Swim, State::Walk),
+        (Button::SoftLanding, State::Walk),
         (Button::Block, State::Block),
         (Button::Dig, State::Dig { worked: 0 }),
     ] {
@@ -405,7 +406,7 @@ fn every_command_with_the_mouse() {
             assert_eq!(walker(&game, 0).0, State::Walk, "a second click releases");
         }
     }
-    assert!(game.sim.walkers()[0].can_swim());
+    assert!(game.sim.walkers()[0].can_swim() && game.sim.walkers()[0].can_land_softly());
     click_button(&mut game, Button::Spawn);
     run(&mut game, 60);
     assert_eq!(game.sim.walkers().len(), 2);
@@ -820,7 +821,7 @@ fn swimmers_carry_a_sign_while_swim_is_selected() {
     assert!(signed(&mut game).is_empty());
 }
 
-/// "Highlighted walker", as far as there are learnt skills: its marker and its sign stand over
+/// "Highlighted walker", as far as there are learnt skills: its marker and its signs stand over
 /// each other, and differ in a greyscale picture, whatever is selected.
 #[test]
 fn highlighted_walker_shows_what_it_has_learnt() {
@@ -842,14 +843,88 @@ fn highlighted_walker_shows_what_it_has_learnt() {
     game.command(Command::Use);
     run(&mut game, 1);
     assert_eq!(game.message(), Some("Swim: that walker can swim already."));
+    game.command(Command::Press(Button::SoftLanding));
+    game.command(Command::Use);
+    run(&mut game, 1);
+    for button in [Button::Swim, Button::SoftLanding, Button::Dig] {
+        game.command(Command::Press(button));
+        assert!(over(&mut game, 0, "marker.swim", 7.5 + MARKER));
+        assert!(over(
+            &mut game,
+            0,
+            "marker.soft-landing",
+            7.5 + 2.0 * MARKER
+        ));
+    }
+    game.command(Command::Press(Button::SoftLanding));
+    game.command(Command::Use);
+    run(&mut game, 1);
+    let told = "Soft landing: that walker has learnt it already.";
+    assert_eq!(game.message(), Some(told));
     let grey = |game: &Game, name: &str| -> Vec<Option<f32>> {
         let (art, colours) = (&game.library.sprite(name).frames[0].art, game.colours());
         let grey = |n: &u8| (*n != 0).then(|| palette::luminance(colours[usize::from(*n)]));
         art.px.iter().map(grey).collect()
     };
-    let [a, b] = ["marker.walker", "marker.swim"].map(|name| grey(&game, name));
-    let different = a.iter().zip(&b).filter(|(a, b)| a != b).count();
-    assert!(different * 4 > a.len(), "{different} of {}", a.len());
+    let signs = ["marker.walker", "marker.swim", "marker.soft-landing"];
+    let signs = signs.map(|name| grey(&game, name));
+    for [i, j] in [[0, 1], [0, 2], [1, 2]] {
+        let (a, b) = (&signs[i], &signs[j]);
+        let different = a.iter().zip(b).filter(|(a, b)| a != b).count();
+        assert!(different * 4 > a.len(), "{different} of {}", a.len());
+    }
+}
+
+/// The open aid is drawn upright above the walker, in a fall and after a throw, and goes with the
+/// landing. A set of walkers without that picture shows the usual fall.
+#[test]
+fn open_aid_can_be_seen() {
+    let shows = |game: &mut Game, name: &str| {
+        let shown = picture(game);
+        let pixel = game.camera.pixel(game.sim.walkers()[0].feet);
+        let at = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
+        let frames = game.library.sprite(name).frames.len();
+        let seen = Seen(&shown, &game.library);
+        (0..frames).any(|frame| seen.sprite(name, frame, at))
+    };
+    for (thrown, set) in [(false, None), (true, None), (false, Some("hoppers"))] {
+        let mut level = Level::empty("drop", 1024, 512);
+        level.ground = vec![(0..1024, 0..64, Rock), (0..200, 64..300, Rock)];
+        level.walkers = vec![Vector::new(180.0, 300.0)];
+        if thrown {
+            level = Level::find("sandbox").unwrap();
+            level.walkers = vec![Vector::new(462.0, 230.0)];
+        }
+        let mut game = with(library(set), level);
+        game.camera.at = [200, 100];
+        let (walker, skill) = (0, Skill::SoftLanding);
+        game.act(Action::Assign { walker, skill });
+        for tick in 0..900 {
+            if thrown && tick == 120 {
+                game.act(Action::Fire);
+            }
+            run(&mut game, 1);
+            if game.sim.walkers()[0].aid_is_open() {
+                break;
+            }
+        }
+        let body = matches!(game.sim.walkers()[0].state, State::Body { .. });
+        assert!(game.sim.walkers()[0].aid_is_open() && body == thrown);
+        run(&mut game, 20);
+        let at = game.camera.pixel(game.sim.walkers()[0].feet);
+        game.camera.at = [at[0] - 300, at[1] - 200].map(|v| v.max(0));
+        let name = set.map_or("walker.soft-landing", |_| "walker.fall");
+        assert!(shows(&mut game, name), "thrown: {thrown}, {set:?}");
+        // Its sign stands above the aid and does not cover it.
+        game.command(Command::Press(Button::SoftLanding));
+        assert!(over(&mut game, 0, "marker.soft-landing", 7.5 + AID));
+        assert!(shows(&mut game, name));
+        while game.sim.walkers()[0].aid_is_open() {
+            run(&mut game, 1);
+        }
+        assert!(!shows(&mut game, name));
+        assert_eq!(game.sim.lost(), 0);
+    }
 }
 
 /// Whether the first walker is drawn upright with this sprite, in any of its frames.
@@ -1047,7 +1122,13 @@ fn refusals_are_told() {
         },
         Action::Release { walker: 0 },
     ];
-    let assign = [Skill::Dig, Skill::Bridge, Skill::Block, Skill::Swim];
+    let assign = [
+        Skill::Dig,
+        Skill::Bridge,
+        Skill::Block,
+        Skill::Swim,
+        Skill::SoftLanding,
+    ];
     let assign = assign.map(|skill| Action::Assign { walker: 0, skill });
     for action in actions.into_iter().chain(assign) {
         for refusal in [

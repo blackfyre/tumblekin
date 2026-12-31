@@ -132,6 +132,13 @@ fn ledge_is_deadly_until_the_impact_is_softer() {
         skill: crate::Skill::Dig,
     };
     assert_eq!(lost_below_the_ledge(&[(715, dig)]), 0);
+    // Soft landing for each, while it still walks on the ledge.
+    let learn = |walker| Action::Assign {
+        walker,
+        skill: crate::Skill::SoftLanding,
+    };
+    let learn: Vec<_> = (0..5).map(|i| (631 + 30 * i, learn(i))).collect();
+    assert_eq!(lost_below_the_ledge(&learn), 0);
 }
 
 /// "Deadly drop": the gap kills whoever walks into it. A bridge laid from its edge spans it, and
