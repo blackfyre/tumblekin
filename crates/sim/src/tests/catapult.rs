@@ -754,6 +754,23 @@ fn water_shut_in_below_the_arm_does_not_stop_the_catapult() {
     }
 }
 
+/// The open arm has pictures for the first two steps of 23 only. Water, also high water that flows
+/// in, lifts it no further.
+#[test]
+fn water_lifts_an_open_arm_no_further_than_its_pictures() {
+    for (step, rows) in [(None, 9), (None, 22), (Some(208), 22)] {
+        let mut sim = start(&wet(step, rows));
+        act(&mut sim, Action::Bucket);
+        let mut highest = 0.0_f32;
+        for _ in 0..400 {
+            run(&mut sim, 1);
+            highest = highest.max(sim.catapult_angle() * 23.0);
+        }
+        assert!(highest < 2.5, "{step:?}, {rows} rows: {highest}");
+        assert!(step.is_some() || highest > 0.5, "{rows} rows: {highest}");
+    }
+}
+
 /// "Boarding after water was shut in": in two of these scenes the water lifted the ready arm again,
 /// and walkers went past the bank below it and drowned.
 #[test]

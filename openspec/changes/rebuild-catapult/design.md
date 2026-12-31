@@ -150,7 +150,7 @@ The final pictures belong to section 4 of `tasks.md`. The new look is taken in s
 | `catapult.base` | 1 | Frame, wheels, the one crossbar, ribbon. Much lower than the tower |
 | `catapult.winding` | 9 | Winding key, gear, lamps and latch, in nine steps |
 | `catapult.hinge` | 1 | The end of the rope bundle |
-| `catapult.arm-open` | 1 | The level arm without its outer lip, in place of the first frame of `catapult.arm` while the bucket is open |
+| `catapult.arm-open` | 3 | The arm without its outer lip, in place of the first three frames of `catapult.arm` while the bucket is open. It opens only while the arm is level, but water that flows in can lift it by up to 1.6 frames |
 | `catapult.side` | 1 | The folded side, 8 cells long, on the bank before the arm. It does not collide |
 
 **How they were painted** (31 December 2026). The boss accepted them on the same day (decision 150).

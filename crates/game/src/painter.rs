@@ -161,9 +161,7 @@ impl Painter {
                 &["catapult.arm"]
             };
             for name in arm.iter().chain(&["catapult.sling", "catapult.hinge"]) {
-                let art = library.sprite(name);
-                let frame = &art.frames[driven(art, raised, 0.0)];
-                pen.sprite(frame, catapult.pivot(), false);
+                pen.sprite(arm_frame(library, name, raised), catapult.pivot(), false);
             }
         }
         for row in [Row::Back, Row::Front, Row::Work, Row::Lit] {
@@ -384,8 +382,7 @@ impl Painter {
                 "catapult.arm"
             };
             for name in [arm, "catapult.hinge"] {
-                let art = library.sprite(name);
-                let frame = &art.frames[driven(art, sim.catapult_angle(), 0.0)];
+                let frame = arm_frame(library, name, sim.catapult_angle());
                 let (left, top) = (x - frame.pivot[0], y - frame.pivot[1]);
                 pen.to.draw(&frame.art, left, top);
                 pen.to.draw(&frame.art, left, top + CLEARANCE);
@@ -564,6 +561,17 @@ fn draw_pieces(pen: &mut Pen, library: &Library, pieces: &Pieces, tick: u32) {
         let angle = pieces.of.pose.rotation.angle() - side * 0.12 * t;
         pen.turned(&piece, at, angle, false, faded);
     }
+}
+
+/// A part of the arm. The open arm has only the first frames of the closed one, because it opens
+/// while it is level and only water lifts it a little.
+fn arm_frame<'a>(library: &'a Library, name: &str, raised: f32) -> &'a Sprite {
+    let art = library.sprite(name);
+    let steps = match name {
+        "catapult.arm-open" => library.sprite("catapult.arm"),
+        _ => art,
+    };
+    &art.frames[driven(steps, raised, 0.0).min(art.frames.len() - 1)]
 }
 
 /// The frame that a value of the simulation picks.

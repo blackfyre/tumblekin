@@ -49,7 +49,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `body.crate-heavy` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `body.crate-light` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `catapult.arm` | 24 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |
-| `catapult.arm-open` | 1 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |
+| `catapult.arm-open` | 3 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |
 | `catapult.base` | 1 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |
 | `catapult.hinge` | 1 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |
 | `catapult.side` | 1 | original | Tumblekin project | Painted by an AI agent with a command, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-31 |

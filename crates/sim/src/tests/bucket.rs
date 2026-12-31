@@ -754,6 +754,41 @@ fn low_step_at_the_edge_keeps_it_on_the_bank() {
     }
 }
 
+/// A crate can be that step. One on it has left as well, so its bridge goes on to the left.
+#[test]
+fn shot_leaves_a_builder_on_a_crate_at_the_edge_alone() {
+    let mut level = bank();
+    level.ground = vec![(0..1024, 0..64, Earth), (0..184, 64..74, Earth)];
+    let mut sim = start(&level);
+    let kind = CrateKind::Heavy;
+    act(
+        &mut sim,
+        Action::Crate {
+            kind,
+            x: 193,
+            y: 80,
+        },
+    );
+    run(&mut sim, 200);
+    act(&mut sim, Action::Bucket);
+    sim.add_walker(Vector::new(END - 0.5, 76.0));
+    let builder = sim.walkers.last_mut().unwrap();
+    builder.facing = Facing::Left;
+    builder.state = State::Bridge {
+        steps: 0,
+        worked: 10,
+        waited: 0,
+    };
+    act(&mut sim, Action::Fire);
+    assert_eq!(sim.walkers()[0].facing, Facing::Left);
+    run(&mut sim, 60);
+    let now = &sim.walkers()[0];
+    assert!(
+        matches!(now.state, State::Bridge { steps: 1.., .. }),
+        "{now:?}"
+    );
+}
+
 /// With nobody at the side, the shot is the same as after a click and Fire, and in an empty bucket
 /// the same as from one that never was open.
 #[test]

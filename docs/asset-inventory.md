@@ -102,7 +102,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `catapult.winding` | The winding key, the gear and the latch, from rest to fully wound | 9 |
 | `catapult.arm` | The arm that walkers stand on, exactly as it collides, from level to fully raised | 24 |
 | `catapult.sling` | The carved bowl of the bucket and the rope that move with the arm. They do not collide | 24 |
-| `catapult.arm-open` | The level arm without its outer lip, exactly as it collides while the bucket is open | 1 |
+| `catapult.arm-open` | The level arm without its outer lip, exactly as it collides while the bucket is open. Two more frames for the first steps upwards, because water can lift it a little | 3 |
 | `catapult.side` | The outer side of the open bucket, folded down on the bank. It does not collide | 1 |
 | `catapult.hinge` | The end of the rope bundle, over the pivot | 1 |
 | `terrain.diggable` | Repeating pattern of ground that can be removed | 1 |

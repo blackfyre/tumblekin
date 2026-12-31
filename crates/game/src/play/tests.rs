@@ -2403,6 +2403,45 @@ fn open_bucket_leaves_no_gap_in_the_water() {
     }
 }
 
+/// Water that flows in lifts the open arm a little. Its picture goes with it.
+#[test]
+fn open_arm_is_shown_where_water_lifts_it() {
+    let mut level = Level::empty("flood", 512, 256);
+    level.ground = vec![
+        (0..512, 0..64, Rock),
+        (0..200, 64..74, Rock),
+        (120..130, 74..130, Rock),
+        (280..290, 64..130, Rock),
+    ];
+    level.liquid = lattice(Vector::new(130.0, 76.0), 74, 9);
+    level.catapult = Some((260, 72));
+    let mut game = game(level);
+    game.act(Action::Bucket);
+    for _ in 0..400 {
+        run(&mut game, 1);
+        if game.sim.catapult_angle() > 0.03 {
+            break;
+        }
+    }
+    let raised = game.sim.catapult_angle();
+    assert!((0.03..0.06).contains(&raised), "{raised}");
+    game.camera.at = [200, 200];
+    let shown = picture(&mut game);
+    let frame = &game.library.sprite("catapult.arm-open").frames[1];
+    let (left, top) = (
+        2 * 260 - 200 - frame.pivot[0],
+        2 * (256 - 72) - 200 - frame.pivot[1],
+    );
+    // The outer half, where a step of the picture is 2 to 3 cells high.
+    for (x, y) in (0..60).flat_map(|x| (0..frame.art.h as i32).map(move |y| (x, y))) {
+        let wanted = frame.art.get(x, y);
+        assert!(
+            wanted == 0 || shown.get(left + x, top + y) == wanted,
+            "{x}, {y}"
+        );
+    }
+}
+
 /// A painter that has followed the digging shows the same as one that paints everything anew.
 #[test]
 fn repainted_ground_equals_a_new_picture() {

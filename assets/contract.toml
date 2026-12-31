@@ -468,10 +468,15 @@ value = "catapult-angle"
 size = [68.0, 70.0]
 pivot = [64.0, 61.0]
 
-# The level arm while the bucket is open, without its outer lip.
+# The arm while the bucket is open, without its outer lip: the first three frames of `catapult.arm`.
+# It opens only while the arm is level, but water can lift it a little.
 [[asset]]
 id = "catapult.arm-open"
 set = "core"
+frames = 3
+play = "driven"
+value = "catapult-angle"
+turn = 0.1
 size = [68.0, 70.0]
 pivot = [64.0, 61.0]
 outline = "catapult-arm-open"

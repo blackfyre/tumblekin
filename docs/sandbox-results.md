@@ -430,7 +430,7 @@ The boss decided that Fire closes an open basket and shoots (decision 137). Both
 
 **Second look.** The same reviewer found nothing that blocks. In 73 random scenes with swimmers, crates, pouring and digging, 124 walkers were lost with the fix, 499 with the first version and 337 without a step. All 124 tired in deep water, and none drowned below the arm. In 5 of the scenes the fix lost 1 or 2 more than the scene without a step: water or a crate knocked them over the hinge. The next Fire always ended the case, the shot landed as others in water, and the state hashes were equal with 1, 4 and 16 threads. In about 900 dry scenes and 35 in open water the case never began.
 
-- **Fixed:** one exactly at the side was thrown when the edge of the bank has a low step. That fix was tested, but not reviewed again.
+- **Fixed:** one exactly at the side was thrown when the edge of the bank has a low step. That fix was reviewed on 31 December 2026: see "Before the change goes to main".
 - **Accepted as ordinary loss in water** by the producer on 30 December 2026: the 1 or 2 more Shibas that were lost in 5 of the 73 scenes.
 - **Open, probably older:** in one random scene in open water, with 5 crates and water poured in while the arm came back, the catapult needed between 1,600 and 1,660 ticks to be ready. The limit of 1,500 ticks is written for other scenes. This case never began there. Older versions were not tried. It stays an open point in `design.md` of the change.
 - **Not checked:** this case in the practice level itself, and what it costs per tick.
@@ -445,6 +445,19 @@ The plain shapes of the catapult and the new Shibas were looked at together, at 
 
 - **To watch in the final pictures:** Shibas are drawn in front of the arm. One that floats just below it covers a part of the arm with its head and key, because its picture is larger than its body.
 - **Twelve in the closed basket look like about four,** because many stand at the same place.
+
+## Before the change goes to main, 31 December 2026
+
+The boss accepted the final pictures of the catapult (decision 150).
+
+### Review of what had not been reviewed
+
+An independent reviewer read the step at the edge, the water at the open basket and the scenery that is tied to the catapult. The step and the tied scenery have no fault. Two faults were found, and both are corrected:
+
+- **A bridge builder on a crate at the edge of the bank was turned round** by Fire on an open basket, and lost its skill. Now it goes on, as on plain ground.
+- **The open arm was always drawn level.** Water that flows in can lift it for about 5 seconds, by up to 1.6 of the 23 steps of the picture. Its end was then drawn up to 5 cells too low, while the bowl moved. It has two more pictures now, made from those of the closed arm without the outer lip.
+
+Both have a test that fails without the correction.
 
 ## Trial for saved games, 29 December 2026
 
@@ -576,7 +589,6 @@ The first playtest did not cover these points. The second gave one general verdi
 - The drop from the ledge, which kills now, and drowning under crates.
 - How mouse and keyboard feel.
 - The 3 seconds between two catapult shots, now 3.3.
-- The basket that opens with a click: see above.
 - The pool. A floating Shiba that cannot swim is lost there after 10 seconds, and one with Swim gets out once the pool is full enough. Both were built after the playtests.
 - How a lost Shiba fades, and how a blocking crate breaks.
 - A dense crowd that holds up a bridge builder, and thrown Shibas that float in shallow water.
