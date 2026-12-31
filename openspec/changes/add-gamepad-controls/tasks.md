@@ -2,7 +2,7 @@
 
 The boss approved this change on 23 December 2026. Do not start before `add-sandbox-level`, `add-skills-and-supply` and `add-necromancer-mode` are complete (decision 96), and before the layout has been compared with the new strip: see "Note: the new strip" in `design.md`.
 
-Add the points under "Note: the menu" and "Note: the skills and the second mode" in `design.md` to the specification first.
+The points on stepping and Clear all were added on 31 December 2026 by `add-skills-and-supply`. Add the other points under "Note: the menu" and "Note: the skills and the second mode" in `design.md` to the specification first.
 
 ## 1. Mapping
 

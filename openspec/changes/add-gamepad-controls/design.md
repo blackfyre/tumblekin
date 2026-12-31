@@ -24,7 +24,7 @@ Buttons are named by their place, because their letters differ between makers. T
 | Right button | Close the help, stop a replay, or put the tool away |
 | Left button | Let a Shiba in |
 | Top button | Fire the catapult |
-| Left and right shoulder | Previous and next tool: dig, bridge, block, crate, water, remove ground |
+| Left and right shoulder | Previous and next skill or tool, in the order of the strip. Hold to step on. See "Stepping" |
 | Left and right trigger | Previous and next Shiba |
 | Start | Pause, or go on |
 | Select, pressed alone | Help |
@@ -36,10 +36,19 @@ Buttons are named by their place, because their letters differ between makers. T
 | Select held + left or right shoulder | Save a replay, play the newest one |
 | Select held + top button | Window or full screen |
 | Select held + right button | Quit |
+| Select held + left button | Clear all. It needs a second use within 3 seconds, as with every device |
 
 Commands that throw away the running session or leave the game need two buttons, so that a slip of the thumb does not cause them. No command needs a stick to be pressed in, so the layout also works on a device whose sticks cannot be pressed. The buttons that the TrimUI Smart Pro really reports are not checked yet. That belongs to the feasibility test.
 
 Select acts when it is released, and only if no other button was pressed meanwhile. Otherwise each combination would also open the help.
+
+### Stepping
+
+Taken over from `add-skills-and-supply` on 31 December 2026, which the boss approved with these rules. With ten skills there are 13 steps, because Spawn, Fire and Clear all have buttons of their own. Going round at both ends keeps every one within 6 presses.
+
+What a level does not offer, or has used up, is left out. With eight skills and no tools, 4 presses are enough. Ending a block or a gathering uses none up, so a skill at 0 stays in the steps while a walker does it.
+
+A held shoulder button steps on 6 times per second after 0.4 seconds. Both numbers are guesses and are tuned on a real gamepad.
 
 ### The mapping does not know Bevy
 
@@ -73,7 +82,7 @@ Bevy's feature `bevy_gilrs` is preferred to a second gamepad library, because Be
 
 `add-skills-and-supply` and `add-necromancer-mode` are built before this change (decision 96). The layout above was approved for the first mode with seven tools. Whoever carries this change designs it for both modes at once, and takes in these points from the two changes:
 
-- **Skills:** the additions under "Stepping with a gamepad" in the design of `add-skills-and-supply`.
+- **Skills:** done on 31 December 2026. The layout has Clear all, and stepping has a section here and a requirement in the specification. The strip has 13 steps only when all ten skills are built.
 - **Second mode:** the shoulder buttons step through the skills of the active side and the tools, in the order of the strip. D-pad down changes sides, in place of dusk or moonlight.
 - **Open:** F2 starts the practice level in the other mode, and the layout has no control for it. The specification asks for one for every command.
 
