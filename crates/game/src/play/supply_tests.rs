@@ -3,6 +3,7 @@
 
 use super::tests::*;
 use super::*;
+use crate::strip::Kind;
 use crate::strip::tests::{Seen, Shown};
 use sim::Material::{Earth, Rock};
 use sim::{Item, Supply};
@@ -176,24 +177,45 @@ fn used_up_can_be_seen_in_grey() {
     }
 }
 
-/// "Two digits": both can be read, and they cover no pixel of the icon.
+/// "Two digits": both can be read on every control, and neither they nor the key cover a pixel of
+/// the icon.
 #[test]
 fn two_digits() {
+    let numbers = Item::ALL.map(|item| (item, 99));
     for window in [[3440, 1440], [1920, 1080]] {
-        let mut game = offering(&[(SWIM, 99), (Item::Crate, 88)]);
+        let mut level = offering(&numbers).level;
+        // Without a catapult the bar lies over the icon of Fire.
+        level.catapult = Some((200, 72));
+        let mut game = game(level);
         let ([w, h], _) = game.camera.fit(window);
         let mut picture = Image::new(w, h);
         game.paint(&mut picture);
         let seen = Seen(&picture, &game.library);
-        for (button, icon, left, above) in [
-            (Button::Swim, "icon.skill-swim", "99", 0),
-            (Button::Crate, "icon.tool-crate", "88", 3),
-        ] {
-            assert_eq!(seen.button_of(&game.camera.strip, button).left, left);
+        for button in game.camera.strip.iter().filter(|b| b.item().is_some()) {
+            let control = button.control(Look::Idle, false);
+            let icon = control.icon.unwrap();
+            // The middle of the icon stands above that of a wooden button.
+            let above = if control.kind == Kind::Tool { 3 } else { 0 };
+            let shown = seen.button_of(&game.camera.strip, button);
+            assert_eq!((&*shown.key, &*shown.left), (control.key, "99"));
             let place = game.camera.strip.place(button, [w as i32, h as i32]);
             let [x, y] = place.unwrap();
             assert!(seen.sprite(icon, 0, [x, y - above]), "{icon} is covered");
         }
+    }
+}
+
+/// "Number and key": each digit of the number has clearly more ink than the same one of a key.
+#[test]
+fn number_is_bolder_than_the_key() {
+    let game = offering(&[(SWIM, 1)]);
+    for digit in '0'..='9' {
+        let ink = |font: &str| {
+            let letter = game.library.sprite(font).letter(digit).unwrap();
+            letter.px.iter().filter(|n| **n != 0).count()
+        };
+        let (number, key) = (ink("hud.supply-digits"), ink("hud.typeface"));
+        assert!(number * 2 > key * 3, "{digit}: {number} and {key}");
     }
 }
 

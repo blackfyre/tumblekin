@@ -3,7 +3,7 @@
 One sheet for every tool of the player: what it does, what effects it has, and how to deal with them. The boss asked for this on 23 December 2026.
 
 - **Built** sheets describe the game as it is. The rules are in `openspec/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
-- **Adopted** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Of these, Swim, supply and Clear all are built, and the boss has not judged supply and Clear all yet.
+- **Adopted** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Of these, Swim, supply and Clear all are built, and the boss accepted Clear all on 31 December 2026 (decision 154).
 - All skills of the game that inspired this one are in `docs/skill-catalogue.md`.
 - The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`. The boss approved their rules as a first version on 23 December 2026. They are not built.
 
@@ -44,7 +44,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 
 ## Supply
 
-- A level says for each skill and each tool whether it is not offered, has no limit, or can be used 1 to 99 times. The number that is left stands in the lower right corner of the button. At 0 the button is dull with a bar across it, and the game says that none is left.
+- A level says for each skill and each tool whether it is not offered, has no limit, or can be used 1 to 99 times. The number that is left stands in the lower right corner of the button, larger and bolder than the key in the lower left corner. At 0 the button is dull with a bar across it, and the game says that none is left.
 - Only what is accepted uses one up: a refusal, ending a block or opening the basket uses none. A skill that is replaced or lost with its walker does not come back. Starting again brings all numbers back.
 - What a level does not offer has no button, and its key only says so.
 - Clear all is always there and has no number.

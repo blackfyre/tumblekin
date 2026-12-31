@@ -18,6 +18,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `hud.digits` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `hud.limit` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-29 |
 | `hud.refused` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-29 |
+| `hud.supply-digits` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-31 |
 | `hud.typeface` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `icon.game-menu` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.replay-open` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-29 |

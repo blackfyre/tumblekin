@@ -201,6 +201,14 @@ cell = [10, 14]
 characters = "0123456789"
 
 [[asset]]
+id = "hud.supply-digits"
+set = "shared"
+kind = "glyphs"
+size = [40.0, 4.5]
+cell = [8, 9]
+characters = "0123456789"
+
+[[asset]]
 id = "cursor.pointer"
 set = "shared"
 size = [8.0, 10.0]

@@ -19,12 +19,12 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 
 | Set | Assets |
 |---|---:|
-| Shared by all themes | 31 |
+| Shared by all themes | 32 |
 | Walkers, for each walker set | 16 |
 | Core, for each theme | 28 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **91** |
+| **First playable: shared, one walker set, core and scenery** | **92** |
 | Story props of Lantern Falls. The sandbox uses only the ribbon, on its catapult | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
@@ -41,7 +41,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 16 | not yet |
 | Glow newts (`newts`) | 16 | not yet |
 
-With the 31 shared assets, all four themes and all four walker sets together need 244. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 32 shared assets, all four themes and all four walker sets together need 245. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -62,6 +62,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `hud.refused`, `hud.limit` | An action was refused, or a population limit is reached |
 | `hud.typeface` | Original pixel alphabet for labels and messages |
 | `hud.digits` | Large digits for the counts |
+| `hud.supply-digits` | Bold digits for what is left of a skill or a tool |
 | `cursor.pointer`, `cursor.assign`, `cursor.place` | Default cursor, a skill is selected, a tool is selected |
 | `marker.walker` | Marks the walker that will receive the skill |
 | `marker.swim` | The sign for Swim at a walker that has learnt it: two waves |

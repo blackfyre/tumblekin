@@ -27,7 +27,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 
 | Rule | Value | Reason | Kind |
 |---|---|---|---|
-| Tiring | 600 ticks afloat | The boss's "about 10 seconds" | Decided, the exact number is ours |
+| Tiring | 600 ticks afloat | The boss's 10 seconds | Decided, and confirmed after playing (decision 155) |
 | Tiring counts from a depth of | 8 cells | From this depth nobody can stand. In less, a thrown walker can float where others wade, and losing it there would look wrong | Derived |
 | Warning | Last 180 ticks | Long enough to pause and give Swim | **Guess** |
 | Swimming speed | 15 cells per second | Half of walking, so water costs time | **Guess**. The trial held 14.7 to 15.2 |
@@ -44,7 +44,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 | Gather | Stops at 4, 8, 12 or 16 cells | The crowd does not stand in one place | Derived |
 | Push | After 60 ticks, 24 cells ahead | Time to see it coming | **Guess** |
 | Speeds from Push | Crates and water 100 sideways and 40 up, walkers 50 and 30 | A crate should slide about 50 to 100 cells on rock. A walker flies about 19, half of a jump, so that Push does not replace Jump for a whole crowd | **Guess** |
-| Clear all | Two presses in 3 seconds, then 180 ticks | `docs/tools.md` | **Guess** |
+| Clear all | Two presses in 3 seconds, then 180 ticks | `docs/tools.md` | Decided after playing (decision 154) |
 
 All stay in named constants.
 
@@ -193,6 +193,8 @@ Seven skills and Clear all are eight buttons. `add-game-menu` is built before: i
 
 At 3440 × 1440 all 21 fitted in one row of the old strip: 1,522 of 1,720.
 
+**The number left and the key.** Both first had the same small digits. After playing, the boss asked for a larger number and a small key (decision 153). The number has digits of its own now, `hud.supply-digits`: 7 × 9 art pixels with lines 2 pixels thick, against 5 × 7 with lines of 1 pixel for the key. Below the icons a tag has 10 free rows and a wooden button 9, so taller digits would touch an icon. On wood the paper of the number lies over the lower border of the button to gain a row. The controls keep their sizes, so all 21 still end at 955 of 960 art pixels. The paper of the key lost its uppermost row, which had covered two pixels of the icon of Fire.
+
 ### Keys
 
 | Key | Tool | Key | Tool |
@@ -287,4 +289,4 @@ The gateway of the framework was not available in this session, so no ADR was ch
 - **Looking ahead can surprise.** The player sees a walker go on for a second before it acts. A sign over it shows that the skill was accepted.
 - **Learnt skills are hard to see in a crowd.** Signs appear when they matter, not always.
 - **Many pictures.** 36 states are more than half of what the walkers have today (52).
-- **Only a playtest can settle** whether 10 seconds press without hurrying, whether giving Soft landing to a falling walker feels clever or cheap, whether Jump should wait for the edge, whether Gather makes Block pointless, and whether supply numbers can be read at real size.
+- **Only a playtest can settle** whether giving Soft landing to a falling walker feels clever or cheap, whether Jump should wait for the edge, and whether Gather makes Block pointless. The boss has settled the 10 seconds and the supply numbers since (decisions 153 and 155).

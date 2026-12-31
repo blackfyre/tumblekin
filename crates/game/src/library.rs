@@ -276,7 +276,7 @@ impl Library {
 const MISSING: &str = "debug.missing";
 
 /// The assets that the game names itself.
-const REQUIRED: [&str; 59] = [
+const REQUIRED: [&str; 61] = [
     MISSING,
     "body.crate-heavy",
     "body.crate-light",
@@ -298,6 +298,7 @@ const REQUIRED: [&str; 59] = [
     "hud.plate",
     "hud.refused",
     "hud.strip",
+    "hud.supply-digits",
     "hud.tag",
     "hud.typeface",
     "icon.game-menu",
@@ -311,6 +312,7 @@ const REQUIRED: [&str; 59] = [
     "icon.time-reset",
     "icon.time-resume",
     "icon.time-step",
+    "icon.tool-clear",
     "icon.tool-crate",
     "icon.tool-fire",
     "icon.tool-pour",

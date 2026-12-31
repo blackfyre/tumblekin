@@ -43,6 +43,10 @@ const AROUND: [i32; 2] = [4, 20];
 /// Free pixels between the text of a slip and its border, and the place that a sign takes.
 const MARGIN: i32 = 6;
 const SIGN: i32 = 16;
+/// The digits of what is left. They are larger and bolder than the key beside them.
+const LEFT_FONT: &str = "hud.supply-digits";
+/// Upper border of these digits, from the lower border of the ground. The icon ends above it.
+const LEFT_TOP: i32 = 11;
 
 /// What a control is for. Each kind has a ground of its own shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -652,18 +656,26 @@ fn draw_control(to: &mut Image, library: &Library, c: &Control, [x, y]: [i32; 2]
             .for_each(|n| *n = 0);
         to.draw(&bar, left, top);
     }
-    let left_text = c.left.map(|n| n.min(99).to_string()).unwrap_or_default();
-    let right = x + w - 3 - left_text.len() as i32 * 6;
-    for (text, x) in [(c.key, x + 5), (&left_text, right)] {
-        if text.is_empty() {
-            continue;
+    // Wood is too dark for small text, so it stands on a piece of paper.
+    let on_wood = c.kind != Kind::Skill;
+    if !c.key.is_empty() {
+        let x = x + 5;
+        if on_wood {
+            let width = c.key.len() as i32 * 6 + 3;
+            to.fill(x - 2, y + h - 11, width, 9, paper(library));
         }
-        if c.kind != Kind::Skill {
-            // Wood is too dark for small text, so it stands on a piece of paper.
-            let width = text.len() as i32 * 6 + 3;
-            to.fill(x - 2, y + h - 12, width, 10, paper(library));
+        write(to, library, "hud.typeface", c.key, [x, y + h - 11], DARK);
+    }
+    if let Some(left) = c.left {
+        let text = left.min(99).to_string();
+        let width = text.len() as i32 * library.sprite(LEFT_FONT).cell()[0];
+        let x = x + w - 2 - width;
+        let y = y + h - LEFT_TOP + i32::from(on_wood);
+        if on_wood {
+            // This one lies over the lower border of the wood.
+            to.fill(x - 1, y - 1, width + 1, LEFT_TOP, paper(library));
         }
-        write(to, library, "hud.typeface", text, [x, y + h - 11], DARK);
+        write(to, library, LEFT_FONT, &text, [x, y], DARK);
     }
     if c.look == Look::Limit {
         put(to, &library.sprite("hud.limit").frames[0], x + 8, y + 9);
@@ -950,16 +962,18 @@ pub mod tests {
             };
             let [w, h] = button.kind().size(layout.low);
             let row = top + y - raised + h - 11;
-            let read = |x, length| self.read("hud.typeface", [x, row], length, DARK);
+            let key = self.read("hud.typeface", [x + 5, row], 1, DARK);
+            let row = row + i32::from(button.kind() != Kind::Skill);
+            let read = |x, length| self.read(LEFT_FONT, [x, row], length, DARK);
             // One digit stands at the right border. The other is missing or belongs to it.
-            let right = x + w - 3;
-            let (one, two) = (read(right - 6, 1), read(right - 12, 2));
+            let right = x + w - 2;
+            let (one, two) = (read(right - 8, 1), read(right - 16, 2));
             let number = |text: &str| !text.is_empty() && text.chars().all(|c| c.is_ascii_digit());
             let left = [two, one].into_iter().find(|text| number(text));
             Shown {
                 look,
                 marked,
-                key: read(x + 5, 1),
+                key,
                 left: left.unwrap_or_default(),
             }
         }
@@ -1127,9 +1141,12 @@ pub mod tests {
                     let y = y - raised;
                     for picture in [&plain, &focused] {
                         let seen = Seen(picture, &library);
-                        let read = |x| seen.read("hud.typeface", [x, y + h - 11], 1, DARK);
-                        assert_eq!(read(x + 5), control.key, "{look:?}");
-                        assert_eq!(read(x + w - 9), "0", "{look:?}");
+                        let row = y + h - 11;
+                        let key = seen.read("hud.typeface", [x + 5, row], 1, DARK);
+                        assert_eq!(key, control.key, "{look:?}");
+                        let row = row + i32::from(control.kind != Kind::Skill);
+                        let left = seen.read(LEFT_FONT, [x + w - 10, row], 1, DARK);
+                        assert_eq!(left, "0", "{look:?}");
                     }
                     let changed = (plain.px.iter().zip(&focused.px)).enumerate();
                     let changed: Vec<_> = changed.filter(|(_, (a, b))| a != b).collect();

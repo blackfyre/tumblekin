@@ -71,7 +71,10 @@ fn all_controls(library: &Library, folder: &Path) {
     controls.extend(of(Kind::Tool));
     controls.extend(of(Kind::Game));
     for (i, control) in controls[..10].iter_mut().enumerate() {
-        control.left = Some([5, 12, 3, 0, 8, 2, 20, 1, 4, 10][i]);
+        control.left = Some([5, 12, 3, 0, 99, 2, 20, 1, 4, 10][i]);
+    }
+    for (control, left) in controls[10..15].iter_mut().zip([10, 99, 7, 0, 88]) {
+        control.left = Some(left);
     }
     controls[1].look = Look::Selected;
     controls[1].focused = true;

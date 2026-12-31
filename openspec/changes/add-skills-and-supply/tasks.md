@@ -12,7 +12,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 - [ ] 1.6 Add the button, the key, the help line, the picture of tiring and the sign; verify with tests for every scenario of "Learnt skills can be seen" and "Tiring can be seen". Built. "Highlighted walker" is tested with Swim alone and waits for Climb
 - [x] 1.7 Add the start option and `trial-swim`, first without numbers; verify with tests for every scenario of "Trial levels" that does not need the supply. Done on 23 December 2026. The game does not keep to the supply yet: that is task 2.1
 - [ ] 1.8 Get the line on tiring for `docs/story/shiba.md` from the story writer; verify that it contradicts no rule here
-- [ ] 1.9 (boss) Play `trial-swim` and the practice pool, and judge the 10 seconds; verify that the answer and its date are recorded
+- [x] 1.9 (boss) Play `trial-swim` and the practice pool, and judge the 10 seconds; verify that the answer and its date are recorded. The boss answered on 31 December 2026: 10 seconds feel right (decision 155)
 
 ## 2. Supply, Clear all and the strip
 
@@ -21,7 +21,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 - [x] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`. Done on 31 December 2026, with a requirement and three scenarios more: see "Clear all" in `design.md`
 - [x] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 2 of `repaint-quiet-valley`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels. Done on 31 December 2026: one row at both widths, which ends at 955 of 960
 - [x] 2.5 Hand the section "Stepping with a gamepad" to whoever carries `add-gamepad-controls`; verify that its specification has the additions, or that the producer has recorded why not. Done on 31 December 2026: the additions are in the specification and the design of `add-gamepad-controls`
-- [ ] 2.6 (boss) Play `trial-swim` with its numbers, and end it with Clear all; verify that the answer and its date are recorded
+- [x] 2.6 (boss) Play `trial-swim` with its numbers, and end it with Clear all; verify that the answer and its date are recorded. The boss played it on 31 December 2026: Clear all feels right (decision 154), and the number left has to be larger than the key (decision 153). That was built on the same day: see "Room in the tool strip" in `design.md`
 
 ## 3. Soft landing
 

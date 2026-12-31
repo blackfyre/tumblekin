@@ -37,7 +37,7 @@ Only an action that the simulation accepts SHALL use one up. Ending a block or a
 - **THEN** the blocking ends and 0 are left
 
 ### Requirement: Numbers can be seen
-The button of everything that is offered with a number SHALL show how many are left, in its lower right corner. At 0 it SHALL also look unavailable, in a way that does not depend on colour. A refusal because none is left SHALL say so in words.
+The button of everything that is offered with a number SHALL show how many are left, in its lower right corner. This number SHALL be larger and bolder than the key in the lower left corner. At 0 it SHALL also look unavailable, in a way that does not depend on colour. A refusal because none is left SHALL say so in words.
 
 #### Scenario: Last one used
 - **WHEN** the last Swim is accepted
@@ -45,4 +45,8 @@ The button of everything that is offered with a number SHALL show how many are l
 
 #### Scenario: Two digits
 - **WHEN** a skill has 99 left
-- **THEN** both digits can be read at 3440 × 1440 and 1920 × 1080, and none covers the icon
+- **THEN** both digits can be read at 3440 × 1440 and 1920 × 1080, and neither they nor the key cover the icon
+
+#### Scenario: Number and key
+- **WHEN** a skill with the key 2 has 2 left, and another one with the key 3 has 0 left
+- **THEN** the number and the key differ in size and in thickness of line, at dusk, by moonlight and in grey
