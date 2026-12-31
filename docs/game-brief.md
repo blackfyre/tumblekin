@@ -272,6 +272,10 @@ Given on 23 December 2026:
 153. On the tool strip the number left is larger than the key: "Make them different: the number left larger, the key small" (31 December 2026). The boss had played `trial-swim` and been asked: "Each tag shows its key at the left and the number left at the right, both in the same small digits. How should they look?"
 154. Clear all stays as built: "Yes" (31 December 2026). The boss had been asked: "Does Clear all feel right: one press explains, a second starts 3 seconds of countdown, a third stops it?"
 155. A Shiba that cannot swim tires after 10 seconds: "Yes, 10 seconds" (31 December 2026). The boss had been asked: "A Shiba without the swimming skill tires in deep water after 10 seconds. Does that feel right?" *Decision 43 had said about 10 seconds. The number is settled now.*
+156. While a Shiba with Soft landing sinks, "The scarf that it wears" holds it up (31 December 2026). The boss had played `trial-soft-landing` with three candidates for it. *The three other sets of walkers get something of their own: a beach cloth, a bell-flower and a cloak. This settles the picture of task 3.2 of `add-skills-and-supply`.*
+157. Soft landing can be given to a Shiba that is already falling: "Clever, keep it" (31 December 2026). The question had been whether that feels clever or cheap.
+158. A Shiba sinks at 60 cells per second below its open scarf: "Yes" (31 December 2026). The question had been whether that speed is right.
+159. A heavy crate that falls onto a sinking Shiba can press it down and kill it: "Yes, a heavy crate stays dangerous" (31 December 2026).
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 

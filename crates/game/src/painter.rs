@@ -680,9 +680,6 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Body { afloat: true, .. } => ("walker.float", age),
         State::Body { .. } => ("walker.thrown", age),
     };
-    // Not every set of walkers has this picture yet.
-    let missing = name == SOFT_LANDING && library.optional(name).is_none();
-    let name = if missing { "walker.fall" } else { name };
     let art = library.sprite(name);
     let frame = match walker.state {
         State::Recover { .. } => once(art, age),

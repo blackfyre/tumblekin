@@ -53,7 +53,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 |---|---|
 | `icon.skill-dig`, `icon.skill-bridge`, `icon.skill-block` | The first three skills |
 | `icon.skill-swim` | The skill Swim |
-| `icon.skill-soft-landing` | The skill Soft landing. Provisional, until the boss chooses what the aid is |
+| `icon.skill-soft-landing` | The skill Soft landing: a small Shiba below a wide canopy |
 | `icon.tool-spawn`, `icon.tool-crate`, `icon.tool-pour`, `icon.tool-remove`, `icon.tool-fire` | The sandbox tools |
 | `icon.tool-clear` | Clear all: a crescent moon and a Z, as everybody falls asleep |
 | `icon.time-pause`, `icon.time-resume`, `icon.time-step`, `icon.time-reset` | Time controls |
@@ -67,7 +67,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `cursor.pointer`, `cursor.assign`, `cursor.place` | Default cursor, a skill is selected, a tool is selected |
 | `marker.walker` | Marks the walker that will receive the skill |
 | `marker.swim` | The sign for Swim at a walker that has learnt it: two waves |
-| `marker.soft-landing` | The sign for Soft landing at a walker that has learnt it: its open aid. Provisional, like the icon |
+| `marker.soft-landing` | The sign for Soft landing at a walker that has learnt it: a canopy with two cords |
 | `liquid.kernel` | The soft disc that merges particles into one surface |
 | `debug.missing` | Stands in for a frame that cannot be found |
 
@@ -82,7 +82,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.stand` | Standing still | 1 |
 | `walker.walk` | Walking, and climbing steps of up to 4 cells | 8 |
 | `walker.fall` | Falling upright under its own control. Paws, ears and scarf of a Shiba stream upwards | 2 |
-| `walker.soft-landing` | Sinking slowly and upright below its open aid. Only the Shibas have it so far. Provisional: a scarf that fills with air, one of three candidates until the boss chooses | 2 |
+| `walker.soft-landing` | Sinking slowly and upright below its open aid. The Shibas hold up their scarf (decision 156), the hoppers a striped beach cloth, the newts a bell-flower and the travellers their cloak | 2 |
 | `walker.thrown` | Tumbling as a physics body. The simulation supplies the rotation | 2 |
 | `walker.recover` | Lying after a throw, then getting up. A Shiba lies dazed with stars above its head, gets on all fours, then on two legs | 3 |
 | `walker.dig` | Removing the ground below. The Shibas dig with a spade | 6 |

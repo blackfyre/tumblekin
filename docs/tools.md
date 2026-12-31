@@ -109,13 +109,13 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 
 | | |
 |---|---|
-| **What it does** | Learnt. When the walker falls faster than 80 cells per second, which takes a fall of about 20 cells, its aid opens. It slows down to 60 cells per second and survives the landing, whatever the height. Sideways it slows down to 30 |
-| **Ends when** | The aid closes on ground, on a crate, on the catapult and afloat. The skill stays, and the aid opens again in the next fall |
+| **What it does** | Learnt. When the walker falls faster than 80 cells per second, which takes a fall of about 20 cells, its aid opens: a Shiba's scarf fills with air. It slows down to 60 cells per second and survives the landing, whatever the height. Sideways it slows down to 30 |
+| **Ends when** | The aid closes on ground, on a crate, on the catapult, afloat, and when something throws the walker upwards. A wall at its side does not close it, and neither does a crate that falls with it. The skill stays, and the aid opens again in the next fall |
 | **Refused** | For a walker that has it already |
 | **Effects** | Works after a shot of the catapult too: over level ground the walkers come down 161 to 226 cells from the hinge, and also survive on ground 100 cells lower. Given too late, it does not slow the fall enough: 5 cells above the ground a walker that falls at 240 is lost |
 | **Does not help** | Against a wall hit sideways at more than 207 cells per second, or in water, where the walker floats and tires. A heavy crate that falls onto a sinking walker presses it down, and the impact can end it |
 | **How to deal with it** | It helps only the walker that has it. For a crowd, make the fall shorter |
-| **Not judged yet** | The numbers are first values, to be tuned by playing. The picture is provisional: the boss chooses what the aid is |
+| **Judged** | The boss confirmed the scarf, the speed of 60, and giving the skill to a Shiba that already falls, and a heavy crate stays dangerous (decisions 156 to 159) |
 
 ### Crate, light or heavy (built)
 

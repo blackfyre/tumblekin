@@ -26,8 +26,8 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 ## 3. Soft landing
 
 - [x] 3.1 Add the skill and `trial-soft-landing`; verify with tests for every scenario of "Soft landing" and with the solution of the level. Before that, measure how far a shot carries walkers with Soft landing, and put the result into "Shot over level ground" in place of 75 to 260 cells, which was the old catapult. Without Soft landing the new one throws them 148 to 205 cells: see `docs/tools.md`. Done on 31 December 2026: 161 to 226 cells, so the scenario says 160 to 230. See "Soft landing" in `docs/sandbox-results.md`
-- [ ] 3.2 Draw the pictures in all sets, the icon and the sign; verify with `build`, `check` and `preview`. The Shibas, the icon and the sign have a provisional picture, a scarf that fills with air, so that the game can be played. It is one of three candidates. The boss chooses, and then the other three sets get theirs and `optional` goes from `walker.soft-landing` in `assets/contract.toml`
-- [ ] 3.3 (boss) Play it; verify that the answer and its date are recorded
+- [x] 3.2 Draw the pictures in all sets, the icon and the sign; verify with `build`, `check` and `preview`. Done on 31 December 2026, after the boss had chosen the scarf (decision 156). The hoppers have a striped beach cloth, the newts a bell-flower and the travellers their own cloak. The contract requires the picture in every set
+- [x] 3.3 (boss) Play it; verify that the answer and its date are recorded. The boss answered on 31 December 2026 (decisions 156 to 159)
 
 ## 4. Tunnel
 

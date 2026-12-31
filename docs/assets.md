@@ -26,7 +26,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `icon.skill-block` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.skill-bridge` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.skill-dig` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
-| `icon.skill-soft-landing` | 1 | original | Tumblekin project | Provisional: one of three candidates, until the boss chooses. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
+| `icon.skill-soft-landing` | 1 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `icon.skill-swim` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-pause` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-reset` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
@@ -39,7 +39,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `icon.tool-remove` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-30 |
 | `icon.tool-spawn` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-30 |
 | `liquid.kernel` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
-| `marker.soft-landing` | 1 | original | Tumblekin project | Provisional: one of three candidates, until the boss chooses. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
+| `marker.soft-landing` | 1 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `marker.swim` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `marker.walker` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
@@ -112,6 +112,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.soft-landing` | 2 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -133,6 +134,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.soft-landing` | 2 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
@@ -154,7 +156,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.lost-in-water` | 3 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
-| `walker.soft-landing` | 2 | original | Tumblekin project | Provisional: one of three candidates, until the boss chooses. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
+| `walker.soft-landing` | 2 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.swim` | 6 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
@@ -176,6 +178,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.lost-in-water` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.recover` | 3 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.rescued` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `walker.soft-landing` | 2 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `walker.stand` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `walker.swim` | 6 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |

@@ -1,4 +1,4 @@
-//! `walker-skills`, "Soft landing".
+//! `walker-skills`, "Soft landing" and "When the aid closes".
 
 use super::*;
 use crate::simulation::{GRAVITY, TICKS_PER_SECOND};
@@ -76,7 +76,7 @@ fn walks_off_a_ledge() {
     assert_eq!(sim.lost(), 1, "without the skill");
 }
 
-/// "Too late". The same help 60 cells above the ground is early enough.
+/// "Too late", and "Help in a fall".
 #[test]
 fn help_in_the_last_moment_comes_too_late() {
     for (height, lost) in [(5.0, 1), (60.0, 0)] {
@@ -186,8 +186,8 @@ fn spread(case: &str, mut landed: Vec<f32>) -> [f32; 2] {
     [least, most]
 }
 
-/// "Against a wall": the aid does not protect from a wall. After a softer hit the walker sinks along
-/// the wall with its aid open.
+/// "Against a wall": the aid does not protect from a wall. "Along a wall": after a softer hit the
+/// walker sinks along the wall with its aid open.
 #[test]
 fn against_a_wall() {
     for (speed, lost) in [(215.0, 1), (150.0, 0)] {
@@ -257,7 +257,7 @@ fn closes_on_crates_and_on_the_catapult() {
     }
 }
 
-/// A shot throws a walker that sinks onto the arm as high as any other.
+/// "Thrown while it sinks": a shot throws a walker that sinks onto the arm as high as any other.
 #[test]
 fn thrown_up_with_an_open_aid() {
     let mut level = flat(1024, 512, 64);
@@ -270,16 +270,20 @@ fn thrown_up_with_an_open_aid() {
     }
     assert!(walker(&sim, 0).aid_is_open());
     act(&mut sim, Action::Fire);
-    let mut highest = 0f32;
+    let (mut highest, mut again) = (0f32, false);
     for _ in 0..500 {
         run(&mut sim, 1);
-        highest = highest.max(walker(&sim, 0).feet.y);
+        let walker = walker(&sim, 0);
+        highest = highest.max(walker.feet.y);
+        let rises = down(&sim, walker).is_some_and(|speed| speed < 0.0);
+        assert!(!(rises && walker.aid_is_open()));
+        again |= highest > 120.0 && walker.aid_is_open();
     }
-    assert!(highest > 120.0, "{highest}");
+    assert!(highest > 120.0 && again, "{highest}");
 }
 
-/// A walker lies on a crate whose ground is removed. The crate falls with it and carries nobody, so
-/// the aid opens.
+/// "On a crate that falls": a walker lies on a crate whose ground is removed. The crate falls with
+/// it and carries nobody, so the aid opens.
 #[test]
 fn falls_together_with_a_crate() {
     for density in [0.3, 3.0] {
@@ -307,4 +311,89 @@ fn falls_together_with_a_crate() {
             }
         }
     }
+}
+
+/// "Upright below the aid".
+#[test]
+fn turns_upright_below_the_aid() {
+    for side in [-1.5, 1.5] {
+        let mut level = Level::empty("fall", 256, 512);
+        level.ground = vec![(0..256, 0..40, Rock)];
+        level.walkers = vec![Vector::new(100.0, 280.0)];
+        let mut sim = learned(&level);
+        sim.throw(0, Vector::ZERO);
+        let State::Body { body, .. } = walker(&sim, 0).state else {
+            panic!("thrown");
+        };
+        let item = &mut sim.world.bodies[body];
+        let place = item.translation();
+        item.set_position(Pose::new(place, side), true);
+        while !walker(&sim, 0).aid_is_open() {
+            run(&mut sim, 1);
+        }
+        assert!(sim.world.bodies[body].rotation().angle().abs() > 1.0);
+        while walker(&sim, 0).feet.y > 60.0 {
+            run(&mut sim, 1);
+        }
+        let angle = sim.world.bodies[body].rotation().angle();
+        assert!(angle.abs() < 0.1, "{angle}");
+    }
+}
+
+/// "Under a heavy crate": it catches up with a walker that sinks, and the impact is deadly.
+#[test]
+fn pressed_down_by_a_heavy_crate() {
+    for (falls, lost) in [(true, 1), (false, 0)] {
+        let mut level = Level::empty("fall", 256, 512);
+        level.ground = vec![(0..256, 0..40, Rock)];
+        level.walkers = vec![Vector::new(100.0, 170.0)];
+        let mut sim = learned(&level);
+        sim.throw(0, Vector::ZERO);
+        if falls {
+            sim.add_crate(Vector::new(100.0, 250.0), 12.0, 3.0);
+        }
+        let mut causes = vec![];
+        for _ in 0..400 {
+            let report = run(&mut sim, 1);
+            causes.extend(report.iter().flat_map(|r| &r.lost).map(|loss| loss.cause));
+        }
+        assert_eq!(causes, vec![Cause::Impact; lost], "crate: {falls}");
+    }
+}
+
+/// "Into water" for a thrown walker, which is a body before it reaches the water.
+#[test]
+fn thrown_into_water() {
+    let mut level = pool_level(16);
+    level.walkers = vec![Vector::new(160.0, 350.0)];
+    let mut sim = Simulation::new(&level, 0, THREADS);
+    act(&mut sim, learn(0));
+    sim.throw(0, Vector::ZERO);
+    let (mut opened, mut floated) = (false, false);
+    for _ in 0..400 {
+        run(&mut sim, 1);
+        let walker = walker(&sim, 0);
+        let afloat = matches!(walker.state, State::Body { afloat: true, .. });
+        assert!(!(afloat && walker.aid_is_open()));
+        opened |= walker.aid_is_open();
+        floated |= afloat;
+    }
+    assert!(opened && floated);
+}
+
+/// The ground closes the aid of a walker that still slides.
+#[test]
+fn closes_while_it_slides() {
+    let mut level = flat(512, 512, 64);
+    level.walkers = vec![Vector::new(100.0, 300.0)];
+    let mut sim = learned(&level);
+    sim.throw(0, Vector::new(60.0, 0.0));
+    let (mut opened, mut late) = (false, 0);
+    for _ in 0..500 {
+        run(&mut sim, 1);
+        let walker = walker(&sim, 0);
+        opened |= walker.aid_is_open();
+        late += u32::from(walker.feet.y < 64.2 && walker.aid_is_open());
+    }
+    assert!(opened && late <= 1, "{late} ticks");
 }

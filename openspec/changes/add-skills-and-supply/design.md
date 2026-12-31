@@ -35,7 +35,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 | Turn of a swimmer | Something solid directly ahead, and less than 1 cell in 30 ticks | A current that merely holds it up does not turn it. The time is like that of the lying walker of `add-sandbox-level` | The condition is decided (decision 51). The numbers are a **guess** |
 | Swimmers out of the full practice pool | At least 9 of 10 in 30 seconds | The trial had 9 to 10 of 10 | Decided (decision 51) |
 | Soft landing opens at | 80 cells per second downwards | A fall of about 20 cells. Jumps and low steps stay as they are | **Guess** |
-| Speed while open | 60 down, sideways down to 30 | Slow enough to watch, and far below 207 | **Guess** |
+| Speed while open | 60 down, sideways down to 30 | Slow enough to watch, and far below 207 | 60 down is decided (decision 158). 30 sideways is a **guess** |
 | Braking | 10 down and 2 sideways, for each tick | 10: help at the last moment comes too late. 2: worked out for the old catapult, so that a shot over level ground lands near the usual place. Measured with the new one: 161 to 226 cells from the hinge, against 148 to 205 without the skill | **Guess** and derived |
 | Tunnel | 12 high, 1 cell in 4 ticks | 2 cells of room above a walker. Half of walking speed | **Guess** |
 | Looking ahead for Tunnel and Jump | 30 cells | One second of walking. Without it, a press has to hit a few ticks, which is hard with a gamepad | **Guess** |
@@ -131,14 +131,14 @@ Three scenarios of `add-sandbox-level` say that a floating walker "survives" or 
 
 ### When the aid closes
 
-Task 3.1, built on 31 December 2026. The specification says that the aid closes "when the walker touches ground, a crate or the catapult". Four cases needed a reading:
+Built on 31 December 2026. The specification says when the aid closes. The reasons:
 
-- **Touching means being carried from below, or lying still.** A walker that brushes a wall in the air keeps its aid open. If it closed there, the walker would fall on beside the wall, get faster, and open and close again and again. Clear all reads touching in the same way.
-- **An open aid also closes when something throws the walker upwards.** The aid brakes only a way down.
+- **Something at its side does not close it.** If a wall closed it, the walker would fall on beside the wall, get faster, and open and close again and again. Clear all reads touching in the same way.
+- **It closes when something throws the walker upwards.** It brakes only a way down.
 - **A crate that falls faster than 80 cells per second carries nobody.** Otherwise a walker on a crate whose ground is removed would fall to its end with a closed aid.
 - **Under an open aid the body turns upright**, as that of a swimmer does, so that the walker lands on its feet and the picture agrees with the body. This changes no speed.
 
-The aid does not hold up a load: a heavy crate that falls onto a sinking walker presses it down, and the walker can be lost.
+The aid does not hold up a load: a heavy crate that falls onto a sinking walker presses it down, and the walker can be lost. The boss confirmed that a heavy crate stays dangerous (decision 159).
 
 The hash of a walker without the skill is what it was before, so recorded games without it keep every state hash, unless the level has a supply with limits: the supply lists one more skill, which is a part of the state.
 
@@ -302,4 +302,4 @@ The gateway of the framework was not available in this session, so no ADR was ch
 - **Looking ahead can surprise.** The player sees a walker go on for a second before it acts. A sign over it shows that the skill was accepted.
 - **Learnt skills are hard to see in a crowd.** Signs appear when they matter, not always.
 - **Many pictures.** 36 states are more than half of what the walkers have today (52).
-- **Only a playtest can settle** whether giving Soft landing to a falling walker feels clever or cheap, whether Jump should wait for the edge, and whether Gather makes Block pointless. The boss has settled the 10 seconds and the supply numbers since (decisions 153 and 155).
+- **Only a playtest can settle** whether Jump should wait for the edge, and whether Gather makes Block pointless. The boss has settled the 10 seconds, the supply numbers and Soft landing for a falling walker since (decisions 153, 155 and 157).

@@ -301,12 +301,11 @@ ticks = 8
 mirror = true
 stands = true
 
-# Sinking upright below its open aid, which stands above the walker. Only the Shibas have it so
-# far: the boss first chooses what the aid is.
+# Sinking upright below its open aid, which stands above the walker. The aid is something of
+# its own for each set: the Shibas' scarf, a beach cloth, a bell-flower and the travellers' cloak.
 [[asset]]
 id = "walker.soft-landing"
 set = "walker"
-optional = true
 frames = 2
 size = [24.0, 32.0]
 pivot = [12.0, 28.0]

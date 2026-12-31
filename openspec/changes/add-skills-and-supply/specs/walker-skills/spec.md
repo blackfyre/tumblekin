@@ -63,7 +63,7 @@ A floating walker that can swim SHALL move in the direction it faces at 15 cells
 - **THEN** it swims in the direction it faces
 
 ### Requirement: Soft landing
-When a walker that has Soft landing moves down through air at more than 80 cells per second, it SHALL open its aid. While it is open, the speed downwards SHALL fall by 10 cells per second in each tick until it is 60, and a sideways speed above 30 SHALL fall by 2 cells per second in each tick until it is 30. It SHALL close when the walker touches ground, a crate or the catapult, or floats. The rule for deadly impacts SHALL NOT change.
+When a walker that has Soft landing moves down through air at more than 80 cells per second, it SHALL open its aid. While it is open, the speed downwards SHALL fall by 10 cells per second in each tick until it is 60, a sideways speed above 30 SHALL fall by 2 cells per second in each tick until it is 30, and the body SHALL turn upright. The aid SHALL NOT hold up a load. The rule for deadly impacts SHALL NOT change.
 
 #### Scenario: Any height
 - **WHEN** a walker with Soft landing walks off a ledge 180 cells above rock, and in another run 400 cells above it
@@ -77,6 +77,14 @@ When a walker that has Soft landing moves down through air at more than 80 cells
 - **WHEN** a walker that falls at 240 cells per second gets Soft landing 5 cells above the ground
 - **THEN** it dies
 
+#### Scenario: Help in a fall
+- **WHEN** a walker that falls at 240 cells per second gets Soft landing 60 cells above the ground
+- **THEN** it survives
+
+#### Scenario: Upright below the aid
+- **WHEN** a walker with Soft landing that lies on its side in the air opens its aid 200 cells above the ground
+- **THEN** its body is upright before it lands
+
 #### Scenario: Shot over level ground
 - **WHEN** a catapult throws walkers with Soft landing from its bucket over flat ground
 - **THEN** each first touches the ground 160 to 230 cells from the hinge, and survives
@@ -88,6 +96,25 @@ When a walker that has Soft landing moves down through air at more than 80 cells
 #### Scenario: Against a wall
 - **WHEN** a thrown walker with Soft landing hits an upright wall at 215 cells per second towards the wall
 - **THEN** it dies
+
+#### Scenario: Under a heavy crate
+- **WHEN** a walker with Soft landing falls 130 cells onto rock, and a heavy crate falls onto it from 80 cells above
+- **THEN** the crate presses it down, and it dies by the impact
+
+### Requirement: When the aid closes
+The aid of Soft landing SHALL close when ground, a crate or the catapult carries the walker from below, or when the walker lies still, moves upwards or floats. Something that the walker touches with its side SHALL NOT close it. A crate that itself falls at more than 80 cells per second SHALL NOT count as carrying the walker.
+
+#### Scenario: Along a wall
+- **WHEN** a thrown walker with Soft landing hits an upright wall at 150 cells per second, high above the ground
+- **THEN** its aid stays open while it sinks along the wall, and it survives
+
+#### Scenario: Thrown while it sinks
+- **WHEN** the catapult throws a walker upwards whose aid is open
+- **THEN** its aid closes, does not brake the way up, and opens again on the way down
+
+#### Scenario: On a crate that falls
+- **WHEN** a walker with Soft landing lies on a crate whose ground is removed 380 cells above rock
+- **THEN** its aid opens during the fall, and it survives
 
 #### Scenario: Into water
 - **WHEN** a walker with Soft landing that cannot swim sinks into a deep pool

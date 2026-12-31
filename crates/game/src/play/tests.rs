@@ -876,7 +876,7 @@ fn highlighted_walker_shows_what_it_has_learnt() {
 }
 
 /// The open aid is drawn upright above the walker, in a fall and after a throw, and goes with the
-/// landing. A set of walkers without that picture shows the usual fall.
+/// landing, in every set of walkers.
 #[test]
 fn open_aid_can_be_seen() {
     let shows = |game: &mut Game, name: &str| {
@@ -887,7 +887,13 @@ fn open_aid_can_be_seen() {
         let seen = Seen(&shown, &game.library);
         (0..frames).any(|frame| seen.sprite(name, frame, at))
     };
-    for (thrown, set) in [(false, None), (true, None), (false, Some("hoppers"))] {
+    for (thrown, set) in [
+        (false, None),
+        (true, None),
+        (false, Some("hoppers")),
+        (false, Some("newts")),
+        (false, Some("travellers")),
+    ] {
         let mut level = Level::empty("drop", 1024, 512);
         level.ground = vec![(0..1024, 0..64, Rock), (0..200, 64..300, Rock)];
         level.walkers = vec![Vector::new(180.0, 300.0)];
@@ -913,7 +919,7 @@ fn open_aid_can_be_seen() {
         run(&mut game, 20);
         let at = game.camera.pixel(game.sim.walkers()[0].feet);
         game.camera.at = [at[0] - 300, at[1] - 200].map(|v| v.max(0));
-        let name = set.map_or("walker.soft-landing", |_| "walker.fall");
+        let name = "walker.soft-landing";
         assert!(shows(&mut game, name), "thrown: {thrown}, {set:?}");
         // Its sign stands above the aid and does not cover it.
         game.command(Command::Press(Button::SoftLanding));

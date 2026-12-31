@@ -4,7 +4,7 @@ A 2D puzzle game in Rust. A crowd of wind-up Shibas walks on its own, and you gi
 
 ![The practice level at dusk: Shibas come out of a small hanging house and drop past a ledge, with a great tree, a catapult, a pool, and behind them a lake with a clock tower and lit houses on a cliff](docs/screenshots/lantern-falls-dusk.png)
 
-**Status:** in development. A practice level and a first small trial level, for swimming, are playable. They have no goal to win yet, and there are no story levels and no finished release.
+**Status:** in development. A practice level and two small trial levels, for swimming and for landing softly, are playable. They have no goal to win yet, and there are no story levels and no finished release.
 
 ## What is in it
 
@@ -55,6 +55,7 @@ Press F1 for all keys. What you change in the options is saved in `tumblekin/set
 | 4 | Let a Shiba in |
 | 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
 | 9 | Swim. A Shiba keeps it, and you can give it in any state, also afloat |
+| 0 | Soft landing. A Shiba keeps it, and in a long fall it sinks below its scarf. You can give it while it falls |
 | X, twice | Clear all: every Shiba that is left winds down after 3 seconds. X again calls it off |
 | Click | Use the skill or the tool. The large number on its button says how often it can still be used, the small sign at its left is the key |
 | W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |
@@ -73,7 +74,7 @@ Ready-made builds of the newest code for Linux and Windows, without support: [re
 
 ## Plans
 
-1. More skills, a limited supply of them, and a simpler catapult.
+1. More skills.
 2. A second mode for the practice level, in which a lost Shiba leaves something that can still help the others: [the approved plan](openspec/changes/add-necromancer-mode/proposal.md) for the necromancer mode.
 3. Gamepads beside keyboard and mouse, for both modes: [the proposal](openspec/changes/add-gamepad-controls/proposal.md).
 4. Find out whether the game can run on the TrimUI Smart Pro handheld, as a NextUI pak.

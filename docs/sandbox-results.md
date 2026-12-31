@@ -563,13 +563,19 @@ Every tick has the same state hash as at `cff8db6` for the reference scene with 
 
 A game of the practice level in which walkers get Soft landing on the ground, in a fall and in the bucket, with three shots, gives equal hashes at every tick with 1, 4 and 16 threads, each in its own process.
 
+### The boss's judgement: accepted
+
+The boss played it on 31 December 2026, chose the scarf, and confirmed the speed of sinking, help for a Shiba that already falls, and that a heavy crate stays dangerous (decisions 156 to 159).
+
 ### Review: one fault corrected, two limits left
 
 An independent reviewer read the simulation part and tried it with programs of its own. The hashes of walkers without the skill, the supply, and 24 random scenes with 1, 4 and 16 threads held.
 
 - **Corrected: lost together with a falling crate.** A walker that lay on a crate whose ground was removed never opened its aid, because the crate that fell with it counted as carrying it. Test: `falls_together_with_a_crate`.
-- **Left: a heavy crate from above.** A walker that sinks is slower than a crate that falls behind it. A heavy crate catches up, presses it down and it is lost by the impact, for example in a fall of 130 cells with a heavy crate 80 cells above it. Without the skill that walker survives, because the crate never reaches it. To prevent that, the aid would have to carry a heavy crate, or the rule for deadly impacts would have to change. No light crate did this.
+- **Left, and confirmed by the boss (decision 159): a heavy crate from above.** A walker that sinks is slower than a crate that falls behind it. A heavy crate catches up, presses it down and it is lost by the impact, for example in a fall of 130 cells with a heavy crate 80 cells above it. Without the skill that walker survives, because the crate never reaches it. To prevent that, the aid would have to carry a heavy crate, or the rule for deadly impacts would have to change. No light crate did this.
 - **Left: flicker in falling water.** In a falling column of water the aid opens and closes a few times, because the walker floats for single ticks. It survives.
+
+A second reviewer looked at the correction, the game and the pictures on the same day and found no wrong behaviour. In 720 rides on falling crates and 288 falls onto falling ones no walker with the skill was lost by the impact. Two gaps in the tests are closed: `thrown_into_water` and `closes_while_it_slides`. The tests do not fix the 80 cells per second from which a falling crate carries nobody, only that a freely falling one does not.
 
 ## Trial for saved games, 29 December 2026
 
