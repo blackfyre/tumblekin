@@ -43,6 +43,7 @@ None.
 ## Impact
 
 - `assets/themes/toymakers-bench/`: a palette, two colourways, 26 core assets with 105 frames, 5 pieces of scenery (reels of thread, stove, sleeping hand with the mug, toy shelf with cushions, hanging lamp), a dressing for the practice level, and records. The number of core assets counts the strip and the catapult as the two changes above leave them.
+- **Count again when this change starts:** since `rebuild-catapult` was finished on 31 December 2026 the contract has 28 core assets with 109 frames, without the optional layer, and the catapult 63 frames in 7 assets. The numbers above and the 59 frames in `design.md` are from before.
 - `docs/asset-inventory.md`, `docs/assets.md`, `assets/README.md`, `docs/theme-directions/README.md`, `docs/story/toymakers-bench.md` and `docs/screenshots/`.
 - No code is expected to change. If some does, it is reported.
 - `crates/sim` and state hashes do not change. No new dependency and no new file format.

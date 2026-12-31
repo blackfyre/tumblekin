@@ -25,7 +25,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 
 ## 3. Soft landing
 
-- [ ] 3.1 Add the skill and `trial-soft-landing`; verify with tests for every scenario of "Soft landing" and with the solution of the level
+- [ ] 3.1 Add the skill and `trial-soft-landing`; verify with tests for every scenario of "Soft landing" and with the solution of the level. Before that, measure how far a shot carries walkers with Soft landing, and put the result into "Shot over level ground" in place of 75 to 260 cells, which was the old catapult. Without Soft landing the new one throws them 148 to 205 cells: see `docs/tools.md`
 - [ ] 3.2 Draw the pictures in all sets, the icon and the sign; verify with `build`, `check` and `preview`
 - [ ] 3.3 (boss) Play it; verify that the answer and its date are recorded
 
@@ -43,19 +43,20 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 
 ## 6. Jump
 
-- [ ] 6.1 Add the skill and `trial-jump`; verify with tests for every scenario of "Jump" and "Jumping walker in the air", and with the solution of the level
+- [ ] 6.1 Add the skill and `trial-jump`; verify with tests for every scenario of "Jump" and "Jumping walker in the air", and with the solution of the level. Add a scenario for a walker that jumps out of the bucket, which is a wanted way out without a shot
 - [ ] 6.2 Draw the pictures in all sets and the icon; verify with `build`, `check` and `preview`
 - [ ] 6.3 (boss) Play it, and judge whether the walker should wait for the edge; verify that the answer and its date are recorded
 
 ## 7. Gather
 
+- [ ] 7.0 (game designer) Design `trial-gather` without a catapult, for the table "Trial levels" in `design.md`; verify that the level cannot be solved without Gather, and that the boss has seen the design before 7.1 starts
 - [ ] 7.1 Add the skill and `trial-gather`; verify with tests for every scenario of "Gather" and "End of a gathering", and with the solution of the level
 - [ ] 7.2 Draw the pictures in all sets and the icon; verify with `build`, `check` and `preview`, and with a picture of 100 walkers, 30 of them held
 - [ ] 7.3 (boss) Play it; verify that the answer and its date are recorded
 
 ## 8. Push
 
-- [ ] 8.1 Add the skill and `trial-push`; verify with tests for every scenario of "Push" and "What a push does", and with the solution of the level
+- [ ] 8.1 Add the skill and `trial-push`; verify with tests for every scenario of "Push" and "What a push does", and with the solution of the level. Add a scenario for a walker that is pushed out of the bucket, which is a wanted way out without a shot
 - [ ] 8.2 Draw the pictures in all sets and the icon; verify with `build`, `check` and `preview`
 - [ ] 8.3 (boss) Play it; verify that the answer and its date are recorded
 

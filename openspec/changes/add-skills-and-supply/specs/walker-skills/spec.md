@@ -199,10 +199,6 @@ A gathering walker SHALL stand still. Every walker that walks within 16 cells of
 ### Requirement: End of a gathering
 A gathering SHALL end when the player uses Gather on that walker again, gives it another skill that is done, or fires the catapult below it, and when its ground is removed or a body or liquid moves it. All that it held and that are still on the ground SHALL then walk on in the direction they had.
 
-#### Scenario: In the bucket
-- **WHEN** a walker gathers in the middle of the bucket, 9 others come, and the catapult fires
-- **THEN** all 10 are thrown, and those that land walk on without being held
-
 #### Scenario: Held walker gets a skill
 - **WHEN** a held walker is given Jump
 - **THEN** it jumps, and the others stay

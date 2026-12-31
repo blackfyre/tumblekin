@@ -1,6 +1,6 @@
 # Tasks
 
-The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. The boss accepted the rules on 31 December 2026 (decision 149), and the final pictures on the same day (decision 150). The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
+The boss approved this change on 27 December 2026 (decision 93). Sections 1 to 3 stay off `main`, because a push there publishes a release and the plain shapes are not for players. The new look is on `main` since 30 December 2026 and is taken in here. The boss accepted the rules on 31 December 2026 (decision 149), and the final pictures on the same day (decision 150). It is on `main` since that day. The motion is accepted (decision 122). The look is settled: look A, with the red wheels, and the plan of the new look is approved (29 December 2026).
 
 ## 1. The machine in the simulation
 
@@ -50,6 +50,6 @@ Task 4.6 comes before 4.1. It has the last number so that the others keep theirs
 ## 5. Completion
 
 - [x] 5.1 Update `docs/tools.md`, `docs/sandbox-results.md` with the command, the machine and the date, `docs/asset-inventory.md`, `docs/assets.md`, `assets/README.md`, `README.md` and `docs/screenshots/`; verify that a search for "tower", "counterweight" and the old distances finds only history, the island tower and other themes. Done on 31 December 2026. The specifications in `openspec/specs/` keep the old text until this change is archived
-- [ ] 5.2 Hand the table "Conflicts with other changes" to the producer; verify that each row is adopted in its change or answered
+- [x] 5.2 Hand the table "Conflicts with other changes" to the producer; verify that each row is adopted in its change or answered. Answered and adopted on 31 December 2026
 - [x] 5.3 Measure the time for a picture before and after with `crates/game/examples/frame_times.rs`; verify that both numbers are in `docs/sandbox-results.md`. Measured on 31 December 2026: painting takes between 3% less and 2% more, which is within the scatter
 - [x] 5.4 Run the checks in `AGENTS.md` in the root and in `tools/assets/`; verify that all pass. Done on 31 December 2026, also the two long tests of repeatability

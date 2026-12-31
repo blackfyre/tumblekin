@@ -17,6 +17,10 @@ Every command SHALL have a gamepad control. Mouse, keyboard and gamepad SHALL wo
 - **WHEN** the player selects a tool with the gamepad and then clicks in the level with the mouse
 - **THEN** the tool is used at the place of the click
 
+#### Scenario: Basket of the catapult
+- **WHEN** no skill or tool is chosen, the aim is on the basket of the resting catapult and the player presses the button for use
+- **THEN** the basket opens, and closes when the button is pressed again
+
 ### Requirement: Sticks
 One stick SHALL move the aim and the other SHALL scroll. Speed SHALL grow with the deflection of the stick. A deflection of less than 0.2 SHALL do nothing.
 

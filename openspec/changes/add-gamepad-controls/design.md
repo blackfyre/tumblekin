@@ -20,7 +20,7 @@ Buttons are named by their place, because their letters differ between makers. T
 |---|---|
 | Left stick | Move the aim |
 | Right stick | Scroll |
-| Bottom button | Use the skill or the tool. Hold to go on with water and removing ground |
+| Bottom button | Use the skill or the tool. Hold to go on with water and removing ground. With nothing chosen, open or close the basket of the catapult under the aim, as Enter does |
 | Right button | Close the help, stop a replay, or put the tool away |
 | Left button | Let a Shiba in |
 | Top button | Fire the catapult |
@@ -76,6 +76,10 @@ Bevy's feature `bevy_gilrs` is preferred to a second gamepad library, because Be
 - **Skills:** the additions under "Stepping with a gamepad" in the design of `add-skills-and-supply`.
 - **Second mode:** the shoulder buttons step through the skills of the active side and the tools, in the order of the strip. D-pad down changes sides, in place of dusk or moonlight.
 - **Open:** F2 starts the practice level in the other mode, and the layout has no control for it. The specification asks for one for every command.
+
+### Note: the catapult's basket
+
+From `rebuild-catapult`, answered on 31 December 2026. With no skill or tool chosen, Use on the basket opens or closes it. The bottom button gives the same command as Enter, so it needs no button of its own. The hint about the basket names the control of the device that gave the last input, as "Texts follow the device" asks.
 
 ### Note: the new strip
 

@@ -253,7 +253,7 @@ The times are medians from `docs/sandbox-results.md` times the number of ticks. 
 
 | Part | Holds | Used |
 |---|---|---|
-| Lasting | What the game itself means: ground, supply, counts, tick; position, speed and state of each walker, crate and particle; the catapult's phase and angle; waiting actions | Always |
+| Lasting | What the game itself means: ground, supply, counts, tick; position, speed and state of each walker, crate and particle; the catapult's phase and angle, the count since the arm hit the crossbar, whether the bucket is open, whether water passes the arm, and the strength of the winch; waiting actions | Always |
 | Exact | What only this build understands: the physics library's contacts and inner state, the liquid's list of neighbours, the recording and the state hash | Only by the build that wrote it |
 
 The same build loads both parts and goes on exactly. A later version reads the lasting part and builds the physics anew from it, so an update of the physics library does not matter.

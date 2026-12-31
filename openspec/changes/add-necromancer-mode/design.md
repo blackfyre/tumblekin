@@ -94,6 +94,8 @@ Thrown by the catapult or by Push, it is a physics body with 3.0 times the liqui
 | Fire | - | Is thrown | Is thrown when it stands on the arm, and is a raised walker again | Sink when the arm leaves them |
 | Clear all | Lost, without remains | Ends too, without being counted | Ends too | Stay |
 
+**On the resting catapult** (from `rebuild-catapult`, answered on 31 December 2026): a raised walker stays in the bucket until the shot, as a living one does. Remains lie on the arm and sink when it leaves them. On level ground a shot from the bucket lands 148 to 205 cells from the hinge, and from between the bucket and the hinge 9 to 97: see `docs/tools.md`. The test for "Thrown into the pool" needs these distances.
+
 During the countdown of Clear all and until no walker is active, raise is refused, like a spawn. Otherwise Clear all might never finish.
 
 ### Only the living count

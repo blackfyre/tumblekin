@@ -133,3 +133,7 @@ The sketch gets at most two rounds. If the boss is still not content, composing 
 - **Cost on the TrimUI Smart Pro is not measured.** Adding up to 9 sounds together should be cheap, but which sound output the device offers a program is unknown. Its feasibility test has to show both.
 - **ALSA becomes a system requirement on Linux.** The library `libasound.so.2` is needed to run, and its development files to build. The README must name both.
 - **Desktop only.** The release build will include sound on Windows, but nobody has started the game on a real Windows yet.
+
+## Open Questions
+
+- **Does the hit on the crossbar need a sound?** For the sound designer. Since `rebuild-catapult` the arm hits a crossbar about half a second after Fire, and only the throw has a sound. Listen to the throw together with the final pictures of the catapult. A new effect needs an addition to the table "Which sound when" and to the specification.

@@ -41,7 +41,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 | Looking ahead for Tunnel and Jump | 30 cells | One second of walking. Without it, a press has to hit a few ticks, which is hard with a gamepad | **Guess** |
 | Climbing speed | 15 cells per second | Half of walking | **Guess** |
 | Jump | 56 up, 52 sideways, in cells per second | 10.0 cells high and 37.1 far. That clears a blocker but not a crate on the ground, so a crate still stops everybody | **Guess** |
-| Gather | Stops at 4, 8, 12 or 16 cells | Fits between the lips of the bucket, which are about 36 cells apart, and the crowd does not stand in one place | Derived |
+| Gather | Stops at 4, 8, 12 or 16 cells | The crowd does not stand in one place | Derived |
 | Push | After 60 ticks, 24 cells ahead | Time to see it coming | **Guess** |
 | Speeds from Push | Crates and water 100 sideways and 40 up, walkers 50 and 30 | A crate should slide about 50 to 100 cells on rock. A walker flies about 19, half of a jump, so that Push does not replace Jump for a whole crowd | **Guess** |
 | Clear all | Two presses in 3 seconds, then 180 ticks | `docs/tools.md` | **Guess** |
@@ -138,14 +138,14 @@ Three scenarios of `add-sandbox-level` say that a floating walker "survives" or 
 | Tunnel | Ends when water 8 deep arrives. Lets a pool out | Turns round at one | Refused in the bucket, where no ground lies ahead |
 | Climb | A swimmer with Climb climbs out of a pool with high walls | Turns round at one | Kept. The arm is not climbed |
 | Jump | Lands in it and floats | Lands on one up to 10 higher, so also from a low bank onto one afloat, which is not tried | Can start from the resting arm. In the air the arm does not throw it |
-| Gather | Water 8 deep carries it off and ends it | One that hits it ends it | Holds a crowd in the bucket. The shot throws all of them and ends it |
+| Gather | Water 8 deep carries it off and ends it | One that hits it ends it | Not needed to load: walkers stay in the bucket by themselves until the shot (decision 93). A shot below a gathering walker ends the gathering |
 | Push | Pushes water. Cannot be given to a floating walker | Moves them, whatever they weigh | Moves walkers off the arm, but not the arm |
 
 ### Combinations that count
 
 - **Swim + Climb:** out of a pool with high walls, such as the one of the practice level.
 - **Climb + Soft landing:** up one side and down the other, whatever the height.
-- **Gather + Fire:** the whole crowd in one shot.
+- **Gather + Fire:** Gather holds a crowd on the bank until the bucket is free. Not tried. Loading itself needs no Gather, because walkers stay in the bucket.
 - **Tunnel + water:** a pool let out from the side. Whoever digs is carried back by it.
 - **Jump over a blocker:** one walker leaves a crowd that is held.
 - **Push + water:** a light crate is pushed off the bank and floats. Not tried.
@@ -209,7 +209,7 @@ Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, a
 
 ### Trial levels
 
-Seven levels of 1,024 × 512 cells, so that every background fits, except `trial-swim`, which is 640 wide: see "Place on the screen". Play uses an area at most 400 cells wide, which a 1920 × 1080 screen shows at once, except in `trial-gather`, where a shot needs more room. The rest is rock. Walkers enter on the left and face right. All floors are rock unless the table says otherwise, so Dig does not get round the task. Unless the table says otherwise, the level offers Spawn 10. Sizes are in cells.
+Seven levels of 1,024 × 512 cells, so that every background fits, except `trial-swim`, which is 640 wide: see "Place on the screen". Play uses an area at most 400 cells wide, which a 1920 × 1080 screen shows at once. The rest is rock. Walkers enter on the left and face right. All floors are rock unless the table says otherwise, so Dig does not get round the task. Unless the table says otherwise, the level offers Spawn 10. Sizes are in cells.
 
 | Level | Materials and shape, from hatch to exit | Supply | Goal | Intended solution | Wrong attempt that fails |
 |---|---|---|---|---|---|
@@ -218,7 +218,7 @@ Seven levels of 1,024 × 512 cells, so that every background fits, except `trial
 | `trial-tunnel` | Wall of earth 40 thick from floor to ceiling, exit behind it | Tunnel 1, Dig 1, Block 1 | 9 of 10 | One Tunnel for all | Dig is refused on the rock floor |
 | `trial-climb` | Floor 45 long, then a rock wall 60 high, exit on top | Climb 10, Bridge 1, Block 1 | 8 of 10 | Climb for each | One bridge rises at most 24 |
 | `trial-jump` | Gap 32 wide without a floor, rock ceiling 22 above the ground, exit beyond | Jump 10, Bridge 1, Block 1 | 8 of 10 | Jump for each | Bridge ends at the ceiling after about 26 cells |
-| `trial-gather` | 10 walkers stand 20 apart from the start, because a dense group let in at once would need no Gather. No Spawn. Catapult. Behind the hinge a gap without a floor, from 10 to 70 cells from the hinge, then level rock to 270 cells from the hinge, with the exit at its end | Gather 1, Block 1, Fire 1 | 8 of 10 | Gather in the middle of the bucket, wait, fire | Firing without Gather throws only those who are on the arm at that moment |
+| `trial-gather` | **Open.** The game designer designs it without a catapult, and the boss sees the design before it is built: task 7.0. The first design was a shot over a gap. It no longer needs Gather, because walkers stay in the bucket by themselves (decision 93) | - | 8 of 10 | - | - |
 | `trial-push` | Rock passage 16 high with a heavy crate, exit 20 behind the crate, passage 120 longer, closed at its end | Push 2, Jump 1, Tunnel 1 | 8 of 10 | Push the crate past the exit | Jump hits the crate. Tunnel is refused in rock |
 
 They are not in the story, have no names for players and no scenery. A start option opens them, because there is no menu. One larger level for all skills was rejected: a level has one hatch and one exit, and one skill could hide the fault of another.
@@ -266,6 +266,7 @@ Swim comes first because it answers the boss's clearest wish. Supply is second, 
 | `add-sound` | Fixes eleven events with an effect. The release of Push and the countdown of Clear all are new events | They stay silent here, and both can be seen. New effects need an addition to that change |
 | `add-gamepad-controls` | Steps through 7 tools and has no control for Clear all | The additions above, before it is built |
 | `add-necromancer-mode` | Its light side has three skills, and it knows neither tiring, supply nor Clear all | Whoever revises it decides whether the light side gets ten, and what tiring and Clear all leave behind |
+| `rebuild-catapult`, answered by the producer on 31 December 2026 | Walkers stay in the bucket until the shot, it is 24 cells long, and shots land nearer | The scenario "In the bucket" of "End of a gathering" is taken out, because staying in the basket (decision 93) already does this. `trial-gather` gets a new design (task 7.0). The distance of "Shot over level ground" is measured again (task 3.1). Jump and Push out of the bucket are wanted, as ways out without a shot (tasks 6.1 and 8.1). The end of staying when no shot is left is in task 2.1 |
 | `docs/story/shiba.md` | Knows only a head under water as a loss in the water | One line from the story writer |
 
 ## Architecture guidance

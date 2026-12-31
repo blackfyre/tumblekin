@@ -21,18 +21,18 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 |---|---:|
 | Shared by all themes | 30 |
 | Walkers, for each walker set | 16 |
-| Core, for each theme | 26 |
+| Core, for each theme | 28 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **88** |
+| **First playable: shared, one walker set, core and scenery** | **90** |
 | Story props of Lantern Falls. The sandbox uses only the ribbon, on its catapult | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
 |---|---:|---:|---:|
-| Lantern Falls, with the optional layer | 27 | 20 | 47 |
-| Copper Coast | 26 | 3 | 29 |
-| Toymaker's Bench | 26 | 7 | 33 |
-| Glow Deep | 26 | 6 | 32 |
+| Lantern Falls, with the optional layer | 29 | 20 | 49 |
+| Copper Coast | 28 | 3 | 31 |
+| Toymaker's Bench | 28 | 7 | 35 |
+| Glow Deep | 28 | 6 | 34 |
 
 | Walker set | Assets | Used by the game |
 |---|---:|---|
@@ -41,7 +41,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 16 | not yet |
 | Glow newts (`newts`) | 16 | not yet |
 
-With the 30 shared assets, all four themes and all four walker sets together need 235. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 30 shared assets, all four themes and all four walker sets together need 243. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -122,7 +122,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `liquid.phase` | Repeating greyscale pattern that says where each liquid pixel stands in its range, so ripples lie flat | 1 |
 | `effect.fragment` | Pieces of ground thrown up by digging. The game draws them without simulating them | 4 |
 
-24 assets that every theme needs, and 1 that it may leave out.
+28 assets that every theme needs, and 1 that it may leave out.
 
 ## Scenery
 

@@ -11,7 +11,7 @@ The boss approved this change on 23 December 2026. Do not start before `add-skil
 ## 2. Simulation
 
 - [ ] 2.1 Add the mode to the level, and remains with their limit; verify with tests for every scenario of "Remains", and that the state hashes of the first mode do not change over 3,600 ticks
-- [ ] 2.2 Add raised walkers and the raise skill; verify with tests for every scenario of "Raise", "Raised walkers" and "Only the living count"
+- [ ] 2.2 Add raised walkers and the raise skill; verify with tests for every scenario of "Raise", "Raised walkers" and "Only the living count". Add a scenario for a raised walker that stays in the bucket and one for remains on the resting arm: see "On the resting catapult" in `design.md`
 - [ ] 2.3 Add burst and wall; verify with tests for every scenario of "Burst", "Wall" and "End of a wall"
 - [ ] 2.4 Add the two sides and the meter; verify with tests for every scenario of "Two sides", "Dark skills have no number", "The meter" and "Held on the dark side"
 - [ ] 2.5 Connect Clear all; verify with tests for every scenario of "Clear all in the second mode"

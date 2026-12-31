@@ -209,7 +209,7 @@ The state hashes were equal in two processes and with 1 and 4 threads, without s
 
 ## Conflicts with other changes
 
-This change edits none of them. Whoever carries each one adapts its text before building.
+The producer accepted a proposal for each row on 31 December 2026, and each is written into its change. The answers differ from the last column in these points: the scenario "In the bucket" is taken out, because staying already does this. The list of saved state also gets whether water passes the arm and the strength of the winch. Whether the hit on the crossbar needs a sound is an open question in `add-sound`.
 
 | Change | Conflict | Proposed answer |
 |---|---|---|
