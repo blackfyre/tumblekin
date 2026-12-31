@@ -219,6 +219,16 @@ At 3440 × 1440 all 21 fitted in one row of the old strip: 1,522 of 1,720.
 
 Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, also beside V and B of `add-sound`, P of `add-story-presentation` and F2 of `add-necromancer-mode`. None lies beside R, which starts the level again.
 
+### Where a passage goes
+
+Readings of "Tunnel" that the first text left open, settled while building it on 31 December 2026:
+
+- **What stops the walker first decides**, also for the refusal. So a player never spends a Tunnel on a walker that a crate or a blocker turns round before the wall.
+- **Low steps stay.** The passage ends where a walker could walk on. Otherwise it would eat a bridge or a gentle slope behind the wall, which others need. A step below a roof too low for a walker is no way on, so it goes with the ground.
+- **Rock counts where a walker needs room**: in the lower 10 of the 12 cells. In the 2 above, it stays and stops nobody. A rock step of 1 or 2 cells in an old hole is climbed, because the passage is 2 cells higher than a walker.
+- **Close followers turn round** at the end of the passage, as at any wall. To let them wait would be a new rule for walking. In `trial-tunnel` they come back from the other end of the room and all get through.
+- **A sign for the way.** `level-view` asks that a walker shows that it has accepted Tunnel while it still walks. `marker.tunnel`, an arrow into a wall, does this. It is no sign of a learnt skill and is shown whatever is selected.
+
 ### Stepping with a gamepad
 
 `add-gamepad-controls` is approved and is built after this change and `add-necromancer-mode` (decision 96). Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needed these additions, which were made on 31 December 2026:
@@ -254,7 +264,7 @@ Every walker set must supply every state, or `check` fails. So each step draws i
 | `walker.tired` | The last 3 seconds afloat, slower and lower than `walker.float` | 4 | 1 |
 | `walker.climb` | Climbing a wall, and pulling itself out of water | 4 | 1 |
 | `walker.soft-landing` | Sinking slowly, upright. What holds it is for the artist and the story writer | 2 | 3 |
-| `walker.tunnel` | Removing ground ahead | 6 | 4 |
+| `walker.tunnel` | Removing ground ahead. Proposed for the Shibas: scraping with both front paws in turn, leaning ahead, with earth that flies back. Without a tool it cannot be taken for Dig | 6 | 4 |
 | `walker.jump` | Taking off, in the air, landing | 3 | 6 |
 | `walker.gather` | Making music | 4 | 7 |
 | `walker.held` | Listening. Must not look like Block or like a stopped Shiba | 2 | 7 |

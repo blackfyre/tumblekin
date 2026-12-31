@@ -15,6 +15,7 @@ mod soft_landing;
 mod supply;
 mod swim;
 mod terrain;
+mod tunnel;
 mod walkers;
 
 use crate::level::{Level, lattice};

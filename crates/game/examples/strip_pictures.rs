@@ -16,7 +16,7 @@ const ZOOM: usize = 2;
 /// Width of the picture at 1920 × 1080.
 const WIDTH: usize = 960;
 /// An order in which the neighbours of the strip do not stand together.
-const ORDER: [usize; 16] = [6, 0, 13, 8, 3, 11, 5, 9, 1, 14, 7, 2, 15, 12, 4, 10];
+const ORDER: [usize; 17] = [6, 0, 13, 8, 3, 11, 5, 9, 1, 14, 7, 2, 15, 12, 4, 16, 10];
 
 fn main() {
     let folder = std::env::args().nth(1);
@@ -31,7 +31,7 @@ fn main() {
 /// Each icon on its ground, without its key. The place in the picture is its number.
 fn icons(library: &Library, folder: &Path) {
     let buttons = ORDER.map(|i| Button::ALL[i]);
-    let mut picture = Image::new(8 * 60, 2 * 80);
+    let mut picture = Image::new(8 * 60, 3 * 80);
     let mut answers = String::from("The icons from left to right, first the upper row:\n\n");
     for (i, button) in buttons.into_iter().enumerate() {
         let control = Control {

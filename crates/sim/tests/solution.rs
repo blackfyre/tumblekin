@@ -7,7 +7,10 @@
 //! solved.
 
 use sim::replay::Recording;
-use sim::{Action, Cause, Level, Material, Simulation, Skill, trial_soft_landing, trial_swim};
+use sim::{
+    Action, Cause, Level, Material, Refusal, Simulation, Skill, trial_soft_landing, trial_swim,
+    trial_tunnel,
+};
 
 /// Plays the stored inputs on this level. The recording belongs to an older build, so only its
 /// inputs count.
@@ -128,4 +131,48 @@ fn trial_soft_landing_without_the_skill_rescues_nobody() {
     }
     assert_eq!(sim.rescued(), 0);
     assert_eq!(causes, [Cause::Impact; ENTER as usize]);
+}
+
+/// "Intended solution": the first walker opens the way for all.
+#[test]
+fn trial_tunnel_solution_reaches_the_goal() {
+    let recording = include_bytes!("trial-tunnel.replay");
+    let (given, rescued) = trial(&trial_tunnel::level(), Skill::Tunnel, recording);
+    assert_eq!((given, rescued), (1, 10));
+}
+
+/// "Likely wrong attempt": Dig before the wall is refused on the rock floor, and a blocker opens
+/// nothing.
+#[test]
+fn trial_tunnel_dig_misses_the_goal() {
+    let recording = Recording::parse(include_bytes!("trial-tunnel-wrong.replay")).unwrap();
+    let level = trial_tunnel::level();
+    assert_eq!(recording.level, level.name);
+    let mut sim = Simulation::new(&level, recording.seed, 4);
+    let ground = sim.terrain().cells().to_vec();
+    let mut refused = vec![];
+    for actions in recording.play() {
+        refused.extend(
+            sim.step(&actions)
+                .refused
+                .iter()
+                .map(|r| (actions[r.0], r.1)),
+        );
+    }
+    let skill = Skill::Dig;
+    let dig = Action::Assign { walker: 0, skill };
+    assert_eq!(refused, [(dig, Refusal::NotPossible)]);
+    assert_eq!((sim.spawned(), sim.rescued()), (ENTER, 0));
+    assert!(sim.terrain().cells() == ground, "the ground changed");
+}
+
+/// "Without the skill": the wall turns everybody round.
+#[test]
+fn trial_tunnel_without_the_skill_rescues_nobody() {
+    let mut sim = Simulation::new(&trial_tunnel::level(), 0, 4);
+    for tick in 0..3000 {
+        let enters = tick % 30 == 0 && tick / 30 < ENTER;
+        sim.step(if enters { &[Action::Spawn] } else { &[] });
+    }
+    assert_eq!((sim.rescued(), sim.lost()), (0, 0));
 }

@@ -36,7 +36,7 @@ cargo run --locked --release -p game
 
 If Cargo reports the wrong Rust version, another tool has set `RUSTUP_TOOLCHAIN`. Unset it.
 
-The game opens in full screen. It says what it is loading and for how long, which can be over in a blink, and then shows its menu. Enter starts the practice level, "Levels" also has "Trial: Swim" and "Trial: Soft landing", and Esc or the button with three bars opens the menu again. The menu has the levels, the options, the controls and the replays, and works by mouse alone and by keyboard alone.
+The game opens in full screen. It says what it is loading and for how long, which can be over in a blink, and then shows its menu. Enter starts the practice level, "Levels" also has "Trial: Swim", "Trial: Soft landing" and "Trial: Tunnel", and Esc or the button with three bars opens the menu again. The menu has the levels, the options, the controls and the replays, and works by mouse alone and by keyboard alone.
 
 If a file of the art or the sound is missing or damaged, the window says "The game cannot start" and names the file. With a download, unpack all of it again into a new folder. In the repository, pack the art again with the first `cargo run` command above. The terminal shows that command too. Without a graphics driver or a Wayland desktop no window can open, and the reason is only in the terminal.
 
@@ -44,7 +44,7 @@ If a file of the art or the sound is missing or damaged, the window says "The ga
 
 | Start option | What it does |
 |---|---|
-| `--level sandbox`, `--level trial-swim`, `--level trial-soft-landing`, or a replay file | Opens the practice level, a trial level for one skill, or the replay at once, without the menu. An unknown name lists the known ones |
+| `--level sandbox`, `--level trial-swim`, `--level trial-soft-landing`, `--level trial-tunnel`, or a replay file | Opens the practice level, a trial level for one skill, or the replay at once, without the menu. An unknown name lists the known ones |
 | `--window`, `--mute`, `--still` | Start in a window, with the sound off, or with the moving colours still. They win over saved settings and are not saved |
 
 Press F1 for all keys. What you change in the options is saved in `tumblekin/settings.json` in your configuration folder, `~/.config` unless `XDG_CONFIG_HOME` names another. Delete the file to get the defaults back. Replays are saved in `tumblekin/replays` in your user data folder, which `XDG_DATA_HOME` can change. A replay from another build is refused, so an update makes saved replays unusable.
@@ -56,6 +56,7 @@ Press F1 for all keys. What you change in the options is saved in `tumblekin/set
 | 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
 | 9 | Swim. A Shiba keeps it, and you can give it in any state, also afloat |
 | 0 | Soft landing. A Shiba keeps it, and in a long fall it sinks below its scarf. You can give it while it falls |
+| G | Tunnel. The Shiba walks up to the ground ahead and digs a level way through it |
 | X, twice | Clear all: every Shiba that is left winds down after 3 seconds. X again calls it off |
 | Click | Use the skill or the tool. The large number on its button says how often it can still be used, the small sign at its left is the key |
 | W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |

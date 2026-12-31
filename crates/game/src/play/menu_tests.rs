@@ -387,6 +387,8 @@ fn levels_page() {
     game.command(Command::Arrow([0, 1]));
     assert_eq!(menu(&game).chosen(), Entry::Level(2));
     game.command(Command::Arrow([0, 1]));
+    assert_eq!(menu(&game).chosen(), Entry::Level(3));
+    game.command(Command::Arrow([0, 1]));
     assert_eq!(menu(&game).chosen(), Entry::Back);
     click_entry(&mut game, Entry::Level(0));
     assert!(!game.has_menu());

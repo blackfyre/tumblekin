@@ -120,6 +120,20 @@ const DIG_TICKS: u32 = 6;
 /// Half the width of a shaft.
 const HALF_SHAFT: i32 = 4;
 
+/// Ticks for each column of cells that a tunnelling walker removes, and height of its passage.
+const TUNNEL_TICKS: u32 = 4;
+const TUNNEL_HEIGHT: i32 = 12;
+/// How far ahead the ground may begin when a walker is given Tunnel, in cells.
+const TUNNEL_REACH: f32 = 30.0;
+/// How far ahead a tunnelling walker looks for more ground when it has got through.
+const TUNNEL_LOOK: f32 = 8.0;
+/// How far ahead of its feet a walker looks for obstacles, because they are narrower than its body.
+const LOOK_AHEAD: f32 = 3.0;
+/// Where an obstacle that it sees like that begins at the latest.
+const FRONT: f32 = 3.5;
+/// Ticks that a walker needs for the longest way to the ground. It stops where its body touches it.
+const TUNNEL_WALK: u32 = ((TUNNEL_REACH - CAPSULE_RADIUS) / STRIDE) as u32;
+
 const BRIDGE_STEPS: u32 = 12;
 /// Ticks for each step: length of `walker.bridge` in the asset library.
 const BRIDGE_TICKS: u32 = 48;
@@ -165,6 +179,7 @@ pub enum Skill {
     Swim,
     /// Learnt as well.
     SoftLanding,
+    Tunnel,
 }
 
 impl Skill {
@@ -215,6 +230,12 @@ pub enum State {
         waited: u32,
     },
     Block,
+    Tunnel {
+        /// Lowest row of the passage, once the walker has reached the ground.
+        floor: Option<i32>,
+        /// Ticks that it has walked towards the ground, then ticks since the last column was removed.
+        worked: u32,
+    },
     /// A physics body: thrown, hit or carried by liquid.
     Body {
         body: RigidBodyHandle,
@@ -380,6 +401,10 @@ impl Walker {
                 waited,
             } => pack(6, steps << 16 | waited, worked),
             State::Block => pack(7, 0, 0),
+            // The highest bit of the first number says that there is a floor.
+            State::Tunnel { floor, worked } => {
+                pack(9, floor.map_or(0, |y| 1 << 27 | y as u32), worked)
+            }
             State::Body {
                 calm,
                 afloat,
@@ -401,6 +426,15 @@ impl Walker {
             h.word(u64::from(swim.climb.is_some()) << 32 | u64::from(left));
         }
     }
+}
+
+/// What stops a walker on the ground within the next cells.
+enum Ahead {
+    Nothing,
+    /// Ground that a passage with its floor in this row can go through.
+    Ground(i32),
+    /// Something else: rock, a crate, or the catapult.
+    Obstacle,
 }
 
 /// What a walker that is a body collides with.
@@ -562,8 +596,17 @@ impl Simulation {
                 waited: 0,
             },
             Skill::Block => State::Block,
+            Skill::Tunnel => State::Tunnel {
+                floor: None,
+                worked: 0,
+            },
         };
-        if start.same_kind(state) || skill == Skill::Dig && !self.can_dig(feet) {
+        let possible = match skill {
+            Skill::Dig => self.can_dig(feet),
+            Skill::Tunnel => self.can_tunnel(feet, self.walkers[i].facing),
+            _ => true,
+        };
+        if start.same_kind(state) || !possible {
             return Err(Refusal::NotPossible);
         }
         self.walkers[i].set(start, self.tick);
@@ -1417,6 +1460,7 @@ impl Simulation {
                 worked,
                 waited,
             } => self.bridge(i, facing, [steps, worked + 1, waited]),
+            State::Tunnel { floor, worked } => self.tunnel(i, floor, worked + 1),
             State::Block | State::Fall { .. } | State::Body { .. } => state,
         };
         self.walkers[i].set(next, self.tick);
@@ -1495,6 +1539,131 @@ impl Simulation {
             State::Dig { worked: 0 }
         } else {
             State::Fall { speed: 0.0 }
+        }
+    }
+
+    /// What stops a walker that goes on along the ground, up to so many cells ahead. It looks in
+    /// steps, the first of which is one stride.
+    fn ahead(&self, feet: Vector, facing: Facing, distance: f32) -> Ahead {
+        let mut place = feet;
+        let steps = std::iter::once(STRIDE).chain(std::iter::repeat(1.0));
+        for step in steps.take(distance.ceil() as usize) {
+            match self.advance(place, facing, step) {
+                None => {
+                    let front = place + Vector::new(facing.sign() * step, 0.0);
+                    let floor = place.y.floor() as i32;
+                    return if self.climb(front).is_none() && self.can_pass(front.x, floor) {
+                        Ahead::Ground(floor)
+                    } else {
+                        Ahead::Obstacle
+                    };
+                }
+                // Behind an edge it falls.
+                Some(next) if !self.carried(next) => return Ahead::Nothing,
+                Some(next) => place = next,
+            }
+        }
+        Ahead::Nothing
+    }
+
+    /// Whether a passage can go through this column: neither rock nor a crate is in the room that a
+    /// walker needs. Rock above that room stays and stops nobody.
+    fn can_pass(&self, x: f32, floor: i32) -> bool {
+        foot(x).all(|x| {
+            (floor..floor + HEIGHT as i32).all(|y| {
+                let rock = self.terrain.material(x, y) == Material::Rock;
+                !rock && self.occupancy.at(x, y) != Cover::Crate
+            })
+        })
+    }
+
+    /// Whether a walker that goes on from here meets ground that it can tunnel through. Something
+    /// else that stops it first, or an edge, hides the ground behind it.
+    fn can_tunnel(&self, feet: Vector, facing: Facing) -> bool {
+        let mut place = feet;
+        for _ in 0..=TUNNEL_WALK {
+            if self.faces_blocker(place, facing) {
+                return false;
+            }
+            match self.ahead(place, facing, LOOK_AHEAD) {
+                Ahead::Ground(_) => return true,
+                Ahead::Obstacle => return false,
+                Ahead::Nothing => {}
+            }
+            match self.advance(place, facing, STRIDE) {
+                Some(next) if self.carried(next) => place = next,
+                _ => return false,
+            }
+        }
+        false
+    }
+
+    /// One tick of Tunnel: first up to the ground, then a column of it every few ticks.
+    fn tunnel(&mut self, i: usize, floor: Option<i32>, worked: u32) -> State {
+        let Walker { feet, facing, .. } = self.walkers[i];
+        let turn = |sim: &mut Self| {
+            sim.walkers[i].facing = facing.turned();
+            State::Walk
+        };
+        if self.faces_blocker(feet, facing) {
+            return turn(self);
+        }
+        let Some(floor) = floor else {
+            return match self.ahead(feet, facing, LOOK_AHEAD) {
+                // Another step comes before the ground, which must not lose its end.
+                Ahead::Ground(floor)
+                    if floor != feet.y.floor() as i32
+                        && self.advance(feet, facing, STRIDE).is_some() =>
+                {
+                    let next = self.advance(feet, facing, STRIDE);
+                    self.walkers[i].feet = next.unwrap_or(feet);
+                    State::Tunnel {
+                        floor: None,
+                        worked,
+                    }
+                }
+                Ahead::Ground(floor) => State::Tunnel {
+                    floor: Some(floor),
+                    worked: 0,
+                },
+                Ahead::Obstacle => turn(self),
+                // The ground that it saw is gone.
+                Ahead::Nothing if worked > TUNNEL_WALK => State::Walk,
+                Ahead::Nothing => {
+                    let next = self.advance(feet, facing, STRIDE);
+                    self.walkers[i].feet = next.unwrap_or(feet);
+                    State::Tunnel {
+                        floor: None,
+                        worked,
+                    }
+                }
+            };
+        };
+        if worked < TUNNEL_TICKS {
+            return State::Tunnel {
+                floor: Some(floor),
+                worked,
+            };
+        }
+        // Only what stops a walker counts, so it leaves a low step or a bridge behind the wall alone.
+        // Walking turns it round at anything else.
+        if !matches!(self.ahead(feet, facing, TUNNEL_LOOK), Ahead::Ground(_)) {
+            return State::Walk;
+        }
+        // From its middle to where ground would stop those who follow it.
+        let columns = match facing {
+            Facing::Right => feet.x.floor() as i32..(feet.x + FRONT).ceil() as i32,
+            Facing::Left => (feet.x - FRONT).floor() as i32..feet.x.ceil() as i32,
+        };
+        let rows = floor..floor + TUNNEL_HEIGHT;
+        self.terrain.remove(columns, rows, &mut self.world);
+        match self.advance(feet, facing, 1.0) {
+            Some(place) => self.walkers[i].feet = place,
+            None => return turn(self),
+        }
+        State::Tunnel {
+            floor: Some(floor),
+            worked: 0,
         }
     }
 

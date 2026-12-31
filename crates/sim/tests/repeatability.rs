@@ -182,7 +182,44 @@ fn soft_landing_is_played_back_exactly() {
     agree(&file, &["1", "4", "16"]);
 }
 
-/// The same in 10 processes.
+/// Tunnel in the practice level, given again and again to every other walker, in steep holes in the ledge and with
+/// some water.
+#[test]
+fn tunnel_is_played_back_exactly() {
+    let level = Level::sandbox();
+    let mut recording = Recording::new(&level, 5);
+    let mut sim = Simulation::new(&level, 5, 4);
+    let mut removed = 0;
+    for tick in 0..1500 {
+        let mut actions = vec![];
+        if tick % 25 == 0 && sim.spawned() < 20 {
+            actions.push(Action::Spawn);
+        }
+        if tick % 150 == 50 {
+            let (x, y) = (130 - tick / 15, 332);
+            actions.push(Action::Carve { x, y, radius: 12 });
+        }
+        if tick % 100 < 10 {
+            actions.push(Action::Pour { x: 110, y: 350 });
+        }
+        let skill = Skill::Tunnel;
+        let walkers = sim.walkers().iter().filter(|w| w.id % 2 == 0);
+        actions.extend(walkers.filter(|_| tick % 10 == 0).map(|w| Action::Assign {
+            walker: w.id,
+            skill,
+        }));
+        sim.step(&actions);
+        recording.note(&actions);
+        let tunnels = |w: &&sim::Walker| matches!(w.state, State::Tunnel { floor: Some(_), .. });
+        removed += sim.walkers().iter().filter(tunnels).count();
+    }
+    assert!(removed > 100, "{removed} ticks");
+    let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("tunnel.replay");
+    std::fs::write(&file, recording.to_text().unwrap()).unwrap();
+    agree(&file, &["1", "4", "16"]);
+}
+
+/// [`open_bucket_is_played_back_exactly`] in 10 processes.
 #[test]
 #[ignore = "takes minutes"]
 fn open_bucket_in_ten_processes() {

@@ -28,6 +28,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `icon.skill-dig` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.skill-soft-landing` | 1 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `icon.skill-swim` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
+| `icon.skill-tunnel` | 1 | original | Tumblekin project | Provisional, until the boss has judged it. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `icon.time-pause` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-reset` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-resume` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
@@ -41,6 +42,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `liquid.kernel` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 | `marker.soft-landing` | 1 | original | Tumblekin project | Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `marker.swim` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-23 |
+| `marker.tunnel` | 1 | original | Tumblekin project | Provisional, until the boss has judged it. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `marker.walker` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
 
 ## Lantern Falls
@@ -161,6 +163,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `walker.swim` | 6 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.thrown` | 2 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 | `walker.tired` | 4 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
+| `walker.tunnel` | 6 | original | Tumblekin project | Provisional, until the boss has judged it. Set by an AI agent, with a script that sets pixels laid out by hand. The PNG is the source | MIT | 2026-12-31 |
 | `walker.walk` | 8 | original | Tumblekin project | Painted again by an AI agent, with a script that sets pixels laid out by hand. A generated pose sheet was a guide only. The PNG is the source | MIT | 2026-12-30 |
 
 ## Walkers: Hooded travellers, not used by the game yet

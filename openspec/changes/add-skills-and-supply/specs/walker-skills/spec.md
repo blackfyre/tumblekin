@@ -128,7 +128,7 @@ A tunnelling walker SHALL walk up to the removable ground ahead of it and remove
 - **THEN** all 10 walk out on the far side in the same direction
 
 #### Scenario: Rock inside
-- **WHEN** the passage meets rock
+- **WHEN** the passage meets rock, also when the rock fills only 1 of the lower 10 cells
 - **THEN** no rock is removed and the walker turns round and walks
 
 #### Scenario: Nothing to remove
@@ -146,6 +146,45 @@ A tunnelling walker SHALL walk up to the removable ground ahead of it and remove
 #### Scenario: Crate above
 - **WHEN** the passage removes the ground that carries a crate
 - **THEN** the crate falls
+
+### Requirement: Where a passage goes
+A passage SHALL lie at the height of the ground directly before the ground that it removes. Only ground that stops a walker SHALL be removed: too high to climb, or without room above a step. Rock or a crate in the lower 10 cells of the passage SHALL stop it, except a rock step that can be climbed below the top of the passage. What stops the walker first SHALL decide whether the skill is refused. A walker on its way to the ground SHALL count as tunnelling, and SHALL NOT be rescued.
+
+#### Scenario: Close behind
+- **WHEN** a follower reaches the end of the passage while the walker ahead still removes ground
+- **THEN** it turns round as at any obstacle, and walks through when something else has turned it back
+
+#### Scenario: Rock above
+- **WHEN** rock fills only the 2 upper cells of the passage
+- **THEN** the rock stays, and the walker removes the ground below it and goes through
+
+#### Scenario: Something in between
+- **WHEN** a crate, a blocking walker, rock or an edge would stop the walker before it reaches the ground
+- **THEN** the assignment is refused, although the ground is within 30 cells
+
+#### Scenario: Slope before the wall
+- **WHEN** the ground rises or falls in steps of 3 cells between the walker and the wall
+- **THEN** the passage lies at the height of the ground directly before the wall, and no step before the wall loses ground
+
+#### Scenario: Old hole
+- **WHEN** the passage meets a hole with a floor, 3 cells long
+- **THEN** the walker crosses it and goes on removing ground, but behind a hole 8 cells long it turns round as at any wall
+
+#### Scenario: Low step behind the wall
+- **WHEN** a bridge that leads up begins behind the wall
+- **THEN** no part of it is removed, and the walker walks up on it
+
+#### Scenario: Low step below a low roof
+- **WHEN** a bridge behind the wall leads up below a roof that is 13 cells above the floor, so that no walker has room on it
+- **THEN** the passage goes on at its height and removes the bridge there
+
+#### Scenario: Low rock step
+- **WHEN** a hole in the wall has a rock step on its floor
+- **THEN** the walker climbs a step of up to 2 cells and goes on removing ground, and turns round at a step of 3 cells
+
+#### Scenario: Past the exit
+- **WHEN** a walker tunnels through the area of the exit
+- **THEN** it is not rescued there, and only a walker that walks again is
 
 ### Requirement: Climb
 A walking walker that can climb SHALL climb ground of either kind that is too high for a step, at 15 cells per second, and walk on in the same direction at the top. It SHALL pass unevenness of up to 2 cells. At a larger overhang it SHALL let go, turn round and fall. It SHALL turn round at a crate, at a blocking walker, and at ground in the outermost 8 cells of the level. A swimming walker that can climb SHALL climb out of the liquid at ground of any height.

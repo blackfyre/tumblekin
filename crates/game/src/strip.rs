@@ -112,6 +112,7 @@ pub enum Button {
     Block,
     Swim,
     SoftLanding,
+    Tunnel,
     Spawn,
     Crate,
     Pour,
@@ -127,12 +128,13 @@ pub enum Button {
 
 impl Button {
     /// In the order of the strip.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Dig,
         Self::Bridge,
         Self::Block,
         Self::Swim,
         Self::SoftLanding,
+        Self::Tunnel,
         Self::Spawn,
         Self::Crate,
         Self::Pour,
@@ -148,7 +150,12 @@ impl Button {
 
     fn kind(self) -> Kind {
         match self {
-            Self::Dig | Self::Bridge | Self::Block | Self::Swim | Self::SoftLanding => Kind::Skill,
+            Self::Dig
+            | Self::Bridge
+            | Self::Block
+            | Self::Swim
+            | Self::SoftLanding
+            | Self::Tunnel => Kind::Skill,
             Self::Spawn | Self::Crate | Self::Pour | Self::Remove | Self::Fire | Self::Clear => {
                 Kind::Tool
             }
@@ -164,6 +171,7 @@ impl Button {
             Self::Block => "3",
             Self::Swim => "9",
             Self::SoftLanding => "0",
+            Self::Tunnel => "G",
             Self::Spawn => "4",
             Self::Crate => "5",
             Self::Pour => "6",
@@ -199,6 +207,7 @@ impl Button {
             Self::Block => Some(Item::Skill(Skill::Block)),
             Self::Swim => Some(Item::Skill(Skill::Swim)),
             Self::SoftLanding => Some(Item::Skill(Skill::SoftLanding)),
+            Self::Tunnel => Some(Item::Skill(Skill::Tunnel)),
             Self::Spawn => Some(Item::Spawn),
             Self::Crate => Some(Item::Crate),
             Self::Pour => Some(Item::Pour),
@@ -217,6 +226,7 @@ impl Button {
             Self::Block => "icon.skill-block",
             Self::Swim => "icon.skill-swim",
             Self::SoftLanding => "icon.skill-soft-landing",
+            Self::Tunnel => "icon.skill-tunnel",
             Self::Spawn => "icon.tool-spawn",
             Self::Crate => "icon.tool-crate",
             Self::Pour => "icon.tool-pour",
@@ -239,6 +249,7 @@ impl Button {
             Self::Block => "Block, or end blocking: key 3",
             Self::Swim => "Swim, kept once learnt: key 9",
             Self::SoftLanding => "Soft landing, kept once learnt: key 0",
+            Self::Tunnel => "Tunnel through a wall ahead: key G",
             Self::Spawn => "Spawn a walker: key 4",
             Self::Crate => "Crate: key 5, again for the other",
             Self::Pour => "Pour water: key 6",
@@ -1020,7 +1031,7 @@ pub mod tests {
         }
     }
 
-    /// The 16 controls of the game, and the 21 that are planned: ten skills, six tools of which the
+    /// The 17 controls of the game, and the 21 that are planned: ten skills, six tools of which the
     /// last stands apart, and five for time and the menu.
     fn planned() -> [Vec<(Kind, bool)>; 2] {
         let all = |skills, tools| {
@@ -1031,8 +1042,8 @@ pub mod tests {
         };
         let mut more = all(10, 6);
         more[15].1 = true;
-        let mut now = all(5, 6);
-        now[10].1 = true;
+        let mut now = all(6, 6);
+        now[11].1 = true;
         [now, more]
     }
 
@@ -1102,7 +1113,10 @@ pub mod tests {
         // Tools follow the skills without an empty place, and free wood is at the right end.
         let layout = Layout::of(960, &now);
         let between = |a: usize| layout.controls[a + 1][0] - layout.controls[a][0] - 36;
-        assert_eq!([0, 1, 2, 3, 4, 5].map(between), [2, 2, 2, 2, GAPS[0], 2]);
+        assert_eq!(
+            [0, 1, 2, 3, 4, 5, 6].map(between),
+            [2, 2, 2, 2, 2, GAPS[0], 2]
+        );
         // Clear all stands apart from the tool before it.
         let layout = Layout::of(1720, &planned);
         let left = |i: usize| layout.controls[i][0];

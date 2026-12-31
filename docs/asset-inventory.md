@@ -19,12 +19,12 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 
 | Set | Assets |
 |---|---:|
-| Shared by all themes | 32 |
-| Walkers, for each walker set | 16 |
+| Shared by all themes | 36 |
+| Walkers, for each walker set. `walker.tunnel` may be missing until the boss has judged it | 18 |
 | Core, for each theme | 28 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **92** |
+| **First playable: shared, one walker set, core and scenery** | **98** |
 | Story props of Lantern Falls. The sandbox uses only the ribbon, on its catapult | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
@@ -36,12 +36,12 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 
 | Walker set | Assets | Used by the game |
 |---|---:|---|
-| Wind-up Shibas (`shiba`) | 16 | yes |
-| Hooded travellers (`travellers`) | 16 | not yet |
-| Horned hoppers (`hoppers`) | 16 | not yet |
-| Glow newts (`newts`) | 16 | not yet |
+| Wind-up Shibas (`shiba`) | 18 | yes |
+| Hooded travellers (`travellers`) | 17 | not yet |
+| Horned hoppers (`hoppers`) | 17 | not yet |
+| Glow newts (`newts`) | 17 | not yet |
 
-With the 32 shared assets, all four themes and all four walker sets together need 245. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 36 shared assets, all four themes and all four walker sets together have 254. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -54,6 +54,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `icon.skill-dig`, `icon.skill-bridge`, `icon.skill-block` | The first three skills |
 | `icon.skill-swim` | The skill Swim |
 | `icon.skill-soft-landing` | The skill Soft landing: a small Shiba below a wide canopy |
+| `icon.skill-tunnel` | The skill Tunnel: a small Shiba in a level hole that scrapes at the ground ahead |
 | `icon.tool-spawn`, `icon.tool-crate`, `icon.tool-pour`, `icon.tool-remove`, `icon.tool-fire` | The sandbox tools |
 | `icon.tool-clear` | Clear all: a crescent moon and a Z, as everybody falls asleep |
 | `icon.time-pause`, `icon.time-resume`, `icon.time-step`, `icon.time-reset` | Time controls |
@@ -68,6 +69,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `marker.walker` | Marks the walker that will receive the skill |
 | `marker.swim` | The sign for Swim at a walker that has learnt it: two waves |
 | `marker.soft-landing` | The sign for Soft landing at a walker that has learnt it: a canopy with two cords |
+| `marker.tunnel` | The sign at a walker that has accepted Tunnel and still walks up to the ground: an arrow into a wall |
 | `liquid.kernel` | The soft disc that merges particles into one surface |
 | `debug.missing` | Stands in for a frame that cannot be found |
 
@@ -86,6 +88,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.thrown` | Tumbling as a physics body. The simulation supplies the rotation | 2 |
 | `walker.recover` | Lying after a throw, then getting up. A Shiba lies dazed with stars above its head, gets on all fours, then on two legs | 3 |
 | `walker.dig` | Removing the ground below. The Shibas dig with a spade | 6 |
+| `walker.tunnel` | Removing the ground ahead, leaning forward. The Shibas scrape with both front paws in turn, and earth flies back. A proposal: the other sets show `walker.dig` until the boss has judged it | 6 |
 | `walker.bridge` | Laying one step. The Shibas put a plank down and hit it with a mallet | 6 |
 | `walker.block` | Standing and turning others round. The Shibas face the player with both arms out, and hold nothing | 2 |
 | `walker.float` | Carried by liquid, head above it, arms resting on the surface. A Shiba treads water: its ears are up, and its body shows darker under the surface | 4 |
@@ -97,7 +100,7 @@ Each walker set draws these. A walker is drawn facing right and mirrored for the
 | `walker.rescued` | Leaving through the exit | 6 |
 | `walker.impact` | Lost on a hard landing: sits, lies down and falls asleep | 5 |
 
-17 assets, 68 frames.
+18 assets, 74 frames.
 
 ## Core assets of a theme
 

@@ -700,6 +700,7 @@ impl Kit<'_> {
             ("icon.skill-block", "3"),
             ("icon.skill-swim", "9"),
             ("icon.skill-soft-landing", "0"),
+            ("icon.skill-tunnel", "G"),
         ];
         const TOOLS: Icons = &[
             ("icon.tool-spawn", "4"),

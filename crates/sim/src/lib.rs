@@ -21,6 +21,7 @@ mod terrain;
 mod tests;
 pub mod trial_soft_landing;
 pub mod trial_swim;
+pub mod trial_tunnel;
 mod walker;
 
 pub use catapult::Catapult;

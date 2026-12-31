@@ -200,6 +200,7 @@ impl fmt::Display for Words {
                     Skill::Block => "block",
                     Skill::Swim => "swim",
                     Skill::SoftLanding => "soft-landing",
+                    Skill::Tunnel => "tunnel",
                 };
                 write!(f, "assign {walker} {skill}")
             }
@@ -243,6 +244,7 @@ fn action(line: &str) -> Result<(u32, Action), Unsuitable> {
                 "block" => Skill::Block,
                 "swim" => Skill::Swim,
                 "soft-landing" => Skill::SoftLanding,
+                "tunnel" => Skill::Tunnel,
                 _ => return Err(Unsuitable::Damaged),
             },
         },

@@ -3,7 +3,7 @@
 One sheet for every tool of the player: what it does, what effects it has, and how to deal with them. The boss asked for this on 23 December 2026.
 
 - **Built** sheets describe the game as it is. The rules are in `openspec/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
-- **Adopted** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Of these, Swim, supply and Clear all are built, and the boss accepted Clear all on 31 December 2026 (decision 154).
+- **Adopted** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Of these, Swim, Soft landing, Tunnel, supply and Clear all are built, and the boss accepted Clear all on 31 December 2026 (decision 154).
 - All skills of the game that inspired this one are in `docs/skill-catalogue.md`.
 - The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`. The boss approved their rules as a first version on 23 December 2026. They are not built.
 
@@ -23,7 +23,7 @@ A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second 
 | Fire | 8 | The catapult | Throw walkers and crates | Built |
 | Swim | 9 | A walker | Cross water, or get out of it | Built |
 | Soft landing | 0 | A walker | Survive a long fall | Built |
-| Tunnel | G | A walker | Go through a wall of ground | Adopted, not built |
+| Tunnel | G | A walker | Go through a wall of ground | Built |
 | Climb | H | A walker | Go up a wall | Adopted, not built |
 | Jump | J | A walker | Cross a gap below a low ceiling | Adopted, not built |
 | Gather | K | A walker | Stop a crowd and let it go on later | Adopted, not built |
@@ -49,7 +49,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 - What a level does not offer has no button, and its key only says so.
 - Clear all is always there and has no number.
 - When the last shot is used up, the bucket of the catapult keeps nobody any more.
-- The practice level has no limits. `trial-swim` offers Swim 10, Bridge 2, Block 1 and Spawn 10, and nothing else. `trial-soft-landing` offers Soft landing 10, Bridge 1, Block 1 and Spawn 10.
+- The practice level has no limits. `trial-swim` offers Swim 10, Bridge 2, Block 1 and Spawn 10, and nothing else. `trial-soft-landing` offers Soft landing 10, Bridge 1, Block 1 and Spawn 10. `trial-tunnel` offers Tunnel 1, Dig 1, Block 1 and Spawn 10.
 - A main level offers at most eight kinds of skills. The limit of eight is still a proposal, and there are no main levels yet.
 
 ## Skills
@@ -116,6 +116,19 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 | **Does not help** | Against a wall hit sideways at more than 207 cells per second, or in water, where the walker floats and tires. A heavy crate that falls onto a sinking walker presses it down, and the impact can end it |
 | **How to deal with it** | It helps only the walker that has it. For a crowd, make the fall shorter |
 | **Judged** | The boss confirmed the scarf, the speed of 60, and giving the skill to a Shiba that already falls, and a heavy crate stays dangerous (decisions 156 to 159) |
+
+### Tunnel (built)
+
+| | |
+|---|---|
+| **What it does** | The walker walks up to the ground ahead, up to 30 cells, and carries a sign on the way. Then it removes a level passage 12 cells high, 15 cells per second |
+| **Ends when** | It comes out on the other side. At rock, a crate or a blocking walker it turns round. It also ends when it falls or floats |
+| **Refused** | When no removable ground too high for a step lies within 30 cells ahead, or when something else stops the walker before it: rock, a crate, a blocking walker or an edge |
+| **Effects** | The passage stays, and all others can use it. Water runs through it. Crates above it fall. It goes through a bridge that stands in the way like a wall. Steps of up to 4 cells behind the wall stay, unless the roof above them is too low for a walker |
+| **With a crowd** | Whoever follows closely turns round at the end of the passage, and gets through when something turns it back |
+| **Known limits** | Rock in the way counts only in the lower 10 cells. An old hole of 3 cells is crossed. Behind one of 8 cells the walker turns round at the next wall. It is not rescued while it tunnels |
+| **How to deal with it** | Give another skill to stop it. Before a pool, expect the water to carry the walker back |
+| **Not judged yet** | The level, the numbers and the pictures. All of them wait for the boss |
 
 ### Crate, light or heavy (built)
 
@@ -188,19 +201,9 @@ The player reads "basket". The code and the specifications call it the bucket. I
 
 ## Planned
 
-Nothing here is built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026 (decision 48 in `docs/game-brief.md`). Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
+The skills of this section are not built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026 (decision 48 in `docs/game-brief.md`). Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
 
-**Learnt** skills are Swim, Soft landing and Climb: see "Rules for all skills". The four others are **done** once and follow the rules for all skills above.
-
-### Tunnel (adopted, not built)
-
-| | |
-|---|---|
-| **What it does** | The walker removes a level passage 12 cells high ahead of it, 15 cells per second. It walks up to 30 cells to reach the ground first |
-| **Ends when** | It comes out on the other side. At rock, a crate or a blocking walker it turns round. It also ends when it falls or floats |
-| **Refused** | When no removable ground too high for a step lies within 30 cells ahead |
-| **Effects** | The passage stays, and all others can use it. Water runs through it. Crates above it fall |
-| **How to deal with it** | Give another skill to stop it. Before a pool, expect the water to carry the walker back |
+**Learnt** skills are Swim, Soft landing and Climb: see "Rules for all skills". The others are **done** once and follow the rules for all skills above.
 
 ### Climb (adopted, not built)
 

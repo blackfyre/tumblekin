@@ -20,7 +20,7 @@ pub struct Offer {
 }
 
 /// The practice level first, then each trial level.
-pub const LEVELS: [Offer; 3] = [
+pub const LEVELS: [Offer; 4] = [
     Offer {
         name: "sandbox",
         title: "Practice level",
@@ -35,6 +35,11 @@ pub const LEVELS: [Offer; 3] = [
         name: "trial-soft-landing",
         title: "Trial: Soft landing",
         level: sim::trial_soft_landing::level,
+    },
+    Offer {
+        name: "trial-tunnel",
+        title: "Trial: Tunnel",
+        level: sim::trial_tunnel::level,
     },
 ];
 

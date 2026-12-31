@@ -83,6 +83,12 @@ size = [13.0, 13.0]
 pivot = [6.5, 6.5]
 
 [[asset]]
+id = "icon.skill-tunnel"
+set = "shared"
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
+
+[[asset]]
 id = "icon.tool-spawn"
 set = "shared"
 size = [13.0, 13.0]
@@ -252,6 +258,15 @@ set = "shared"
 size = [7.0, 6.0]
 pivot = [3.5, 6.0]
 
+# At a walker that has accepted Tunnel and still walks up to the ground. It points the way that the
+# walker faces. The pivot is its lower middle.
+[[asset]]
+id = "marker.tunnel"
+set = "shared"
+size = [7.0, 6.0]
+pivot = [3.5, 6.0]
+mirror = true
+
 [[asset]]
 id = "debug.missing"
 set = "shared"
@@ -349,6 +364,20 @@ ticks = 6
 mirror = true
 stands = true
 below = 4
+
+# Removing the ground ahead. Only the Shibas have it so far: the boss judges their picture first.
+[[asset]]
+id = "walker.tunnel"
+set = "walker"
+optional = true
+frames = 6
+size = [24.0, 24.0]
+pivot = [12.0, 20.0]
+outline = "walker"
+play = "loop"
+ticks = 6
+mirror = true
+stands = true
 
 [[asset]]
 id = "walker.bridge"

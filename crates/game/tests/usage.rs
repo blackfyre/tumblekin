@@ -12,7 +12,7 @@ fn unknown_level_lists_the_names() {
         assert_eq!(run.status.code(), Some(2), "{args:?}");
         let said = String::from_utf8(run.stderr).expect("text");
         assert!(
-            said.contains("names: sandbox, trial-swim, trial-soft-landing\n"),
+            said.contains("names: sandbox, trial-swim, trial-soft-landing, trial-tunnel\n"),
             "{said}"
         );
     }

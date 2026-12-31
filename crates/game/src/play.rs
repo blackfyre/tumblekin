@@ -410,6 +410,7 @@ impl Game {
             | Button::Block
             | Button::Swim
             | Button::SoftLanding
+            | Button::Tunnel
             | Button::Crate
             | Button::Pour
             | Button::Remove => {
@@ -882,6 +883,7 @@ impl Game {
                     Skill::Block => "Block",
                     Skill::Swim => "Swim",
                     Skill::SoftLanding => "Soft landing",
+                    Skill::Tunnel => "Tunnel",
                 },
                 None,
             ),
@@ -910,6 +912,13 @@ impl Game {
             Refusal::NotPossible if name == "Swim" => "that walker can swim already.".into(),
             Refusal::NotPossible if name == "Soft landing" => {
                 "that walker has learnt it already.".into()
+            }
+            Refusal::NotPossible if name == "Tunnel" => {
+                if who.is_some_and(|w| matches!(w.state, State::Tunnel { .. })) {
+                    "that walker does it already.".into()
+                } else {
+                    "no ground to go through close ahead.".into()
+                }
             }
             Refusal::NotPossible => "not possible for that walker.".into(),
             Refusal::NotOffered => NOT_OFFERED.into(),
@@ -1005,6 +1014,11 @@ impl Game {
                     pen.sprite(&self.library.sprite(sign).frames[0], above, false);
                     above.y += MARKER;
                 }
+            }
+            // It has the order, but does not remove anything yet.
+            if matches!(walker.state, State::Tunnel { floor: None, .. }) {
+                let sign = &self.library.sprite("marker.tunnel").frames[0];
+                pen.sprite(sign, above, walker.facing == Facing::Left);
             }
         }
         if let Some(Message {
@@ -1142,6 +1156,7 @@ impl Game {
             (Some(Button::Block), _) => "Block: click on a walker.",
             (Some(Button::Swim), _) => "Swim: click on a walker.",
             (Some(Button::SoftLanding), _) => "Soft landing: click on a walker.",
+            (Some(Button::Tunnel), _) => "Tunnel: click on a walker that faces a wall.",
             _ if self.sim.tick() < HINT => "F1 shows all keys.",
             _ => "",
         };
@@ -1177,7 +1192,7 @@ impl Game {
         let mut lines: Vec<String> = [
             "Click a skill or a tool in the strip, then click in the level.",
             "A number on it says how often it can still be used.",
-            "1 Dig   2 Bridge   3 Block, or end it   9 Swim   0 Soft landing",
+            "1 Dig  2 Bridge  3 Block, or end it  9 Swim  0 Soft landing  G Tunnel",
             "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
             "7 Remove ground   8 Fire the catapult   X twice: Clear all",
             "Click the basket of the catapult with no tool chosen to open",
@@ -1232,6 +1247,7 @@ fn skill(tool: Button) -> Option<Skill> {
         Button::Block => Some(Skill::Block),
         Button::Swim => Some(Skill::Swim),
         Button::SoftLanding => Some(Skill::SoftLanding),
+        Button::Tunnel => Some(Skill::Tunnel),
         _ => None,
     }
 }

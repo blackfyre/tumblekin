@@ -1134,6 +1134,7 @@ fn refusals_are_told() {
         Skill::Block,
         Skill::Swim,
         Skill::SoftLanding,
+        Skill::Tunnel,
     ];
     let assign = assign.map(|skill| Action::Assign { walker: 0, skill });
     for action in actions.into_iter().chain(assign) {
@@ -1831,9 +1832,21 @@ fn shows(game: &Game, picture: &Image, walker: u32, asset: &str, dark: bool) -> 
         State::Body { .. } => game.sim.walker_pose(found).translation,
         _ => found.feet,
     };
+    shows_at(game, picture, at, found.facing, asset, dark)
+}
+
+/// The same at any place in the level.
+fn shows_at(
+    game: &Game,
+    picture: &Image,
+    at: Vector,
+    facing: sim::Facing,
+    asset: &str,
+    dark: bool,
+) -> bool {
     let pixel = game.camera.pixel(at);
     let [x, y] = [0, 1].map(|i| pixel[i] - game.camera.at[i]);
-    let mirror = found.facing == sim::Facing::Left;
+    let mirror = facing == sim::Facing::Left;
     game.library.sprite(asset).frames.iter().any(|frame| {
         frame.art.px.iter().enumerate().all(|(i, n)| {
             let (column, row) = ((i % frame.art.w) as i32, (i / frame.art.w) as i32);
@@ -2056,26 +2069,85 @@ fn back_row_stands_on_the_ground() {
     assert!(shows(&standing, &picture, 1, "walker.stand", true));
 }
 
-/// "Digging walker of the back row", and the same for the other two kinds of work.
+/// "Highlighted walker" for Tunnel: whoever is still on the way walks and carries a sign that points
+/// to the ground. Then it is drawn removing ground, or digging in a set without that picture.
+#[test]
+fn tunnelling_can_be_seen() {
+    for (set, asset) in [(None, "walker.tunnel"), (Some("hoppers"), "walker.dig")] {
+        for facing in [Facing::Right, Facing::Left] {
+            // Earth on both sides, and rock where a walker that goes left has turned.
+            let mut level = Level::empty("walls", 1024, 512);
+            level.ground = vec![
+                (0..1024, 0..64, Rock),
+                (0..120, 64..200, Earth),
+                (220..400, 64..200, Earth),
+            ];
+            level.walkers = vec![Vector::new(170.0, 64.0)];
+            if facing == Facing::Left {
+                level.ground[2].2 = Rock;
+            }
+            let mut game = with(library(set), level);
+            let near = |game: &Game| {
+                let walker = &game.sim.walkers()[0];
+                let away = match facing {
+                    Facing::Right => 220.0 - walker.feet.x,
+                    Facing::Left => walker.feet.x - 120.0,
+                };
+                walker.facing == facing && away < 25.0
+            };
+            while !near(&game) {
+                run(&mut game, 1);
+            }
+            let signed = |game: &mut Game| {
+                let shown = picture(game);
+                let walker = &game.sim.walkers()[0];
+                let above = game.sim.walker_pose(walker).translation + Vector::new(0.0, 7.5);
+                shows_at(game, &shown, above, facing, "marker.tunnel", false)
+            };
+            assert!(!signed(&mut game));
+            let (walker, skill) = (0, Skill::Tunnel);
+            game.act(Action::Assign { walker, skill });
+            run(&mut game, 5);
+            assert!(signed(&mut game), "{facing:?}");
+            let shown = picture(&mut game);
+            assert!(shows(&game, &shown, 0, "walker.walk", false), "{facing:?}");
+            run(&mut game, 60);
+            assert!(!signed(&mut game));
+            let shown = picture(&mut game);
+            assert!(shows(&game, &shown, 0, asset, false), "{facing:?}");
+            // A second time changes nothing, and the player learns why.
+            game.act(Action::Assign { walker, skill });
+            run(&mut game, 1);
+            let told = "Tunnel: that walker does it already.";
+            assert_eq!(game.message(), Some(told));
+        }
+    }
+}
+
+/// "Digging walker of the back row", and the same for the other kinds of work.
 #[test]
 fn walkers_at_work_stand_in_front() {
     for (skill, asset) in [
         (Skill::Dig, "walker.dig"),
         (Skill::Bridge, "walker.bridge"),
         (Skill::Block, "walker.block"),
+        (Skill::Tunnel, "walker.tunnel"),
     ] {
         let mut level = meadow();
+        if skill == Skill::Tunnel {
+            level.ground.push((112..140, 64..100, Earth));
+        }
         level.walkers = [100.0; 3].map(|x| Vector::new(x, 64.0)).to_vec();
         let mut game = game(level);
         run(&mut game, 10);
         let waiting = crowd(&mut game, None);
         assert!(shows(&game, &waiting, 2, "walker.walk", false));
         game.act(Action::Assign { walker: 1, skill });
-        run(&mut game, 1);
+        run(&mut game, if skill == Skill::Tunnel { 14 } else { 1 });
         let picture = crowd(&mut game, None);
         assert!(shows(&game, &picture, 1, asset, false), "{asset}");
         if skill != Skill::Block {
-            continue; // these two end by themselves
+            continue; // the others end by themselves
         }
         // Back to its row as soon as it stops.
         game.act(Action::Release { walker: 1 });

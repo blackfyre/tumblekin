@@ -24,6 +24,8 @@ fn main() {
     trial_swim(&folder, [3440, 1440], "");
     trial_soft_landing(&folder, [1920, 1080], "-at-1080");
     trial_soft_landing(&folder, [3440, 1440], "");
+    trial_tunnel(&folder, [1920, 1080], "-at-1080");
+    trial_tunnel(&folder, [3440, 1440], "");
     broken_crate(&folder);
     open_bucket(&folder, [1920, 1080]);
     for (name, level) in [("12-landing", landing()), ("13-water", water())] {
@@ -157,6 +159,27 @@ fn trial_soft_landing(folder: &Path, screen: [u32; 2], suffix: &str) {
         walkers.any(|w| !w.can_land_softly() && w.feet.y < 360.0)
     });
     shoot(&mut game, folder, &format!("18-soft-landing{suffix}"));
+}
+
+/// The trial level for Tunnel at its start, with a walker on its way to the wall, and in the wall.
+fn trial_tunnel(folder: &Path, screen: [u32; 2], suffix: &str) {
+    let mut game = start(folder, sim::trial_tunnel::level());
+    game.camera.fit(screen);
+    shoot(&mut game, folder, &format!("19-trial-tunnel{suffix}"));
+    for _ in 0..3 {
+        game.command(Command::Press(Button::Spawn));
+        run(&mut game, 45);
+    }
+    until(&mut game, 600, |g| g.sim().walkers()[0].feet.x > 230.0);
+    game.command(Command::Press(Button::Tunnel));
+    let first = &game.sim().walkers()[0];
+    let pixel = game.camera.pixel(game.sim().walker_pose(first).translation);
+    place(&mut game, pixel);
+    game.point(None);
+    run(&mut game, 10);
+    shoot(&mut game, folder, &format!("20-tunnel-sign{suffix}"));
+    run(&mut game, 130);
+    shoot(&mut game, folder, &format!("21-tunnel{suffix}"));
 }
 
 /// Width and height of the whole picture.

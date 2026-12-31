@@ -23,7 +23,7 @@ fn valid_assignment() {
 #[test]
 fn refused_assignment() {
     let refused = |sim: &mut Simulation, id: u32, reason: Refusal| {
-        for skill in [Skill::Dig, Skill::Bridge, Skill::Block] {
+        for skill in [Skill::Dig, Skill::Bridge, Skill::Block, Skill::Tunnel] {
             let report = step(sim, &[assign(id, skill)]);
             assert_eq!(report.refused, vec![(0, reason)]);
         }

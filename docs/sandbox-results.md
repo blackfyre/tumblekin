@@ -720,3 +720,30 @@ Ideas that nobody has approved: a second route over the gap that needs digging, 
 - One tick of 56 ms, in one of six runs before `aecd77a`, has no known cause.
 - In a very low window wider than 2,048 pixels, the help page can be cut.
 - The tests use simulated input and pictures drawn off screen. No test covers the real screen, the real mouse or F11.
+
+## Tunnel, 31 December 2026
+
+### Recorded games run as before: passed
+
+Every tick has the same state hash as at `f6afba0` for the reference scene with 3,600 ticks and `sandbox.replay` with 3,402. The recordings of `trial-swim` and `trial-soft-landing` have new hashes, because the supply of those levels now lists one more skill. Their course is the same: with the limits taken off, they give the old hash at each of their 2,400 and 1,259 ticks.
+
+### Trial level: passed
+
+`trial-tunnel.replay` rescues 10 of 10 with one Tunnel, in 25 seconds. Dig before the wall is refused on the rock floor, a blocker opens nothing, and without the skill nobody is rescued. `cargo test --locked --release -p sim --test solution` replays them.
+
+### Repeatability: passed
+
+A game of the practice level in which every other walker gets Tunnel again and again, in steep holes in the ledge and with some water, gives equal hashes at every tick with 1, 4 and 16 threads, each in its own process.
+
+### Review: one fault corrected, two readings added
+
+An independent reviewer read the simulation part and the game, and tried more than 7,000 passages in random scenes with programs of their own. Nobody was inside the ground or stuck, no rock was removed, both directions gave mirrored results, and 1, 4 and 16 threads gave equal hashes.
+
+- **Corrected: the end of a step before the wall disappeared.** A walker that came down a step close to the wall removed the ground under its own feet. Test: `steps_before_the_wall_stay`.
+- **Added to the specification: a bridge below a low roof.** Behind the wall it goes with the ground when no walker has room on it. Test: `low_steps_below_a_roof`.
+- **Added to the specification: a low rock step in an old hole.** Up to 2 cells high it is climbed. Test: `low_rock_step_in_a_hole`.
+- **Left: the edge of the level.** A passage through earth at the edge leads out of the level, and whoever walks out is lost, as at any open edge. `trial-tunnel` has rock there.
+
+### Not measured
+
+The computer was under heavy load, so the 99th percentile of the tick was not compared with `f6afba0`.

@@ -612,7 +612,7 @@ impl Row {
     pub fn of(walker: &Walker, lit: Option<u32>) -> Self {
         let works = matches!(
             walker.state,
-            State::Dig { .. } | State::Bridge { .. } | State::Block
+            State::Dig { .. } | State::Bridge { .. } | State::Block | State::Tunnel { .. }
         );
         if lit == Some(walker.id) {
             Self::Lit
@@ -646,6 +646,7 @@ fn darker(sprite: &Sprite) -> Sprite {
 const DROWN_SHOWS: u32 = 40;
 
 const SOFT_LANDING: &str = "walker.soft-landing";
+const TUNNEL: &str = "walker.tunnel";
 
 /// The walker as the picture shows it: a body that water reaches is afloat. In the simulation
 /// `afloat` asks whether enough water carries it in this tick, which comes and goes while it bobs.
@@ -671,6 +672,11 @@ fn draw_walker(pen: &mut Pen, library: &Library, sim: &Simulation, walker: &Walk
         State::Fall { .. } => ("walker.fall", age),
         State::Recover { .. } => ("walker.recover", age),
         State::Dig { .. } => ("walker.dig", age),
+        // Until it reaches the ground, it walks.
+        State::Tunnel { floor: None, .. } => ("walker.walk", age),
+        // Not every set of walkers has this picture yet.
+        State::Tunnel { .. } if library.optional(TUNNEL).is_none() => ("walker.dig", age),
+        State::Tunnel { .. } => (TUNNEL, age),
         State::Bridge { worked, .. } => ("walker.bridge", worked),
         State::Block => ("walker.block", age),
         State::Body { .. } if walker.is_tired() => ("walker.tired", walker.tired),

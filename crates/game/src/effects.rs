@@ -101,6 +101,7 @@ fn support(state: State) -> Support {
         | State::Stand
         | State::Recover { .. }
         | State::Dig { .. }
+        | State::Tunnel { .. }
         | State::Bridge { .. }
         | State::Block => Support::Ground,
         State::Body { afloat: true, .. } => Support::Liquid,
