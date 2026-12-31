@@ -225,6 +225,7 @@ This change edits none of them. Whoever carries each one adapts its text before 
 | `refine-lantern-falls-art` | It leaves the catapult out, and its rounds 1 and 2 would change again with the quiet valley | The final pictures of this change follow the approved plan of the new look |
 | `repaint-quiet-valley` | The red wheels need its last three palette entries, and the catapult uses its ramps `timber`, `iron`, `gold`, `stone` and `tension` | Its palette is taken in before the painting. It tells whoever carries this change when one of these ramps changes later |
 | `add-story-presentation` | None found. No text there names the machine | |
+| `add-copper-coast`, `add-glow-deep`, `add-toymakers-bench` (found on 31 December 2026) | Each counts 59 frames for the catapult and 105 for all core assets. The catapult has 63 frames in 7 assets | Each counts again from `docs/asset-inventory.md` when it starts |
 
 **Texts of the story.** `docs/story/lantern-falls.md` says that the toymaker built the catapult for heavy parcels over the river and that it was always a little too strong. That fits. Only the ribbon "on the pole above the roof" has to change. No story text names a stone face. The "island tower" of the story is another building and stays.
 

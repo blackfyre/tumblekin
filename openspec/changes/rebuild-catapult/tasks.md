@@ -49,7 +49,7 @@ Task 4.6 comes before 4.1. It has the last number so that the others keep theirs
 
 ## 5. Completion
 
-- [ ] 5.1 Update `docs/tools.md`, `docs/sandbox-results.md` with the command, the machine and the date, `docs/asset-inventory.md`, `docs/assets.md`, `assets/README.md`, `README.md` and `docs/screenshots/`; verify that a search for "tower", "counterweight" and the old distances finds only history, the island tower and other themes
+- [x] 5.1 Update `docs/tools.md`, `docs/sandbox-results.md` with the command, the machine and the date, `docs/asset-inventory.md`, `docs/assets.md`, `assets/README.md`, `README.md` and `docs/screenshots/`; verify that a search for "tower", "counterweight" and the old distances finds only history, the island tower and other themes. Done on 31 December 2026. The specifications in `openspec/specs/` keep the old text until this change is archived
 - [ ] 5.2 Hand the table "Conflicts with other changes" to the producer; verify that each row is adopted in its change or answered
-- [ ] 5.3 Measure the time for a picture before and after with `crates/game/examples/frame_times.rs`; verify that both numbers are in `docs/sandbox-results.md`
-- [ ] 5.4 Run the checks in `AGENTS.md` in the root and in `tools/assets/`; verify that all pass
+- [x] 5.3 Measure the time for a picture before and after with `crates/game/examples/frame_times.rs`; verify that both numbers are in `docs/sandbox-results.md`. Measured on 31 December 2026: painting takes between 3% less and 2% more, which is within the scatter
+- [x] 5.4 Run the checks in `AGENTS.md` in the root and in `tools/assets/`; verify that all pass. Done on 31 December 2026, also the two long tests of repeatability

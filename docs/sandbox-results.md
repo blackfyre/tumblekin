@@ -450,6 +450,38 @@ The plain shapes of the catapult and the new Shibas were looked at together, at 
 
 The boss accepted the final pictures of the catapult (decision 150).
 
+### Drawing time: practically unchanged
+
+No limit is set for this change. The measure is the 10% that `repaint-quiet-valley` used.
+
+**Painting alone,** in a temporary program that called the game's painter: medians of four runs of 200 pictures each, `main` at `d382d31` and this branch in turn, the simulation one tick further for each picture. On the development machine, a Ryzen 7 7800X3D, with release builds and no build beside them.
+
+| Practice level | View | Camera | `main` | This branch | |
+|---|---|---|---:|---:|---:|
+| 905 particles, up to 5 walkers | 3440 × 1440 | At the start | 0.84 ms | 0.84 ms | 0% |
+| | | At the catapult | 0.84 ms | 0.83 ms | 0% |
+| | | Scrolling | 1.22 ms | 1.24 ms | +1% |
+| | 1280 × 720 | At the start | 0.86 ms | 0.83 ms | -3% |
+| | | At the catapult | 0.85 ms | 0.84 ms | -1% |
+| | | Scrolling | 1.23 ms | 1.21 ms | -2% |
+| 4,504 particles, 27 to 33 walkers | 3440 × 1440 | At the start | 3.16 ms | 3.18 ms | 0% |
+| | | At the catapult | 3.16 ms | 3.21 ms | +2% |
+| | | Scrolling | 3.56 ms | 3.57 ms | 0% |
+| | 1280 × 720 | At the start | 3.19 ms | 3.15 ms | -1% |
+| | | At the catapult | 3.15 ms | 3.15 ms | 0% |
+| | | Scrolling | 3.59 ms | 3.52 ms | -2% |
+
+**The whole work for a frame,** `cargo run --release -p game --example frame_times -- --hidden`, at 3440 × 1440 with 22 walkers and 4,920 particles, 300 frames each, both builds in turn. Medians of the game's work:
+
+| Run | `main`, still | This branch, still | `main`, scrolling | This branch, scrolling |
+|---|---:|---:|---:|---:|
+| 1 | 9.83 ms | 10.13 ms | 9.75 ms | 9.92 ms |
+| 2 | 9.82 ms | 9.67 ms | 9.80 ms | 10.31 ms |
+
+There is no clear difference: most of this time is the simulation. In a third run another program used most of the processor. Both builds then took 24 to 26 ms, so it is not used.
+
+These builds were made before the corrections below. Those only choose another of the arm's pictures.
+
 ### Review of what had not been reviewed
 
 An independent reviewer read the step at the edge, the water at the open basket and the scenery that is tied to the catapult. The step and the tied scenery have no fault. Two faults were found, and both are corrected:
