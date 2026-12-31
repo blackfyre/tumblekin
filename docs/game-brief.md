@@ -280,6 +280,7 @@ Given on 23 December 2026:
 161. The icon of Tunnel, a small Shiba in a hole with many small dots, was hard to read at real size: "Draw it again, simpler" (31 December 2026).
 162. A tunnelling Shiba moves at half of the walking speed: "Yes" (31 December 2026).
 163. Shibas that follow closely turn round at the end of the unfinished passage and come back later: "Yes, as at any wall" (31 December 2026).
+164. The new icon of Tunnel is a Shiba that scrapes at a hollowed wall: "The Shiba at a wall" (31 December 2026). The boss chose it from two new icons, shown beside the old one in the strip. *The other one was an arrow through a wall, which is not used.*
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 

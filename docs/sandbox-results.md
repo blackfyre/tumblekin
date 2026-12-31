@@ -741,7 +741,7 @@ A walker tunnels through a wall before the arm, behind the hinge and below the a
 
 ### The boss's judgement: accepted, with a new icon
 
-The boss played it on 31 December 2026 and confirmed the paws, the speed, and that close followers turn round. The icon, a small Shiba in a hole with many small dots, was hard to read, and was drawn again as an arrow through a wall (decisions 160 to 163).
+The boss played it on 31 December 2026 and confirmed the paws, the speed, and that close followers turn round. The icon, a small Shiba in a hole with many small dots, was hard to read. On the same day the boss chose a simpler one of two new icons, a Shiba at a hollowed wall (decisions 160 to 164).
 
 ### Review: one fault corrected, two readings added
 

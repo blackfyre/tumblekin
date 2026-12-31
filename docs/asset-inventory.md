@@ -54,7 +54,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `icon.skill-dig`, `icon.skill-bridge`, `icon.skill-block` | The first three skills |
 | `icon.skill-swim` | The skill Swim |
 | `icon.skill-soft-landing` | The skill Soft landing: a small Shiba below a wide canopy |
-| `icon.skill-tunnel` | The skill Tunnel: an arrow straight through a wall that stands on the ground |
+| `icon.skill-tunnel` | The skill Tunnel: a Shiba that scrapes at a hollowed wall (decision 164) |
 | `icon.tool-spawn`, `icon.tool-crate`, `icon.tool-pour`, `icon.tool-remove`, `icon.tool-fire` | The sandbox tools |
 | `icon.tool-clear` | Clear all: a crescent moon and a Z, as everybody falls asleep |
 | `icon.time-pause`, `icon.time-resume`, `icon.time-step`, `icon.time-reset` | Time controls |
