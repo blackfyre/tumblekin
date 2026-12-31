@@ -1,6 +1,6 @@
 origin = "original"
 author = "Tumblekin project"
-method = "Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The end of the island's reflection was corrected in the same way on 31 December 2026. The PNG is the source"
+method = "Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The ends of the reflections of the island and the cliff were corrected in the same way on 31 December 2026. The PNG is the source"
 licence = "MIT"
 roles = ["mountain", "cliff", "forest", "stone", "gold", "fall", "mist"]
 originality_reviewed = "2026-12-31"
