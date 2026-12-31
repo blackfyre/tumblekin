@@ -37,7 +37,7 @@ One rule for three skills is easier to learn than an exception for Swim alone. A
 | Soft landing opens at | 80 cells per second downwards | A fall of about 20 cells. Jumps and low steps stay as they are | **Guess** |
 | Speed while open | 60 down, sideways down to 30 | Slow enough to watch, and far below 207 | 60 down is decided (decision 158). 30 sideways is a **guess** |
 | Braking | 10 down and 2 sideways, for each tick | 10: help at the last moment comes too late. 2: worked out for the old catapult, so that a shot over level ground lands near the usual place. Measured with the new one: 161 to 226 cells from the hinge, against 148 to 205 without the skill | **Guess** and derived |
-| Tunnel | 12 high, 1 cell in 4 ticks | 2 cells of room above a walker. Half of walking speed | **Guess** |
+| Tunnel | 12 high, 1 cell in 4 ticks | 2 cells of room above a walker. Half of walking speed | The speed is decided (decision 162). The height is a **guess** |
 | Looking ahead for Tunnel and Jump | 30 cells | One second of walking. Without it, a press has to hit a few ticks, which is hard with a gamepad | **Guess** |
 | Climbing speed | 15 cells per second | Half of walking | **Guess** |
 | Jump | 56 up, 52 sideways, in cells per second | 10.0 cells high and 37.1 far. That clears a blocker but not a crate on the ground, so a crate still stops everybody | **Guess** |
@@ -225,8 +225,8 @@ Readings of "Tunnel" that the first text left open, settled while building it on
 
 - **What stops the walker first decides**, also for the refusal. So a player never spends a Tunnel on a walker that a crate or a blocker turns round before the wall.
 - **Low steps stay.** The passage ends where a walker could walk on. Otherwise it would eat a bridge or a gentle slope behind the wall, which others need. A step below a roof too low for a walker is no way on, so it goes with the ground.
-- **Rock counts where a walker needs room**: in the lower 10 of the 12 cells. In the 2 above, it stays and stops nobody. A rock step of 1 or 2 cells in an old hole is climbed, because the passage is 2 cells higher than a walker.
-- **Close followers turn round** at the end of the passage, as at any wall. To let them wait would be a new rule for walking. In `trial-tunnel` they come back from the other end of the room and all get through.
+- **Rock counts where a walker needs room**: in the lower 10 of the 12 cells. In the 2 above, it stays and stops nobody. A rock step of 1 or 2 cells in an old hole is climbed, because the passage is 2 cells higher than a walker. At a higher one the walker turns round, also where the hole itself is high enough: on the step, the roof of its passage would shut it in.
+- **Close followers turn round** at the end of the passage, as at any wall. To let them wait would be a new rule for walking. The boss confirmed it (decision 163). In `trial-tunnel` they come back from the other end of the room and all get through.
 - **A sign for the way.** `level-view` asks that a walker shows that it has accepted Tunnel while it still walks. `marker.tunnel`, an arrow into a wall, does this. It is no sign of a learnt skill and is shown whatever is selected.
 
 ### Stepping with a gamepad
@@ -264,17 +264,17 @@ Every walker set must supply every state, or `check` fails. So each step draws i
 | `walker.tired` | The last 3 seconds afloat, slower and lower than `walker.float` | 4 | 1 |
 | `walker.climb` | Climbing a wall, and pulling itself out of water | 4 | 1 |
 | `walker.soft-landing` | Sinking slowly, upright. What holds it is for the artist and the story writer | 2 | 3 |
-| `walker.tunnel` | Removing ground ahead. Proposed for the Shibas: scraping with both front paws in turn, leaning ahead, with earth that flies back. Without a tool it cannot be taken for Dig | 6 | 4 |
+| `walker.tunnel` | Removing ground ahead. Scraping with both front paws in turn, leaning ahead, with earth that flies back (decision 160). Without a tool it cannot be taken for Dig | 6 | 4 |
 | `walker.jump` | Taking off, in the air, landing | 3 | 6 |
 | `walker.gather` | Making music | 4 | 7 |
 | `walker.held` | Listening. Must not look like Block or like a stopped Shiba | 2 | 7 |
 | `walker.push` | Winding a spring, then letting go. No weapon | 5 | 8 |
 
-That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers were a proposal to the pixel artist, and the three states of step 1 keep them. Shared by all sets: icons for the seven skills and Clear all, and signs for the three learnt skills.
+That is 9 states and 36 frames for each set, 36 states and 144 frames together. The frame numbers were a proposal to the pixel artist, and the three states of step 1 keep them. Shared by all sets: icons for the seven skills and Clear all, signs for the three learnt skills, and `marker.tunnel` for a walker on its way to the ground.
 
 **The Shibas follow round 6 of `repaint-quiet-valley`.** That round draws their 16 present states again, the three of step 1 among them. The Shiba pictures of steps 3 to 8 are drawn after it and in its style, so that nothing is drawn twice. The icon for Dig is a spade and that for Remove a pickaxe, both drawn in round 2 there. So no Shiba holds a pickaxe, also not in `walker.tunnel`.
 
-How the pictures of step 1 are meant to be used, drawn on 23 December 2026:
+How the pictures of step 1, drawn on 23 December 2026, and the sign for Tunnel are meant to be used:
 
 | Picture | Pivot, in cells of its area of 24 × 24 | Ticks for each frame | Use |
 |---|---|---:|---|
@@ -282,6 +282,7 @@ How the pictures of step 1 are meant to be used, drawn on 23 December 2026:
 | `walker.tired` | The middle of the body, (12, 15) | 18 | Placed like `walker.float`, but never turned with the body, so that its slumped outline stays readable. Its feet hang about 3 cells lower in the drawing |
 | `walker.climb` | The feet, (12, 20) | 8 | The wall is 3 cells ahead of the pivot |
 | `marker.swim` | Its lower middle | still | Above the head. Two white waves with a dark outline, no colour needed |
+| `marker.tunnel` | Its lower middle | still | Above the head of a walker that still walks up to the ground, whatever is selected. An arrow into a wall, light with a dark outline. It points the way the walker faces |
 
 ### Build order
 

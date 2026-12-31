@@ -729,11 +729,19 @@ Every tick has the same state hash as at `f6afba0` for the reference scene with 
 
 ### Trial level: passed
 
-`trial-tunnel.replay` rescues 10 of 10 with one Tunnel, in 25 seconds. Dig before the wall is refused on the rock floor, a blocker opens nothing, and without the skill nobody is rescued. `cargo test --locked --release -p sim --test solution` replays them.
+`trial-tunnel.replay` rescues 10 of 10 with one Tunnel, in 23 seconds. Dig before the wall is refused on the rock floor, a blocker opens nothing, and without the skill nobody is rescued. `cargo test --locked --release -p sim --test solution` replays them.
 
 ### Repeatability: passed
 
 A game of the practice level in which every other walker gets Tunnel again and again, in steep holes in the ledge and with some water, gives equal hashes at every tick with 1, 4 and 16 threads, each in its own process.
+
+### Beside the catapult: passed
+
+A walker tunnels through a wall before the arm, behind the hinge and below the arm, with a shot at 30 different moments and another one after the passage is finished. While it tunnels, no shot turns it into a body. It never stands in the ground or gets stuck in the skill, the whole passage is there in the end, and the catapult is ready again. Test: `beside_the_moving_arm`.
+
+### The boss's judgement: accepted, with a new icon
+
+The boss played it on 31 December 2026 and confirmed the paws, the speed, and that close followers turn round. The icon, a small Shiba in a hole with many small dots, was hard to read, and was drawn again as an arrow through a wall (decisions 160 to 163).
 
 ### Review: one fault corrected, two readings added
 
@@ -743,6 +751,16 @@ An independent reviewer read the simulation part and the game, and tried more th
 - **Added to the specification: a bridge below a low roof.** Behind the wall it goes with the ground when no walker has room on it. Test: `low_steps_below_a_roof`.
 - **Added to the specification: a low rock step in an old hole.** Up to 2 cells high it is climbed. Test: `low_rock_step_in_a_hole`.
 - **Left: the edge of the level.** A passage through earth at the edge leads out of the level, and whoever walks out is lost, as at any open edge. `trial-tunnel` has rock there.
+
+### Second review: two faults corrected
+
+Another independent reviewer tried more than 4,000 random scenes with steps before the wall and 250 with crowds, and checked the pictures. The correction of the first review held in all of them.
+
+- **Corrected: shut in on a rock step in an old hole.** The specification says that a walker turns round at a step of 3 cells. In a hole higher than the passage it climbed one of 3 or 4, and then stood there, because the roof of its own passage left it no room to go back. Test: `turns_round_at_a_high_rock_step`.
+- **Corrected: Tunnel used up without removing ground.** With a step directly before a thin wall and a blocker close behind it, Tunnel was accepted, and the walker turned round at the blocker first. Now it is refused. Test: `blocker_close_behind_a_step`.
+- **Made stricter: the test beside the catapult.** It now checks all 12 rows of the passage, and every tick of the skill.
+- **Left: a step in a hole 5 or 6 cells long.** A walker that later walks into such a hole, without the skill, can climb a step of 3 or 4 cells and then stand there. Another Tunnel frees it. Walking does this wherever a roof is too low to come down from a step, so it is no rule of Tunnel. The wall in `trial-tunnel` has no hole.
+- **Left: a low step of earth in an old hole goes with the passage**, although a walker could climb it. The specification can be read both ways.
 
 ### Not measured
 

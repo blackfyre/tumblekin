@@ -2070,10 +2070,11 @@ fn back_row_stands_on_the_ground() {
 }
 
 /// "Highlighted walker" for Tunnel: whoever is still on the way walks and carries a sign that points
-/// to the ground. Then it is drawn removing ground, or digging in a set without that picture.
+/// to the ground. Then it is drawn removing ground, in every set of walkers.
 #[test]
 fn tunnelling_can_be_seen() {
-    for (set, asset) in [(None, "walker.tunnel"), (Some("hoppers"), "walker.dig")] {
+    for set in [None, Some("hoppers"), Some("newts"), Some("travellers")] {
+        let asset = "walker.tunnel";
         for facing in [Facing::Right, Facing::Left] {
             // Earth on both sides, and rock where a walker that goes left has turned.
             let mut level = Level::empty("walls", 1024, 512);

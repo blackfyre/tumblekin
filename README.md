@@ -56,7 +56,7 @@ Press F1 for all keys. What you change in the options is saved in `tumblekin/set
 | 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
 | 9 | Swim. A Shiba keeps it, and you can give it in any state, also afloat |
 | 0 | Soft landing. A Shiba keeps it, and in a long fall it sinks below its scarf. You can give it while it falls |
-| G | Tunnel. The Shiba walks up to the ground ahead and digs a level way through it |
+| G | Tunnel. The Shiba walks up to the ground ahead and digs a level way through it with its paws |
 | X, twice | Clear all: every Shiba that is left winds down after 3 seconds. X again calls it off |
 | Click | Use the skill or the tool. The large number on its button says how often it can still be used, the small sign at its left is the key |
 | W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |

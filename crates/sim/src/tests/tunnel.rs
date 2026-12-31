@@ -587,6 +587,70 @@ fn low_rock_step_in_a_hole() {
     }
 }
 
+/// "Low rock step" with room above it: the walker turns round at 3 and 4 cells. The skill does not
+/// lead it onto the step, where the roof of its passage and the rest of the wall would shut it in.
+#[test]
+fn turns_round_at_a_high_rock_step() {
+    for height in [3, 4] {
+        for (length, from, width) in [(4, 2, 2), (4, 2, 45), (3, 1, 2), (5, 2, 3), (5, 3, 2)] {
+            let mut level = wall();
+            let step = 215 + from;
+            level
+                .ground
+                .push((215..215 + length, GROUND..90, Material::Empty));
+            level
+                .ground
+                .push((step..step + width, GROUND..GROUND + height, Rock));
+            level.walkers = vec![Vector::new(190.0, TOP)];
+            let mut sim = tunnelling(&level, Facing::Right);
+            finish(&mut sim);
+            // Walking turns it round when the skill ends before the step.
+            run(&mut sim, 60);
+            let case = format!("{height} high, hole {length}, step {width} from {from}");
+            let now = walker(&sim, 0);
+            assert_eq!(
+                (now.state, now.facing),
+                (State::Walk, Facing::Left),
+                "{case}"
+            );
+            assert!(now.feet.x < 200.0, "{case}: {now:?}");
+        }
+    }
+}
+
+/// "Something in between" behind a last step: whoever gets Tunnel removes ground, and otherwise it
+/// is refused and not used up.
+#[test]
+fn blocker_close_behind_a_step() {
+    let mut outcomes = [0, 0];
+    for rise in [0, 2, 4] {
+        for thick in 1..=3 {
+            for gap in 0..=4 {
+                let mut level = wall();
+                let floor = GROUND + rise;
+                level.ground.pop();
+                level.ground.push((199..300, GROUND..floor, Rock));
+                level.ground.push((200..200 + thick, floor..124, Earth));
+                let behind = (201 + thick + gap) as f32;
+                level.walkers.push(Vector::new(behind, floor as f32));
+                let mut sim = start(&level);
+                run(&mut sim, 1);
+                let skill = Skill::Block;
+                act(&mut sim, Action::Assign { walker: 1, skill });
+                let accepted = refused(&mut sim, 0).is_none();
+                outcomes[usize::from(accepted)] += 1;
+                if accepted {
+                    let before = empty(&sim, 0..512, 0..256);
+                    finish(&mut sim);
+                    let case = format!("rise {rise}, thick {thick}, gap {gap}");
+                    assert!(empty(&sim, 0..512, 0..256) > before, "{case}");
+                }
+            }
+        }
+    }
+    assert!(outcomes.iter().all(|n| *n > 0), "{outcomes:?}");
+}
+
 /// Another skill replaces it, and it replaces another one. What is learnt stays.
 #[test]
 fn with_other_skills() {
@@ -679,6 +743,61 @@ fn past_the_exit() {
     let mut sim = tunnelling(&level, Facing::Right);
     run(&mut sim, 300);
     assert_eq!(sim.rescued(), 1);
+}
+
+/// Beside the catapult: the passage comes out before the arm, behind the hinge and below the raised
+/// arm, with a shot at 30 moments and one more after the passage is finished. The arm never stops
+/// the passage nor hits the walker in it, and nobody is stuck in the skill, in the ground or at the
+/// arm.
+#[test]
+fn beside_the_moving_arm() {
+    const HINGE: (i32, i32) = (260, 72);
+    let end = HINGE.0 as f32 - crate::catapult::ARM_LENGTH;
+    // Where the wall stands, on which height, and from where the walker goes through it.
+    let cases = [
+        (160..200, 74, 150.0, Facing::Right),
+        (275..310, 64, 320.0, Facing::Left),
+        (215..240, 64, 206.0, Facing::Right),
+    ];
+    for (columns, floor, x, facing) in cases {
+        let below = floor == 64 && columns.start < 260;
+        for shot in (0..240).step_by(8) {
+            let mut level = flat(1024, 512, 64);
+            level.ground.push((0..end as usize, 64..74, Earth));
+            level.ground.push((0..10, 74..120, Rock));
+            level.ground.push((1014..1024, 64..120, Rock));
+            let roof = if below { 70 } else { 110 };
+            level.ground.push((columns.clone(), floor..roof, Earth));
+            level.catapult = Some(HINGE);
+            level.walkers = vec![Vector::new(x, floor as f32)];
+            let mut sim = start(&level);
+            run(&mut sim, 1);
+            sim.walkers[0].facing = facing;
+            assert_eq!(refused(&mut sim, 0), None, "{columns:?}");
+            for tick in 0..900 {
+                let fires = tick == shot || tick == shot + 330;
+                let before = tunnels(walker(&sim, 0));
+                step(&mut sim, if fires { &[Action::Fire] } else { &[] });
+                let Some(now) = sim.walkers().first() else {
+                    break;
+                };
+                let case = format!("{columns:?}, shot {shot}, tick {tick}: {now:?}");
+                assert!(!before || !is_body(now), "{case}");
+                assert!(is_body(now) || sim.fits(now.feet), "{case}");
+                assert!(tick < 300 || !tunnels(now), "{case}");
+            }
+            let through = empty(
+                &sim,
+                columns.start as i32..columns.end as i32,
+                floor as i32..floor as i32 + 12,
+            );
+            assert_eq!(through, columns.len() * 12, "{columns:?}, {shot}");
+            assert!(
+                sim.catapult().is_some_and(|c| c.is_ready()),
+                "{columns:?}, {shot}"
+            );
+        }
+    }
 }
 
 /// It uses one up, and another tool that the level does not offer stays refused.

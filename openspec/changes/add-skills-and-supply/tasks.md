@@ -32,8 +32,8 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 ## 4. Tunnel
 
 - [x] 4.1 Add the skill and `trial-tunnel`; verify with tests for every scenario of "Tunnel" and with the solution of the level. Done on 31 December 2026. See "Tunnel" in `docs/sandbox-results.md`
-- [ ] 4.2 Draw the pictures in all sets and the icon; verify with `build`, `check` and `preview`. On 31 December 2026 the Shibas, the icon and a sign for a walker on its way are drawn as a proposal. The other three sets follow the boss's answer. Until then `walker.tunnel` is optional in the contract, and they show `walker.dig`
-- [ ] 4.3 (boss) Play it; verify that the answer and its date are recorded
+- [x] 4.2 Draw the pictures in all sets and the icon; verify with `build`, `check` and `preview`. Done on 31 December 2026, after the boss had confirmed the paws (decision 160). The icon was drawn again (decision 161), and the sign for a walker on its way was added. The contract requires the picture in every set
+- [x] 4.3 (boss) Play it; verify that the answer and its date are recorded. The boss answered on 31 December 2026 (decisions 160 to 163)
 
 ## 5. Climb
 

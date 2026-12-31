@@ -1,5 +1,5 @@
 tumblekin-replay 1
-build f6afba018ad4/760da18ab9fbf98d/4d282053983c6919/rustc_1.100.1_(20ddd0171_2026-11-25)/release
+build 78dbb16303b5/760da18ab9fbf98d/00fdb71eda67fccb/rustc_1.100.1_(20ddd0171_2026-11-25)/release
 level trial-tunnel
 seed 0
 ticks 1200
@@ -16,4 +16,4 @@ actions 12
 360 spawn
 405 spawn
 479 assign 2 block
-end ef4fc79f5269503e
+end d604317d592fed7e

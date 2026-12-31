@@ -276,6 +276,10 @@ Given on 23 December 2026:
 157. Soft landing can be given to a Shiba that is already falling: "Clever, keep it" (31 December 2026). The question had been whether that feels clever or cheap.
 158. A Shiba sinks at 60 cells per second below its open scarf: "Yes" (31 December 2026). The question had been whether that speed is right.
 159. A heavy crate that falls onto a sinking Shiba can press it down and kill it: "Yes, a heavy crate stays dangerous" (31 December 2026).
+160. A Shiba tunnels with its paws and digs down with a spade: "Yes, with the paws" (31 December 2026). The boss had played `trial-tunnel`. *The three other sets tunnel with their bare hands too. This settles the picture of task 4.2 of `add-skills-and-supply`.*
+161. The icon of Tunnel, a small Shiba in a hole with many small dots, was hard to read at real size: "Draw it again, simpler" (31 December 2026).
+162. A tunnelling Shiba moves at half of the walking speed: "Yes" (31 December 2026).
+163. Shibas that follow closely turn round at the end of the unfinished passage and come back later: "Yes, as at any wall" (31 December 2026).
 
 **Names of the icons.** On 30 December 2026 the boss named the icons of the new strip from a grey picture without labels, from left to right, upper row first: "a leaky bucket, dig, restart, catapult, swim, play, stop, stairs, hamburger menu, dunno, stop, home, pause". These are 13 names for 14 icons. *The producer's reading, not the boss's words: the 12th icon, one tick, was passed over, so "home" is Spawn and "pause" is Pause. Then:*
 

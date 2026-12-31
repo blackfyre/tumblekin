@@ -128,7 +128,7 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 | **With a crowd** | Whoever follows closely turns round at the end of the passage, and gets through when something turns it back |
 | **Known limits** | Rock in the way counts only in the lower 10 cells. An old hole of 3 cells is crossed. Behind one of 8 cells the walker turns round at the next wall. It is not rescued while it tunnels |
 | **How to deal with it** | Give another skill to stop it. Before a pool, expect the water to carry the walker back |
-| **Not judged yet** | The level, the numbers and the pictures. All of them wait for the boss |
+| **Judged** | The boss confirmed the paws, the speed, and that close followers turn round (decisions 160, 162 and 163). The height of 12 and the way of 30 cells are first values, to be tuned by playing |
 
 ### Crate, light or heavy (built)
 

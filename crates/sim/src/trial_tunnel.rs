@@ -8,6 +8,9 @@
 //! The way is 400 cells long. It stands so that all of it is in view at 1920 x 1080 when the level
 //! opens.
 //!
+//! The exit stands so that at the start no part of the background seems to belong to it: the clock
+//! tower of Lantern Falls stands to its right.
+//!
 //! The goal is 9 of 10 walkers. A level cannot state a goal yet, so `crates/sim/tests/solution.rs`
 //! states it. The supply is enough for one passage, and leaves one Dig and a blocker for other
 //! attempts.
@@ -36,7 +39,7 @@ pub fn level() -> Level {
         (WALL, FLOOR..CEILING, Earth),
     ];
     level.hatch = Some(Vector::new(108.0, FLOOR as f32 + 10.0));
-    level.exit = Some(Vector::new(440.0, FLOOR as f32));
+    level.exit = Some(Vector::new(375.0, FLOOR as f32));
     level.supply = Supply::only(&[
         (Item::Skill(Skill::Tunnel), 1),
         (Item::Skill(Skill::Dig), 1),

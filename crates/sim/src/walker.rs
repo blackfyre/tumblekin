@@ -1581,14 +1581,21 @@ impl Simulation {
     /// else that stops it first, or an edge, hides the ground behind it.
     fn can_tunnel(&self, feet: Vector, facing: Facing) -> bool {
         let mut place = feet;
-        for _ in 0..=TUNNEL_WALK {
+        for walked in 0.. {
             if self.faces_blocker(place, facing) {
                 return false;
             }
             match self.ahead(place, facing, LOOK_AHEAD) {
-                Ahead::Ground(_) => return true,
-                Ahead::Obstacle => return false,
-                Ahead::Nothing => {}
+                Ahead::Ground(floor) => match self.step_before(place, facing, floor) {
+                    // Something can still stop it on the step.
+                    Some(next) => {
+                        place = next;
+                        continue;
+                    }
+                    None => return true,
+                },
+                Ahead::Nothing if walked < TUNNEL_WALK => {}
+                Ahead::Obstacle | Ahead::Nothing => return false,
             }
             match self.advance(place, facing, STRIDE) {
                 Some(next) if self.carried(next) => place = next,
@@ -1596,6 +1603,15 @@ impl Simulation {
             }
         }
         false
+    }
+
+    /// The next stride of a walker when another step comes before the ground that it tunnels
+    /// through at this height. The step must not lose its end.
+    fn step_before(&self, feet: Vector, facing: Facing, floor: i32) -> Option<Vector> {
+        if floor == feet.y.floor() as i32 {
+            return None;
+        }
+        self.advance(feet, facing, STRIDE)
     }
 
     /// One tick of Tunnel: first up to the ground, then a column of it every few ticks.
@@ -1610,21 +1626,18 @@ impl Simulation {
         }
         let Some(floor) = floor else {
             return match self.ahead(feet, facing, LOOK_AHEAD) {
-                // Another step comes before the ground, which must not lose its end.
-                Ahead::Ground(floor)
-                    if floor != feet.y.floor() as i32
-                        && self.advance(feet, facing, STRIDE).is_some() =>
-                {
-                    let next = self.advance(feet, facing, STRIDE);
-                    self.walkers[i].feet = next.unwrap_or(feet);
-                    State::Tunnel {
-                        floor: None,
-                        worked,
+                Ahead::Ground(floor) => match self.step_before(feet, facing, floor) {
+                    Some(next) => {
+                        self.walkers[i].feet = next;
+                        State::Tunnel {
+                            floor: None,
+                            worked,
+                        }
                     }
-                }
-                Ahead::Ground(floor) => State::Tunnel {
-                    floor: Some(floor),
-                    worked: 0,
+                    None => State::Tunnel {
+                        floor: Some(floor),
+                        worked: 0,
+                    },
                 },
                 Ahead::Obstacle => turn(self),
                 // The ground that it saw is gone.
@@ -1657,9 +1670,11 @@ impl Simulation {
         };
         let rows = floor..floor + TUNNEL_HEIGHT;
         self.terrain.remove(columns, rows, &mut self.world);
+        // On a higher step the top of the passage would shut it in.
+        let highest = (floor + TUNNEL_HEIGHT) as f32 - HEIGHT;
         match self.advance(feet, facing, 1.0) {
-            Some(place) => self.walkers[i].feet = place,
-            None => return turn(self),
+            Some(place) if place.y <= highest => self.walkers[i].feet = place,
+            _ => return turn(self),
         }
         State::Tunnel {
             floor: Some(floor),
