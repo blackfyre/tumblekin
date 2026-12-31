@@ -27,7 +27,7 @@ pub(crate) const CRATE_SIZE: i32 = 12;
 const MAX_RADIUS: i32 = 32;
 
 /// Ticks from the start of Clear all to its end, in which the player can call it off.
-const CLEAR_COUNTDOWN: u32 = 180;
+pub const CLEAR_COUNTDOWN: u32 = 180;
 /// Ticks after the countdown in which walkers in the air can come down. Then everybody is lost,
 /// wherever it is, so that Clear all always ends. No fall through a level takes so long.
 pub(crate) const CLEAR_PATIENCE: u32 = 600;

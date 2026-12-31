@@ -513,7 +513,29 @@ An independent reviewer read the simulation part and tried it with programs of i
 - **Rescued too late:** a walker in the air could still reach the exit up to 47 ticks after the countdown. Test: `too_late_for_the_exit`.
 - **No mixed supply:** a level could not give numbers to some controls and leave others without a limit. Test: `limits_of_each_kind_in_one_level`.
 
-The corrections had no second review. The hashes above were compared again after them.
+### Second review: corrected
+
+Another independent reviewer read those corrections and the part of the game crate, and tried both with programs of their own. More than 3,000 walkers in 254 random runs were all lost within 217 ticks of the countdown, and nobody was rescued after it. In every strip that a level can have, at every width, each button is hit where it stands. No sequence starts Clear all with fewer than two uses. Six faults were found and corrected, each with a test:
+
+- **Lost while tipping off a ledge:** 27 of 2,876 walkers on rough walls and heaps of crates were lost high up, because rolling slowly over an edge counted as lying still. Now only one that has found no room to get up counts as stuck. In the same runs 3 are left, and they had landed on their feet or were getting up. Test: `tipping_off_a_ledge`.
+- **A skill without a button:** a skill stayed selected when the next level does not offer it. Test: `level_change_puts_away_what_is_not_offered`.
+- **"Paused." while the game ran:** for one or two pictures after the second use, on a fast display. Test: `countdown_is_shown_before_its_first_tick`.
+- **Clear all looked unavailable** when the last walker was rescued during the countdown, though it can still be called off. Test: `everybody_rescued_during_the_countdown`.
+- **Spawn had the wrong look** when Clear all was started or called off in a pause. Test: `spawn_and_clear_all_in_a_pause`.
+- **The first use lasted longer than 3 seconds** while a file loaded. Test: `loading_does_not_keep_the_first_press`.
+
+### Drawing and tick time: measured on a busy machine
+
+Commit `f9b29ee`, from before the supply, and the code with the supply, Clear all and the larger numbers ran in turn. Other programs kept the machine at a load of about 70 the whole time, so only the least times of drawing can be compared.
+
+| Practice level | Before | After |
+|---|---|---|
+| Painting a picture at 3440 × 1440, least of 3,000, two runs | 0.220, 0.220 ms | 0.223, 0.223 ms |
+| The same at 1920 × 1080 | 0.201, 0.202 ms | 0.204, 0.204 ms |
+| Median of the tick, `measure cost 4 sandbox`, two runs | 2.73, 2.67 ms | 2.55, 2.20 ms |
+| 99th percentile of the tick | 17.71, 17.64 ms | 19.07, 15.94 ms |
+
+Painting takes about 1.5% longer. The practice level shows one button more and no numbers. The tick shows no slowdown, but its 99th percentile was not judged: it was disturbed in both versions.
 
 ## Trial for saved games, 29 December 2026
 

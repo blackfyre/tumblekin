@@ -28,8 +28,8 @@ pub use liquid::Liquid;
 pub use pacer::Pacer;
 pub use rapier2d::prelude::{Pose, Vector};
 pub use simulation::{
-    Action, BrokenCrate, Clearing, Crate, CrateKind, Loss, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS,
-    Part, Refusal, Report, Simulation, TICKS_PER_SECOND,
+    Action, BrokenCrate, CLEAR_COUNTDOWN, Clearing, Crate, CrateKind, Loss, MAX_CRATES,
+    MAX_PARTICLES, MAX_WALKERS, Part, Refusal, Report, Simulation, TICKS_PER_SECOND,
 };
 pub use supply::{Item, Offer, Supply};
 pub use terrain::{Material, Terrain};

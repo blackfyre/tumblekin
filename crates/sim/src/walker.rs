@@ -70,7 +70,8 @@ const REACH_OF_BODY: f32 = 9.0;
 /// Below this speed, for this many ticks on supporting ground, a walker gets up.
 const CALM_SPEED: f32 = 8.0;
 const CALM_TICKS: u32 = 30;
-/// When Clear all ends walkers, one that has lain still for so many ticks is stuck where it is.
+/// When Clear all ends walkers, one that found no room to get up and has lain still again for so many
+/// ticks is stuck where it is.
 const CALM_ENOUGH: u32 = CALM_TICKS / 2;
 /// Speed with which a walker that has no room to get up pushes itself along.
 const CRAWL_SPEED: f32 = 40.0;
@@ -753,8 +754,11 @@ impl Simulation {
         let Walker { feet, state, .. } = self.walkers[i];
         let afloat = matches!(state, State::Body { afloat: true, .. });
         let ends = match state {
-            State::Body { body, calm, .. } => {
-                afloat || calm >= CALM_ENOUGH || self.is_held_up(body, feet)
+            State::Body {
+                body, calm, pushed, ..
+            } => {
+                let stuck = pushed.is_some() && calm >= CALM_ENOUGH;
+                afloat || stuck || self.is_held_up(body, feet)
             }
             _ => self.carried(feet),
         };

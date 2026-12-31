@@ -399,3 +399,83 @@ fn cleared_afloat() {
     let ghosts: Vec<&str> = game.ghosts.iter().map(|ghost| ghost.asset).collect();
     assert_eq!(ghosts, ["walker.lost-in-water"]);
 }
+
+/// A level can offer less than the one before it: no skill stays selected that has no button.
+#[test]
+fn level_change_puts_away_what_is_not_offered() {
+    for (offered, tool) in [(SWIM, None), (BLOCK, Some(Button::Block))] {
+        let mut game = offering(&[(BLOCK, 1)]);
+        press(&mut game, Button::Block);
+        let mut other = game.level.clone();
+        other.name = "trial-swim";
+        other.supply = Supply::only(&[(offered, 3)]);
+        game.start(other);
+        assert_eq!(game.tool, tool);
+    }
+}
+
+/// "Countdown" on a fast display: the second use comes in a picture in which no tick is due.
+#[test]
+fn countdown_is_shown_before_its_first_tick() {
+    let mut game = offering(&[(SWIM, 1)]);
+    press(&mut game, Button::Clear);
+    press(&mut game, Button::Clear);
+    assert_eq!(words(&mut game), "Clear all in 3 s. X stops it.");
+    run(&mut game, 1);
+    assert_eq!(words(&mut game), "Clear all in 3 s. X stops it.");
+}
+
+/// "Rescued at the last moment": the countdown goes on without a walker and can be called off, so
+/// its button does not look unavailable.
+#[test]
+fn everybody_rescued_during_the_countdown() {
+    let mut level = offering(&[(Item::Spawn, 5)]).level;
+    level.walkers = vec![Vector::new(100.0, 64.0)];
+    level.exit = Some(Vector::new(130.0, 64.0));
+    let mut game = game(level);
+    run(&mut game, 5);
+    press(&mut game, Button::Clear);
+    press(&mut game, Button::Clear);
+    run(&mut game, 80);
+    assert_eq!(game.sim.rescued(), 1);
+    assert_eq!(shown(&mut game, Button::Clear).look, Look::Selected);
+    press(&mut game, Button::Clear);
+    run(&mut game, 1);
+    assert_eq!(game.sim.clearing(), None);
+    assert_eq!(shown(&mut game, Button::Clear).look, Look::Unavailable);
+}
+
+/// Spawn looks as the next tick will treat it, when Clear all is started or called off in a pause.
+#[test]
+fn spawn_and_clear_all_in_a_pause() {
+    let mut game = offering(&[(Item::Spawn, 5)]);
+    game.command(Command::Press(Button::Pause));
+    press(&mut game, Button::Clear);
+    press(&mut game, Button::Clear);
+    assert_eq!(shown(&mut game, Button::Spawn).look, Look::Unavailable);
+    press(&mut game, Button::Step);
+    press(&mut game, Button::Clear);
+    assert_eq!(shown(&mut game, Button::Spawn).look, Look::Idle);
+    press(&mut game, Button::Spawn);
+    press(&mut game, Button::Step);
+    assert_eq!(shown(&mut game, Button::Spawn).left, "4");
+}
+
+/// "One press": the time for the second one runs on while a file loads.
+#[test]
+fn loading_does_not_keep_the_first_press() {
+    let mut game = offering(&[(SWIM, 1)]);
+    let go = game.hold_up(std::time::Duration::from_millis(1));
+    press(&mut game, Button::Clear);
+    game.open(Path::new("missing.replay"));
+    assert!(game.loading().is_some());
+    wait(&mut game, 4.0);
+    go.send(()).unwrap();
+    while game.loading().is_some() {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+        game.update(TICK, Held::default());
+    }
+    press(&mut game, Button::Clear);
+    run(&mut game, 1);
+    assert_eq!(game.sim.clearing(), None);
+}

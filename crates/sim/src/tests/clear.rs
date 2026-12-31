@@ -201,6 +201,22 @@ fn against_a_rough_cliff() {
     assert!(lost > 100, "{lost}");
 }
 
+/// "Against a cliff": who lies slowly on the end of a ledge and tips off it is not at rest.
+#[test]
+fn tipping_off_a_ledge() {
+    let mut level = flat(256, 512, 64);
+    level.ground.push((0..100, 64..300, Rock));
+    level.ground.push((100..103, 200..204, Rock));
+    level.walkers = vec![Vector::new(103.5, 230.0)];
+    let mut sim = start(&level);
+    sim.throw(0, Vector::new(-120.0, 0.0));
+    sim.clearing = Some(Clearing::Countdown(1));
+    let lost = wind_down(&mut sim, 400);
+    assert_eq!(lost.len(), 1);
+    let at = lost[0].1.feet;
+    assert!(at.y < 72.0, "lost at {at}");
+}
+
 /// Stuck between two steep walls, nothing is below the middle of a walker. It is lost once it lies
 /// still, long before the last limit.
 #[test]

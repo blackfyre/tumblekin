@@ -467,6 +467,10 @@ impl Game {
             Some(Clearing::Countdown(left)) if self.is_counting_down() => {
                 Some(left.div_ceil(sim::TICKS_PER_SECOND))
             }
+            // The second use came in this picture, and the next tick starts the countdown.
+            None if !self.paused && self.is_counting_down() => {
+                Some(sim::CLEAR_COUNTDOWN.div_ceil(sim::TICKS_PER_SECOND))
+            }
             _ => None,
         }
     }
@@ -642,6 +646,7 @@ impl Game {
     /// Advances everything by the length of a frame.
     pub fn update(&mut self, seconds: f64, held: Held) {
         if self.pending.is_some() {
+            self.armed = (self.armed - seconds).max(0.0);
             self.settle(std::time::Duration::ZERO);
             return;
         }
@@ -1007,18 +1012,17 @@ impl Game {
                 _ => false,
             };
             let used_up = self.left(button) == Some(Offer::Left(0));
+            let ends = matches!(sim.clearing(), Some(Clearing::WindingDown(_)));
+            let counts = self.is_counting_down();
             let unavailable = match button {
-                Button::Spawn => sim.clearing().is_some(),
-                Button::Clear => {
-                    let ends = matches!(sim.clearing(), Some(Clearing::WindingDown(_)));
-                    ends || sim.walkers().is_empty()
-                }
+                Button::Spawn => ends || counts,
+                Button::Clear => ends || !counts && sim.walkers().is_empty(),
                 Button::Fire => !sim.catapult().is_some_and(|c| c.is_ready()),
                 Button::Pause => self.paused,
                 Button::Resume | Button::Step => !self.paused,
                 _ => false,
             };
-            let clears = self.armed > 0.0 || self.is_counting_down();
+            let clears = self.armed > 0.0 || counts;
             if used_up {
                 Look::Unavailable
             } else if limit {

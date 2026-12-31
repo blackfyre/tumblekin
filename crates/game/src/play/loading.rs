@@ -192,6 +192,9 @@ impl Game {
         self.run += 1;
         self.waiting.clear();
         self.armed = 0.0;
+        self.tool = self
+            .tool
+            .filter(|tool| self.left(*tool) != Some(Offer::Missing));
         self.ghosts.clear();
         self.pieces.clear();
         self.effects.restart();
