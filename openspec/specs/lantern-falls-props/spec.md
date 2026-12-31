@@ -66,7 +66,7 @@ A ribbon SHALL be a bow 3 to 5 cells wide and 2 to 4 cells high, in a static tea
 - **THEN** the check fails and names both assets
 
 ### Requirement: Ribbons do not mean usable
-On a catapult a ribbon SHALL be placed only on the pole above the roof, never on a part that shows the catapult's state. At least three lantern posts with a ribbon SHALL appear before, or in the same level as, the first catapult with one.
+On a catapult a ribbon SHALL be placed only on the rear strut of the frame, never on a part that shows the catapult's state. At least three lantern posts with a ribbon SHALL appear before, or in the same level as, the first catapult with one.
 
 #### Scenario: First ribbon on a catapult
 - **WHEN** the levels up to and including the first one with a ribbon on a catapult are examined in story order
