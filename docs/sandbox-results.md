@@ -491,6 +491,30 @@ An independent reviewer read the step at the edge, the water at the open basket 
 
 Both have a test that fails without the correction.
 
+## Supply and Clear all, 31 December 2026
+
+### Recorded games run as before: passed
+
+Every tick has the same state hash as before the change for `sandbox.replay` with 3,402 ticks and the reference scene with 3,600. Both levels have no limits, and what a level without limits offers is not part of the hash.
+
+`trial-swim` has a supply now, so its hashes are new. The course of the game is the same: with the limits taken off, both recordings give the old hash at each of their 2,400 ticks. With the limits, no action is refused, and as many walkers are rescued as before: 10 with the solution and none with the wrong attempt.
+
+A recording has one more word, `clear`, for the start and for calling off. The format keeps its number, as it did for `swim` and `bucket`.
+
+### Repeatability: passed
+
+The solution of `trial-swim`, with a Spawn too many, one Clear all that is called off and one that ends, gives equal hashes at every tick with 1, 4 and 16 threads, each in its own process.
+
+### Review: corrected
+
+An independent reviewer read the simulation part and tried it with programs of its own. The old hashes, the order of the last use, the 180 ticks and the limit of 600 ticks held. Three faults were found and corrected, each with a test:
+
+- **Lost too high up:** on a cliff with small ledges, walkers flying against it were lost high on the wall in 18 of 240 cases. What carries a walker now has to be under its middle. Test: `against_a_rough_cliff`.
+- **Rescued too late:** a walker in the air could still reach the exit up to 47 ticks after the countdown. Test: `too_late_for_the_exit`.
+- **No mixed supply:** a level could not give numbers to some controls and leave others without a limit. Test: `limits_of_each_kind_in_one_level`.
+
+The corrections had no second review. The hashes above were compared again after them.
+
 ## Trial for saved games, 29 December 2026
 
 Task 4.1 of `add-game-menu`, outside the shipped game: `spikes/saved-games/`, whose README has every command. The questions and the rows are those of `design.md`, "Saved games". Way A plays the actions again. Way B stores the whole state, in a lasting part for every later version and an exact part for the build that wrote it.

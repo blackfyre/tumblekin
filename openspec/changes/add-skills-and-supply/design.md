@@ -168,9 +168,15 @@ A level names what it offers. A skill or a tool that is not offered has no butto
 
 There are no main levels yet, and walkers enter only when the player lets them in. The trial levels therefore prove the supply, and they offer Spawn with a number.
 
+What is left is part of the state hash only in a level with limits, so recorded games of levels without them keep their hashes. A skill at 0 can still be selected, because Block also ends a block. The control for Crate has one number for light and heavy crates.
+
 ### Clear all
 
 It ends a level that is decided, mostly blockers that are left. It destroys nothing: that suits the story, and otherwise it would be the cheapest digger in every level. Walkers that fall or fly wind down when they touch something, so the picture of a resting Shiba never hangs in the air. It needs no picture of its own: `walker.impact` ends with the Shiba asleep. The pixel artist judges whether its puff of dust disturbs.
+
+"Touch something" means that it carries the walker from below, under its middle. The edge of a small ledge in a wall touches it from below too, but at the side, and the walker goes on falling. A walker that flies against a cliff slides down first and is lost at the foot. If any contact counted, its resting picture would hang on the cliff. The producer clarified this on 31 December 2026, and the boss sees it in task 2.6. Whoever finds no rest, for example in the air above a rocking crate, is lost 600 ticks after the countdown, so Clear all always ends. No fall through a level takes that long, so the limit is not met in normal play. Whoever is still in the air when the countdown ends is lost even if it lands at the exit: only the countdown leaves time for a rescue.
+
+While the game waits for the second use, the control is raised like a selected tool. During the countdown it shows the seconds in place of its key. The first use lasts 3 seconds of real time, also in a pause. The countdown is part of the simulation, so it stands still in a pause and is played back.
 
 ### Room in the tool strip
 
@@ -200,7 +206,7 @@ Keys 1 to 8 stay, so nobody has to learn them again. The new letters are free, a
 
 ### Stepping with a gamepad
 
-`add-gamepad-controls` is approved and is built after this change and `add-necromancer-mode` (decision 96). Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needs these additions before it is built, by whoever carries it:
+`add-gamepad-controls` is approved and is built after this change and `add-necromancer-mode` (decision 96). Its shoulder buttons step through 7 tools. With ten skills there are 13, because Spawn and Fire have buttons of their own. Its text needed these additions, which were made on 31 December 2026:
 
 - Stepping follows the order of the strip and goes round at both ends, so no tool is more than 6 presses away.
 - It leaves out what the level does not offer and what is used up. With eight skills and no tools, 4 presses are enough. A blocker or a gatherer can be ended with any device while the skill is selected, so a skill whose number is 0 stays in the steps while a walker does it.

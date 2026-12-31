@@ -1,5 +1,6 @@
 //! What a level contains when it starts.
 
+use crate::supply::Supply;
 use crate::terrain::Material;
 use crate::{reference, sandbox, trial_swim};
 use rapier2d::prelude::Vector;
@@ -33,9 +34,12 @@ pub struct Level {
     pub exit: Option<Vector>,
     /// The hinge of the catapult's arm. At rest the arm lies level, to the left of it.
     pub catapult: Option<(i32, i32)>,
+    /// What the player can use, and how often.
+    pub supply: Supply,
 }
 
 impl Level {
+    /// A level without anything in it. Every skill and tool is offered without a limit.
     pub fn empty(name: &'static str, width: usize, height: usize) -> Self {
         Self {
             name,
@@ -48,6 +52,7 @@ impl Level {
             hatch: None,
             exit: None,
             catapult: None,
+            supply: Supply::unlimited(),
         }
     }
 

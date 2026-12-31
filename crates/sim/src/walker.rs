@@ -5,8 +5,8 @@ use crate::hash::Hasher;
 use crate::liquid::{Gauge, Outline};
 use crate::occupancy::Cover;
 use crate::simulation::{
-    ARM, CRATE, GRAVITY, Loss, Refusal, Report, Simulation, TERRAIN, TICKS_PER_SECOND, WALKER,
-    contacts, groups,
+    ARM, CLEAR_PATIENCE, CRATE, Clearing, GRAVITY, Loss, Refusal, Report, Simulation, TERRAIN,
+    TICKS_PER_SECOND, WALKER, contacts, groups,
 };
 use crate::terrain::Material;
 use rapier2d::prelude::*;
@@ -70,6 +70,8 @@ const REACH_OF_BODY: f32 = 9.0;
 /// Below this speed, for this many ticks on supporting ground, a walker gets up.
 const CALM_SPEED: f32 = 8.0;
 const CALM_TICKS: u32 = 30;
+/// When Clear all ends walkers, one that has lain still for so many ticks is stuck where it is.
+const CALM_ENOUGH: u32 = CALM_TICKS / 2;
 /// Speed with which a walker that has no room to get up pushes itself along.
 const CRAWL_SPEED: f32 = 40.0;
 /// After so many ticks a walker that crawls out from below a crate, and does not get on, turns
@@ -158,6 +160,11 @@ pub enum Cause {
     /// Afloat for too long without being able to swim.
     Tired,
     LeftLevel,
+    /// Clear all ended it.
+    Cleared {
+        /// Whether it floated then.
+        afloat: bool,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -399,7 +406,7 @@ impl Simulation {
     fn advance(&self, feet: Vector, facing: Facing, distance: f32) -> Option<Vector> {
         let ahead = feet + Vector::new(facing.sign() * distance, 0.0);
         let place = self.climb(ahead)?;
-        let keeps = |c: &crate::Catapult| c.keeps(feet, place);
+        let keeps = |c: &crate::Catapult| c.keeps(feet, place, self.can_fire());
         if self.catapult.as_ref().is_some_and(keeps) {
             return None;
         }
@@ -725,7 +732,52 @@ impl Simulation {
             d.x <= EXIT_REACH.x && d.y <= EXIT_REACH.y
         };
         let walks = matches!(state, State::Walk | State::Stand);
-        (walks && self.exit.is_some_and(touches)).then_some(End::Rescued)
+        // Rescue comes first up to the tick in which the countdown of Clear all ends.
+        let too_late =
+            matches!(self.clearing, Some(Clearing::WindingDown(left)) if left < CLEAR_PATIENCE);
+        if walks && !too_late && self.exit.is_some_and(touches) {
+            return Some(End::Rescued);
+        }
+        self.winds_down(i)
+    }
+
+    /// Ends a walker when Clear all has counted down and the walker is on something or floats.
+    ///
+    /// Who flies against a cliff goes on until something carries it from below, or until it is
+    /// stuck. So the picture of a resting walker never hangs in the air, unless nothing ended it for
+    /// so long that it has to go anyway.
+    fn winds_down(&self, i: usize) -> Option<End> {
+        let Some(Clearing::WindingDown(left)) = self.clearing else {
+            return None;
+        };
+        let Walker { feet, state, .. } = self.walkers[i];
+        let afloat = matches!(state, State::Body { afloat: true, .. });
+        let ends = match state {
+            State::Body { body, calm, .. } => {
+                afloat || calm >= CALM_ENOUGH || self.is_held_up(body, feet)
+            }
+            _ => self.carried(feet),
+        };
+        (ends || left == 0).then_some(End::Lost(Cause::Cleared { afloat }))
+    }
+
+    /// Whether ground, a crate or the catapult carries a body from below: it touches the body there,
+    /// and is also below its middle. The edge of a step in a steep wall touches from below too, but
+    /// only at the side, and the body goes on falling.
+    fn is_held_up(&self, body: RigidBodyHandle, feet: Vector) -> bool {
+        let (x, y) = (feet.x.floor() as i32, feet.y.floor() as i32);
+        if !(y - 2..=y).any(|y| self.filled(x, y)) {
+            return false;
+        }
+        let own = self.world.bodies[body].colliders()[0];
+        contacts(&self.world, own).any(|(pair, _)| {
+            // Contact normals point from the first collider to the second.
+            let towards = if pair.collider1 == own { 1.0 } else { -1.0 };
+            pair.solver_manifolds().iter().any(|manifold| {
+                let touches = !manifold.data.solver_contacts.is_empty();
+                touches && manifold.data.normal.y * towards < -PRESSES_DOWN
+            })
+        })
     }
 
     /// The count for tiring after this tick. It stands still while a walker is out of deep liquid

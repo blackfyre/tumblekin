@@ -192,6 +192,7 @@ impl fmt::Display for Words {
             Action::Carve { x, y, radius } => write!(f, "carve {x} {y} {radius}"),
             Action::Fire => write!(f, "fire"),
             Action::Bucket => write!(f, "bucket"),
+            Action::Clear => write!(f, "clear"),
             Action::Assign { walker, skill } => {
                 let skill = match skill {
                     Skill::Dig => "dig",
@@ -232,6 +233,7 @@ fn action(line: &str) -> Result<(u32, Action), Unsuitable> {
         },
         ["fire"] => Action::Fire,
         ["bucket"] => Action::Bucket,
+        ["clear"] => Action::Clear,
         ["assign", walker, skill] => Action::Assign {
             walker: number(walker)?,
             skill: match skill {

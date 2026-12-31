@@ -19,12 +19,12 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 
 | Set | Assets |
 |---|---:|
-| Shared by all themes | 30 |
+| Shared by all themes | 31 |
 | Walkers, for each walker set | 16 |
 | Core, for each theme | 28 |
 | Core that a theme may leave out | 1 |
 | Scenery of Lantern Falls, without its story props | 15 |
-| **First playable: shared, one walker set, core and scenery** | **90** |
+| **First playable: shared, one walker set, core and scenery** | **91** |
 | Story props of Lantern Falls. The sandbox uses only the ribbon, on its catapult | 5 |
 
 | Theme | Core | Scenery | Total for the theme |
@@ -41,7 +41,7 @@ Sizes come from the existing OpenSpec changes: 16 cells per metre, walkers of 6 
 | Horned hoppers (`hoppers`) | 16 | not yet |
 | Glow newts (`newts`) | 16 | not yet |
 
-With the 30 shared assets, all four themes and all four walker sets together need 243. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
+With the 31 shared assets, all four themes and all four walker sets together need 244. The scenery of the last three themes is what the options page shows. Each theme's own OpenSpec change can revise it.
 
 The earlier inventory counted 56 assets for one direction. It also counted four palettes and settings, which are now data, and it did not count scenery, edges, large digits or debug art.
 
@@ -54,6 +54,7 @@ Shared art uses only the palette numbers that mean the same in every theme.
 | `icon.skill-dig`, `icon.skill-bridge`, `icon.skill-block` | The first three skills |
 | `icon.skill-swim` | The skill Swim |
 | `icon.tool-spawn`, `icon.tool-crate`, `icon.tool-pour`, `icon.tool-remove`, `icon.tool-fire` | The sandbox tools |
+| `icon.tool-clear` | Clear all: a crescent moon and a Z, as everybody falls asleep |
 | `icon.time-pause`, `icon.time-resume`, `icon.time-step`, `icon.time-reset` | Time controls |
 | `icon.replay-save`, `icon.replay-open` | Replays |
 | `icon.game-menu` | Opens the menu |

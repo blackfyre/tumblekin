@@ -47,7 +47,7 @@ fn enclosed_exit_rescues_nobody() {
 const ENTER: u32 = 10;
 const GOAL: u32 = 8;
 
-/// Plays a recording of `trial-swim`, which has to keep to the supply that the level is to have.
+/// Plays a recording of `trial-swim`. The level enforces its supply, so nothing may be refused.
 /// Returns how many walkers learnt to swim and how many were rescued.
 fn trial_swim(recording: &[u8]) -> (usize, u32) {
     let recording = Recording::parse(recording).expect("a whole recording");
@@ -59,22 +59,10 @@ fn trial_swim(recording: &[u8]) -> (usize, u32) {
         assert_eq!(sim.step(&actions).refused, vec![], "{actions:?}");
         used.extend(actions);
     }
-    let count = |is: fn(&Action) -> bool| used.iter().filter(|action| is(action)).count();
-    let given = |skill: Skill| {
-        let is =
-            |action: &&Action| matches!(action, Action::Assign { skill: s, .. } if *s == skill);
-        used.iter().filter(is).count()
-    };
-    let spawned = count(|action| matches!(action, Action::Spawn));
-    let [swim, bridge, block] = [Skill::Swim, Skill::Bridge, Skill::Block].map(given);
-    let releases = count(|action| matches!(action, Action::Release { .. }));
-    assert_eq!(
-        spawned + swim + bridge + block + releases,
-        used.len(),
-        "the level is to offer nothing else"
-    );
-    assert_eq!((spawned, sim.spawned()), (ENTER as usize, ENTER));
-    assert!(swim <= 10 && bridge <= 2 && block <= 1);
+    let skill = Skill::Swim;
+    let learns = |a: &&Action| matches!(a, Action::Assign { skill: s, .. } if *s == skill);
+    let swim = used.iter().filter(learns).count();
+    assert_eq!(sim.spawned(), ENTER);
     (swim, sim.rescued())
 }
 

@@ -16,11 +16,11 @@ The boss approved this change on 23 December 2026. Do not start before `add-sand
 
 ## 2. Supply, Clear all and the strip
 
-- [ ] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up". Also end the staying in the bucket when no shot is left, in `Catapult::keeps`: verify with a test for the scenario "No shot left" of `launch-mechanics`, which `rebuild-catapult` handed over on 27 December 2026
-- [ ] 2.2 Show the numbers; verify with tests for every scenario of "Numbers can be seen", and with a greyscale screenshot
-- [ ] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`
-- [ ] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 2 of `repaint-quiet-valley`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels
-- [ ] 2.5 Hand the section "Stepping with a gamepad" to whoever carries `add-gamepad-controls`; verify that its specification has the additions, or that the producer has recorded why not
+- [x] 2.1 Add the supply to levels, the state hash and refusals; verify with tests for every scenario of "Supply of a level" and "What uses one up". Also end the staying in the bucket when no shot is left, in `Catapult::keeps`: verify with a test for the scenario "No shot left" of `launch-mechanics`, which `rebuild-catapult` handed over on 27 December 2026. Done on 31 December 2026. Recorded games of the practice level and the reference scene keep every state hash. Those of `trial-swim` have new hashes and the same course: see "Supply and Clear all" in `docs/sandbox-results.md`
+- [x] 2.2 Show the numbers; verify with tests for every scenario of "Numbers can be seen", and with a greyscale screenshot. Done on 31 December 2026. `crates/game/examples/strip_pictures.rs` writes the pictures, also in grey
+- [x] 2.3 Add Clear all with its icon; verify with tests for every scenario of `clear-all`. Done on 31 December 2026, with a requirement and three scenarios more: see "Clear all" in `design.md`
+- [x] 2.4 Lay out the strip, after section 2 of `add-game-menu` and round 2 of `repaint-quiet-valley`; verify with tests for every scenario of "Controls stay in view" and "Rows of the tool strip", with 21 controls at 960 and 1,720 art pixels. Done on 31 December 2026: one row at both widths, which ends at 955 of 960
+- [x] 2.5 Hand the section "Stepping with a gamepad" to whoever carries `add-gamepad-controls`; verify that its specification has the additions, or that the producer has recorded why not. Done on 31 December 2026: the additions are in the specification and the design of `add-gamepad-controls`
 - [ ] 2.6 (boss) Play `trial-swim` with its numbers, and end it with Clear all; verify that the answer and its date are recorded
 
 ## 3. Soft landing

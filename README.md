@@ -55,7 +55,8 @@ Press F1 for all keys. What you change in the options is saved in `tumblekin/set
 | 4 | Let a Shiba in |
 | 5, 6, 7, 8 | Crate, water, remove ground, fire the catapult |
 | 9 | Swim. A Shiba keeps it, and you can give it in any state, also afloat |
-| Click | Use the skill or the tool |
+| X, twice | Clear all: every Shiba that is left winds down after 3 seconds. X again calls it off |
+| Click | Use the skill or the tool. A number on its button says how often it can still be used |
 | W A S D, Tab, Enter | Aim, choose a Shiba and use the tool without a mouse |
 | Arrows | Scroll |
 | Space, N, R | Pause, one tick while paused, start again |

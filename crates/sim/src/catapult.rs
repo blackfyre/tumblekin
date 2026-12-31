@@ -342,15 +342,19 @@ impl Catapult {
     /// catapult throws it. It keeps nobody while the arm is away. An open one keeps them only from
     /// its inner end, so they turn there and walk out at the outer one.
     ///
-    /// The player can always fire so far. A level that limits its shots has to end this when none
-    /// is left: see "Nobody stays for good" in `launch-mechanics`.
-    pub(crate) fn keeps(&self, feet: Vector, to: Vector) -> bool {
+    /// `can_fire` states whether the player has a shot left in this level, now or later. Without one
+    /// it keeps nobody: see "Nobody stays for good" in `launch-mechanics`.
+    pub(crate) fn keeps(&self, feet: Vector, to: Vector, can_fire: bool) -> bool {
         let outer = -ARM_LENGTH + TURN[0];
         let inner = -ARM_LENGTH + BUCKET - TURN[1];
         let (from, to) = (feet - self.pivot(), to - self.pivot());
         let on_floor = (from.y - ARM_HALF_THICKNESS).abs() < 1.0;
         let inside = from.x > outer && from.x < inner;
-        !self.is_away() && on_floor && inside && (to.x <= outer && !self.open || to.x >= inner)
+        can_fire
+            && !self.is_away()
+            && on_floor
+            && inside
+            && (to.x <= outer && !self.open || to.x >= inner)
     }
 
     /// Whether the arm lets a walker with its middle here through, given whether it did so before.

@@ -33,6 +33,7 @@ fn sample() -> Recording {
         },
         Action::Release { walker: 7 },
         Action::Bucket,
+        Action::Clear,
     ]);
     recording.note(&[]);
     recording
@@ -45,7 +46,7 @@ fn text_and_back() {
     let read = Recording::parse(text.as_bytes()).unwrap();
     assert_eq!(read, recording);
     let lengths: Vec<usize> = read.play().map(|actions| actions.len()).collect();
-    assert_eq!(lengths, [2, 0, 7, 0]);
+    assert_eq!(lengths, [2, 0, 8, 0]);
     assert_eq!(read.suitable_level().unwrap().name, "reference");
 }
 

@@ -11,13 +11,13 @@ use crate::painter::{Ghost, PIECES, Painter, Pen, Pieces, View, length};
 use crate::replay_file;
 use crate::scenery::Scenery;
 use crate::settings::{MAX_VOLUME, Setting, Settings, Store};
-use crate::strip::{self, Button, Look, Page, Sign, Strip};
+use crate::strip::{self, Button, Buttons, Look, Page, Sign, Strip};
 use draw::Image;
 use palette::Colour;
 use sim::replay::Recording;
 use sim::{
-    Action, Cause, CrateKind, Facing, Level, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS, Pacer,
-    Refusal, Report, Simulation, Skill, State, Vector,
+    Action, Cause, Clearing, CrateKind, Facing, Level, MAX_CRATES, MAX_PARTICLES, MAX_WALKERS,
+    Offer, Pacer, Refusal, Report, Simulation, Skill, State, Vector,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -47,6 +47,8 @@ const NEAR: f32 = 3.0;
 const FADE: u32 = 30;
 /// Seconds that a message stays.
 const MESSAGE: f64 = 5.0;
+/// Seconds after the first use of Clear all in which a second one starts it.
+const ARMED: f64 = 3.0;
 /// Ticks from the start of a level in which the strip names the key for all keys.
 const HINT: u32 = 10 * sim::TICKS_PER_SECOND;
 /// Seconds that the sign at the place of a refused action stays.
@@ -62,6 +64,8 @@ const AIM_SPEED: [f64; 2] = [120.0, 480.0];
 const START: [i32; 2] = [0, 118];
 /// Files looked at when the newest replay is searched.
 const MAX_FILES: usize = 10_000;
+const NOT_OFFERED: &str = "this level does not offer it.";
+const NOBODY: &str = "no walker is there.";
 /// Said once in a session, when the bucket of the catapult first keeps a walker. The player calls it
 /// the basket.
 const BASKET: &str = "With no tool chosen, click the basket to let walkers out.";
@@ -158,6 +162,8 @@ pub struct Game {
     /// The selected tool.
     tool: Option<Button>,
     crate_kind: CrateKind,
+    /// Seconds in which another use of Clear all starts it. 0 when it has not been used.
+    armed: f64,
     /// The pointer's place in the picture. `None` while the player aims with keys.
     pointer: Option<[i32; 2]>,
     /// The aim of the keys, as a pixel of the level.
@@ -194,6 +200,7 @@ impl Game {
         let sim = Simulation::new(&level, 0, THREADS);
         let mut camera = Camera::new([level.width, level.height].map(|v| v as i32));
         camera.at = START;
+        camera.strip = Buttons::of(&level.supply);
         Self {
             painter: Painter::new(&library, &sim),
             scenery: Scenery::new(&library, library.scenery(level.name), sim.terrain()),
@@ -216,6 +223,7 @@ impl Game {
             camera,
             tool: None,
             crate_kind: CrateKind::Light,
+            armed: 0.0,
             pointer: None,
             aim: None,
             chosen: None,
@@ -324,7 +332,7 @@ impl Game {
             self.click_in_menu(place, size);
             return;
         }
-        match Button::at(place, size) {
+        match self.camera.strip.at(place, size) {
             Some(button) => self.command(Command::Press(button)),
             None if self.camera.level_pixel(place).is_some() => {
                 self.drag = true;
@@ -383,6 +391,10 @@ impl Game {
     }
 
     fn press(&mut self, button: Button) {
+        if self.left(button) == Some(Offer::Missing) {
+            self.refuse(&format!("{button:?}: {NOT_OFFERED}"), None);
+            return;
+        }
         match button {
             Button::Crate if self.tool == Some(Button::Crate) => {
                 self.crate_kind = match self.crate_kind {
@@ -403,6 +415,7 @@ impl Game {
             }
             Button::Spawn => self.act(Action::Spawn),
             Button::Fire => self.act(Action::Fire),
+            Button::Clear => self.clear(),
             Button::Pause => self.set_paused(true),
             Button::Resume => self.set_paused(false),
             Button::Step if self.paused => self.tick(),
@@ -410,6 +423,73 @@ impl Game {
             Button::Reset => self.begin(Wanted::Again(self.level.clone())),
             Button::Menu => self.open_menu(),
         }
+    }
+
+    /// How often the simulation still accepts what a button does, if that uses something up.
+    fn left(&self, button: Button) -> Option<Offer> {
+        button.item().map(|item| self.sim.supply().offer(item))
+    }
+
+    /// Clear all: the first use asks for a second one, which starts the countdown. One more use
+    /// calls it off.
+    fn clear(&mut self) {
+        let armed = std::mem::take(&mut self.armed) > 0.0;
+        if self.playback.is_some() || self.waiting.len() == MAX_WAITING {
+            self.act(Action::Clear); // which says why not
+        } else if matches!(self.sim.clearing(), Some(Clearing::WindingDown(_))) {
+            self.refuse("Clear all: every walker winds down already.", None);
+        } else if self.is_counting_down() {
+            self.act(Action::Clear);
+            self.say(Sign::None, "Clear all is called off.");
+        } else if self.sim.walkers().is_empty() {
+            self.refuse(&format!("Clear all: {NOBODY}"), None);
+        } else {
+            self.message = None;
+            if armed {
+                self.act(Action::Clear);
+            } else {
+                self.armed = ARMED;
+            }
+        }
+    }
+
+    /// Whether the countdown of Clear all runs after the next tick. While the game is paused, the
+    /// player's choice waits.
+    fn is_counting_down(&self) -> bool {
+        let runs = matches!(self.sim.clearing(), Some(Clearing::Countdown(_)));
+        let waiting = self.waiting.iter().filter(|a| **a == Action::Clear);
+        runs ^ (waiting.count() % 2 == 1)
+    }
+
+    /// The seconds that the countdown still takes.
+    fn seconds_to_clear(&self) -> Option<u32> {
+        match self.sim.clearing() {
+            Some(Clearing::Countdown(left)) if self.is_counting_down() => {
+                Some(left.div_ceil(sim::TICKS_PER_SECOND))
+            }
+            _ => None,
+        }
+    }
+
+    /// What the player has to know about Clear all at the moment.
+    fn clear_text(&self) -> Option<String> {
+        let paused = if self.paused { "Paused. " } else { "" };
+        let stops = if self.playback.is_some() {
+            ""
+        } else {
+            " X stops it."
+        };
+        if self.armed > 0.0 {
+            return Some("Clear all: use it again now, and every walker winds down.".into());
+        }
+        if let Some(seconds) = self.seconds_to_clear() {
+            return Some(format!("{paused}Clear all in {seconds} s.{stops}"));
+        }
+        if matches!(self.sim.clearing(), Some(Clearing::WindingDown(_))) {
+            return Some(format!("{paused}Clear all: some are still in the air."));
+        }
+        let waits = self.is_counting_down();
+        waits.then(|| format!("Paused. Clear all begins when you go on.{stops}"))
     }
 
     fn set_paused(&mut self, paused: bool) {
@@ -570,6 +650,7 @@ impl Game {
         self.enter_waits &= held.using;
         self.held = (held.using && !self.enter_waits) || self.drag;
         self.menu_waits -= seconds;
+        self.armed = (self.armed - seconds).max(0.0);
         if self.settings.cycling {
             self.clock += (seconds * 1e9) as u64;
         }
@@ -696,8 +777,8 @@ impl Game {
         for loss in &report.lost {
             let middle = before.iter().find(|(id, ..)| *id == loss.walker);
             let (asset, at) = match loss.cause {
-                Cause::Impact => ("walker.impact", loss.feet),
-                Cause::Drowned | Cause::Tired => (
+                Cause::Impact | Cause::Cleared { afloat: false } => ("walker.impact", loss.feet),
+                Cause::Drowned | Cause::Tired | Cause::Cleared { afloat: true } => (
                     "walker.lost-in-water",
                     middle.map_or(loss.feet, |(_, middle, _)| *middle),
                 ),
@@ -784,6 +865,7 @@ impl Game {
             Action::Carve { x, y, .. } => ("Remove", Some((x, y))),
             Action::Fire => ("Fire", None),
             Action::Bucket => ("Basket", None),
+            Action::Clear => ("Clear all", None),
             Action::Release { .. } => ("Block", None),
             Action::Assign { skill, .. } => (
                 match skill {
@@ -818,6 +900,10 @@ impl Game {
             },
             Refusal::NotPossible if name == "Swim" => "that walker can swim already.".into(),
             Refusal::NotPossible => "not possible for that walker.".into(),
+            Refusal::NotOffered => NOT_OFFERED.into(),
+            Refusal::UsedUp => "none is left in this level.".into(),
+            Refusal::Clearing => "not while Clear all is running.".into(),
+            Refusal::NobodyThere => NOBODY.into(),
         };
         self.refuse(&format!("{name}: {reason}"), at);
         let limit = [
@@ -909,7 +995,8 @@ impl Game {
         let sim = &self.sim;
         // The page of the menu shows the message, and takes every click.
         let used = self.menu.is_none();
-        let hovered = self.pointer.and_then(|p| Button::at(p, size));
+        let buttons = &self.camera.strip;
+        let hovered = self.pointer.and_then(|p| buttons.at(p, size));
         let hovered = hovered.filter(|_| used);
         let message = self.message.as_ref().filter(|_| used);
         let look = |button: Button| {
@@ -919,31 +1006,65 @@ impl Game {
                 Button::Pour => sim.liquid().positions().len() >= MAX_PARTICLES,
                 _ => false,
             };
+            let used_up = self.left(button) == Some(Offer::Left(0));
             let unavailable = match button {
+                Button::Spawn => sim.clearing().is_some(),
+                Button::Clear => {
+                    let ends = matches!(sim.clearing(), Some(Clearing::WindingDown(_)));
+                    ends || sim.walkers().is_empty()
+                }
                 Button::Fire => !sim.catapult().is_some_and(|c| c.is_ready()),
                 Button::Pause => self.paused,
                 Button::Resume | Button::Step => !self.paused,
                 _ => false,
             };
-            if limit {
+            let clears = self.armed > 0.0 || self.is_counting_down();
+            if used_up {
+                Look::Unavailable
+            } else if limit {
                 Look::Limit
             } else if unavailable {
                 Look::Unavailable
-            } else if self.tool == Some(button) {
+            } else if self.tool == Some(button) || button == Button::Clear && clears {
                 Look::Selected
             } else {
                 Look::Idle
             }
         };
         let (sign, text) = match (message, hovered) {
+            _ if used && let Some(clear) = self.clear_text() => {
+                // Both can matter: what Clear all does, and why something else was refused.
+                let sign = message.map_or(Sign::None, |m| m.sign);
+                let more = match message {
+                    Some(message) => format!(" {}", message.text),
+                    None if self.playback.is_some() => format!(" {}", self.hint()),
+                    None => String::new(),
+                };
+                (sign, clear + &more)
+            }
             // It can be about the button on which the pointer still rests.
             (Some(message), _) => (message.sign, message.text.clone()),
             (None, Some(button)) => (Sign::None, button.label().to_owned()),
             (None, None) => (Sign::None, self.hint()),
         };
+        let count = |button| match self.left(button) {
+            Some(Offer::Left(left)) => Some(left.into()),
+            _ => None,
+        };
+        let seconds = self.seconds_to_clear().map(|s| s.to_string());
+        let controls: Vec<_> = (buttons.iter())
+            .map(|button| {
+                let mut control = button.control(look(button), hovered == Some(button));
+                control.left = count(button);
+                if button == Button::Clear {
+                    control.key = seconds.as_deref().unwrap_or(control.key);
+                }
+                control
+            })
+            .collect();
         let strip = Strip {
             counts: [sim.walkers().len() as u32, sim.rescued(), sim.lost()],
-            controls: &Button::ALL.map(|b| b.control(look(b), hovered == Some(b))),
+            controls: &controls,
             sign,
             text: &text,
             slow: self.pace.is_slow(),
@@ -961,6 +1082,15 @@ impl Game {
         if let Some(playback) = &self.playback {
             let left = playback.ticks().saturating_sub(self.sim.tick()) / sim::TICKS_PER_SECOND;
             return format!("{paused}Replay: {left} s left. Esc stops.");
+        }
+        let used_up = |tool: &Button| self.left(*tool) == Some(Offer::Left(0));
+        if let Some(tool) = self.tool.filter(used_up) {
+            let more = if tool == Button::Block {
+                " Click on a blocking walker to end it."
+            } else {
+                ""
+            };
+            return format!("{paused}{tool:?}: none is left.{more}");
         }
         let bucket = self.sim.catapult().filter(|_| self.aims_at_bucket());
         let by_keys = self.pointer.is_none();
@@ -1021,10 +1151,10 @@ impl Game {
     fn help_lines(&self) -> Vec<String> {
         let mut lines: Vec<String> = [
             "Click a skill or a tool in the strip, then click in the level.",
-            "",
+            "A number on it says how often it can still be used.",
             "1 Dig   2 Bridge   3 Block, or end blocking   9 Swim",
             "4 Spawn a walker   5 Crate, light or heavy   6 Pour water",
-            "7 Remove ground   8 Fire the catapult",
+            "7 Remove ground   8 Fire the catapult   X twice: Clear all",
             "Click the basket of the catapult with no tool chosen to open",
             "it and let all walk out. Click it again to close it.",
             "",
@@ -1086,5 +1216,7 @@ mod effect_tests;
 mod menu_tests;
 #[cfg(test)]
 mod status_tests;
+#[cfg(test)]
+mod supply_tests;
 #[cfg(test)]
 pub(crate) mod tests;

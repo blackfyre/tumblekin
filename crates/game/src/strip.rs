@@ -3,6 +3,7 @@
 use crate::camera::STRIP;
 use crate::library::{Library, Sprite};
 use draw::Image;
+use sim::{Item, Offer, Skill, Supply};
 
 pub(crate) const DARK: u8 = 13;
 pub(crate) const PANEL: u8 = 14;
@@ -111,6 +112,7 @@ pub enum Button {
     Pour,
     Remove,
     Fire,
+    Clear,
     Pause,
     Resume,
     Step,
@@ -119,7 +121,8 @@ pub enum Button {
 }
 
 impl Button {
-    pub const ALL: [Self; 14] = [
+    /// In the order of the strip.
+    pub const ALL: [Self; 15] = [
         Self::Dig,
         Self::Bridge,
         Self::Block,
@@ -129,6 +132,7 @@ impl Button {
         Self::Pour,
         Self::Remove,
         Self::Fire,
+        Self::Clear,
         Self::Pause,
         Self::Resume,
         Self::Step,
@@ -139,7 +143,9 @@ impl Button {
     fn kind(self) -> Kind {
         match self {
             Self::Dig | Self::Bridge | Self::Block | Self::Swim => Kind::Skill,
-            Self::Spawn | Self::Crate | Self::Pour | Self::Remove | Self::Fire => Kind::Tool,
+            Self::Spawn | Self::Crate | Self::Pour | Self::Remove | Self::Fire | Self::Clear => {
+                Kind::Tool
+            }
             Self::Pause | Self::Resume | Self::Step | Self::Reset | Self::Menu => Kind::Game,
         }
     }
@@ -156,6 +162,7 @@ impl Button {
             Self::Pour => "6",
             Self::Remove => "7",
             Self::Fire => "8",
+            Self::Clear => "X",
             _ => "",
         }
     }
@@ -166,9 +173,32 @@ impl Button {
             icon: Some(self.icon()),
             key: self.key(),
             left: None,
-            apart: false,
+            apart: self.is_apart(),
             look,
             focused,
+        }
+    }
+
+    /// Whether a wider space keeps the hand from it. Clear all ends the level.
+    fn is_apart(self) -> bool {
+        self == Self::Clear
+    }
+
+    /// What it uses up. The others are always there, without a number.
+    pub fn item(self) -> Option<Item> {
+        match self {
+            Self::Dig => Some(Item::Skill(Skill::Dig)),
+            Self::Bridge => Some(Item::Skill(Skill::Bridge)),
+            Self::Block => Some(Item::Skill(Skill::Block)),
+            Self::Swim => Some(Item::Skill(Skill::Swim)),
+            Self::Spawn => Some(Item::Spawn),
+            Self::Crate => Some(Item::Crate),
+            Self::Pour => Some(Item::Pour),
+            Self::Remove => Some(Item::Remove),
+            Self::Fire => Some(Item::Fire),
+            Self::Clear | Self::Pause | Self::Resume | Self::Step | Self::Reset | Self::Menu => {
+                None
+            }
         }
     }
 
@@ -183,6 +213,7 @@ impl Button {
             Self::Pour => "icon.tool-pour",
             Self::Remove => "icon.tool-remove",
             Self::Fire => "icon.tool-fire",
+            Self::Clear => "icon.tool-clear",
             Self::Pause => "icon.time-pause",
             Self::Resume => "icon.time-resume",
             Self::Step => "icon.time-step",
@@ -203,6 +234,7 @@ impl Button {
             Self::Pour => "Pour water: key 6",
             Self::Remove => "Remove ground: key 7",
             Self::Fire => "Fire the catapult: key 8",
+            Self::Clear => "Clear all, if used twice: key X",
             Self::Pause => "Pause: Space",
             Self::Resume => "Go on: Space",
             Self::Step => "One tick while paused: N",
@@ -211,24 +243,55 @@ impl Button {
         }
     }
 
-    /// Its middle in a picture of this size.
-    pub fn place(self, [width, height]: [i32; 2]) -> [i32; 2] {
-        let layout = Layout::new(width);
-        let [x, y] = layout.controls[self as usize];
-        let [w, h] = self.kind().size(layout.low);
-        [x + w / 2, y + h / 2 + height - layout.height]
+    /// Its middle in a picture of this size, in a level that offers everything.
+    pub fn place(self, size: [i32; 2]) -> [i32; 2] {
+        let place = Buttons::all().place(self, size);
+        place.expect("this strip has every button")
+    }
+}
+
+/// The buttons that a level has in its strip, in their order. What it does not offer is not there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Buttons(Vec<Button>);
+
+impl Buttons {
+    pub fn all() -> Self {
+        Self(Button::ALL.to_vec())
+    }
+
+    pub fn of(supply: &Supply) -> Self {
+        let offered = |b: &Button| b.item().is_none_or(|i| supply.offer(i) != Offer::Missing);
+        Self(Button::ALL.into_iter().filter(offered).collect())
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = Button> {
+        self.0.iter().copied()
+    }
+
+    pub fn layout(&self, width: i32) -> Layout {
+        let controls: Vec<_> = self.iter().map(|b| (b.kind(), b.is_apart())).collect();
+        Layout::of(width, &controls)
+    }
+
+    /// The middle of a button in a picture of this size.
+    pub fn place(&self, button: Button, [width, height]: [i32; 2]) -> Option<[i32; 2]> {
+        let layout = self.layout(width);
+        let [x, y] = layout.controls[self.iter().position(|b| b == button)?];
+        let [w, h] = button.kind().size(layout.low);
+        Some([x + w / 2, y + h / 2 + height - layout.height])
     }
 
     /// The button at a place in a picture of this size.
-    pub fn at([x, y]: [i32; 2], [width, height]: [i32; 2]) -> Option<Self> {
-        let layout = Layout::new(width);
+    pub fn at(&self, [x, y]: [i32; 2], [width, height]: [i32; 2]) -> Option<Button> {
+        let layout = self.layout(width);
         let y = y - height + layout.height;
-        let hit = |button: &Self| {
-            let [left, top] = layout.controls[*button as usize];
+        let hit = |(button, [left, top]): &(Button, [i32; 2])| {
             let [w, h] = button.kind().size(layout.low);
-            (left..left + w).contains(&x) && (top..top + h).contains(&y)
+            (*left..left + w).contains(&x) && (*top..top + h).contains(&y)
         };
-        Self::ALL.into_iter().find(hit)
+        let places = layout.controls.iter().copied();
+        let found = self.iter().zip(places).find(hit);
+        found.map(|(button, _)| button)
     }
 }
 
@@ -279,9 +342,9 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// The strip of the game.
+    /// The strip of a level that offers everything. No level of the game has a higher one.
     pub fn new(width: i32) -> Self {
-        Self::of(width, &Button::ALL.map(|b| (b.kind(), false)))
+        Buttons::all().layout(width)
     }
 
     /// One high row where the width allows it. Otherwise time and the menu stand beside the card,
@@ -737,6 +800,16 @@ pub mod tests {
     /// What a player can read in a picture. The tests compare it with what the game knows.
     pub struct Seen<'a>(pub &'a Image, pub &'a Library);
 
+    /// What a control of the strip shows.
+    #[derive(Debug, PartialEq, Eq)]
+    pub struct Shown {
+        pub look: Look,
+        /// Whether it has the mark of a limit.
+        pub marked: bool,
+        pub key: String,
+        pub left: String,
+    }
+
     impl Seen<'_> {
         /// Whether a sprite is there, with its pivot at this place and nothing before it.
         pub fn sprite(&self, name: &str, frame: usize, at: [i32; 2]) -> bool {
@@ -849,18 +922,46 @@ pub mod tests {
 
         /// How a button looks, told from its ground, and whether it has the mark of a limit.
         pub fn button(&self, button: Button) -> (Look, bool) {
-            let (layout, top) = self.origin();
+            let shown = self.button_of(&Buttons::all(), button);
+            (shown.look, shown.marked)
+        }
+
+        /// The same in the strip of a level with these buttons. Its key and its number are read
+        /// from the picture too.
+        pub fn button_of(&self, buttons: &Buttons, button: Button) -> Shown {
+            let layout = buttons.layout(self.0.w as i32);
+            let top = self.0.h as i32 - layout.height;
             assert!(
                 !layout.low || button.kind() != Kind::Skill,
                 "its tag is cut"
             );
-            let [x, y] = layout.controls[button as usize];
+            let place = buttons.iter().position(|b| b == button);
+            let [x, y] = layout.controls[place.expect("the strip has the button")];
             let looks = [Look::Idle, Look::Selected, Look::Unavailable];
             let share = |i: usize| self.share(button.kind().ground(), i, [x, top + y]);
             let best = [0, 2, 3].map(share);
             let best = (0..3).max_by(|a, b| best[*a].total_cmp(&best[*b]));
             let marked = self.sprite("hud.limit", 0, [x + 8, top + y + 9]);
-            (looks[best.unwrap()], marked)
+            let look = looks[best.unwrap()];
+            let raised = match (look, layout.low) {
+                (Look::Selected, false) => RAISED,
+                (Look::Selected, true) => RAISED_LOW,
+                _ => 0,
+            };
+            let [w, h] = button.kind().size(layout.low);
+            let row = top + y - raised + h - 11;
+            let read = |x, length| self.read("hud.typeface", [x, row], length, DARK);
+            // One digit stands at the right border. The other is missing or belongs to it.
+            let right = x + w - 3;
+            let (one, two) = (read(right - 6, 1), read(right - 12, 2));
+            let number = |text: &str| !text.is_empty() && text.chars().all(|c| c.is_ascii_digit());
+            let left = [two, one].into_iter().find(|text| number(text));
+            Shown {
+                look,
+                marked,
+                key: read(x + 5, 1),
+                left: left.unwrap_or_default(),
+            }
         }
     }
 
@@ -889,7 +990,7 @@ pub mod tests {
         }
     }
 
-    /// The controls of the game, and the 21 that are planned: ten skills, six tools of which the
+    /// The 15 controls of the game, and the 21 that are planned: ten skills, six tools of which the
     /// last stands apart, and five for time and the menu.
     fn planned() -> [Vec<(Kind, bool)>; 2] {
         let all = |skills, tools| {
@@ -900,7 +1001,9 @@ pub mod tests {
         };
         let mut more = all(10, 6);
         more[15].1 = true;
-        [all(4, 5), more]
+        let mut now = all(4, 6);
+        now[9].1 = true;
+        [now, more]
     }
 
     /// Left, right, upper and lower border of the card and of every control, with the border
@@ -940,7 +1043,7 @@ pub mod tests {
         for width in LEAST_WIDTH as i32..=3440 {
             let size = [width, Layout::new(width).height];
             for button in Button::ALL {
-                assert_eq!(Button::at(button.place(size), size), Some(button));
+                assert_eq!(Buttons::all().at(button.place(size), size), Some(button));
             }
         }
     }

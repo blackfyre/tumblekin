@@ -47,7 +47,7 @@ impl Game {
     /// Width and height of the whole picture.
     fn picture_size(&self) -> [i32; 2] {
         let [w, h] = self.camera.size;
-        [w, h + strip::Layout::new(w).height()]
+        [w, h + self.camera.strip.layout(w).height()]
     }
 
     pub(super) fn point_in_menu(&mut self) {

@@ -184,12 +184,14 @@ impl Game {
             self.camera.size = size;
             self.camera.at = START;
         }
+        self.camera.strip = Buttons::of(&level.supply);
         self.recording = recording;
         self.playback = playback;
         self.unsaved = false;
         self.level = level;
         self.run += 1;
         self.waiting.clear();
+        self.armed = 0.0;
         self.ghosts.clear();
         self.pieces.clear();
         self.effects.restart();

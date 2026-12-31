@@ -11,12 +11,14 @@
 //! screen. When it opens, the way stands in the middle at 3440 x 1440, and all of it is in view at
 //! 1920 x 1080, which shows the columns up to 480.
 //!
-//! The goal is 8 of 10 walkers. A level cannot state a goal or a supply yet, so
-//! `crates/sim/tests/solution.rs` states both. Until the game keeps to the supply, crates and
-//! liquid from the player may open other ways.
+//! The goal is 8 of 10 walkers. A level cannot state a goal yet, so `crates/sim/tests/solution.rs`
+//! states it. The supply is enough for one Swim for each walker, and leaves two bridges and a
+//! blocker for other attempts.
 
 use crate::level::{Level, lattice};
+use crate::supply::{Item, Supply};
 use crate::terrain::Material::{Empty, Rock};
+use crate::walker::Skill;
 use rapier2d::prelude::Vector;
 use std::ops::Range;
 
@@ -49,5 +51,11 @@ pub fn level() -> Level {
     level.liquid = lattice(corner, POOL.len() / 2, (WATER - BED) / 2);
     level.hatch = Some(Vector::new(98.0, BANKS as f32 + 24.0));
     level.exit = Some(Vector::new(448.0, BANKS as f32));
+    level.supply = Supply::only(&[
+        (Item::Skill(Skill::Swim), 10),
+        (Item::Skill(Skill::Bridge), 2),
+        (Item::Skill(Skill::Block), 1),
+        (Item::Spawn, 10),
+    ]);
     level
 }

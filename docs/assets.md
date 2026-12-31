@@ -30,6 +30,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `icon.time-reset` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-resume` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.time-step` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
+| `icon.tool-clear` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-31 |
 | `icon.tool-crate` | 1 | original | Tumblekin project | Painted by an AI agent. The PNG is the source | MIT | 2026-12-30 |
 | `icon.tool-fire` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |
 | `icon.tool-pour` | 1 | original | Tumblekin project | Painted by an AI agent, with a generated picture as a guide for the look only. The PNG is the source | MIT | 2026-12-29 |

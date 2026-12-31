@@ -4,7 +4,7 @@
 
 use crate::library::SCALE;
 use crate::screen::MAX_ZOOM;
-use crate::strip::{LEAST_WIDTH, Layout};
+use crate::strip::{Buttons, LEAST_WIDTH};
 use sim::Vector;
 
 /// Height of the tool strip below the view, where one row holds it.
@@ -29,6 +29,8 @@ pub struct Camera {
     /// Width and height of the view.
     pub size: [i32; 2],
     level: [i32; 2],
+    /// What the strip below the view holds, for its height.
+    pub strip: Buttons,
     /// Parts of a pixel that the camera still has to move.
     rest: [f64; 2],
     /// Seconds that the pointer has been at an edge.
@@ -42,6 +44,7 @@ impl Camera {
             at: [0, 0],
             size: [1, 1],
             level: level.map(|v| v * SCALE),
+            strip: Buttons::all(),
             rest: [0.0; 2],
             waited: 0.0,
         }
@@ -55,11 +58,11 @@ impl Camera {
         let picture = |zoom: u32| [w, h].map(|v| v.div_ceil(zoom) as i32);
         let view = |zoom: u32| {
             let [w, h] = picture(zoom);
-            [w, (h - Layout::new(w).height()).max(1)]
+            [w, (h - self.strip.layout(w).height()).max(1)]
         };
         let inside = |zoom: &u32| {
             let [w, h] = picture(*zoom);
-            let strip = Layout::new(w).height();
+            let strip = self.strip.layout(w).height();
             let strip = if w < WIDE { strip } else { RESERVE };
             w <= self.level[0] && h - strip <= self.level[1]
         };
@@ -156,7 +159,7 @@ mod tests {
             let mut camera = Camera::new(LEVEL);
             let ([w, h], _) = camera.fit(window);
             assert!(w >= LEAST_WIDTH as usize, "{window:?}");
-            let strip = Layout::new(w as i32).height();
+            let strip = camera.strip.layout(w as i32).height();
             assert_eq!(camera.size[1] + strip, h as i32, "{window:?}");
             // A window wider than the level needs a zoom of 2, and leaves less of a low one.
             let least = if window[0] <= 2048 { 300 } else { 56 };

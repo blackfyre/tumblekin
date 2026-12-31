@@ -618,7 +618,7 @@ fn strip_can_be_read_at_every_size() {
         // Every button can be clicked where it is shown.
         let size = size.map(|v| v as i32);
         for button in Button::ALL {
-            assert_eq!(Button::at(button.place(size), size), Some(button));
+            assert_eq!(game.camera.strip.at(button.place(size), size), Some(button));
         }
     }
 }
@@ -1033,6 +1033,7 @@ fn refusals_are_told() {
         Action::Spawn,
         Action::Fire,
         Action::Bucket,
+        Action::Clear,
         Action::Pour { x: 1, y: 1 },
         Action::Carve {
             x: 1,
@@ -1059,6 +1060,10 @@ fn refusals_are_told() {
             Refusal::NoSuchWalker,
             Refusal::NotOnGround,
             Refusal::NotPossible,
+            Refusal::NotOffered,
+            Refusal::UsedUp,
+            Refusal::Clearing,
+            Refusal::NobodyThere,
         ] {
             game.explain(action, refusal);
             let message = game.message.as_ref().unwrap();

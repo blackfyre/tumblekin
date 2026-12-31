@@ -229,7 +229,7 @@ fn level_page(seconds: u64) -> Page<'static> {
 }
 
 /// Keys that do one thing when they go down. The place on the keyboard counts, not the letter.
-const KEYS: [(KeyCode, Command); 21] = [
+const KEYS: [(KeyCode, Command); 22] = [
     (KeyCode::Digit1, Command::Press(Button::Dig)),
     (KeyCode::Digit2, Command::Press(Button::Bridge)),
     (KeyCode::Digit3, Command::Press(Button::Block)),
@@ -239,6 +239,7 @@ const KEYS: [(KeyCode, Command); 21] = [
     (KeyCode::Digit7, Command::Press(Button::Remove)),
     (KeyCode::Digit8, Command::Press(Button::Fire)),
     (KeyCode::Digit9, Command::Press(Button::Swim)),
+    (KeyCode::KeyX, Command::Press(Button::Clear)),
     (KeyCode::Space, Command::Pause),
     (KeyCode::KeyN, Command::Press(Button::Step)),
     (KeyCode::KeyR, Command::Press(Button::Reset)),

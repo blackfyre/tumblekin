@@ -5,6 +5,7 @@ use crate::hash::Hasher;
 use crate::level::Level;
 use crate::liquid::{Gauge, Immersed, Liquid, Outline};
 use crate::occupancy::{Cover, Occupancy};
+use crate::supply::{Item, Supply};
 use crate::terrain::{Material, Terrain};
 use crate::walker::{self, Cause, Facing, Skill, State, Walker};
 use rapier2d::parry::query::intersection_test;
@@ -24,6 +25,12 @@ pub const MAX_PARTICLES: usize = 5000;
 pub(crate) const CRATE_SIZE: i32 = 12;
 /// Largest circle that the player can remove.
 const MAX_RADIUS: i32 = 32;
+
+/// Ticks from the start of Clear all to its end, in which the player can call it off.
+const CLEAR_COUNTDOWN: u32 = 180;
+/// Ticks after the countdown in which walkers in the air can come down. Then everybody is lost,
+/// wherever it is, so that Clear all always ends. No fall through a level takes so long.
+pub(crate) const CLEAR_PATIENCE: u32 = 600;
 
 pub(crate) const TERRAIN: Group = Group::GROUP_1;
 pub(crate) const CRATE: Group = Group::GROUP_2;
@@ -85,6 +92,8 @@ pub enum Action {
     Assign { walker: u32, skill: Skill },
     /// Ends the skill of a blocking walker.
     Release { walker: u32 },
+    /// Starts the countdown of Clear all, or calls it off. The game asks for a second press first.
+    Clear,
 }
 
 /// Why an action changed nothing.
@@ -103,6 +112,23 @@ pub enum Refusal {
     NotOnGround,
     /// The skill cannot work here, or the walker has it already.
     NotPossible,
+    /// The level does not have this skill or tool.
+    NotOffered,
+    /// The level's number for it is used up.
+    UsedUp,
+    /// Clear all is running.
+    Clearing,
+    /// No walker is active.
+    NobodyThere,
+}
+
+/// What Clear all does at the moment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Clearing {
+    /// So many ticks are left until everybody winds down.
+    Countdown(u32),
+    /// Those in the air wind down when they come down, or after so many more ticks.
+    WindingDown(u32),
 }
 
 /// A walker that was lost in a tick, for the picture of its end.
@@ -159,6 +185,8 @@ pub struct Simulation {
     pub(crate) catapult: Option<Catapult>,
     hatch: Option<Vector>,
     pub(crate) exit: Option<Vector>,
+    pub(crate) supply: Supply,
+    pub(crate) clearing: Option<Clearing>,
     seed: u64,
     pub(crate) tick: u32,
     spawned: u32,
@@ -198,6 +226,8 @@ impl Simulation {
             catapult,
             hatch: level.hatch,
             exit: level.exit,
+            supply: level.supply.clone(),
+            clearing: None,
             seed,
             tick: 0,
             spawned: 0,
@@ -281,9 +311,25 @@ impl Simulation {
 
     /// Whether a walker stands in the closed bucket, which keeps it.
     pub fn is_kept(&self, walker: &Walker) -> bool {
-        let keeps = |c: &Catapult| c.keeps(walker.feet, walker.feet - Vector::new(100.0, 0.0));
+        let away = walker.feet - Vector::new(100.0, 0.0);
+        let keeps = |c: &Catapult| c.keeps(walker.feet, away, self.can_fire());
         let on_feet = !matches!(walker.state, State::Body { .. } | State::Fall { .. });
         on_feet && self.catapult.as_ref().is_some_and(keeps)
+    }
+
+    /// What is left of the skills and tools of the level.
+    pub fn supply(&self) -> &Supply {
+        &self.supply
+    }
+
+    /// Whether the player has a shot of the catapult left, now or after it has been wound.
+    pub(crate) fn can_fire(&self) -> bool {
+        self.supply.has(Item::Fire)
+    }
+
+    /// What Clear all does, if it runs.
+    pub fn clearing(&self) -> Option<Clearing> {
+        self.clearing
     }
 
     /// Ticks simulated so far.
@@ -335,7 +381,11 @@ impl Simulation {
             self.gauge.read(&self.liquid, &self.terrain);
         }
         self.tick += 1;
+        self.count_down();
         self.update_walkers(&mut report);
+        if self.walkers.is_empty() && matches!(self.clearing, Some(Clearing::WindingDown(_))) {
+            self.clearing = None;
+        }
         ended(Part::Walkers);
         report
     }
@@ -464,7 +514,20 @@ impl Simulation {
 
     // ── Actions ─────────────────────────────────────────────────────────
 
+    /// Does what the player wants, and uses it up when that worked.
     fn act(&mut self, action: Action) -> Result<(), Refusal> {
+        let item = Item::of(action);
+        if let Some(item) = item {
+            self.supply.check(item)?;
+        }
+        self.apply(action)?;
+        if let Some(item) = item {
+            self.supply.use_up(item);
+        }
+        Ok(())
+    }
+
+    fn apply(&mut self, action: Action) -> Result<(), Refusal> {
         match action {
             Action::Spawn => self.spawn(),
             Action::Crate { kind, x, y } => self.place_crate(kind, x, y),
@@ -483,11 +546,35 @@ impl Simulation {
             Action::Bucket => self.turn_side(),
             Action::Assign { walker, skill } => self.assign(walker, skill),
             Action::Release { walker } => self.release(walker),
+            Action::Clear => self.clear(),
         }
+    }
+
+    fn clear(&mut self) -> Result<(), Refusal> {
+        self.clearing = match self.clearing {
+            None if self.walkers.is_empty() => return Err(Refusal::NobodyThere),
+            None => Some(Clearing::Countdown(CLEAR_COUNTDOWN)),
+            Some(Clearing::Countdown(_)) => None,
+            Some(Clearing::WindingDown(_)) => return Err(Refusal::Clearing),
+        };
+        Ok(())
+    }
+
+    /// One tick of Clear all, before the walkers move. The tick in which the countdown ends is the
+    /// first in which they wind down.
+    fn count_down(&mut self) {
+        self.clearing = self.clearing.map(|clearing| match clearing {
+            Clearing::Countdown(1) => Clearing::WindingDown(CLEAR_PATIENCE),
+            Clearing::Countdown(left) => Clearing::Countdown(left - 1),
+            Clearing::WindingDown(left) => Clearing::WindingDown(left.saturating_sub(1)),
+        });
     }
 
     fn spawn(&mut self) -> Result<(), Refusal> {
         let feet = self.hatch.ok_or(Refusal::NotReady)?;
+        if self.clearing.is_some() {
+            return Err(Refusal::Clearing);
+        }
         if self.walkers.len() >= MAX_WALKERS {
             return Err(Refusal::WalkerLimit);
         }
@@ -681,6 +768,14 @@ impl Simulation {
         if let Some(catapult) = &self.catapult {
             catapult.state_code().into_iter().for_each(|w| h.word(w));
             self.hash_body(&mut h, catapult.arm);
+        }
+        self.supply.hash(&mut h);
+        // Nothing is added while it does not run, so older sessions keep their hashes.
+        if let Some(clearing) = self.clearing {
+            h.word(match clearing {
+                Clearing::Countdown(left) => 1 << 32 | u64::from(left),
+                Clearing::WindingDown(left) => 2 << 32 | u64::from(left),
+            });
         }
         h.finish()
     }

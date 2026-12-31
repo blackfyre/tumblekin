@@ -107,6 +107,12 @@ size = [13.0, 13.0]
 pivot = [6.5, 6.5]
 
 [[asset]]
+id = "icon.tool-clear"
+set = "shared"
+size = [13.0, 13.0]
+pivot = [6.5, 6.5]
+
+[[asset]]
 id = "icon.time-pause"
 set = "shared"
 size = [9.0, 9.0]

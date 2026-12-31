@@ -706,6 +706,7 @@ impl Kit<'_> {
             ("icon.tool-pour", "6"),
             ("icon.tool-remove", "7"),
             ("icon.tool-fire", "8"),
+            ("icon.tool-clear", "X"),
         ];
         const GAME: Icons = &[
             ("icon.time-pause", ""),
@@ -740,6 +741,9 @@ impl Kit<'_> {
         ] {
             for (i, (icon, letter)) in icons.iter().enumerate() {
                 let state = i % 4;
+                if *icon == "icon.tool-clear" {
+                    x += 4; // it stands apart
+                }
                 let y = top + y - if state == 2 { 6 } else { 0 };
                 put(
                     to,

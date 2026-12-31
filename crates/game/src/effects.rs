@@ -79,8 +79,10 @@ fn done(action: Action) -> Effect {
         Action::Pour { .. } => Effect::Pour,
         Action::Carve { .. } => Effect::Remove,
         Action::Fire => Effect::Throw,
-        // The open bucket has no sound of its own.
-        Action::Assign { .. } | Action::Release { .. } | Action::Bucket => Effect::Skill,
+        // The open bucket and Clear all have no sound of their own.
+        Action::Assign { .. } | Action::Release { .. } | Action::Bucket | Action::Clear => {
+            Effect::Skill
+        }
     }
 }
 

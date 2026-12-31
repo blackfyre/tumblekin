@@ -2,7 +2,7 @@
 //! is a process of its own.
 
 use sim::replay::Recording;
-use sim::{Action, CrateKind, Level, reference};
+use sim::{Action, CrateKind, Level, Refusal, Simulation, reference};
 use std::process::{Child, Command, Stdio};
 
 /// Ticks of the shorter runs. The dam breaks in tick 899.
@@ -107,6 +107,37 @@ fn agree(file: &std::path::Path, threads: &[&str]) {
 #[test]
 fn open_bucket_is_played_back_exactly() {
     let file = with_an_open_bucket("bucket.replay");
+    agree(&file, &["1", "4", "16"]);
+}
+
+/// "Playback" of `skill-supply` and "Played back" of `clear-all`: a supply that runs out, one
+/// countdown that is called off, and one that ends.
+#[test]
+fn supply_and_clear_all_are_played_back_exactly() {
+    let solution = Recording::parse(include_bytes!("trial-swim.replay")).unwrap();
+    let level = Level::find("trial-swim").unwrap();
+    let mut recording = Recording::new(&level, solution.seed);
+    let mut sim = Simulation::new(&level, solution.seed, 4);
+    let mut used_up = 0;
+    for (tick, mut actions) in solution.play().enumerate() {
+        match tick {
+            610 | 690 | 1000 => actions.push(Action::Clear),
+            700 => actions.push(Action::Spawn),
+            _ => {}
+        }
+        let refused = sim.step(&actions).refused;
+        used_up += refused.iter().filter(|r| r.1 == Refusal::UsedUp).count();
+        recording.note(&actions);
+        let runs = (611..691).contains(&sim.tick()) || (1001..1180).contains(&sim.tick());
+        assert_eq!(sim.clearing().is_some(), runs, "tick {tick}");
+    }
+    assert!(used_up > 0, "nothing ran out");
+    assert!(
+        sim.lost() > 0 && sim.walkers().is_empty(),
+        "nobody wound down"
+    );
+    let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("clear.replay");
+    std::fs::write(&file, recording.to_text().unwrap()).unwrap();
     agree(&file, &["1", "4", "16"]);
 }
 

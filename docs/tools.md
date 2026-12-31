@@ -3,7 +3,7 @@
 One sheet for every tool of the player: what it does, what effects it has, and how to deal with them. The boss asked for this on 23 December 2026.
 
 - **Built** sheets describe the game as it is. The rules are in `openspec/specs/`, and the numbers are constants in `crates/sim/src/` and `crates/game/src/play.rs`. If a sheet and the specification disagree, the specification counts.
-- **Adopted** and **approved** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Swim is the first of them that is built.
+- **Adopted** sheets are not built. The boss has adopted seven skills, and has approved their rules, supply and Clear all in `openspec/changes/add-skills-and-supply/`. Of these, Swim, supply and Clear all are built, and the boss has not judged supply and Clear all yet.
 - All skills of the game that inspired this one are in `docs/skill-catalogue.md`.
 - The tools of the necromancer mode are in `openspec/changes/add-necromancer-mode/design.md`. The boss approved their rules as a first version on 23 December 2026. They are not built.
 
@@ -28,7 +28,7 @@ A walker is 6 cells wide and 10 high, and walks 30 cells per second. One second 
 | Jump | J | A walker | Cross a gap below a low ceiling | Adopted, not built |
 | Gather | K | A walker | Stop a crowd and let it go on later | Adopted, not built |
 | Push | L | A walker | Move a crate | Adopted, not built |
-| Clear all | X | All walkers | End a level that is decided | Approved, not built |
+| Clear all | X, twice | All walkers | End a level that is decided | Built |
 
 The keys of what is not built are proposals.
 
@@ -40,7 +40,17 @@ Pause, single step, reset, saving and replay control the game, not the level, so
 - It is refused for a walker that is falling, thrown, floating or getting up, and for one that has the skill already. A refusal changes nothing and is shown.
 - A new skill replaces the old one.
 - A **learnt** skill is different: so far that is Swim. It goes to a walker in any state, also a falling, thrown or floating one, does not interrupt what it does, and is kept until the walker leaves the level. While the skill is selected, every walker that has it carries its sign. The highlighted walker shows its sign whatever is selected.
-- In the practice level nothing runs out. See "Supply" below for main levels.
+- In the practice level nothing runs out. Other levels can give a number: see "Supply".
+
+## Supply
+
+- A level says for each skill and each tool whether it is not offered, has no limit, or can be used 1 to 99 times. The number that is left stands in the lower right corner of the button. At 0 the button is dull with a bar across it, and the game says that none is left.
+- Only what is accepted uses one up: a refusal, ending a block or opening the basket uses none. A skill that is replaced or lost with its walker does not come back. Starting again brings all numbers back.
+- What a level does not offer has no button, and its key only says so.
+- Clear all is always there and has no number.
+- When the last shot is used up, the bucket of the catapult keeps nobody any more.
+- The practice level has no limits. `trial-swim` offers Swim 10, Bridge 2, Block 1 and Spawn 10, and nothing else.
+- A main level offers at most eight kinds of skills. The limit of eight is still a proposal, and there are no main levels yet.
 
 ## Skills
 
@@ -145,6 +155,16 @@ The player reads "basket". The code and the specifications call it the bucket. I
 | **Effects** | While it is open it keeps nobody: whoever walks up turns at the inner side and walks out again. Fire closes it and shoots at once: whoever is still in it is thrown, and whoever has a foot on the bank walks on there. A crate can fall out over the open side |
 | **How to deal with it** | Close it before the next load, or Fire while the right walkers are still in it. A walker with Block holds those behind it back, so release it. A crate in the way does not stop the side from closing: it is pushed away. Starting again closes it |
 
+### Clear all (built)
+
+| | |
+|---|---|
+| **What it does** | All active walkers wind down after a countdown of 3 seconds. Mostly for blockers that are left at the end |
+| **Protection** | It needs two uses within 3 seconds. The first one only says what a second one does. Another use during the countdown calls it off |
+| **Refused** | When no walker is active, or when everybody winds down already |
+| **Effects** | Every walker that is left counts as "Stopped". Those in the air wind down when something carries them from below: who flies against a cliff falls to its foot first. No ground is lost, and nobody new enters until all are gone. It is over at the latest 10 seconds after the countdown |
+| **How to deal with it** | First end the blocking of those that can still be rescued. Whoever reaches the exit during the countdown is rescued |
+
 ## Dangers
 
 | Danger | What happens now | How to deal with it |
@@ -156,7 +176,7 @@ The player reads "basket". The code and the specifications call it the bucket. I
 
 ## Planned
 
-Nothing here is built, except Swim, whose sheet is above. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026, with supply and Clear all (decision 48 in `docs/game-brief.md`). `add-sandbox-level` is archived, so building can start. Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
+Nothing here is built. The rules are in `openspec/changes/add-skills-and-supply/`, which the boss approved on 23 December 2026 (decision 48 in `docs/game-brief.md`). Except for the 10 seconds and the number of swimmers that get out of the full practice pool, all numbers are first guesses, to be tuned by playing.
 
 **Learnt** skills are Swim, Soft landing and Climb: see "Rules for all skills". The four others are **done** once and follow the rules for all skills above.
 
@@ -216,21 +236,3 @@ Nothing here is built, except Swim, whose sheet is above. The rules are in `open
 | **Refused** | For a walker that is not on the ground |
 | **Effects** | Heavy and light crates fly equally far. Walkers fly about 19 cells. It removes no ground and kills nobody by itself, but a pushed walker can fall to its loss |
 | **How to deal with it** | Keep the crowd behind the walker. Ground in between protects |
-
-### Clear all (approved, not built)
-
-| | |
-|---|---|
-| **What it does** | All active walkers wind down after a countdown of 3 seconds. Mostly for blockers that are left at the end |
-| **Protection** | It needs two presses within 3 seconds. Another press during the countdown calls it off |
-| **Refused** | When no walker is active |
-| **Effects** | Every walker that is left counts as "Stopped". Those in the air wind down when they land. No ground is lost, and nobody new enters until all are gone |
-| **How to deal with it** | First end the blocking of those that can still be rescued. Whoever reaches the exit during the countdown is rescued |
-
-### Supply (approved, not built)
-
-- A main level gives a number for each skill, from 1 to 99, shown on its button, and offers at most eight kinds (the limit of eight is still a proposal). At 0 the button says so, not by colour alone, and the skill is refused.
-- Only an accepted assignment uses one up. Ending a block or a gathering uses none and gives none back.
-- What a level does not offer has no button. Crate, Pour, Remove, Spawn and Fire appear in a main level only when it says so.
-- Clear all is always there and has no number.
-- The practice level stays without limits.

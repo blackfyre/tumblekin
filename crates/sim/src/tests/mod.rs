@@ -3,6 +3,7 @@
 
 mod bucket;
 mod catapult;
+mod clear;
 mod crates;
 mod liquid;
 mod load;
@@ -10,6 +11,7 @@ mod parts;
 mod replay;
 mod sandbox;
 mod skills;
+mod supply;
 mod swim;
 mod terrain;
 mod walkers;
