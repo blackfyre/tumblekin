@@ -1652,6 +1652,7 @@ fn only_what_stands_on_ground_goes() {
         at: [x, 200.0 - height],
         mirror: false,
         front: false,
+        tied: false,
     };
     let places = [
         place("scenery.lantern-hanging", 50.0, 120.0),
@@ -1687,7 +1688,18 @@ fn scenery_of_the_sandbox_stands() {
         at: [hinge.x, 512.0 - hinge.y + 8.0],
         mirror: false,
         front: false,
+        tied: false,
     };
+    // The bow is tied round the strut: 6 cells beside the foot of the frame and 19.5 above it.
+    let bow = game
+        .scenery
+        .places
+        .iter()
+        .find(|p| p.asset == "scenery.ribbon");
+    let bow = bow.unwrap();
+    assert!(bow.tied && !bow.front);
+    let from = [0, 1].map(|i| bow.at[i] - place.at[i]);
+    assert_eq!(from, [6.0, -19.5]);
     let terrain = game.sim.terrain();
     let cells = scenery::carriers(base, &place, terrain);
     let below = |wheel: f32| {

@@ -347,6 +347,9 @@ pub struct Place {
     /// Drawn in front of the ground instead of behind it.
     #[serde(default)]
     pub front: bool,
+    /// Tied to a device: drawn over it, and still behind the ground and the walkers.
+    #[serde(default)]
+    pub tied: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

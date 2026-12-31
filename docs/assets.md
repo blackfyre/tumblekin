@@ -81,7 +81,7 @@ The licence text is in `LICENSE` at the root of the repository.
 | `scenery.mug` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.mushrooms` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.reeds` | 2 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
-| `scenery.ribbon` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |
+| `scenery.ribbon` | 1 | original | Tumblekin project | Repainted by an AI agent on 31 December 2026 with a command that started from the PNG. The PNG is the source | MIT | 2026-12-31 |
 | `scenery.signpost` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.tree` | 1 | original | Tumblekin project | Repainted by an AI agent on 30 December 2026 with commands that started from the PNG. A generated picture was the guide for the look only. The PNG is the source | MIT | 2026-12-30 |
 | `scenery.work-bag` | 1 | original | Tumblekin project | Painted by an AI agent, first with a script. The PNG is the source | MIT | 2026-12-22 |

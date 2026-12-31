@@ -614,7 +614,7 @@ impl Kit<'_> {
         let mut level = Image::new((grid.w * k) as usize, (grid.h * k) as usize);
         let dressing = self.theme.runtime.dressing.get(&scene.name);
         let places = dressing.map(|d| d.places.as_slice()).unwrap_or_default();
-        for p in places.iter().filter(|p| !p.front) {
+        for p in places.iter().filter(|p| !p.front && !p.tied) {
             put(
                 &mut level,
                 packed,
@@ -626,6 +626,16 @@ impl Kit<'_> {
         }
         let (tension, angle) = (scene.tension, scene.angle);
         self.things(&mut level, &scene.behind, [0.0; 2], tension, angle)?;
+        for p in places.iter().filter(|p| p.tied) {
+            put(
+                &mut level,
+                packed,
+                &p.asset,
+                p.frame,
+                self.px(p.at),
+                p.mirror,
+            )?;
+        }
         self.ground.paint(&mut level, grid, 0, 0);
         let drops = scene.drops(grid);
         let blocked = |x: i32, y: i32| {

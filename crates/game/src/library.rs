@@ -143,6 +143,8 @@ pub struct Place {
     pub at: [f32; 2],
     pub mirror: bool,
     pub front: bool,
+    /// Drawn over the devices, because it is tied to one.
+    pub tied: bool,
 }
 
 #[derive(Deserialize)]

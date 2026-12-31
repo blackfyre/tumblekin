@@ -783,7 +783,8 @@ fn ribbons() {
     );
 }
 
-/// The bow on the catapult hides nothing that shows its state, in any pose.
+/// The bow on the catapult is tied to the strut and hides nothing that shows its state, in any
+/// pose.
 #[test]
 fn a_ribbon_leaves_the_catapult_clear() {
     let c = Copy::new();
@@ -818,6 +819,26 @@ fn a_ribbon_leaves_the_catapult_clear() {
         .iter()
         .map(|p| (p.0, p.1))
         .collect();
+    // Where the bow crosses the strut, it covers the wood and reaches below it.
+    let base = pixels("catapult.base");
+    let wood: BTreeSet<(i32, i32)> = base
+        .iter()
+        .filter(|p| (112..=114).contains(&p.2))
+        .map(|p| (p.0, p.1))
+        .collect();
+    let filled: BTreeSet<(i32, i32)> = base.iter().map(|p| (p.0, p.1)).collect();
+    let round = |x: i32| {
+        let covered = bow.iter().filter(|p| p.0 == x && wood.contains(p));
+        let below = bow.iter().filter(|p| p.0 == x && !filled.contains(p));
+        let above = |y: i32| wood.contains(&(x, y)) && !bow.contains(&(x, y));
+        let top = bow.iter().filter(|p| p.0 == x).map(|p| p.1).min();
+        covered.count() >= 3 && below.count() >= 1 && top.is_some_and(|y| !above(y - 1))
+    };
+    let columns: BTreeSet<i32> = bow.iter().map(|p| p.0).collect();
+    assert!(
+        columns.into_iter().filter(|x| round(*x)).count() >= 2,
+        "the bow floats"
+    );
     let hidden =
         |all: Vec<(i32, i32, u8)>| all.iter().filter(|p| bow.contains(&(p.0, p.1))).count();
     for id in ["catapult.winding", "catapult.arm", "catapult.sling"] {

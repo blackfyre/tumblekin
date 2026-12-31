@@ -51,10 +51,10 @@ at = [450, 150]
 asset = "catapult.winding"
 at = [450, 150]
 
-# The bow hangs on the rear strut of the frame.
+# The bow is tied round the rear strut of the frame.
 [[behind]]
 asset = "scenery.ribbon"
-at = [456.5, 133]
+at = [456, 130.5]
 
 [[before]]
 asset = "catapult.arm"

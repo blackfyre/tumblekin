@@ -1,5 +1,6 @@
 # Where scenery stands in the sandbox level. It has no collision.
-# `at` is the position of the pivot in cells. `front` draws it before the ground.
+# `at` is the position of the pivot in cells. `front` draws it before the ground, and `tied` over the device
+# that it is tied to.
 
 [[place]]
 asset = "scenery.canopy"
@@ -92,10 +93,11 @@ at = [378, 301]
 asset = "scenery.flowers"
 at = [434, 301]
 
-# The bow on the rear strut of the catapult. The base is drawn after it and leaves it free.
+# The bow, tied round the rear strut of the catapult.
 [[place]]
 asset = "scenery.ribbon"
-at = [524.5, 293]
+at = [524, 290.5]
+tied = true
 
 # Its feet stand in the bank, so nobody expects it to carry walkers over water.
 [[place]]

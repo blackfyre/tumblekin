@@ -183,7 +183,7 @@ impl Painter {
         for pieces in view.pieces {
             draw_pieces(pen, library, pieces, sim.tick());
         }
-        draw_scenery(pen, library, view, true);
+        draw_scenery(pen, library, view, |p| p.front);
     }
 
     /// Repaints the ground around cells that have changed.
@@ -276,7 +276,7 @@ impl Painter {
                 camera: view.camera,
                 height: self.grid.h,
             };
-            draw_scenery(pen, library, view, false);
+            draw_scenery(pen, library, view, |p| !p.front && !p.tied);
             if let Some(hatch) = view.sim.hatch() {
                 // A walker that has just come in has its feet 10 cells below the door.
                 let at = hatch + Vector::new(0.0, 10.0);
@@ -290,6 +290,7 @@ impl Painter {
                 pen.sprite(&library.sprite("catapult.base").frames[0], foot, false);
                 pen.sprite(&winding.frames[key.winding], foot, false);
             }
+            draw_scenery(pen, library, view, |p| p.tied);
             let [x, y] = view.camera;
             self.still.draw(&self.ground, -x, -y);
             self.still_for = Some(key);
@@ -518,10 +519,10 @@ fn draw_layers(to: &mut Image, library: &Library, camera: [i32; 2]) {
     }
 }
 
-fn draw_scenery(pen: &mut Pen, library: &Library, view: &View, front: bool) {
+fn draw_scenery(pen: &mut Pen, library: &Library, view: &View, wanted: fn(&Place) -> bool) {
     let height = pen.height as f32;
     for (place, fallen) in view.scenery.iter().zip(view.fallen) {
-        if place.front == front && !fallen {
+        if wanted(place) && !fallen {
             let at = Vector::new(place.at[0], height - place.at[1]);
             let art = &library.sprite(&place.asset).frames;
             pen.sprite(&art[place.frame.min(art.len() - 1)], at, place.mirror);
